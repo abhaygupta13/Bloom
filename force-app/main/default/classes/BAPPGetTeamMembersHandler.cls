@@ -12,6 +12,16 @@
 */
 public class BAPPGetTeamMembersHandler {
 
+    // ---------- Constants ----------
+    private static final String PORTAL = 'Portal';
+    private static final String BROKER_AGENT_REGISTRATION_AND_UPDATE = 'BrokerAgentRegistrationAndUpdate';
+    private static final String BROKER_NEW_AGENT_REGISTRATION = 'Broker New Agent Registration';
+    private static final String CONTACT = 'Contact';
+    private static final String ENTITY_CASE = 'Case';
+    private static final String DRAFT = 'Draft';
+    private static final String CONTENT_TYPE = 'Content-Type';
+    private static final String SUCCESS = 'success';
+
     // ---------- Wrapper Classes ----------
     public class GetTeamMemberResponse {
         public String status;
@@ -73,13 +83,13 @@ public class BAPPGetTeamMembersHandler {
             GetTeamMemberResponse responseWrapper = getTeamMemberResponse(accountId);
 
             RestContext.response.statusCode = 200;
-            RestContext.response.addHeader('Content-Type', 'application/json;charset=UTF-8');
+            RestContext.response.addHeader(CONTENT_TYPE, 'application/json;charset=UTF-8');
             RestContext.response.responseBody = Blob.valueOf(serializeGetTeamMemberResponse(responseWrapper));
             
             // === Validate accountId existence ===
             if (!Utility.recordExists(accountId)) {
                 RestContext.response.statusCode = 404;
-                RestContext.response.addHeader('Content-Type', 'application/json');
+                RestContext.response.addHeader(CONTENT_TYPE, 'application/json');
                 RestContext.response.responseBody = Blob.valueOf(
                     '{"status":"error","message":"Invalid accountId."}'
                 );
@@ -95,19 +105,11 @@ public class BAPPGetTeamMembersHandler {
     public static GetTeamMemberResponse getTeamMemberResponse(String accountId) {
         GetTeamMemberResponse resp = new GetTeamMemberResponse();
         resp.accountId = accountId;
-        resp.status = 'success';
+        resp.status = SUCCESS;
         resp.BrokerUsers = new List<BrokerUser>();
     
         // Query contacts and cases first
-        List<Contact> contactList = [
-            SELECT Id, FirstName, MiddleName, LastName, Title, BrokerContactRole__c,Phone,
-                   MobilePhone, Email, PassportNumber__c, PassportExpiryDate__c,
-                   Emirates_Id__c, EID_Expiry_Date__c, ShareHoldingPercentage__c,
-                   Designation__c, TypeofEstablishment__c, CountryOfResidence__c,PrimaryMobilePhone__c,
-                   Birthdate, IsActive__c, PrimaryMobileCountryCode__c, LastModifiedDate,
-                   IsSuspended__c, Blacklisted__c, BRN_RERA_Expiry_Date__c, BRN_RERA_Number__c,CaseId__c
-            FROM Contact WHERE AccountId = :accountId And IsHiddenFromPortal__c = false
-        ];
+        List<Contact> contactList = ContactService.getInstance().getTeamMemberContactsByAccountId(accountId);
         // Filter contacts by Case Origin
         Set<Id> caseIdsForContacts = new Set<Id>();
         for (Contact con : contactList) {
@@ -122,7 +124,7 @@ public class BAPPGetTeamMembersHandler {
         
         Set<Id> portalCaseIds = new Set<Id>();
         if (!caseIdsForContacts.isEmpty()) {
-            for (Case c : [SELECT Id FROM Case WHERE Id IN :caseIdsForContacts AND Origin = 'Portal']) {
+            for (Case c : CaseService.getInstance().getCasesByIdAndOrigin(caseIdsForContacts, PORTAL)) {
                 portalCaseIds.add(c.Id);
             }
         }
@@ -134,31 +136,23 @@ public class BAPPGetTeamMembersHandler {
             }
         }
     
-        List<Case> caseList = [
-            SELECT Id, Email_Address__c, PhoneNumber__c, FullName__c, Title__c, First_Name__c, MiddleName__c, Last_Name__c,
-                   NationalID__c, NationalIDExpiryDate__c, DateOfBirth__c, ShareHoldingPercentage__c,Draft__c,
-                   Designation__c, BrokerContactRole__c, Country__c, PassportNumber__c,Mobile_Country_Code__c,
-                   PassportExpiryDate__c, CaseNumber, TypeofEstablishment__c,
-                   LastModifiedDate, ApprovalStatus__c, BRN_RERA_Expiry_Date__c, BRN_RERA_Number__c
-            FROM Case WHERE AccountId = :accountId AND RecordType.DeveloperName = 'BrokerAgentRegistrationAndUpdate' And Origin = 'Portal' AND SubType__c = 'Broker New Agent Registration'
-        ];
+        List<Case> caseList = CaseService.getInstance().getCasesByAccountIdAndOriginAndSubType(
+            accountId, BROKER_AGENT_REGISTRATION_AND_UPDATE, PORTAL, BROKER_NEW_AGENT_REGISTRATION
+        );
     
         // Collect all parent IDs
         Set<Id> parentIds = new Set<Id>();
-        for (Contact c : contactList) parentIds.add(c.Id);
-        for (Case cs : caseList) parentIds.add(cs.Id);
+        for (Contact c : contactList) {
+            parentIds.add(c.Id);
+        }
+        for (Case cs : caseList) {
+            parentIds.add(cs.Id);
+        }
     
         // Query all documents once
         Map<Id, List<UserDocument>> docsMap = new Map<Id, List<UserDocument>>();
         if (!parentIds.isEmpty()) {
-            for (Document__c doc : [
-                SELECT Id, FileName__c, FileSizeMB__c, FileType__c,
-                       DocumentType__c, DocumentType__r.Type__c,
-                       ContentDocumentId__c, Content_Version_Id__c,
-                       Contact__c, Case__c
-                FROM Document__c
-                WHERE Contact__c IN :parentIds OR Case__c IN :parentIds
-            ]) {
+            for (Document__c doc : DocumentService.getInstance().getDocumentsByContactsAndCaseIds(parentIds)) {
                 Id pid = (doc.Contact__c != null) ? doc.Contact__c : doc.Case__c;
                 if (!docsMap.containsKey(pid)) {
                     docsMap.put(pid, new List<UserDocument>());
@@ -178,7 +172,7 @@ public class BAPPGetTeamMembersHandler {
         // Build BrokerUsers for contacts
         for (Contact c : contactList) {
             BrokerUser u = new BrokerUser();
-            u.entity = 'Contact';
+            u.entity = CONTACT;
             u.id = c.Id;
             u.firstName = c.FirstName;
             u.middleName = c.MiddleName;
@@ -213,7 +207,7 @@ public class BAPPGetTeamMembersHandler {
         // Build BrokerUsers for cases
         for (Case cs : caseList) {
             BrokerUser u = new BrokerUser();
-            u.entity = 'Case';
+            u.entity = ENTITY_CASE;
             u.id = cs.Id;
             u.caseNumber = cs.CaseNumber;
             u.title = cs.Title__c;
@@ -238,7 +232,7 @@ public class BAPPGetTeamMembersHandler {
             u.brnOrReraExpiryDate = cs.BRN_RERA_Expiry_Date__c;
             u.role = cs.BrokerContactRole__c;
             if(cs.Draft__c == true){
-                u.approvalStatus = 'Draft';
+                u.approvalStatus = DRAFT;
             }else{
                 u.approvalStatus = cs.ApprovalStatus__c;
             }
@@ -267,7 +261,7 @@ public class BAPPGetTeamMembersHandler {
             gen.writeStartObject();
             writeStringOrNull(gen, 'entity', u.entity);
             writeStringOrNull(gen, 'id', u.id);
-            if (u.entity == 'Case') writeStringOrNull(gen, 'caseNumber', u.caseNumber);
+            if (u.entity == ENTITY_CASE) writeStringOrNull(gen, 'caseNumber', u.caseNumber);
             writeStringOrNull(gen, 'title', u.title);
             writeStringOrNull(gen, 'firstName', u.firstName);
             writeStringOrNull(gen, 'middleName', u.middleName);
@@ -324,7 +318,7 @@ public class BAPPGetTeamMembersHandler {
     // ---------- Error Response ----------
     private static void setErrorResponse(String message, Integer statusCode) {
         RestContext.response.statusCode = statusCode;
-        RestContext.response.addHeader('Content-Type', 'application/json;charset=UTF-8');
+        RestContext.response.addHeader(CONTENT_TYPE, 'application/json;charset=UTF-8');
         RestContext.response.responseBody = Blob.valueOf(
             JSON.serializePretty(new Map<String, Object>{
                 'status' => 'error',

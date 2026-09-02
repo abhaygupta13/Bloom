@@ -204,6 +204,42 @@ public class BAWebServiceHandler {
         String message = '';
         getSuccessResponse(response, message);
     }
+
+    public void getAuthorizedUAEPassLoginUser(Map<String, Object> data){
+        Map<String, Object> response = new Map<String, Object>();
+        String eid = (String)data.get('eid');
+        String uuid = (String)data.get('uuid');
+        String phoneNumber = (String)data.get('phone_number');
+        String email = (String)data.get('email');
+
+        response = BAWebServiceHelper.getInstance().getAuthorizedUAEPassLoginUser(eid, uuid, phoneNumber, email);
+        String message = '';
+        getSuccessResponse(response, message);
+    }
+
+     public void manageAppointment(Map<String, Object> data) {
+        Map<String, Object> response = new Map<String, Object>();
+        String customerId = (String)data.get('customer_id');
+        String actionType = (String)data.get('action_type');
+        String reason = (String)data.get('reason');
+        String appointmentSlotId = (String)data.get('appointment_slot_id');
+        String eventId = (String)data.get('event_id');
+
+        response = BAWebServiceHelper.getInstance().manageAppointment(customerId, appointmentSlotId, actionType, reason, eventId);
+        String message = '';
+        getSuccessResponse(response, message);
+    }
+
+    public void sendDocumentForSignature(Map<String, Object> data) {
+        Map<String, Object> response = new Map<String, Object>();
+        String docType = (String)data.get('doc_type');
+        Id parentId = (Id)data.get('parent_id');
+        Id customerId = (Id)data.get('customer_id');
+        response = BAWebServiceHelper.getInstance().sendDocumentForSignature(docType, parentId, customerId);
+        String message = '';
+        getSuccessResponse(response, message);
+    }
+
     
     public void getSuccessResponse(Map<String, Object> response) {
         Map<String, Object> result = new Map<String, Object>();

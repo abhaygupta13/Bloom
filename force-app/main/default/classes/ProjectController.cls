@@ -46,6 +46,12 @@ public without sharing class ProjectController {
     }
     
     @AuraEnabled
+    public static Project__c getProjectRecordUnitRegistration(String projectRecordId){
+        ProjectService ps = ProjectService.getInstance();
+        return ps.getProjectForUnitRegistration(projectRecordId);
+    }
+    
+    @AuraEnabled
     public static Project__c getProjectAndSoldUnits(String projectRecordId){
         ProjectService ps = ProjectService.getInstance();
         return ps.getProjectWithSoldUnits(projectRecordId, SO_SOLD_STATUS);
@@ -239,29 +245,131 @@ return salesOrderIdList;
 }*/
     
     @AuraEnabled
-    public static String uploadUnitRegDocument(String unitRegistrationDocument){
-        try{
-            if(unitRegistrationDocument != null){
-                DocumentService documentService = DocumentService.getInstance();
-                UnitRegDocumentWrapper deserializedData = (UnitRegDocumentWrapper) JSON.deserialize(unitRegistrationDocument, UnitRegDocumentWrapper.class);
-                if(deserializedData != null){
-                    if(deserializedData.recordId.getSObjectType() == SalesOrder__c.SobjectType){
-                        List<Document__c> unitRegDocument = documentService.getDocumentBasedonType(deserializedData.recordId, UNIT_REG_DOC_FILE_NAME);
-                        return saveDocument(deserializedData.base64, deserializedData.fileName, unitRegDocument[0].Id);
-                    }else if(deserializedData.recordId.getSObjectType() == Unit__c.SobjectType){
-                        List<Document__c> unitRegDocument = documentService.getDocumentBasedonType(deserializedData.recordId, 'Project-Unit Registration Document');
-                        return saveDocument(deserializedData.base64, deserializedData.fileName, unitRegDocument[0].Id);
-                    }
-                }
+    public static String uploadUnitRegDocument(String unitRegistrationDocument) {
+        try {
+            if (String.isBlank(unitRegistrationDocument)) {
+                return null;
             }
+            
+            DocumentService documentService = DocumentService.getInstance();
+            
+            UnitRegDocumentWrapper deserializedData =
+                (UnitRegDocumentWrapper) JSON.deserialize(
+                    unitRegistrationDocument,
+                    UnitRegDocumentWrapper.class
+                );
+            
+            if (deserializedData == null) {
+                return null;
+            }
+            
+            /*
+* NEW FLOW:
+* One file uploaded by the user and applied
+* to all selected Sales Orders.
+*/
+            if (deserializedData.recordIds != null &&
+                !deserializedData.recordIds.isEmpty()) {
+                    
+                    String contentDocumentId;
+                    
+                    for (Id salesOrderId : deserializedData.recordIds) {
+                        
+                        if (salesOrderId.getSObjectType() != SalesOrder__c.SObjectType) {
+                            continue;
+                        }
+                        
+                        List<Document__c> unitRegDocuments =
+                            documentService.getDocumentBasedonType(
+                                salesOrderId,
+                                UNIT_REG_DOC_FILE_NAME
+                            );
+                        
+                        if (unitRegDocuments == null ||
+                            unitRegDocuments.isEmpty()) {
+                                throw new AuraHandledException(
+                                    'Unit Registration Document not found for Sales Order: ' +
+                                    salesOrderId
+                                );
+                            }
+                        
+                        /*
+* saveDocument creates a separate copy
+* for this Sales Order.
+*/
+                        contentDocumentId = saveDocument(
+                            deserializedData.base64,
+                            deserializedData.fileName,
+                            unitRegDocuments[0].Id
+                        );
+                    }
+                    
+                    return contentDocumentId;
+                }
+            
+            /*
+* EXISTING SINGLE RECORD FLOW
+*/
+            if (deserializedData.recordId != null) {
+                
+                if (deserializedData.recordId.getSObjectType() ==
+                    SalesOrder__c.SObjectType) {
+                        
+                        List<Document__c> unitRegDocument =
+                            documentService.getDocumentBasedonType(
+                                deserializedData.recordId,
+                                UNIT_REG_DOC_FILE_NAME
+                            );
+                        
+                        if (unitRegDocument == null ||
+                            unitRegDocument.isEmpty()) {
+                                throw new AuraHandledException(
+                                    'Unit Registration Document not found.'
+                                );
+                            }
+                        
+                        return saveDocument(
+                            deserializedData.base64,
+                            deserializedData.fileName,
+                            unitRegDocument[0].Id
+                        );
+                        
+                    } else if (deserializedData.recordId.getSObjectType() ==
+                               Unit__c.SObjectType) {
+                                   
+                                   List<Document__c> unitRegDocument =
+                                       documentService.getDocumentBasedonType(
+                                           deserializedData.recordId,
+                                           'Project-Unit Registration Document'
+                                       );
+                                   
+                                   if (unitRegDocument == null ||
+                                       unitRegDocument.isEmpty()) {
+                                           throw new AuraHandledException(
+                                               'Unit Registration Document not found.'
+                                           );
+                                       }
+                                   
+                                   return saveDocument(
+                                       deserializedData.base64,
+                                       deserializedData.fileName,
+                                       unitRegDocument[0].Id
+                                   );
+                               }
+            }
+            
             return null;
-        }catch(Exception e){
-            throw new AuraHandledException('Error: '+ e.getMessage());   
+            
+        } catch (Exception e) {
+            throw new AuraHandledException(
+                'Error: ' + e.getMessage()
+            );
         }
     }
-    
+        
     public class UnitRegDocumentWrapper{
         public Id recordId;
+        public List<Id> recordIds;
         public string base64;
         public string fileName;
     }
@@ -486,20 +594,21 @@ return salesOrderIdList;
                 continue;
             }
         }
-        projectRecord = getProjectRecord(projectRecord.Id);
-        System.debug('projectRecord'+projectRecord);
-        if(projectRecord == null){
+        System.debug('projectRecord.Id'+projectRecord.Id);
+        Project__c objProject = getProjectRecordUnitRegistration(projectRecord.Id);
+        System.debug('objProject'+objProject);
+        if(objProject == null){
             throw new AuraHandledException('Project record not found.');
         }
-        String projectLink = '<a href="'+BASE_URL+ '/' + projectRecord.Id + '">'+projectRecord.Name+'</a>';
+        String projectLink = '<a href="'+BASE_URL+ '/' + objProject.Id + '">'+objProject.Name+'</a>';
         String emailSubject = projectRegWithUnitsEmailTemplate.Subject;
-        emailSubject = emailSubject.replace('[Project_Name]', projectRecord.Name);
+        emailSubject = emailSubject.replace('[Project_Name]', objProject.Name);
         String emailBody = projectRegWithUnitsEmailTemplate.HtmlValue;
         registrationTable += '</table>';
         emailBody = emailBody.replace('{{UNIT_REGISTRATION_TABLE}}', registrationTable);
-        emailBody = emailBody.replace('[Project_Name]', projectRecord.Name);
+        emailBody = emailBody.replace('[Project_Name]', objProject.Name);
         emailBody = emailBody.replace('[Project_Link]', projectLink);
-        emailBody = emailBody.replace('[Project_Registration_Date]', (projectRecord.ProjectRegistrationDate__c != null ? String.valueOf(projectRecord.ProjectRegistrationDate__c): ''));
+        emailBody = emailBody.replace('[Project_Registration_Date]', (objProject.ProjectRegistrationDate__c != null ? String.valueOf(objProject.ProjectRegistrationDate__c): ''));
         emailList.add(objEmailService.getSingleEmailMessage(toAddress, emailSubject, emailBody, noReplyOWDId)); 
         objEmailService.sendEmail(emailList);
         //List<Messaging.SendEmailResult> result = objEmailService.sendEmail(emailList);

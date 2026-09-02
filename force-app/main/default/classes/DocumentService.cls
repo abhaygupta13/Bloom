@@ -230,7 +230,7 @@ public inherited sharing class DocumentService {
     } 
     
     public List<DocumentType__c> getDocTypes(String objectType) { 
-        return [SELECT Id, Name, Type__c, ObjectType__c,Project__c,BrokerContactRole__c,IsDocgen__c,Active__c,DigitalSignature__c, Customer_Type__c,RecordTypeDevName__c,TypeofEstablishment__c, Resale__c FROM DocumentType__c WHERE ObjectType__c = :objectType];
+        return [SELECT Id, Name, Type__c, ObjectType__c,Project__c,BrokerContactRole__c,IsDocgen__c,Active__c,DigitalSignature__c, Customer_Type__c,RecordTypeDevName__c,TypeofEstablishment__c, Resale__c FROM DocumentType__c WHERE ObjectType__c = :objectType AND Active__c = true];
     }
     public List<DocumentType__c> getActiveDocTypesForRecordType(String objectType,String recTypeDevName) { 
         return [SELECT Id, Name, Type__c,Project__c,IsDocgen__c,Active__c,DigitalSignature__c,Customer_Type__c FROM DocumentType__c WHERE ObjectType__c = :objectType AND RecordTypeDevName__c=:recTypeDevName AND Active__c = true];
@@ -955,4 +955,38 @@ FROM Document__c WHERE BrokerApplication__c IN :parentIds
             AND Document_Name__c = :docNames
             LIMIT 1];
     }
+    
+    public List<Document__c> getDocumentsByContactsAndCaseIds(Set<Id> parentIds) {
+        if (parentIds == null || parentIds.isEmpty()) {
+            return new List<Document__c>();
+        }
+        return [
+            SELECT Id, FileName__c, FileSizeMB__c, FileType__c,
+                   DocumentType__c, DocumentType__r.Type__c,
+                   ContentDocumentId__c, Content_Version_Id__c,
+                   Contact__c, Case__c
+            FROM Document__c
+            WHERE Contact__c IN :parentIds OR Case__c IN :parentIds
+        ];
+    }
+    public List<DocumentType__c> getDocTypesByObject(String objectType) {
+        return [
+            SELECT Id, Name, Type__c, ObjectType__c,
+            Project__c, BrokerContactRole__c,
+            IsDocgen__c, Active__c,
+            DigitalSignature__c,
+            TypeofEstablishment__c, Resale__c
+            FROM DocumentType__c
+            WHERE ObjectType__c = :objectType
+            AND Active__c = true
+        ];
+    }
+
+    public List<Document__c> getLeadDocumentName(Set<Id> leadIds, String docNames) {
+        return [SELECT Id, Lead__c
+            FROM Document__c
+            WHERE Lead__c  IN :leadIds
+            AND Document_Name__c = :docNames];
+    }
+    
 }

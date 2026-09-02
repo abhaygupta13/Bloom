@@ -157,6 +157,14 @@ public static Id generatePDF(Id contractId) {
 
             return contractId;
         }
+        
+        if (leasingOrder.PropertyUsage__c == 'Retail' &&
+            leasingOrder.LeaseType__c == 'New') {
+
+            GenerateNewOfferController.generatePDF(contractId);
+
+            return contractId;
+        }
 
         Set<Id> idSet = new Set<Id>{ contractId };
 
@@ -976,7 +984,19 @@ service.insertTasks(new List<Task>{legalTask});
 
 }
 public static void createLeasingCommission(LeasingOrder__c leasingOrder){
-if(leasingOrder.LeaseType__c != 'Termination'){
+    
+if (
+    leasingOrder.LeaseType__c != 'Termination' &&
+    (
+        (leasingOrder.LeaseType__c == 'Renewal' &&
+         leasingOrder.RenewalFee__c != null &&
+         leasingOrder.RenewalFee__c > 0)
+        ||
+        (leasingOrder.LeaseType__c != 'Renewal' &&
+         leasingOrder.AdminFee__c != null &&
+         leasingOrder.AdminFee__c > 0)
+    )
+) {
     LeasingOfficerCommission__c loc = new LeasingOfficerCommission__c();
     loc.Name = leasingOrder.Owner.Name+' Leasing Commission' ;
     loc.LeasingOrder__c = leasingOrder.id ;

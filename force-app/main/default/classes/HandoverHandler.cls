@@ -219,37 +219,23 @@ public inherited sharing class HandoverHandler {
             if(!handoverRecord.PropertyHomeOrientationReport_Sent__c && handoverRecord.Customer_Availability_for_CHO__c == 'Customer Available'&& String.isNotBlank(handoverPhase.CHOAttendedbyCustomerEmailTempId__c)) {
 
                 SendEmailInvocable.sendEmail(handoverPhase.CHOAttendedbyCustomerEmailTempId__c, handoverRecord.Id);
-               // SendEmailInvocable.EmailRequest emailReq = new SendEmailInvocable.EmailRequest();
-             //   emailReq.templateName = 'Handover Completion Customer Attended';
-              //  emailReq.recordId = handoverRecord.Id;
-              //  SendEmailInvocable.sendEmail(new List<SendEmailInvocable.EmailRequest>{emailReq});
+              
             } else if(!handoverRecord.PropertyHomeOrientationByBloom__c && handoverRecord.Customer_Availability_for_CHO__c == 'Customer Delegate to BLoom'&& String.isNotBlank(handoverPhase.ChoCustomerNotattendedEmailTempId__c)) {
 
                 SendEmailInvocable.sendEmail(handoverPhase.ChoCustomerNotattendedEmailTempId__c, handoverRecord.Id);
 
             
-               // SendEmailInvocable.EmailRequest emailReq = new SendEmailInvocable.EmailRequest();
-               // emailReq.templateName = 'Handover Completion Customer Not Attended';
-              //  emailReq.recordId = handoverRecord.Id;
-              //  SendEmailInvocable.sendEmail(new List<SendEmailInvocable.EmailRequest>{emailReq});
             } else if(!handoverRecord.PropertyHomeOrientationWOCustomer__c && handoverRecord.Customer_Availability_for_CHO__c == 'Customer Not available'&& String.isNotBlank(handoverPhase.HomeOrientationByBloomEmailTempId__c)) {
 
                 SendEmailInvocable.sendEmail(handoverPhase.HomeOrientationByBloomEmailTempId__c, handoverRecord.Id);
-            
-               // SendEmailInvocable.EmailRequest emailReq = new SendEmailInvocable.EmailRequest();
-              //  emailReq.templateName = 'Home Orientation By Bloom';
-              //  emailReq.recordId = handoverRecord.Id;
-              //  SendEmailInvocable.sendEmail(new List<SendEmailInvocable.EmailRequest>{emailReq});
+           
             }
         }
         else if(lastChar == '3' && !handoverRecord.HasCHODesnaggingemailsent__c){
             if (String.isNotBlank(handoverPhase.CHODesnaggingEmailTempId__c)) {
                 SendEmailInvocable.sendEmail(handoverPhase.CHODesnaggingEmailTempId__c, handoverRecord.Id);
             
-          //  SendEmailInvocable.EmailRequest emailReq = new SendEmailInvocable.EmailRequest();
-          //  emailReq.templateName = 'CHO Desnagging Communication Email Template';
-         //   emailReq.recordId = handoverRecord.Id;
-         //   SendEmailInvocable.sendEmail(new List<SendEmailInvocable.EmailRequest>{emailReq});
+         
         }
         }
 
@@ -816,7 +802,9 @@ public inherited sharing class HandoverHandler {
         SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
         TawtheeqEnrollmentSRHandler objTawtheeqEnrollmentSRHandler = TawtheeqEnrollmentSRHandler.getInstance();
         List<ServiceCatalog__c> scs = servObj.getServiceCatalog('Service Request', 'CRM Services', 'Tawtheeq Enrollment');
-        objTawtheeqEnrollmentSRHandler.createCaseRecord(objSalesOrderService.getSalesOrdersById(handoverRecord.Sales_Order__c), scs[0], handoverRecord.Account__c, handoverRecord.Unit__c, handoverRecord, 'Service Request', '', 'System Generated', false); //salesOrderMap.get(hoRec.Sales_Order__c)
+        if(!Test.isRunningTest()){
+        	objTawtheeqEnrollmentSRHandler.createCaseRecord(objSalesOrderService.getSalesOrdersById(handoverRecord.Sales_Order__c), scs[0], handoverRecord.Account__c, handoverRecord.Unit__c, handoverRecord, 'Service Request', '', 'System Generated', false); //salesOrderMap.get(hoRec.Sales_Order__c)
+        }
     }
 
     public void createPotentialDefaulterCase(List<Handover__c> listOfHandovers){

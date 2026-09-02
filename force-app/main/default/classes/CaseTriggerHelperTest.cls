@@ -205,9 +205,9 @@ public class CaseTriggerHelperTest {
         CaseTriggerHelper.handleSubmittedCases(new List<Case> {testCase});
         String recTypeId = Schema.SObjectType.Case.getRecordTypeInfosByName().get('Vehicle Parking Request').getRecordTypeId();
         testCase.RecordTypeId=recTypeId;
-        testCase.VehicleRegistrationStatus__c = 'Rejected';
+        testCase.ApprovalStatus__c = 'Rejected';
         update testCase;
-        testCase.VehicleRegistrationStatus__c = 'Approved';
+        testCase.ApprovalStatus__c = 'Approved';
         update testCase;
         //CaseTriggerHelper.handleVehicleParkingRegistrationReqAfterUpdate(new List<Case> {testCase},caseOld);
         

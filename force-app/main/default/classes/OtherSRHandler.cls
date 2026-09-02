@@ -6,20 +6,19 @@ test Class  : OtherSRHandlerTest
 Created Date: 2/20/2026
 *****************************************************************************************/
 public inherited sharing class OtherSRHandler {
-    
+    private static final String Bloom_Broker_Management_BBM = MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM');
+    private static final String REJECTED = 'Rejected';
+    private static final String CLOSED_STATUS = 'Closed';
+    private static final String PENDING = 'Pending';
+    private static final String NOT_APPROVED = 'Not Approved';
+    private static final String NEW_STATUS = 'New';
+    private static final String BROKER_SERVICE_REQUEST = 'Broker Service Request';
+
     private static Group bloomQueue;
     
     private static Group getBloomQueue() {
         if (bloomQueue == null) {
-            try {
-                bloomQueue = QueueService.getInstance()
-                    .getGroupByDeveloperNameAndType(
-                        'Bloom_Broker_Management_BBM',
-                        'Queue'
-                    );
-            } catch (Exception e) {
-                bloomQueue = null;
-            }
+            bloomQueue = QueueService.getInstance().getGroupByDeveloperNameAndType(Bloom_Broker_Management_BBM, 'Queue');
         }
         return bloomQueue;
     }
@@ -50,7 +49,7 @@ public inherited sharing class OtherSRHandler {
             return response;
         }
         
-        if (caseRecord.Status == 'Closed') {
+        if (caseRecord.Status == CLOSED_STATUS) {
             response.put('status', 'error');
             response.put('message', 'Cannot proceed. Case is already Closed.');
             return response;
@@ -70,23 +69,23 @@ public inherited sharing class OtherSRHandler {
         
          Case latestCase = CaseService.getInstance().getCaseById(caseRecord.Id);
         
-        if (latestCase.ApprovalStatus__c == 'Pending' || latestCase.ApprovalStatus__c == 'Not Approved') {
+        if (latestCase.ApprovalStatus__c == PENDING || latestCase.ApprovalStatus__c == NOT_APPROVED) {
             response.put('status', 'error');
-            response.put('message', 'Please select the Approval Status (Approved or Rejected) on the Case before completing the task.');
+            response.put('message', System.Label.BAPP_Validation_Approval_Status);
             return response;
         }
         
-        if (latestCase.ApprovalStatus__c == 'Rejected') {
-            latestCase.Status = 'Closed';
+        if (latestCase.ApprovalStatus__c == REJECTED) {
+            latestCase.Status = CLOSED_STATUS;
             CaseService.getInstance().updateCases(new List<Case>{ latestCase });
             handleNextSteps(latestCase);
             response.put('status', 'success');
-            response.put('message', 'Case has been rejected and the task is completed.');
+            response.put('message', System.Label.BAPP_Message_Case_Rejection);
             return response;
         }
         
         // If Approved
-        latestCase.Status = 'Closed';
+        latestCase.Status = CLOSED_STATUS;
         CaseService.getInstance().updateCases(new List<Case>{ latestCase });
         
         response.put('status', 'success');
@@ -102,39 +101,34 @@ public inherited sharing class OtherSRHandler {
     } 
     
     public Case createCaseRecord(SalesOrder__c salesOrderObj, ServiceCatalog__c sc, String accountId, String unitId, String selectedType, String description, String origin, Boolean stopEmailsToCustomer) {
+        Case newCase = new Case();
+        newCase.AccountId = salesOrderObj != null ? salesOrderObj.Account__c : accountId;
+        newCase.Project__c = salesOrderObj != null ? salesOrderObj.Project__c : null;
+        newCase.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, sc.RecordTypeDevName__c);
+        newCase.Unit__c = salesOrderObj != null ? salesOrderObj.Unit__c : unitId;
+        newCase.Status = NEW_STATUS;
+        newCase.Origin = origin;
+        newCase.ServiceCatalog__c = sc.Id;
+        newCase.CaseType__c = selectedType;
+        newCase.Description = description;
+        newCase.SubType__c = sc.SubCategory__c;
+        newCase.Sales_Order__c = salesOrderObj != null ? salesOrderObj.Id : null;
+        newCase.ApprovalStatus__c   = NOT_APPROVED;
+        newCase.Subject = BROKER_SERVICE_REQUEST;
+        newCase.Type = BROKER_SERVICE_REQUEST;
         
-        Case newCase;
-        try {
-            newCase = new Case();
-            newCase.AccountId = salesOrderObj != null ? salesOrderObj.Account__c : accountId;
-            newCase.Project__c = salesOrderObj != null ? salesOrderObj.Project__c : null;
-            newCase.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, sc.RecordTypeDevName__c);
-            newCase.Unit__c = salesOrderObj != null ? salesOrderObj.Unit__c : unitId;
-            newCase.Status = 'New';
-            newCase.Origin = origin;
-            newCase.ServiceCatalog__c = sc.Id;
-            newCase.CaseType__c = selectedType;
-            newCase.Description = description;
-            newCase.SubType__c = sc.SubCategory__c;
-            newCase.Sales_Order__c = salesOrderObj != null ? salesOrderObj.Id : null;
-            newCase.SubType__c = sc.SubCategory__c;
-            newCase.ApprovalStatus__c   = 'Not Approved';
-            newCase.Subject = 'Broker Service Request';
-            newCase.Type = 'Broker Service Request';
-            if (getBloomQueue() != null) {
-                newCase.OwnerId = getBloomQueue().Id;
-            }
-            newCase.StopEmailsToCustomer__c = stopEmailsToCustomer;
-            List<Case> inserted = CaseService.getInstance().insertCaseWithTrigger(new List<Case>{ newCase });
-            
-            Case created = CaseService.getInstance().getCaseById(inserted[0].Id);
-            
-            Case latestCase = CaseService.getInstance().getCaseById(created.Id);
-            latestCase.ApprovalStatus__c = 'Pending';
-            CaseService.getInstance().updateCase(latestCase);
-        } catch (Exception e) {
-            throw e;
+        Group bloomQueue = getBloomQueue();
+        if (bloomQueue != null) {
+            newCase.OwnerId = bloomQueue.Id;
         }
+        newCase.StopEmailsToCustomer__c = stopEmailsToCustomer;
+        List<Case> inserted = CaseService.getInstance().insertCaseWithTrigger(new List<Case>{ newCase });
+        
+        Case created = CaseService.getInstance().getCaseById(inserted[0].Id);
+        
+        Case latestCase = CaseService.getInstance().getCaseById(created.Id);
+        latestCase.ApprovalStatus__c = PENDING;
+        CaseService.getInstance().updateCase(latestCase);
         return newCase; 
     }
 }

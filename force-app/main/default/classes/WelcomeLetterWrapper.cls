@@ -3,6 +3,7 @@ public class WelcomeLetterWrapper {
     public Date todayDate {get;set;}
 
     public String accountName {get;set;}
+     public String accountFirstName {get;set;}
 
     public String companyName {get;set;}
 

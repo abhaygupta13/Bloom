@@ -1,8 +1,8 @@
 /***
-Class       : HandoverRoundRobin
+Class       : HandoverEmailHelper
 Author      : Rajat Rastogi
 Description : 
-TestClass   : HandoverTriggerTest
+TestClass   : HandoverEmailHelperTest
 ----------------------------------------------------------------------------------------------------------------
 -- History --
 ----------------------------------------------------------------------------------------------------------------
@@ -15,7 +15,7 @@ public without sharing class HandoverEmailHelper {
     public static String meetingTime = '';
     public static List<ContentVersion> fileData = new List<ContentVersion>();
     private static final string MDT_HANDOVER_ORG_WIDE_EMAIL_ADDRESS_ID { get { return 'OrgWideEmailAddress'; } }
-    
+   
     // this method is used for single mail
     public static String sendEmailProcess(Id templateId, Id handoverId, List<String> toAddress, List<String> ccAddress, List<String> documentsListToAttach){
         try{
@@ -25,51 +25,41 @@ public without sharing class HandoverEmailHelper {
             DocumentService DocumentService = DocumentService.getInstance();
             HandoverService HandoverService = HandoverService.getInstance();
             HandoverPhaseService objHandoverPhaseService = HandoverPhaseService.getInstance();
-            EmailTemplate mailTemplate = [SELECT Id, Name,DeveloperName, Subject, Body, HTMLValue, TemplateType FROM EmailTemplate WHERE Id = :templateId
-                                          AND IsActive = true LIMIT 1];
+            EmailTemplate mailTemplate = [SELECT Id, Name,DeveloperName, Subject, Body, HTMLValue, TemplateType FROM EmailTemplate WHERE Id = :templateId LIMIT 1];
             
             // If any field is added in below query then add it to HandoverAppointmentReminderBatch and HandoverPaymentReminderBatch also
-           // String templateDevName = mailTemplate.DeveloperName;
+           
             String templateName = mailTemplate.Name;            
             Handover__c handover = HandoverService.getHandoverById(handoverId);
             HandoverPhase__c phaseRec = objHandoverPhaseService.getHandoverPhaseDetails(handover.Handover_Phase__c);
-            System.debug('handover'+handover);
-          /*  if(templateName.equalsIgnoreCase(Constants.Appointment_Booked_Template) || templateName.equalsIgnoreCase(Constants.KHO_Appointment_Scheduled_Template) ||
-               templateName.equalsIgnoreCase(Constants.Home_Orientation_Appointment_Rescheduling)){
-                   
-                   Event meeting = new Event();
-                   List<Event> events = [SELECT Id, Subject, WhatId,StartDateTime, EndDateTime, Time__c,Location,  FORMAT(CreatedDate) FROM Event
-                                         WHERE WhatId =: handoverId ORDER BY createdDate ASC ];
-                   if((templateName.equalsIgnoreCase(Constants.Appointment_Booked_Template) || templateName.equalsIgnoreCase(Constants.Home_Orientation_Appointment_Rescheduling)) && events.size()>0){
-                       meeting = events[0];
-                   }else if( templateName.equalsIgnoreCase(Constants.KHO_Appointment_Scheduled_Template)){
-                       meeting = events[events.size()-1];
-                   }
-                   if( meeting != null && meeting.StartDateTime!= null){
-                       meetingDate = meeting.StartDateTime.format('dd-MM-yyyy');
-                   }
-                   if( meeting != null & meeting.StartDateTime!= null){
-                       meetingTime = meeting.StartDateTime.format('hh:mm a') + ' - ' + events[0].EndDateTime.format('hh:mm a');
-                   }
-               }*/
-            Boolean isHomeOrientationMeeting = (templateId == phaseRec.CHOAppointmentConfirmEmailTempId__c);
+           
+          
+            Boolean isHomeOrientationMeeting = (templateId == phaseRec.CHOAppointmentConfirmEmailTempId__c)
+                || (templateId == phaseRec.CHOReschedulingappoingmentTempId__c)|| mailTemplate.DeveloperName.containsIgnoreCase('CHO')
+                || mailTemplate.Name.containsIgnoreCase('Home Orientation');
+               
                                                
-            Boolean isKHOMeeting = (templateId == phaseRec.KeyHandoverInvitationEmailTempId__c);
+          Boolean isKHOMeeting = (templateId == phaseRec.KeyHandoverInvitationEmailTempId__c)
+                || mailTemplate.DeveloperName.containsIgnoreCase('KHO');
+                
+            Boolean isSignDocMeeting = (templateId == phaseRec.SignHoDOCInvitationTempId__c)
+                || mailTemplate.DeveloperName.containsIgnoreCase('Sign');
             
-            if (isHomeOrientationMeeting || isKHOMeeting) {
+            if (isHomeOrientationMeeting || isKHOMeeting||isSignDocMeeting) {
                 Event meeting = new Event();
                 List<Event> events = [
                     SELECT Id, Subject, WhatId, StartDateTime, EndDateTime, Time__c, Location, FORMAT(CreatedDate) 
                     FROM Event
                     WHERE WhatId = :handoverId 
-                    ORDER BY CreatedDate ASC
+                    ORDER BY CreatedDate DESC
                 ];
-
-                if (isHomeOrientationMeeting && !events.isEmpty()) {
+                
+               
+                if (!events.isEmpty()) {
+                    // Pick the latest scheduled meeting for this handover
                     meeting = events[0];
-                } else if (isKHOMeeting && !events.isEmpty()) {
-                    meeting = events[events.size() - 1];
                 }
+
                 if (meeting != null && meeting.StartDateTime != null) {
                     meetingDate = meeting.StartDateTime.format('dd-MM-yyyy');
                     if (meeting.EndDateTime != null) {
@@ -192,6 +182,13 @@ public without sharing class HandoverEmailHelper {
                         ho.PropertyHomeOrientationByBloom__c = true;
                     } else if (templateId == phaseRec.ChoDesnaggingEmailTempId__c) {                 
                          ho.HasCHODesnaggingemailsent__c = true;
+                    } else if (templateId == phaseRec.HOOutstandingConfirmationTempId__c) {                 
+                         ho.IsOustandingPaymentconfirmedsent__c = true;
+                    }
+                    else if (templateId == phaseRec.SignHoDOCInvitationTempId__c) {                 
+                         ho.IsHandoverSigningInvitationSent__c = true;
+                    } else if (templateId == phaseRec.HOTitleDeedIssuedEmailTemplate__c) {                 
+                         ho.TitleDeedIssuedEmailSent__c = true;
                     } 
                    
                     
@@ -228,7 +225,13 @@ public without sharing class HandoverEmailHelper {
     
 
     public static String getDynamicBody(String body, Handover__c handover){
-   
+       
+
+ 
+
+       body = body.replace('{{{Handover__c.Date__c}}}', handover.Date__c != null ? String.valueOf(handover.Date__c) : 'N/A');
+      
+       System.debug('body'+body.replace('{{{Handover__c.Englishformatteddate__c}}}', handover.Englishformatteddate__c != null ?handover.Englishformatteddate__c : 'N/A'));
         body = body.replace('{{{Handover__c.Name}}}', String.isNotBlank(handover.Name)?handover.Name : 'N/A');//Done
         body = body.replace('{{{Handover__c.Customer_Name__c}}}',String.isNotBlank(handover.Customer_Name__c) ? handover.Customer_Name__c : 'N/A');// Done
         body = body.replace('{!Handover__c.Sub_Status__c}', String.isNotBlank(handover.Sub_Status__c) ? handover.Sub_Status__c : 'N/A');// done

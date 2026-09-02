@@ -6,7 +6,7 @@ Test Class  :
 Created Date: 26 NOV 2024 
 *****************************************************************************************/
 public with sharing class ApprovalController {
-
+    
     private static final string COMMISSION_INVOICE_FIRST_APPROVAL { get { return 'CommissionInvoiceFirstApproval'; } }
     private static final string COMMISSION_INVOICE_SECOND_APPROVAL { get { return 'CommissionInvoiceSecondApproval'; } }
     private static final string COMMISSION_INVOICE_FINAL_APPROVAL { get { return 'CommissionInvoiceThirdApproval'; } }
@@ -25,10 +25,10 @@ public with sharing class ApprovalController {
     public static String sendApproval(Id recordId, String comment){
         MetadataService objMetadataService = MetadataService.getInstance();
         BrokerCommissionService objBrokerCommissionServ = BrokerCommissionService.getInstance();
-         Id generalEnquiryRTId = Utility.getRecordTypeIdByDevName(
-                Case.SObjectType,
-                GENERAL_ENQUIRY_RT
-            );
+        Id generalEnquiryRTId = Utility.getRecordTypeIdByDevName(
+            Case.SObjectType,
+            GENERAL_ENQUIRY_RT
+        );
         String msg = '';
         try{
             if(recordId.getSObjectType() == BrokerCommission__c.getSObjectType()){
@@ -43,7 +43,7 @@ public with sharing class ApprovalController {
                 Boolean isValidTradeLicense = broker.Agency__r.Trade_License_Expiry_Date__c != null && broker.Agency__r.Trade_License_Expiry_Date__c >= System.today();
                 //Boolean isValidUnitRegistration = broker.SalesOrder__r.Unit__r.RegistrationDate__c != null;
                 Boolean isValidRecord = isValidBrokerRegistration && isValidRERACertificate && isValidTradeLicense /*&& isValidUnitRegistration*/;
-
+                
                 if(isValidRecord && broker.Status__c == Constants.COMMISSION_INVOICE_STATUS_DRAFT){
                     msg = invokeApprovalProcess(recordId, COMMISSION_INVOICE_FIRST_APPROVAL, comment) ? RECORD_SEND_FOR_APPROVAL_SUCCESS_STRING : RECORD_SEND_FOR_APPROVAL_FAILED_STRING;
                 }
@@ -76,36 +76,36 @@ public with sharing class ApprovalController {
                 msg = invokeApprovalProcess(recordId, COMMISSION_SCHEDULE_APPROVAL_PROCESS, comment) ? RECORD_SEND_FOR_APPROVAL_SUCCESS_STRING : RECORD_SEND_FOR_APPROVAL_FAILED_STRING;
             }
             else if(recordId.getSObjectType() == Case.SObjectType){
-                                     
-                   Case cs = CaseService.getInstance().getCaseById(recordId);
-                    if(cs.RecordTypeId == generalEnquiryRTId && cs.SubType__c == 'Customer Type Update') {
-    
-                   validateCustomerTypeUpdate(cs);
-    
-                 if(cs.Customer_Sub_Type__c == 'Suqur Al Watan' && !hasUploadedDocument(cs.Id)) {
-    
-                 throw new AuraHandledException('Please upload a document before submitting the approval request.');
-              }
-    
-        msg = invokeApprovalProcess(cs.Id,'Customer_Type_Update_Approval1','Submitting Case for approval')? RECORD_SEND_FOR_APPROVAL_SUCCESS_STRING: RECORD_SEND_FOR_APPROVAL_FAILED_STRING;
-       }
+                
+                Case cs = CaseService.getInstance().getCaseById(recordId);
+                if(cs.RecordTypeId == generalEnquiryRTId && cs.SubType__c == 'Customer Type Update') {
+                    
+                    validateCustomerTypeUpdate(cs);
+                    
+                    if(cs.Customer_Sub_Type__c == 'Suqur Al Watan' && !hasUploadedDocument(cs.Id)) {
+                        
+                        throw new AuraHandledException('Please upload a document before submitting the approval request.');
+                    }
+                    
+                    msg = invokeApprovalProcess(cs.Id,'Customer_Type_Update_Approval1','Submitting Case for approval')? RECORD_SEND_FOR_APPROVAL_SUCCESS_STRING: RECORD_SEND_FOR_APPROVAL_FAILED_STRING;
                 }
-                return msg; 
             }
-           catch(AuraHandledException ex){
-        throw ex;
-    }
-    catch(Exception ex){
-        throw new AuraHandledException(ex.getMessage());
-    }  
+            return msg; 
         }
-
+        catch(AuraHandledException ex){
+            throw ex;
+        }
+        catch(Exception ex){
+            throw new AuraHandledException(ex.getMessage());
+        }  
+    }
+    
     private static Boolean validateApproval(Id recordId){
         DocumentService docService = DocumentService.getInstance();
         List<Document__c> docList = docService.getDocumentBasedonType(recordId, Constants.BROKER_SHARED_INVOICE);
         return !docList.isEmpty() && docList[0].ContentDocumentId__c != null;
     }
-
+    
     public static Boolean invokeApprovalProcess(Id recordId, String processName, String comments){
         //Create an approval request 
         Approval.ProcessSubmitRequest req = new Approval.ProcessSubmitRequest();
@@ -117,39 +117,39 @@ public with sharing class ApprovalController {
         Approval.ProcessResult result = Approval.process(req);
         return result.isSuccess();
     }
-   private static void validateCustomerTypeUpdate(Case cs) {
+    private static void validateCustomerTypeUpdate(Case cs) {
         List<String> missingFields = new List<String>();
-    
+        
         if(String.isBlank(cs.Customer_Type__c)){
             missingFields.add('Customer Type');
         }
-    
+        
         if(String.isBlank(cs.Customer_Sub_Type__c)){
             missingFields.add('Customer Sub Type');
         }
-    
+        
         if(String.isBlank(cs.NameofCorporate__c)){
             missingFields.add('Name of Corporate');
         }
-    
+        
         if(!missingFields.isEmpty()){
             throw new AuraHandledException(
                 String.join(missingFields, ', ') + ' cannot be blank.'
             );
         }
-          
+        
     }
-        private static Boolean hasUploadedDocument(Id caseId) {
+    private static Boolean hasUploadedDocument(Id caseId) {
         List<Document__c> docs =
             DocumentService.getInstance()
-                .getExistingDocumentsByCaseId(new Set<Id>{caseId});
-    
+            .getExistingDocumentsByCaseId(new Set<Id>{caseId});
+        
         for(Document__c doc : docs){
             if(doc.ContentDocumentId__c != null){
                 return true;
             }
         }
-    
+        
         return false;
     }
 }

@@ -22,18 +22,13 @@ public class ContactTriggerHelper {
     
     // to create the Document PlaceHolder for Contacts - Updated by Akshay (Role-based logic)
     public static void createDocuments(List<Contact> newList) {
-        if (newList.isEmpty()) return;
-        
-        DocumentService objDocumentService = DocumentService.getInstance();
+        if (newList.isEmpty()) {
+            return;
+        }
         
         Id brokerContactRecordTypeId = Utility.getRecordTypeIdByDevName(Contact.SObjectType, CONTACT_RT_DEV_NAME_BROKER);
         
-        // Fetch DocumentTypes for Contacts
-        List<DocumentType__c> contactDocTypeList = objDocumentService.getDocTypes('Contact');
-        
         // Filter to only Broker RecordType
-        
-        // Collect all Contact Ids
         Set<Id> contactIds = new Set<Id>();
         for (Contact con : newList) {
             if (con.RecordTypeId == brokerContactRecordTypeId) {
@@ -42,6 +37,10 @@ public class ContactTriggerHelper {
         }
         
         if (contactIds.isEmpty()) return;
+        
+        // Fetch DocumentTypes for Contacts
+        DocumentService objDocumentService = DocumentService.getInstance();
+        List<DocumentType__c> contactDocTypeList = objDocumentService.getDocTypes('Contact');
         
         // Query existing documents for these contacts
         Map<String, Document__c> existingDocsMap = new Map<String, Document__c>();

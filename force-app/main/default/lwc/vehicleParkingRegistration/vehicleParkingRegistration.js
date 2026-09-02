@@ -1,13 +1,10 @@
 import { LightningElement, api, wire} from 'lwc';
-import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
 import getUnitDetails from '@salesforce/apex/CommunitySiteController.getUnitNVehicleParkingsByUnitIds';
 import createVehicleDetails from '@salesforce/apex/CommunitySiteController.createVehicleDetails';
 import getUnitsForCustomer from '@salesforce/apex/CommunitySiteController.getUnitsForCustomer';
 import hasActiveVehicleRequest from '@salesforce/apex/CommunitySiteController.hasActiveVehicleRequest';
 import { CurrentPageReference } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import VEHICLE_PARKING_DETAILS_OBJECT from '@salesforce/schema/VehicleParkingDetails__c';
-import COUNTRY_REGION_FIELD from '@salesforce/schema/VehicleParkingDetails__c.CountryRegion__c';
 import getCountryRegionValues from '@salesforce/apex/CommunitySiteController.getCountryRegionValues';
 const ACCEPTED_FILE_FORMATS = ['.pdf','.jpeg'];
 
@@ -21,78 +18,6 @@ export default class VehicleParkingRegistration extends LightningElement {
     draftValues = [];
     unitOptions = []; 
     countryOptions = [];
-    recordTypeId;
-
-    // countryOptions = [
-    //     { label: 'AUH', value: 'AUH' }
-    // ];
-    // groupOptions = [
-    //     { label: 'Block List', value: '0' },
-    //     { label: 'Allow List', value: '1' }
-    // ];
-
-    @api recordId;
-
-    @wire(getObjectInfo, { objectApiName: VEHICLE_PARKING_DETAILS_OBJECT })
-    objectInfo({ data, error }) {
-        if (data) {
-            this.recordTypeId = data.defaultRecordTypeId;
-
-            console.log(
-                'Vehicle Parking Details Object:',
-                data.apiName
-            );
-
-            console.log(
-                'Default Record Type Id:',
-                this.recordTypeId
-            );
-        } else if (error) {
-            console.error('Object Info Error:', error);
-        }
-    }
-
-   countryOptions = [];
-
-@wire(getCountryRegionValues)
-wiredCountryRegionValues({ data, error }) {
-
-    console.log('===== COUNTRY REGION WIRE =====');
-
-    if (data) {
-
-        console.log(
-            'Country Region Apex Data:',
-            JSON.stringify(data)
-        );
-
-        this.countryOptions = data.map(value => ({
-            label: value,
-            value: value
-        }));
-
-        console.log(
-            'Country Options:',
-            JSON.stringify(this.countryOptions)
-        );
-
-        console.log(
-            'Country Options Count:',
-            this.countryOptions.length
-        );
-
-    } else if (error) {
-
-        console.error(
-            'Country Region Apex Error:',
-            JSON.stringify(error)
-        );
-
-        this.countryOptions = [];
-    }
-
-    console.log('================================');
-}
     unitFound = false;
     error;
     unitId;
@@ -114,7 +39,34 @@ wiredCountryRegionValues({ data, error }) {
     dateError = false;
     showInProgressMessage = false;
     
-
+    @wire(getCountryRegionValues)
+    wiredCountryRegionValues({ data, error }) {
+        if (data) {
+            console.log(
+                'Country Region Apex Data:',
+                JSON.stringify(data)
+            );
+            this.countryOptions = data.map(value => ({
+                label: value,
+                value: value
+            }));
+            console.log(
+                'Country Options:',
+                JSON.stringify(this.countryOptions)
+            );
+            console.log(
+                'Country Options Count:',
+                this.countryOptions.length
+            );
+        } else if (error) {
+            console.error(
+                'Country Region Apex Error:',
+                JSON.stringify(error)
+            );
+            this.countryOptions = [];
+        }
+      
+    }
     get label(){
         return this.isTenant ? this.tenantFileName : this.ownerFileName;
     }
@@ -136,9 +88,6 @@ wiredCountryRegionValues({ data, error }) {
         });
         const hasFile = this.fileName !== '';
         const tenantDateValid = !this.isTenant || (this.tawtheeqStartDate && this.tawtheeqEndDate && !this.dateError);
-        console.log('allvehiclefilled---->>>'+allVehiclesFilled);
-        console.log('hasFile---->>>'+hasFile);
-        console.log('tenantDateValid---->>>'+tenantDateValid);
         //return !(allVehiclesFilled && hasFile && tenantDateValid);
         return !(allVehiclesFilled && allVehicleDatesValid && hasFile && tenantDateValid);
     }
@@ -151,10 +100,6 @@ wiredCountryRegionValues({ data, error }) {
     getStateParameters(currentPageReference) {
         if (currentPageReference) {
             this.customerId = this.recordId != null ? this.recordId : currentPageReference.state?.id;
-            console.log('---------------=======-------');
-            console.log('Customer Id--->>>', this.customerId);
-            console.log('recordId--->>>', this.recordId);
-            console.log('Customer Id from URL--->>>>:', currentPageReference.state?.id);
             this.fetchUnits();
         }
     }
@@ -178,7 +123,6 @@ wiredCountryRegionValues({ data, error }) {
                 }
             })
             .catch(error => {
-                console.error('Error fetching units:', error);
                 this.error = 'Failed to load units.';
             });
     }
@@ -266,25 +210,8 @@ wiredCountryRegionValues({ data, error }) {
             });
     }
 
-   /* handleInputChange(event) {
-        const index = event.target.dataset.index;
-        const field = event.target.name;
-        // this.vehicleRows[index][field] = event.target.value;
-        const updatedRows = [...this.vehicleRows];
-        updatedRows[index] = { ...updatedRows[index], [field]: event.target.value };
-        this.vehicleRows = updatedRows; 
-    }*/
+   
 
-    handleCountryClick(event) {
-    console.log('================================');
-    console.log('COUNTRY REGION CLICKED');
-    console.log('================================');
-
-    console.log('Index:', event.target.dataset.index);
-    console.log('Current value:', event.target.value);
-    console.log('Country options:', JSON.stringify(this.countryOptions));
-    console.log('Options count:', this.countryOptions.length);
-   }
 
     handleInputChange(event) {
             const index = event.target.dataset.index;
@@ -377,11 +304,6 @@ wiredCountryRegionValues({ data, error }) {
         for (const row of this.vehicleRows) {
             const hasData = row.VehicleMakeModel?.trim() || row.VehiclePlateNumber?.trim();
             if (hasData) {
-               /* payload.push({
-                    Unit__c: this.selectedUnitId,
-                    VehicleMakeModel__c: row.VehicleMakeModel,
-                    VehiclePlateNumber__c: row.VehiclePlateNumber
-                });*/
                  payload.push({
                     Unit__c: this.selectedUnitId,
                     VehicleMakeModel__c: row.VehicleMakeModel,
@@ -411,6 +333,8 @@ wiredCountryRegionValues({ data, error }) {
              createVehicleDetails({ allDetails: JSON.stringify(allDetails) })
                 .then(() => {
                     this.showLoading = false;
+                      console.log('changes to save.message');
+          
                     this.showSuccessMessage('Vehicle parking records saved successfully!');
                     this.showSuccess = true;
                     this.unitFound = false;
@@ -421,6 +345,8 @@ wiredCountryRegionValues({ data, error }) {
                     this.showLoading = false;
                     let message = error?.body?.message || error?.body?.pageErrors?.[0]?.message || 'An unknown error occurred';
                     this.showErrorMessage(message);
+                    
+            console.log('No changes to save.message',message);
                 });
         } else {
             this.showLoading = false;

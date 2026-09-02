@@ -31,9 +31,9 @@ public inherited sharing  class LeadService {
                 LeadSource, Phone, GenderIdentity, Birthdate__c, CreatedById,BudgetRangeTo__c,
                 OwnerId, Owner.Name, Owner.Email, Owner.Profile.Name, Owner.Profile.Id, ConvertedDate,
                 IsConverted, ConvertedOpportunity.OpportunityNumber__c, RoundRobinNumber__c, LeadTeam__c,
-                MobileCountryCode__c, MobilePhoneNumber__c, PhoneCountryCode__c,
+                MobileCountryCode__c, MobilePhoneNumber__c, PhoneCountryCode__c,Drawloop_Next_1__c,
                 PhoneNumber__c,IsDraftLead__c,LastModifiedById,Project__c, ContactCentreLeadStatus__c, BusinessHour__c,
-                LeadManagerStatus__c, LeasingDocumentsReceived__c,MaritalStatus__c,ReshuffleCount__c
+                LeadManagerStatus__c, LeasingDocumentsReceived__c,MaritalStatus__c,ReshuffleCount__c,lead_channel__c,Email__c,ApplicationNumber__c
                 FROM Lead WHERE Id IN :leadIds ORDER BY CreatedDate DESC];
     }
     
@@ -45,9 +45,11 @@ public inherited sharing  class LeadService {
                 ResidentStatus__c, CustomerSubType__c, Street, NameArabic__c, PostalCode, CustomerBudget__c, SecondaryLeadSubSource__c,
                 City, Country, Latitude, Longitude, CountryCode, State, StateCode, AreaSqmt__c, BrokerAgent__c,LeadNumber__c,
                 BrokerAgency__c, LeadSource, Phone, GenderIdentity, Birthdate__c,BudgetRangeFrom__c,BudgetRangeTo__c, NumberOfBedrooms__c, lead_channel__c,
-                OwnerId, Owner.Name, Owner.Email, Owner.Profile.Name, ConvertedDate, PropertyReadiness__c, leadsubsource__c,
+                OwnerId, Owner.Name, Owner.Email, Owner.Profile.Name, ConvertedDate, PropertyReadiness__c, leadsubsource__c,Drawloop_Next_1__c,
                 IsConverted,ConvertedOpportunity.OpportunityNumber__c,MobileCountryCode__c, PreferredCommunicationMethodology__c, ADHAType__c, BusinessHour__c,
-                MobilePhoneNumber__c, PhoneCountryCode__c, PhoneNumber__c,LeadTeam__c,Position__c,ContactCentreLeadStatus__c, LeadManagerStatus__c,LeasingDocumentsReceived__c,MaritalStatus__c,ReshuffleCount__c
+                MobilePhoneNumber__c, PhoneCountryCode__c, PhoneNumber__c,LeadTeam__c,Position__c,ContactCentreLeadStatus__c, LeadManagerStatus__c,LeasingDocumentsReceived__c,MaritalStatus__c,ReshuffleCount__c,
+                EmiratesIDIssueDate__c, PassportExpiryDate__c, PassportIssueDate__c, TradeLicenseExpiryDate__c, TradeLicenseIssueDate__c,
+                ApplicationNumber__c, Unit__c, BookingFormSignedDate__c
                 FROM Lead WHERE Id = :leadId];
     }
     
@@ -417,5 +419,35 @@ public inherited sharing  class LeadService {
         
         //return new Map<Id, Lead>([SELECT Id, LeadTeam__c, ReshuffleCount__c, LeadManagerAssignedDate__c, LeadManagerStatus__c, BusinessHour__c FROM Lead WHERE Id IN :leadIds ]);
         return new Map<Id, Lead>([ SELECT Id, Status, LeadTeam__c, ContactCentreLeadStatus__c, ReshuffleCount__c, LeadManagerAssignedDate__c, LeadManagerStatus__c, BusinessHour__c, Owner.ProfileId, Owner.Profile.Name FROM Lead WHERE Id IN :leadIds ]);
+    }
+
+    public List<Lead> getADHALeadByEID(String eid){
+        return [SELECT Id, Name, Email, MobilePhone, nationality__c,LeadNumber__c,Passport_Number__c, Emirates_Id__c,Status,ApplicationNumber__c,
+                CreatedDate,FirstName, LastName, City, Country, Latitude, Longitude, CountryCode, State, StateCode,UUID__c,
+                LeadSource, Phone, GenderIdentity, Birthdate__c, CreatedById,OwnerId, Owner.Name, Owner.Email, Owner.Phone, Owner.Profile.Name,
+                PhoneCountryCode__c,PhoneNumber__c,LastModifiedById, LoanAmount__c,ProjectLookup__c,ProjectLookup__r.TentativeHandoverTimeline__c, ProjectLookup__r.Name,
+                BookingFormSentDate__c, BookingFormSignedDate__c, Unit__c, Unit__r.Name, BookingStatus__c, Unit__r.Block_Till__c,Unit__r.BlockedDate__c
+                FROM Lead 
+                WHERE Emirates_Id__c =: eid AND IsConverted = false AND LeadSource = 'Government Entity' AND leadsubsource__c = 'ADHA' AND  Status != 'Closed' AND ApplicationNumber__c != null
+                ORDER BY CreatedDate DESC
+            ];
+    }
+
+    public List<Lead> getADHALeadByIds(Set<Id> leadIds){
+        return [SELECT Id, Name, Email, MobilePhone, nationality__c,LeadNumber__c,Passport_Number__c, Emirates_Id__c,Status,ApplicationNumber__c,
+                CreatedDate,FirstName, LastName, City, Country, Latitude, Longitude, CountryCode, State, StateCode,UUID__c,
+                LeadSource, Phone, GenderIdentity, Birthdate__c, CreatedById,OwnerId, Owner.Name, Owner.Email, Owner.Phone, Owner.Profile.Name,
+                PhoneCountryCode__c,PhoneNumber__c,LastModifiedById, LoanAmount__c,ProjectLookup__c,ProjectLookup__r.TentativeHandoverTimeline__c, ProjectLookup__r.Name,
+                BookingFormSentDate__c, BookingFormSignedDate__c, Unit__c, Unit__r.Name, BookingStatus__c, Unit__r.Block_Till__c,Unit__r.BlockedDate__c
+                FROM Lead 
+                WHERE Id IN :leadIds AND IsConverted = false AND Lead_Channel__c = 'API Integration' AND LeadSource = 'Government Entity' AND leadsubsource__c = 'ADHA' AND  Status != 'Closed' AND ApplicationNumber__c != null
+                ORDER BY CreatedDate DESC
+            ];
+    }
+
+    public Map<Id, Lead> getLeadsByIds(Set<Id> leadIds) {
+          if(leadIds == null || leadIds.isEmpty())
+            return new Map<Id, Lead>();
+            return new Map<Id, Lead>([SELECT Id, Name, Email,NameArabic__c FROM Lead WHERE Id IN :leadIds]);
     }
 }

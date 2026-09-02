@@ -2,21 +2,31 @@
 public class HandoverOnsiteAPITest {
 
     @TestSetup
-    static void setupTestData() {
-        Profile profile = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1];
-        User testUser = new User(
-            Username = 'testhoagent@gmail.com', 
-            LastName = 'Test',
-            Email = 'testuser@example.com',
-            Alias = 'test',
-            TimeZoneSidKey = 'America/Los_Angeles',
-            LocaleSidKey = 'en_US',
-            EmailEncodingKey = 'UTF-8',
-            ProfileId = profile.Id,
-            LanguageLocaleKey = 'en_US',
-            IsActive = true
-        );
-        insert testUser;
+    static void setupTestData() {  
+         User testUser = [SELECT Id FROM User WHERE IsActive = true LIMIT 1];
+      EmailTemplate emailTemplate;
+      EmailTemplate nocEmailTemplate;
+      
+   System.runAs(testUser) {
+            emailTemplate = TestDataFactory.createEmailTemplate('templateName');
+            emailTemplate.DeveloperName = 'templateName_' + DateTime.now().getTime(); 
+            emailTemplate.Subject = 'BCC Announcement';
+            emailTemplate.HtmlValue = 'Hello {{{Handover__c.Customer_Name__c}}}, your unit {{{Handover__c.Unit_Code__c}}} is ready.';
+            emailTemplate.Body = 'Hello {{{Handover__c.Customer_Name__c}}}, your unit {{{Handover__c.Unit_Code__c}}} is ready.';
+            // -----------------------------------------------
+            
+            insert emailTemplate;
+       
+         nocEmailTemplate = TestDataFactory.createEmailTemplate('nocEmailTemplate');
+            nocEmailTemplate.DeveloperName = 'templateName_noc' + DateTime.now().getTime(); 
+            nocEmailTemplate.Subject = 'nocEmailTemplate';
+            nocEmailTemplate.HtmlValue = 'Hellonoc {{{Handover__c.Customer_Name__c}}}, your unit {{{Handover__c.Unit_Code__c}}} is ready.';
+            nocEmailTemplate.Body = 'Hello {{{Handover__c.Customer_Name__c}}}, your unit {{{Handover__c.Unit_Code__c}}} is ready.';
+            // -----------------------------------------------
+            
+            insert nocEmailTemplate;
+        }
+        
         
         Account acc = new Account(Name = 'Test Account');
         insert acc;
@@ -39,21 +49,32 @@ public class HandoverOnsiteAPITest {
         );
         insert salesOrd;
         
-        ServiceCatalog__c servicecatalog = new ServiceCatalog__c(
-            ProcessFlowType__c = 'Handover',
-            Active__c = true,
-            RecordTypeDevName__c = 'Handover'
-        );
+         ServiceCatalog__c  servicecatalog = new ServiceCatalog__c();
+        servicecatalog.ProcessFlowType__c= 'Handover';
+        servicecatalog.ProcessType__c = 'Sales';
+        servicecatalog.Active__c= true;
+        servicecatalog.RecordTypeDevName__c = 'Non PHPP';
         insert servicecatalog;
+        
         
         Project__c pr = new Project__c(Name = 'testProject');
         insert pr;
+        
+         HandoverPhase__c  hphase = new HandoverPhase__c();
+        hphase.Project__c = pr.id;
+        hphase.NOCCHOEmailtemplateId__c = nocEmailTemplate.id;
+        hphase.DoorNumberClarificationrequired__c= true;
+        hphase.Name = 'Test';
+        hphase.BCCRequired__c= true;
+        hphase.BCCEmailTemplateId__c = emailTemplate.id;
+        insert hphase;
 
         Schema.RecordTypeInfo rt = Schema.getGlobalDescribe().get('Handover__c').getDescribe().getRecordTypeInfosByDeveloperName().get('Handover');
         Handover__c ho = new Handover__c(
             unit__c = unt.Id,
             Sales_Order__c = salesOrd.Id,
             Project__c = pr.id,
+            handover_Phase__c = hphase.id,
             RecordTypeId = rt.getRecordTypeId(),
             ServiceCatalog__c = servicecatalog.Id
         );

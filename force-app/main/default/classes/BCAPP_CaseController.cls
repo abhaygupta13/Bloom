@@ -153,6 +153,7 @@ public without sharing class BCAPP_CaseController {
             throw new AuraHandledException('Failed to update case owner: ' + e.getMessage());
         }
     }
+    
     @AuraEnabled
     public static Boolean checkDocumentsAndSubmit(Id caseId) {
         CustomerDocumentService cDocumentService = new CustomerDocumentService();
@@ -199,11 +200,9 @@ public without sharing class BCAPP_CaseController {
         String caseStatus = caseRecord.Status;
         
         // Checking if the case is assigned to a queue
-        Boolean isAssignedToQueue = String.valueOf(caseRecord.OwnerId)
-            .startsWith('00G');
+        Boolean isAssignedToQueue = String.valueOf(caseRecord.OwnerId).startsWith('00G');
         // Check if the current user is a member of the assigned queue
-        Boolean isCurrentUserQueueMember =
-            QueueService.currentUserQueueMember(caseRecord.OwnerId).size() > 0;
+        Boolean isCurrentUserQueueMember = QueueService.currentUserQueueMember(caseRecord.OwnerId).size() > 0;
         
         return new Map<String, Object>{
             'caseStatus' => caseStatus,
@@ -211,8 +210,9 @@ public without sharing class BCAPP_CaseController {
                 'isCurrentUserQueueMember' => isCurrentUserQueueMember,
                 'caseOwnerId' => caseRecord.OwnerId,
                 'currentUserId' => UserInfo.getUserId()
-                };
-                    }
+            };
+	}
+    
     public static void handleRenew(case caseRecord, List<String> lstEmails) {
         User_Service uService = new User_Service();
         UnitAllocationService uaService = new UnitAllocationService();
@@ -251,6 +251,7 @@ public without sharing class BCAPP_CaseController {
         unitAllocation[0].End_Date__c = caseRecord.EJARI_Tawteeq_end_date__c;
         uaService.updateUnitAllocation(unitAllocation[0]);
     }
+    
     public static void handleMoveOut(case caseRecord, List<String> lstEmails) {
         UnitAllocationService uaService = new UnitAllocationService();
         User_Service uService = new User_Service();
@@ -276,7 +277,7 @@ public without sharing class BCAPP_CaseController {
         List<Unit__c> units = new List<Unit__c>{
             new Unit__c(Id = caseRecord.Unit__c, Occupancy_Type__c = 'Available')
                 };
-                    unitService.updateUnits(units);
+        unitService.updateUnits(units);
         
         List<Service_Contract__c> lstContracts = ServiceContractService.lstSContrscts(
             caseRecord.AccountId
@@ -291,11 +292,10 @@ public without sharing class BCAPP_CaseController {
             caseRecord.iD
         );
         BCAPP_PushNotificationAPI.PushNotificationParams nParams = new BCAPP_PushNotificationAPI.PushNotificationParams(caseRecord.deviceRegistrationId__c,'Approved','Move In Approved',caseRecord.CaseNumber,'Approved');
-
         List<BCAPP_PushNotificationAPI.PushNotificationParams> notifyParams = new List<BCAPP_PushNotificationAPI.PushNotificationParams>{nParams};
-
         System.enqueueJob(new BCAPP_PushNotificationAPI(notifyParams));
     }
+    
     public static void handleMoveIn(case caseRecord, List<String> lstEmails) {
         CaseService cService = CaseService.getInstance();
         User_Service uService = new User_Service();
@@ -373,9 +373,7 @@ public without sharing class BCAPP_CaseController {
                 acRecord.Total_Number_of_Child_Occupants__c = caseRecord.Total_Number_of_Child_Occupants__c;
                 acRecord.EJARI_Tawteeq_number__c = caseRecord.EJARI_Tawteeq_number__c;
                 acRecord.Emirates_ID_number__c = caseRecord.Emirates_ID_number__c;
-                acRecord.recordtypeid = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-                    .get('PersonAccount')
-                    .getRecordTypeId();
+                acRecord.recordtypeid = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('PersonAccount').getRecordTypeId();
                 AccountService accService = AccountService.getInstance();
                 accService.createAccount(acRecord);
                 
@@ -413,16 +411,13 @@ public without sharing class BCAPP_CaseController {
                 acRecord.MobilePhone__pc = caseRecord.PhoneNumber__c;
                 acRecord.Special_Needs_Comments__c = caseRecord.Special_Needs_Comments__c;
                 acRecord.Emirates_ID_number__c = caseRecord.Emirates_ID_number__c;
-                acRecord.recordtypeid = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName()
-                    .get('PersonAccount')
-                    .getRecordTypeId();
+                acRecord.recordtypeid = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('PersonAccount').getRecordTypeId();
                 
                 if(caseRecord.AccountId == null){
                     AccountService accService = AccountService.getInstance();
                     accService.createAccount(acRecord); 
-                }
-                else{
-                acRecord.Id = caseRecord.AccountId;
+                } else {
+                	acRecord.Id = caseRecord.AccountId;
                 }
                 
                 Service_Contract__c contract = new Service_Contract__c();
@@ -441,15 +436,18 @@ public without sharing class BCAPP_CaseController {
                 contract.NumberOfPets__c = caseRecord.NumberOfPets__c;
                 ServiceContractService.insertService(contract);
             }
+            
             List<Customer_Document__c> CustomerDocuments = new List<Customer_Document__c>();
             for (Customer_Document__c docs : caseRecord.Customer_Documents__r) {
                 docs.Account__c = acRecord.id;
                 CustomerDocuments.add(docs);
             }
+            
             CustomerDocumentService cDocumentService = new CustomerDocumentService();
             if (CustomerDocuments.size() > 0) {
                 cDocumentService.updateCustomerDocument(CustomerDocuments);
             }
+            
             User__c userRecord = new User__c();
             userRecord.Email__c = caseRecord.Email_Address__c;
             userRecord.AppType__c = 'Community App';
@@ -497,10 +495,8 @@ public without sharing class BCAPP_CaseController {
             UnitAllocationService uaService = new UnitAllocationService();
             uaService.createUnitAllocation(unitAllocation);
             UnitService unitService = new UnitService();
-            List<Unit__c> units = new List<Unit__c>{
-                new Unit__c(Id = caseRecord.Unit__c, Occupancy_Type__c = 'Leased')
-                    };
-                        unitService.updateUnits(units);
+            List<Unit__c> units = new List<Unit__c>{new Unit__c(Id = caseRecord.Unit__c, Occupancy_Type__c = 'Leased')};
+			unitService.updateUnits(units);
             
             caseRecord.User__c = userRecord.id;
             caseRecord.AccountId = acRecord.id;
@@ -510,9 +506,6 @@ public without sharing class BCAPP_CaseController {
             BCAPP_PushNotificationAPI.PushNotificationParams nParams = new BCAPP_PushNotificationAPI.PushNotificationParams(caseRecord.deviceRegistrationId__c,'Approved','Move In Approved',caseRecord.CaseNumber,'Approved');
 
             List<BCAPP_PushNotificationAPI.PushNotificationParams> notifyParams = new List<BCAPP_PushNotificationAPI.PushNotificationParams>{nParams};
-
-
-
             System.enqueueJob(new BCAPP_PushNotificationAPI(notifyParams));
             
         } else {
@@ -547,7 +540,6 @@ public without sharing class BCAPP_CaseController {
             }
         }
     }
-    
     
     private static void sendCaseApprovedORRejectEmail(Id caseId){
         CaseService objCaseService = CaseService.getInstance();
@@ -631,14 +623,9 @@ public without sharing class BCAPP_CaseController {
             }
             
             caseRecord.Status = 'Approved'; // Set the status to Approved
-            
             if(caseRecord.Service_Catalog__r.Name == 'Amenities'){
-
                 caseRecord.Status = 'Confirmed';
-
             }
-
-         
             
             /* if (caseRecord.Service_Catalog__r.Name == 'Access Permit') {
             sendApprovalEmail(
@@ -674,31 +661,20 @@ public without sharing class BCAPP_CaseController {
             }
             cService.updateCase(caseRecord);
         } else if (status == 'Rejected') {
-        
             BCAPP_PushNotificationAPI.PushNotificationParams nParams = new BCAPP_PushNotificationAPI.PushNotificationParams();
 
             if(caseRecord.AccountId!=null){
-
-                    List<User__c> customer = utilit_ref.getUserbyAccountId(caseRecord.AccountId);
-
-                    nParams.pushRegistrationId = customer[0].deviceRegistrationId__c;
-
-                }
-
-            
+                List<User__c> customer = utilit_ref.getUserbyAccountId(caseRecord.AccountId);
+                nParams.pushRegistrationId = customer[0].deviceRegistrationId__c;
+            }
 
             nParams.title = 'Request number '+caseRecord.CaseNumber+'Move In Rejected';
-
             nParams.message = caseRecord.Return_Comments__c;
-
             nParams.caseNumber = caseRecord.CaseNumber;
-
             nParams.status = 'Rejected';
 
             List<BCAPP_PushNotificationAPI.PushNotificationParams> notifyParams = new List<BCAPP_PushNotificationAPI.PushNotificationParams>();
-
             notifyParams.add(nParams);
-
             System.enqueueJob(new BCAPP_PushNotificationAPI(notifyParams));
             
             cService.updateCase(caseRecord);
@@ -706,34 +682,24 @@ public without sharing class BCAPP_CaseController {
             ///   if(caseRecord.PhoneNumber__c!=null)
             //   SMS_Utility.sendSMS(caseRecord.PhoneNumber__c,'Request number '+caseRecord.CaseNumber+' is Rejected.');//'Request number '+caseRecord.CaseNumber +' for Move In Request is completed.welcome Letter has been sent on email.');
         } else if (status == 'Returned To Customer') {
-        Boolean isMoveIn = true;
+        	Boolean isMoveIn = true;
             //  SMS_Utility.sendSMS(caseRecord.PhoneNumber__c,'Request number '+caseRecord.CaseNumber+' is Retuned .');//'Request number '+caseRecord.CaseNumber +' for Move In Request is completed.welcome Letter has been sent on email.');
             
             cService.updateCase(caseRecord);
             // sendApprovalEmail(Label.Case_Updates_ReturnToCustomer,lstEmails,false,caseRecord.iD);
         
-        cService.updateCase(caseRecord);
-        
-        sendApprovalEmail(Label.Case_Updates_ReturnToCustomer,lstEmails,false,caseRecord.iD);
-
+        	cService.updateCase(caseRecord);
+        	sendApprovalEmail(Label.Case_Updates_ReturnToCustomer,lstEmails,false,caseRecord.iD);
             BCAPP_PushNotificationAPI.PushNotificationParams nParams = new BCAPP_PushNotificationAPI.PushNotificationParams();
 
             nParams.pushRegistrationId = caseRecord.deviceRegistrationId__c;
 
             if(caseRecord.Service_Catalog__r.Name == 'Renewal'){
-
                 isMoveIn = false;
-
                 if(caseRecord.AccountId!=null){
-
                     List<User__c> customer = utilit_ref.getUserbyAccountId(caseRecord.AccountId);
-
                     nParams.pushRegistrationId = customer[0].deviceRegistrationId__c;
-
                 }
-
-               
-
             }
 
             nParams.title = isMoveIn ?'Move In Request':'Renewal Request';
@@ -759,35 +725,25 @@ public without sharing class BCAPP_CaseController {
               cService.updateCase(caseRecord);
            return null;
         /*  } catch (Exception e) {
-throw new AuraHandledException('Failed to update case status: ' + e.getMessage());
-}*/
+            throw new AuraHandledException('Failed to update case status: ' + e.getMessage());
+            }*/
     }
     
-    public static void sendApprovalEmail(
-        string developerName,
-        List<string> recipientEmail,
-        boolean isAttachment,
-        id recordId
-    ) {
+    public static void sendApprovalEmail(string developerName, List<string> recipientEmail, boolean isAttachment, id recordId) {
         // Create the content for the PDF
         String pdfContent = 'Request has been approved';
         // Create a Blob from the text to be attached as a PDF
         Blob pdfBlob;
-        Case record=[SELECT Id,recordType.Name,ParentId,createdby.name FROM Case WHERE
-                     id=:recordId];
+        Case record=[SELECT Id,recordType.Name,ParentId,createdby.name FROM Case WHERE id=:recordId];
         // Create a Blob from the text to be attached as a PDF
-        if(record.RecordType.Name.contains('Access Permit') && 
-           record.parentId == NULL ){
-               pdfBlob=PdfGeneratorControllerSample.generateSitePdf(recordId);
-           }else{
-               pdfBlob = PdfGeneratorControllerSample.generatePdf(recordId);
-           }
+        if(record.RecordType.Name.contains('Access Permit') && record.parentId == NULL ){
+            pdfBlob=PdfGeneratorControllerSample.generateSitePdf(recordId);
+        }else{
+            pdfBlob = PdfGeneratorControllerSample.generatePdf(recordId);
+        }
+        
         String permitType;
-        Case eachCase = [
-            SELECT Service_Catalog__r.Name
-            FROM Case
-            WHERE ID = :recordId
-        ];
+        Case eachCase = [SELECT Service_Catalog__r.Name FROM Case WHERE ID = :recordId];
         if (eachCase.Service_Catalog__r.Name == 'Access Permit') {
             permitType = 'Access Permit';
         } else if (eachCase.Service_Catalog__r.Name == 'Move Out') {
@@ -796,12 +752,7 @@ throw new AuraHandledException('Failed to update case status: ' + e.getMessage()
             permitType = 'Move In Permit';
         }
         // Create an email template
-        EmailTemplate emailTemplate = [
-            SELECT Id, DeveloperName
-            FROM EmailTemplate
-            WHERE DeveloperName = :developerName
-            LIMIT 1
-        ];
+        EmailTemplate emailTemplate = [SELECT Id, DeveloperName FROM EmailTemplate WHERE DeveloperName = :developerName LIMIT 1];
         
         // Set up the SingleEmailMessage object
         Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
@@ -817,9 +768,7 @@ throw new AuraHandledException('Failed to update case status: ' + e.getMessage()
         
         // Set the "To" email address
         email.setToAddresses(recipientEmail);
-        email.setTargetObjectId(
-            [SELECT id FROM contact WHERE email != NULL LIMIT 1].Id
-        );
+        email.setTargetObjectId([SELECT id FROM contact WHERE email != NULL LIMIT 1].Id);
         email.setWhatId(recordId);
         email.setTreatTargetObjectAsRecipient(false);
         
@@ -837,9 +786,7 @@ throw new AuraHandledException('Failed to update case status: ' + e.getMessage()
             attachment.setContentType('application/pdf');
             
             // Attach the PDF to the email
-            email.setFileAttachments(
-                new List<Messaging.EmailFileAttachment>{ attachment }
-            );
+            email.setFileAttachments(new List<Messaging.EmailFileAttachment>{ attachment });
         }
         // Send the email
         

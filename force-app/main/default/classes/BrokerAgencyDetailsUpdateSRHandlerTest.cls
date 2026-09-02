@@ -636,4 +636,100 @@ public class BrokerAgencyDetailsUpdateSRHandlerTest {
         };
         insert actions;
     }
+
+    @IsTest
+    static void testValidateCaseForNextReview2() {
+        Case c = createValidCase('New', 'Pending', '1');
+        c.SubType__c = 'Upgrade';
+        
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview21() {
+        Case c = createValidCase('New', 'Pending', '1');
+        c.SubType__c = 'Upgrade';
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview3() {
+        Case c = createValidCase('New', 'Rejected', '1');
+        c.SubType__c = 'Upgrade';
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview4() {
+        Case c = createValidCase('New', 'Rejected', '1');
+        c.SubType__c = 'Upgrade';
+        c.Origin = 'Email';
+        c.SubType__c = 'VAT Details Update';
+        c.IsVATRegistered__c = true;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
+
+     @IsTest
+    static void testValidateCaseForNextReview5() {
+        Case c = createValidCase('New', 'Draft', '1');
+        c.SubType__c = 'Upgrade';
+        c.Origin = 'Email';
+        c.SubType__c = 'Bank Details Update';
+        c.IsVATRegistered__c = true;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview6() {
+        Case c = createValidCase('New', 'Draft', '1');
+        c.SubType__c = 'Upgrade';
+        c.Origin = 'Portal';
+        c.SubType__c = 'Bank Details Update';
+        c.IsVATRegistered__c = true;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview7() {
+        Case c = createValidCase('New', 'Draft', '1');
+        c.SubType__c = 'Upgrade';
+        c.Origin = 'Portal';
+        c.SubType__c = 'Legal Documents Update';
+        c.IsVATRegistered__c = true;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgencyDetailsUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+    }
 }

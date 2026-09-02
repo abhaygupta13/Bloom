@@ -17,6 +17,8 @@ public without sharing class DocusignStatusTriggerHelper {
         Set<Id> brokerAppIdsForEmail = new Set<Id>();
         Set<Id> caseIdsToUpdateAfterSign = new Set<Id>();
         Set<Id> caseIdsToUpdateBeforeSign = new Set<Id>();
+        Set<Id> leadIdsToUpdateAfterSign = new Set<Id>();
+        Set<Id> leadIdsToUpdateBeforeSign = new Set<Id>();
         
         for (dfsle__EnvelopeStatus__c rec : newList) {
             system.debug('rec-->'+rec);
@@ -37,14 +39,25 @@ public without sharing class DocusignStatusTriggerHelper {
                 }
             }
             if(sourceId.getSObjectType() == Case.SObjectType){
-            system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
-            system.debug('oldRec.dfsle__Status__c-->'+ oldRec.dfsle__Status__c);
-            system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
+                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
+                system.debug('oldRec.dfsle__Status__c-->'+ oldRec.dfsle__Status__c);
+                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
                 if (rec.dfsle__Status__c == 'Completed' && oldRec.dfsle__Status__c != rec.dfsle__Status__c) {
                     caseIdsToUpdateAfterSign.add(sourceId);
                 }
                 if (rec.dfsle__Status__c == 'Sent') {
                     caseIdsToUpdateBeforeSign.add(sourceId);
+                }
+            }
+            else if(sourceId.getSObjectType() == Lead.SObjectType){
+                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
+                system.debug('oldRec.dfsle__Status__c-->'+ oldRec.dfsle__Status__c);
+                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
+                if (rec.dfsle__Status__c == 'Completed' && oldRec.dfsle__Status__c != rec.dfsle__Status__c) {
+                    leadIdsToUpdateAfterSign.add(sourceId);
+                }
+                if (rec.dfsle__Status__c == 'Sent') {
+                    leadIdsToUpdateBeforeSign.add(sourceId);
                 }
             }
         }
@@ -80,6 +93,25 @@ public without sharing class DocusignStatusTriggerHelper {
                 }
                 AccountService.getInstance().updateAccountsWithoutTrigger(accounts);
             }
+        }
+        if (!leadIdsToUpdateBeforeSign.isEmpty()) {
+            LeadService objLeadService = LeadService.getInstance();
+            Set<Id> accountIdsToUpdate = new Set<Id>();
+            List<Lead> leads = objLeadService.getLeadByIds(leadIdsToUpdateBeforeSign);
+            for (Lead leadObj : leads) {
+                leadObj.BookingStatus__c = 'Booking Form Sent';
+                leadObj.BookingFormSentDate__c =  System.today();
+            }
+            objLeadService.updateLeadsWithoutTrigger(leads);
+        }
+        if (!leadIdsToUpdateAfterSign.isEmpty()) {
+            LeadService objLeadService = LeadService.getInstance();
+            List<Lead> leads = objLeadService.getLeadByIds(leadIdsToUpdateAfterSign);
+            for (Lead leadObj : leads) {
+                leadObj.BookingStatus__c = 'Booking Form Signed';
+                leadObj.BookingFormSignedDate__c = System.today();
+            }
+            objLeadService.updateLeadsWithoutTrigger(leads);
         }
         
         // EMAIL LOGIC

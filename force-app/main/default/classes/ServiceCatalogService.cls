@@ -514,4 +514,14 @@ public class ServiceCatalogService {
          return [SELECT Id,Department__c,OwnerId,Due_in_days__c,TaskSubject__c,TaskType__c,TaskSubType__c,FinalTask__c,Order__c,AssignToOwner__c FROM ServiceAction__c
                  WHERE ServiceCatalog__c = :serviceCatalogId AND Department__c = :team LIMIT 1];
     }
+    
+    //prashant
+    public ServiceCatalog__c getServiceCatalogByNameAndSubCategory( String serviceCatalogName, String subCategory){
+        return [ SELECT Id, Name, SubCategory__c, Category__c FROM ServiceCatalog__c WHERE Name = :serviceCatalogName AND SubCategory__c = :subCategory LIMIT 1 ];
+      //  return records.isEmpty() ? null : records[0];
+    }
+    
+    public List<ServiceCatalog__c> getServiceCatalogBySubCategory(String subCategory){
+        return [SELECT Id, Name, RecordTypeDevName__c FROM ServiceCatalog__c WHERE SubCategory__c =: subCategory];
+    }
 }

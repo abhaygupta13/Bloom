@@ -284,17 +284,21 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
         if(!receiptAckIds.isEmpty()){
             InstallmentLineService objInstallmentLineService = InstallmentLineService.getInstance();
             List<ReceiptAllocation__c> receiptAllocationList = objReceiptAllocationService.getReceiptAllocationsByReceiptIds(receiptAckIds);
-            List<SalesOrderOtherCharges__c> salesOrderOtherChargesList = new List<SalesOrderOtherCharges__c>();
+            Map<id,SalesOrderOtherCharges__c> salesOrderOtherChargesMap = new Map<id,SalesOrderOtherCharges__c>();
             Set<Id> installmentIds = new Set<Id>();
             
             for(ReceiptAllocation__c objReceiptAllocation :receiptAllocationList){
                 if(objReceiptAllocation.InstallmentLine__c != NULL && objReceiptAllocation.InstallmentLine__r.SAP_Document_No__c == NULL){
                     installmentIds.add(objReceiptAllocation.InstallmentLine__c);
                 }else if(objReceiptAllocation.SalesOrderOtherCharges__c != NULL && objReceiptAllocation.SalesOrderOtherCharges__r.SAP_Document_No__c == NULL){
-                    salesOrderOtherChargesList.add(new SalesOrderOtherCharges__c(Id = objReceiptAllocation.SalesOrderOtherCharges__c, SendtoSAP__c = true));
+                    //salesOrderOtherChargesList.add(new SalesOrderOtherCharges__c(Id = objReceiptAllocation.SalesOrderOtherCharges__c, SendtoSAP__c = true));
+                
+                      salesOrderOtherChargesMap.put(objReceiptAllocation.SalesOrderOtherCharges__c, new SalesOrderOtherCharges__c(Id = objReceiptAllocation.SalesOrderOtherCharges__c, SendtoSAP__c = true));
+
                 }
             }
-            SalesOrderOtherChargesService.getInstance().updateOtherCharges(salesOrderOtherChargesList);
+            //SalesOrderOtherChargesService.getInstance().updateOtherCharges(salesOrderOtherChargesList);
+            SalesOrderOtherChargesService.getInstance().updateOtherCharges(salesOrderOtherChargesMap.values());
             
             if(!installmentIds.isEmpty()){
                 IntegrationRecordService objIntegrationRecordService = IntegrationRecordService.getInstance();

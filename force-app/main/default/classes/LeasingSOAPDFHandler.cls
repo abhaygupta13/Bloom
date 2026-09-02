@@ -63,7 +63,9 @@ public class LeasingSOAPDFHandler {
         public Decimal formattedAmount {get; set;}
         public Decimal formattedCollectedAmount {get; set;}
         public Decimal formattedOustandingAmount {get; set;}
-        public String installmentDocNumber {get; set;}  
+        public String installmentDocNumber {get; set;}
+        public String SAPDocNumbers {get; set;}
+        public String refDocNumber {get; set;}
     }
 
     public class OtherChargeWrapper{
@@ -73,6 +75,8 @@ public class LeasingSOAPDFHandler {
         public Decimal formattedCollectedAmount {get; set;} 
         public Decimal formattedPendingAmount {get; set;}
         public String ocDocNumber {get; set;}
+        public String SAPDocNumbers {get; set;}
+        public String refDocNumber {get; set;}
     }
 
     public class acknowledgementWrapper{
@@ -150,6 +154,14 @@ public class LeasingSOAPDFHandler {
             totalInstallmentCollection += pps.ClearedAmount__c != Null ? pps.ClearedAmount__c : 0;
             totalInstallmentOutStanding += pps.DueAmount__c;
             installmentTotal += pps.TotalInstallmentAmount__c;
+            for(LeasingReceiptAllocation__c lra : pps.Leasing_Receipt_Allocations__r){
+                if(pp.SAPDocNumbers == null){
+                    pp.SAPDocNumbers = lra.SAPDocumentNo__c;
+                }else{
+                    pp.SAPDocNumbers += ', ' + lra.SAPDocumentNo__c;
+                }
+            }
+            pp.refDocNumber = pps.RefDocno__c;
             paymentPlans.add(pp);
         }
 
@@ -164,6 +176,15 @@ public class LeasingSOAPDFHandler {
             totalOCCollection += loc.ClearedAmount__c != Null ? loc.ClearedAmount__c : 0;
             totalOCOutStanding += loc.DueAmount__c;
             ocTotal += loc.TotalAmount__c;
+            for(LeasingReceiptAllocation__c lra : loc.Leasing_Receipt_Allocations__r){
+                if(oc.SAPDocNumbers == null){
+                    oc.SAPDocNumbers = lra.SAPDocumentNo__c;
+                }else{
+                    oc.SAPDocNumbers += ', ' + lra.SAPDocumentNo__c;
+                }
+
+            }
+            oc.refDocNumber = loc.RefDocno__c;
             otherCharges.add(oc);
             if(loc.Type__c == 'Penalty Charge'){
                 ocPenalties.add(oc);

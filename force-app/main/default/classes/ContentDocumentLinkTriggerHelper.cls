@@ -446,7 +446,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         }
 
         // Match the signed Client Information Sheet
-        if (title.startsWith('CIS -')) {
+        if (title.startsWith('Client')) {
 
             Id documentId = signedKycDocMap.get(link.LinkedEntityId);
 

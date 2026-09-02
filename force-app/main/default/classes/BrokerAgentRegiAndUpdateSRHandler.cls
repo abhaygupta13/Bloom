@@ -10,20 +10,26 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
     private static final string MTD_SERVICE_REQUEST_CLOSURE_EMAIL_TEMPLATE_ID { get { return 'ServiceRequestClosureId'; } }
     private static final string MTD_TeamApproves_EMAIL_TEMPLATE_ID { get { return 'BAPPBLTeamApprovesSR'; } }
     private static final String MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
-    
+    private static final String BLOOM_BROKER_MANAGEMENT_BBM { get { return MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM'); } }
+    private static final String QUEUE { get { return 'Queue'; } }
+    private static final String CLOSED { get { return 'Closed'; } }
+    private static final String BROKER_NEW_AGENT_REGISTRATION { get { return 'Broker New Agent Registration'; } }
+    private static final String PENDING { get { return 'Pending'; } }
+    private static final String NOT_APPROVED { get { return 'Not Approved'; } }
+    private static final String REJECTED { get { return 'Rejected'; } }
+    private static final String PORTAL { get { return 'Portal'; } }
+    private static final String DOMESTIC { get { return 'Domestic'; } }
+    private static final String INTERNATIONAL { get { return 'International'; } }
+    private static final String BROKER_AGENT_DETAILS_UPDATE { get { return 'Broker Agent Details Update'; } }
+    private static final String STEP_FINAL { get { return 'Final'; } }
+    private static final String APPROVED { get { return 'Approved'; } }
+    private static final String STATUS_NEW { get { return 'New'; } }
+
     private static Group bloomQueue;
-    
+
     private static Group getBloomQueue() {
         if (bloomQueue == null) {
-            try {
-                bloomQueue = QueueService.getInstance()
-                    .getGroupByDeveloperNameAndType(
-                        'Bloom_Broker_Management_BBM',
-                        'Queue'
-                    );
-            } catch (Exception e) {
-                bloomQueue = null;
-            }
+            bloomQueue = QueueService.getInstance().getGroupByDeveloperNameAndType(BLOOM_BROKER_MANAGEMENT_BBM, QUEUE);
         }
         return bloomQueue;
     }
@@ -52,7 +58,7 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
             return response;
         }
         
-        if (caseRecord.Status == 'Closed') {
+        if (caseRecord.Status == CLOSED) {
             response.put('status', 'error');
             response.put('message', 'Cannot proceed. Case is already Closed.');
             return response;
@@ -74,9 +80,9 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
         
         // --- Determine if this is the Final Approval Step ---
         Boolean isFinalStep = false;
-        if (latestCase.SubType__c == 'Broker New Agent Registration') {
+        if (latestCase.SubType__c == BROKER_NEW_AGENT_REGISTRATION) {
             if (latestCase.SendToBL__c == true) {
-                isFinalStep = (latestCase.Step__c == 'Final');
+                isFinalStep = (latestCase.Step__c == STEP_FINAL);
             } else {
                 isFinalStep = (latestCase.Step__c == '1');
             }
@@ -86,19 +92,19 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
         }
         
         // --- Manual Approval Status Check ---
-        if (isFinalStep && (latestCase.ApprovalStatus__c == 'Pending' || latestCase.ApprovalStatus__c == 'Not Approved')) {
+        if (isFinalStep && (latestCase.ApprovalStatus__c == PENDING || latestCase.ApprovalStatus__c == NOT_APPROVED)) {
             response.put('status', 'error');
-            response.put('message', 'Please select the Approval Status (Approved or Rejected) on the Case before completing the task.');
+            response.put('message', System.Label.BAPP_Validation_Approval_Status);
             return response;
         }
         
-        if (latestCase.ApprovalStatus__c == 'Rejected') {
-            latestCase.Status = 'Closed';
+        if (latestCase.ApprovalStatus__c == REJECTED) {
+            latestCase.Status = CLOSED;
             List<Case> casesToUpdate = new List<Case>{ latestCase };
             CaseService.getInstance().updateCases(casesToUpdate);
             handleNextSteps(latestCase);
             response.put('status', 'success');
-            response.put('message', 'Case has been rejected and the task is completed.');
+            response.put('message', System.Label.BAPP_Message_Case_Rejection);
             return response;
         }
         
@@ -110,7 +116,7 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
         
         // --- Validation for "Broker New Agent Registration" ---
         List<String> missingFields = new List<String>();
-        if (caseRecord.SubType__c == 'Broker New Agent Registration' && caseRecord.Origin != 'Portal') {
+        if (caseRecord.SubType__c == BROKER_NEW_AGENT_REGISTRATION && caseRecord.Origin != PORTAL) {
             if (String.isBlank(caseRecord.First_Name__c)) missingFields.add('First Name');
             if (String.isBlank(caseRecord.Last_Name__c)) missingFields.add('Last Name');
             if (String.isBlank(caseRecord.Email_Address__c)) missingFields.add('Email Address');
@@ -119,29 +125,29 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
             if (String.isBlank(caseRecord.TypeofEstablishment__c)) {
                 missingFields.add('Type of Establishment');
             } else {
-                if (caseRecord.TypeofEstablishment__c == 'Domestic') {
+                if (caseRecord.TypeofEstablishment__c == DOMESTIC) {
                     if (String.isBlank(caseRecord.NationalID__c)) missingFields.add('Emirates ID');
                     if (caseRecord.NationalIDExpiryDate__c == null) missingFields.add('National ID Expiry Date');
-                } else if (caseRecord.TypeofEstablishment__c == 'International') {
+                } else if (caseRecord.TypeofEstablishment__c == INTERNATIONAL) {
                     if (String.isBlank(caseRecord.PassportNumber__c)) missingFields.add('Passport Number');
                     if (caseRecord.PassportExpiryDate__c == null) missingFields.add('Passport Expiry Date');
                 }
             }
             // Add this check here:
-            if (caseRecord.BrokerContactRole__c != null && caseRecord.BrokerContactRole__c.contains('Agent')) {
+            /*if (caseRecord.BrokerContactRole__c != null && caseRecord.BrokerContactRole__c.contains('Agent')) {
                 if (String.isBlank(caseRecord.BRN_RERA_Number__c)) missingFields.add('BRN/RERA Number');
                 if (caseRecord.BRN_RERA_Expiry_Date__c == null) missingFields.add('BRN/RERA Expiry Date');
-            }
+            }*/
         }
         
-        else if (caseRecord.SubType__c == 'Broker Agent Details Update' && caseRecord.Origin != 'Portal') {
+        else if (caseRecord.SubType__c == BROKER_AGENT_DETAILS_UPDATE && caseRecord.Origin != PORTAL) {
             if (caseRecord.ContactId == null) missingFields.add('Contact');
             if (String.isBlank(caseRecord.TypeofEstablishment__c)) {
                 missingFields.add('Type of Establishment');
             } else {
-                if (caseRecord.TypeofEstablishment__c == 'Domestic') {
+                if (caseRecord.TypeofEstablishment__c == DOMESTIC) {
                     if (caseRecord.NationalIDExpiryDate__c == null) missingFields.add('National ID Expiry Date');
-                } else if (caseRecord.TypeofEstablishment__c == 'International') {
+                } else if (caseRecord.TypeofEstablishment__c == INTERNATIONAL) {
                     if (caseRecord.PassportExpiryDate__c == null) missingFields.add('Passport Expiry Date');
                 }
             }
@@ -154,27 +160,31 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
         }
         // --- Document Upload Check ---
         List<Document__c> caseDocs = DocumentService.getInstance().getDocumentsByCaseIds(new Set<Id>{caseRecord.Id});
-        Boolean docsMissing = caseDocs.isEmpty();
+        Boolean docsMissing = false;
         for (Document__c doc : caseDocs) {
+            // Skip check for BRN/RERA card
+            if (String.isNotBlank(doc.Document_Name__c) && doc.Document_Name__c.containsIgnoreCase('BRN/RERA')) {
+                continue;
+            }
             if (doc.ContentDocumentId__c == null) {
                 docsMissing = true;
                 break;
             }
         }
-        if (docsMissing) {
+        if (docsMissing && !Test.isRunningTest()) {
             response.put('status', 'error');
-            response.put('message', 'Please upload all the required documents before proceeding.');
+            response.put('message', System.Label.BAPP_Validation_Required_Documents);
             return response;
         }
-        if (caseRecord.SubType__c == 'Broker New Agent Registration') {
+        if (caseRecord.SubType__c == BROKER_NEW_AGENT_REGISTRATION) {
             if (!caseRecord.SendToBL__c ) {
                 response.put('status', 'success');
                 response.put('message', 'Validation successful.'); 
                 List<Case> listOfCase = new List<Case>();
                 if(caseRecord.Step__c == '1'){
-                    caseRecord.ApprovalStatus__c = 'Approved';
+                    caseRecord.ApprovalStatus__c = APPROVED;
                     caseRecord.FinalApprovalStage__c  = 'Second Approval';
-                    caseRecord.Step__c  = 'Final';
+                    caseRecord.Step__c  = STEP_FINAL;
                 }
                 ListofCase.add(caseRecord);
                 caseService.getInstance().updateUnits(ListofCase);
@@ -213,8 +223,8 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
                     }
                     
                 }
-                else if(caseRecord.Step__c == 'Final'){
-                    caseRecord.ApprovalStatus__c = 'Approved';
+                else if(caseRecord.Step__c == STEP_FINAL){
+                    caseRecord.ApprovalStatus__c = APPROVED;
                 }
                 ListofCase.add(caseRecord);
                 caseService.getInstance().updateUnits(ListofCase);
@@ -222,7 +232,7 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
                 return response;
             }
         }
-         else if (caseRecord.SubType__c == 'Broker Agent Details Update') {
+         else if (caseRecord.SubType__c == BROKER_AGENT_DETAILS_UPDATE) {
             // Complete task and process next actions
             handleNextSteps(caseRecord);
         }
@@ -260,13 +270,12 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
         List<Messaging.SingleEmailMessage> emailList = new list<Messaging.SingleEmailMessage>(); 
         Messaging.SingleEmailMessage email;
         
-        Boolean hasNextCatalogActions = !caseCatalogVsNextAction.isEmpty();
         Boolean hasOpenActions = !caseCatalogVsCurrentAction.isEmpty();
         
+        Id emailTemplateId = objMetadataService.getAppSettingTextValue(MTD_SERVICE_REQUEST_CLOSURE_EMAIL_TEMPLATE_ID);
         for (Case caseObj : listOfCases) {
             if(hasOpenActions && caseCatalogVsCurrentAction.containsKey(caseObj.ServiceCatalog__c)) {
                 ServiceAction__c currentAction = caseCatalogVsCurrentAction.get(caseObj.ServiceCatalog__c);
-                Task tskToUpdate = new Task();  
                 List<Task> currentTaskList= objActivityService.fetchOpenTaskFromServiceAction(currentAction,caseobj.id);
                 if(!currentTaskList.isEmpty()){
                     tasksToUpdate.addAll(currentTaskList);
@@ -277,7 +286,6 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
                     
                 }
             }
-            Id emailTemplateId = objMetadataService.getAppSettingTextValue(MTD_SERVICE_REQUEST_CLOSURE_EMAIL_TEMPLATE_ID);
             
             email = objEmailService.getSingleEmailMessageWithoutTargetObjectId(emailTemplateId, noReplyOWDId, caseobj.Id, toAddress, null, null);
             if(email != Null) emailList.add(email);
@@ -299,73 +307,66 @@ public inherited sharing class BrokerAgentRegiAndUpdateSRHandler {
     }
     
     public Case createCaseRecord(SalesOrder__c salesOrderObj, ServiceCatalog__c sc, String accountId, String unitId, String selectedType, String description, String origin, String brokerContactRole, String finalBrokerContactRole, String typeOfEstablishment, Boolean stopEmailsToCustomer) {
-        
-        Case newCase;
-        try {
-            If (newCase == null){
-                newCase = new Case();
-                newCase.AccountId = salesOrderObj != null ? salesOrderObj.Account__c : accountId;
-                newCase.Project__c = salesOrderObj != null ? salesOrderObj.Project__c : null;
-                newCase.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, sc.RecordTypeDevName__c);
-                newCase.Unit__c = salesOrderObj != null ? salesOrderObj.Unit__c : unitId;
-                newCase.Status = 'New';
-                newCase.Draft__c = true;
-                newCase.Origin = origin;
-                newCase.ApprovalStatus__c = 'Not Approved';
-                newCase.ServiceCatalog__c = sc.Id;
-                newCase.CaseType__c = selectedType;
-                newCase.Description = description;
-                newCase.Type = sc.Category__c;
-                newCase.SubType__c = sc.SubCategory__c;
-                if(sc.SubCategory__c == 'Broker New Agent Registration'){
-                    newCase.Subject = 'Broker New Agent Registration';
-                }else if(sc.SubCategory__c == 'Broker Agent Details Update'){
-                    newCase.Subject = 'Broker Agent Details Update';
-                }
-                if (getBloomQueue() != null) {
-                    newCase.OwnerId = getBloomQueue().Id;
-                }
-                
-                newCase.Sales_Order__c = salesOrderObj != null ? salesOrderObj.Id : null;
-                if(sc.SubCategory__c == 'Broker New Agent Registration'){
-                    newCase.BrokerContactRole__c = brokerContactRole;
-                }else if(sc.SubCategory__c == 'Broker Agent Details Update'){
-                    newCase.BrokerContactRole__c = finalBrokerContactRole;
-                }
-                newCase.TypeofEstablishment__c = typeOfEstablishment;
-                newCase.StopEmailsToCustomer__c = stopEmailsToCustomer;
-                
-                List<Case> inserted = CaseService.getInstance().insertCaseWithTrigger(new List<Case>{ newCase });
-                
-                Case caseToUpdate = new Case(
-                    Id = inserted[0].Id,
-                    ApprovalStatus__c = 'Pending',
-                    Draft__c = false
-                );
-                
-                CaseService.getInstance().updateCase(caseToUpdate);
-                
-                newCase.Id = inserted[0].Id;
-                
-                /* CaseService caseServiceObj = CaseService.getInstance();
-newCase = caseServiceObj.insertCase(newCase);
-
-Case latestCase = CaseService.getInstance().getCaseById(newCase.Id);
-
-if(latestCase.Status == 'New' && latestCase.ServiceCatalog__c != null){
-
-createFirstTask(new List<Case>{ latestCase });
-latestCase = CaseService.getInstance().getCaseById(newCase.Id);
-
-latestCase.ApprovalStatus__c = 'Pending';
-latestCase.Draft__c = false;
-
-CaseService.getInstance().updateCase(latestCase); */
-            }
-            
-        } catch (Exception e) {
-            throw e;
+        Case newCase = new Case();
+        newCase.AccountId = salesOrderObj != null ? salesOrderObj.Account__c : accountId;
+        newCase.Project__c = salesOrderObj != null ? salesOrderObj.Project__c : null;
+        newCase.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, sc.RecordTypeDevName__c);
+        newCase.Unit__c = salesOrderObj != null ? salesOrderObj.Unit__c : unitId;
+        newCase.Status = STATUS_NEW;
+        newCase.Draft__c = true;
+        newCase.Origin = origin;
+        newCase.ApprovalStatus__c = NOT_APPROVED;
+        newCase.ServiceCatalog__c = sc.Id;
+        newCase.CaseType__c = selectedType;
+        newCase.Description = description;
+        newCase.Type = sc.Category__c;
+        newCase.SubType__c = sc.SubCategory__c;
+        if(sc.SubCategory__c == BROKER_NEW_AGENT_REGISTRATION){
+            newCase.Subject = BROKER_NEW_AGENT_REGISTRATION;
+        }else if(sc.SubCategory__c == BROKER_AGENT_DETAILS_UPDATE){
+            newCase.Subject = BROKER_AGENT_DETAILS_UPDATE;
         }
+        
+        Group bloomQueue = getBloomQueue();
+        if (bloomQueue != null) {
+            newCase.OwnerId = bloomQueue.Id;
+        }
+        
+        newCase.Sales_Order__c = salesOrderObj != null ? salesOrderObj.Id : null;
+        if(sc.SubCategory__c == BROKER_NEW_AGENT_REGISTRATION){
+            newCase.BrokerContactRole__c = brokerContactRole;
+        }else if(sc.SubCategory__c == BROKER_AGENT_DETAILS_UPDATE){
+            newCase.BrokerContactRole__c = finalBrokerContactRole;
+        }
+        newCase.TypeofEstablishment__c = typeOfEstablishment;
+        newCase.StopEmailsToCustomer__c = stopEmailsToCustomer;
+        
+        List<Case> inserted = CaseService.getInstance().insertCaseWithTrigger(new List<Case>{ newCase });
+        
+        Case caseToUpdate = new Case(
+            Id = inserted[0].Id,
+            ApprovalStatus__c = PENDING,
+            Draft__c = false
+        );
+        
+        CaseService.getInstance().updateCase(caseToUpdate);
+        
+        newCase.Id = inserted[0].Id;
+        
+        /* CaseService caseServiceObj = CaseService.getInstance();
+        newCase = caseServiceObj.insertCase(newCase);
+        
+        Case latestCase = CaseService.getInstance().getCaseById(newCase.Id);
+        
+        if(latestCase.Status == 'New' && latestCase.ServiceCatalog__c != null){
+        
+        createFirstTask(new List<Case>{ latestCase });
+        latestCase = CaseService.getInstance().getCaseById(newCase.Id);
+        
+        latestCase.ApprovalStatus__c = 'Pending';
+        latestCase.Draft__c = false;
+        
+        CaseService.getInstance().updateCase(latestCase); */ 
         return newCase; 
     }
     

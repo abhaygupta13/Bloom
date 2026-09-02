@@ -70,7 +70,7 @@ public inherited sharing class BrokerRegistrationSRHandler {
         
         Group bloomQueue;
         try {
-            bloomQueue = QueueService.getInstance().getGroupByDeveloperNameAndType('Bloom_Broker_Management_BBM','Queue');
+            bloomQueue = QueueService.getInstance().getGroupByDeveloperNameAndType(MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM'),'Queue');
         } catch (Exception e) {
             bloomQueue = null;
         }

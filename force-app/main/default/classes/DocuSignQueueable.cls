@@ -81,12 +81,15 @@ public without sharing class DocuSignQueueable implements Queueable, Database.Al
             when 'Case' {
                 if(documentoutputname.Contains('Client Information Sheet (KYC)')) {
                     allrecipients = DocuSignService.CaseGetRecipientsforCIS(recordId, documentoutputname);
-                }else{
+                }else{ 
                     allrecipients = DocuSignService.CaseGetRecipients(recordId);
                 }
             }
             when 'Broker Application' {
                 allrecipients = DocuSignService.BAPPGetRecipients(recordId, documentoutputname);
+            }
+             when 'Lead' {
+                allrecipients = DocuSignService.LeadGetRecipients(recordId, documentoutputname);
             }
             when else {
             }

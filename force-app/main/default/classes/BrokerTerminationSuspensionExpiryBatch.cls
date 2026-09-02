@@ -39,6 +39,14 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
         Date secondNotificationDate = System.today().addDays(secondNotificationDays);
         Date thirdNotificationDate = System.today().addDays(thirdNotificationDays);
         
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        
+        NotificationService objNotificationService = NotificationService.getInstance();
+        Set<String> templateNames = new Set<String>{'National ID Expired','National ID Expiry'};
+        Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+
+        
         
         Set<Id> contactIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
@@ -89,7 +97,18 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
                     contactsToUpdate.put(con.Id, upd);
                     //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = true,SuspensionStartDate__c = currentDate));
                     emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(brokerSuspendTemplateId,noReplyOWEId,null,con.Id,null,null,null));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get('National ID Expired'),new List<String>{}));
                 }
+            }
+            if(con.EID_Expiry_Date__c!=null){
+               Integer eidExpiryDelta = currentDate.daysBetween(con.EID_Expiry_Date__c);
+                if(eidExpiryDelta == 15){
+                  pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get('National ID Expiry'),new List<String>{String.ValueOf(eidExpiryDelta)}));
+                }
+                if(eidExpiryDelta == 30){
+                  pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get('National ID Expiry'),new List<String>{String.ValueOf(eidExpiryDelta)}));
+                }
+                
             }
             if( con.PassportExpiryDate__c == currentDate && con.IsSuspended__c == false){
                 if(con.Email != null && (con.BrokerContactRole__c.contains('Admin') || con.BrokerContactRole__c.contains('Partner') ||
@@ -134,6 +153,10 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
                     //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = false,IsActive__c = true));
                 }
             
+        }
+        if (!pushNotificationRecords.isEmpty()) {
+            insert pushNotificationRecords;
+            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
         }
         
         ContactService.updateExistingContacts(contactsToUpdate.values());

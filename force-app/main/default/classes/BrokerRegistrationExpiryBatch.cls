@@ -77,6 +77,14 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
         Set<Id> reactivatedAccountIds = new Set<Id>();
         List<Case> caseToInsert = new List<Case>();
         
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        
+        NotificationService objNotificationService = NotificationService.getInstance();
+        Set<String> templateNames = new Set<String>{'Trade License Expired','Trade License Expiry','Account Suspended'};
+        Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+
+        
         for(Account acc :scope){
             if(acc.Trade_License_Expiry_Date__c == firstNotificationDate || acc.Trade_License_Expiry_Date__c == secondNotificationDate
                || acc.Trade_License_Expiry_Date__c == thirdNotificationDate){
@@ -95,8 +103,17 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
                     acc.isActive__c = false;
                     acc.isSuspended__c = true; // auto suspend
                     acc.SuspensionStartDate__c = currentDate;
-                    expiredAccountIds.add(acc.Id);
+                    
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Trade License Expired'),new List<String>{}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Account Suspended'),new List<String>{}));
                 }
+                else if(tradeLicenseExpiryDelta == 15){
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Trade License Expiry'),new List<String>{String.ValueOf(tradeLicenseExpiryDelta)}));
+                }
+                else if(tradeLicenseExpiryDelta == 30){
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Trade License Expiry'),new List<String>{String.ValueOf(tradeLicenseExpiryDelta)}));
+                }
+
             }
             // Keep Suspended if no suspension end date
             else if (acc.SuspensionEndDate__c == null && acc.SuspensionStartDate__c != null && acc.isSuspended__c == false ) {
@@ -136,6 +153,11 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
                 
             }
             accountsToUpdate.add(acc);
+        }
+        
+        if (!pushNotificationRecords.isEmpty()) {
+            insert pushNotificationRecords;
+            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
         }
         
         

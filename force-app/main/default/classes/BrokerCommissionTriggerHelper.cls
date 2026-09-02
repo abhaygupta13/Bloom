@@ -30,6 +30,9 @@ public without sharing class BrokerCommissionTriggerHelper {
     private static final string INSERT_STR { get { return 'Insert'; } }
     private static final string UPDATE_STR { get { return 'Update'; } }
     private static final string REVERSED_STR { get { return 'Reversed'; } }
+    private static final string SHARED_STR { get { return 'Shared'; } }
+    private static final string PENDING_STR { get { return 'Pending'; } }
+    private static final string POSTED_STR { get { return 'Posted'; } }
     private static final string BROKER_FORM_STR { get { return 'Broker Form'; } }
     private static final string PAYMENT_INITIATED_STR { get { return 'Payment Initiated'; } }
     private static final string YES_STR { get { return 'Yes'; } }
@@ -183,14 +186,15 @@ public without sharing class BrokerCommissionTriggerHelper {
             else if(oldMap.get(broker.Id).Status__c != PAYMENT_INITIATED_STR && broker.Status__c == PAYMENT_INITIATED_STR){
                 broker.PaymentInitiatedDate__c = System.Today();
             }
-            else if(oldMap.get(broker.Id).FinalApprovalStatus__c != APPROVED_STR && broker.FinalApprovalStatus__c == APPROVED_STR){
-                brokerCommissionList.add(broker);
-            }
+            // else if(oldMap.get(broker.Id).FinalApprovalStatus__c != APPROVED_STR && broker.FinalApprovalStatus__c == APPROVED_STR){
+            //     brokerCommissionList.add(broker);
+            // }
             
             if(oldMap.get(broker.Id).SecondApprovalStatus__c != APPROVED_STR && broker.SecondApprovalStatus__c == APPROVED_STR && broker.FinalApprovalStatus__c != APPROVED_STR){
                 broker.ERPConditionCreatedDate__c = System.now();
                 broker.FirstIntegrationDate__c = System.now();
                 broker.IntegrationStatus__c = 'In Progress';
+                brokerCommissionList.add(broker);
             }
             else if(broker.SecondApprovalStatus__c == APPROVED_STR && oldMap.get(broker.Id).FinalApprovalStatus__c != APPROVED_STR && broker.FinalApprovalStatus__c == APPROVED_STR){
                 broker.ERPPostedDate__c = System.now();
@@ -202,5 +206,95 @@ public without sharing class BrokerCommissionTriggerHelper {
             }
         }
     }
-    
+    public static void handlePushNotifications(List<BrokerCommission__c> newList, Map<Id, BrokerCommission__c> oldMap){
+        
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        
+        NotificationService objNotificationService = NotificationService.getInstance();
+        Set<String> templateNames = new Set<String>{'Commission Invoice','Signature Awaiting Approval','Signature Required',
+            'Payment Is Being Processed','Commission Successfully Credited'};
+                Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+        
+        Set<Id> accountIds = new Set<Id>();
+        Set<Id> agentIds = new Set<Id>();
+        
+        for (BrokerCommission__c broker : newList) {
+            if (broker.Agency__c != null) {
+                accountIds.add(broker.Agency__c);
+            }
+            if (broker.Agent__c != null) {
+                agentIds.add(broker.Agent__c);
+            }
+        }
+        
+        Map<Id, Contact> agentById = new Map<Id, Contact>();
+        for (Contact agent : [SELECT Id, Broker_Agent_Full_Name__c FROM Contact WHERE Id IN :agentIds]) {
+            agentById.put(agent.Id, agent);
+        }
+        
+        // Get Admin contacts for those Accounts
+        Map<Id, Contact> adminContactByAccountId = new Map<Id, Contact>();
+        Map<Id, Contact> asoContactByAccountId = new Map<Id, Contact>();
+        
+        for (Contact contact : [SELECT Id,AccountId FROM Contact WHERE AccountId = :accountIds 
+                                AND BrokerContactRole__c INCLUDES ('Admin')]){
+                                    adminContactByAccountId.put(contact.AccountId, contact);
+                                }
+        for (Contact contact : [SELECT Id,AccountId,Broker_Agent_Full_Name__c FROM Contact WHERE AccountId = :accountIds 
+                                AND BrokerContactRole__c INCLUDES ('AuthorizedSignatoryOfficer ')]){
+                                    asoContactByAccountId.put(contact.AccountId, contact);
+                                }
+        system.debug('asoContactByAccountId-->'+asoContactByAccountId);
+        
+        for(BrokerCommission__c broker : newList){
+            
+            if(oldMap.get(broker.Id).Status__c != SHARED_STR && broker.Status__c == SHARED_STR){
+                List<String> values = new List<String>{broker.BrokerInvoiceNumber__c};
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(broker, templateMap.get('Commission Invoice'),values));
+            }
+            
+            if(broker.Status__c == SHARED_STR && broker.SecondApprovalStatus__c == PENDING_STR && oldMap.get(broker.Id).SecondApprovalStatus__c != PENDING_STR){
+                List<String> values = new List<String>{broker.BrokerInvoiceNumber__c};
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(broker, templateMap.get('Signature Awaiting Approval'),values));
+            }
+            
+            if(broker.Status__c == POSTED_STR && broker.FinalApprovalStatus__c == PENDING_STR && oldMap.get(broker.Id).FinalApprovalStatus__c != PENDING_STR){
+                Contact asoContact = asoContactByAccountId.get(broker.Agency__c);
+                if(asoContact!=null){
+                    List<String> values = new List<String>{asoContact.Broker_Agent_Full_Name__c,broker.BrokerInvoiceNumber__c,broker.ProjectName__c,broker.UnitCode__c};
+                    Push_Notification__c pushNotification = objPushNotificationService.getPushNotificationRecord(broker, templateMap.get('Signature Required'),values);
+                    pushNotification.Contact__c = asoContact.Id;
+                    pushNotificationRecords.add(pushNotification);
+                }
+            }
+            
+            if(oldMap.get(broker.Id).Status__c != PAYMENT_INITIATED_STR && broker.Status__c == PAYMENT_INITIATED_STR){
+                system.debug('broker.Agent__r.Broker_Agent_Full_Name__c'+agentById.get(broker.Agent__c).Broker_Agent_Full_Name__c);
+                List<String> values = new List<String>{agentById.get(broker.Agent__c).Broker_Agent_Full_Name__c,broker.BrokerInvoiceNumber__c,String.ValueOf(broker.CommissionAmount__c)};
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(broker, templateMap.get('Payment Is Being Processed'),values));
+            }
+            
+            if(oldMap.get(broker.Id).Status__c != PAID_STR && broker.Status__c == PAID_STR){
+                List<String> values = new List<String>{String.ValueOf(broker.CommissionAmount__c),broker.UnitCode__c,broker.ProjectName__c};
+                    Push_Notification__c pushNotification = objPushNotificationService.getPushNotificationRecord(broker, templateMap.get('Commission Successfully Credited'),values);
+                
+                // send notification to Broker Commission Agent
+                pushNotificationRecords.add(pushNotification);
+                
+                // send notification to Broker Commission Agency admin
+                Contact adminContact = adminContactByAccountId.get(broker.Agency__c);
+                if(adminContact!=null){
+                    Push_Notification__c clonedNotification = pushNotification.clone(false, true, false, false);
+                    clonedNotification.Contact__c = adminContact.Id;
+                    pushNotificationRecords.add(clonedNotification);
+                }
+            }
+            
+        }
+        if (!pushNotificationRecords.isEmpty()) {
+            insert pushNotificationRecords;
+            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
+        }
+    }
 }

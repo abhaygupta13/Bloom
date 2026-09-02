@@ -1,5 +1,17 @@
 public with sharing class BAPPUpdateAgentInfoHandler {
 
+    // ---------- Constants ----------
+    private static final String BROKER_AGENT_REGISTRATION_AND_UPDATE = 'BrokerAgentRegistrationAndUpdate';
+    private static final String BLOOM_BROKER_MANAGEMENT_BBM = MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM');
+    private static final String QUEUE = 'Queue';
+    private static final String NOT_APPROVED = 'Not Approved';
+    private static final String STATUS_NEW = 'New';
+    private static final String BROKER_AGENT_DETAILS_UPDATE = 'Broker Agent Details Update';
+    private static final String PORTAL = 'Portal';
+    private static final String SUBMITTED = 'Submitted';
+    private static final String PENDING = 'Pending';
+    private static final String CONTENT_TYPE = 'Content-Type';
+
     public class UpdateAgentRequest {
         public String accountId;
         public String contactId;
@@ -161,7 +173,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
                 ContactService.getInstance().updateContacts(new List<Contact>{ targetContact });
             }
         // --- Normalize SubType (remove spaces) ---
-          String normalizedSubType = 'BrokerAgentRegistrationAndUpdate';
+          String normalizedSubType = BROKER_AGENT_REGISTRATION_AND_UPDATE;
         
         // --- Fetch matching Service Catalog record ---
         ServiceCatalog__c sc;
@@ -179,13 +191,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
 			// BBM QUEUE LOGIC - Fetch BBM Queue Id
             Id bbmQueueId;
             try {
-                bbmQueueId = [
-                    SELECT Id
-                    FROM Group
-                    WHERE Type = 'Queue'
-                    AND DeveloperName = 'Bloom_Broker_Management_BBM'
-                    LIMIT 1
-                ].Id;
+                bbmQueueId = QueueService.getInstance().getGroupByDeveloperNameAndType(BLOOM_BROKER_MANAGEMENT_BBM, QUEUE).Id;
             } catch (Exception e) {
                 bbmQueueId = null;
             }
@@ -194,19 +200,19 @@ public with sharing class BAPPUpdateAgentInfoHandler {
             Boolean didCaseCreate = false;
             if(canCreateCaseForTarget){
                 if(String.isBlank(req.caseId) && shouldCreateCase ){
-                    Id recordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgentRegistrationAndUpdate');
+                    Id recordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENT_REGISTRATION_AND_UPDATE);
                     c = new Case(
                         AccountId = req.accountId,
                         ContactId = req.contactId,
                         TypeofEstablishment__c = targetContact.Account.TypeOfEstablishment__c,
                         Description = req.caseDescription,
                         BrokerContactRole__c = String.isNotBlank(req.roleToUpdate) ? req.roleToUpdate : targetContact.BrokerContactRole__c,
-                        ApprovalStatus__c = 'Not Approved',
-                        Status = 'New',
+                        ApprovalStatus__c = NOT_APPROVED,
+                        Status = STATUS_NEW,
                 		Draft__c = true,
                         RecordTypeId = recordTypeId,
-                        Subject = 'Broker Agent Details Update',
-                        Origin = 'Portal',
+                        Subject = BROKER_AGENT_DETAILS_UPDATE,
+                        Origin = PORTAL,
                         SubType__c = req.subCategory,
                         Type = req.category,
                         Broker_Agent__c = String.isNotBlank(req.contactIdToUpdate) ? req.contactIdToUpdate : null,
@@ -245,10 +251,10 @@ public with sharing class BAPPUpdateAgentInfoHandler {
                      
                     	Boolean isSubmitted = false;
 
-                        if (String.isNotBlank(req.caseStatus) && req.caseStatus == 'Submitted') {
+                        if (String.isNotBlank(req.caseStatus) && req.caseStatus == SUBMITTED) {
                             //c.Status = 'New';
                             c.Draft__c = false;
-                            c.ApprovalStatus__c = 'Pending';
+                            c.ApprovalStatus__c = PENDING;
                             isSubmitted = true;
                         }
                         
@@ -365,7 +371,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
 
             gen.writeEndObject(); // main object
 
-            RestContext.response.addHeader('Content-Type','application/json;charset=UTF-8');
+            RestContext.response.addHeader(CONTENT_TYPE,'application/json;charset=UTF-8');
             RestContext.response.responseBody = Blob.valueOf(gen.getAsString());
             RestContext.response.statusCode = 200;
 
@@ -385,7 +391,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
     
     private static void sendError(String message){
         Map<String,Object> res = new Map<String,Object>{'status'=>'error','message'=>message};
-        RestContext.response.addHeader('Content-Type','application/json;charset=UTF-8');
+        RestContext.response.addHeader(CONTENT_TYPE,'application/json;charset=UTF-8');
         RestContext.response.responseBody = Blob.valueOf(JSON.serialize(res));
         RestContext.response.statusCode = 400;
     }

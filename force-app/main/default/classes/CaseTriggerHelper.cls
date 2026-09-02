@@ -1,7 +1,7 @@
 /*
 * @Author : Jayprakash Bharti
 * @CreatedDate : 26th AUG 2024
-* @Description : Case object trigger helper
+* @Description : Case object trigger helper 
 */
 /*****************************************************************************************************
 * Version       Author          Date             Comment
@@ -51,8 +51,28 @@ public without sharing class CaseTriggerHelper {
     private static final string TAWTHEEQ_ENROLLMENT_RT { get { return 'TawtheeqEnrollment'; } }
     private static final string CLOSED_STR { get { return 'Closed'; } }
     private static final string CANCELLED_STR { get { return 'Cancelled'; } }
-    private static final string Broker_Agency_Details_Update { get { return 'BrokerAgencyDetailsUpdate'; } }
     private static final string KYC_UPDATE_REQUEST_RT { get { return 'KYCUpdateRequest'; } }
+    private static final String BROKER_MANGEMENT_TEAM { get { return MetadataService.getInstance().getAppSettingTextValue('BROKER_MANGEMENT_TEAM'); } }
+    private static final String REGULAR { get { return 'Regular'; } }
+    private static final String BANK_DETAILS_UPDATE { get { return 'Bank Details Update'; } }
+    private static final String VAT_DETAILS_UPDATE { get { return 'VAT Details Update'; } }
+    private static final String TRADE_LICENSE_EXPIRY_UPDATE { get { return 'Trade License Expiry Update'; } }
+    private static final String COMMERCIAL_LICENSE_EXPIRY_UPDATE { get { return 'Commercial License Expiry Update'; } }
+    private static final String APPROVED { get { return 'Approved'; } }
+    private static final String BROKER_AGENT_DETAILS_UPDATE { get { return 'Broker Agent Details Update'; } }
+    private static final String BROKER_COMMISSION_ISSUE { get { return 'BrokerCommissionIssue'; } }
+    private static final String BROKER_GENERAL_SERVICE_REQUEST { get { return 'BrokerGeneralServiceRequest'; } }
+    private static final String BROKER_AGENCY_DETAILS_UPDATE { get { return 'BrokerAgencyDetailsUpdate'; } }
+    private static final String BROKER_AGENT_REGISTRATION_AND_UPDATE { get { return 'BrokerAgentRegistrationAndUpdate'; } }
+    private static final String REJECTED { get { return 'Rejected'; } }
+    private static final String BROKER_SERVICE_REQUEST { get { return 'Broker Service Request'; } }
+    private static final String DOMESTIC { get { return 'Domestic'; } }
+    private static final String INTERNATIONAL { get { return 'International'; } }
+    private static final String AGENCY_NAME_OR_TYPE_UPDATE { get { return 'Agency Name or Type Update'; } }
+    private static final String BROKER_AGREEMENT_RENEWAL_COMPLETE_DETAILS_UPDATE { get { return 'Broker Agreement Renewal Complete Details Update'; } }
+    private static final String LEGAL_DOCUMENTS_UPDATE { get { return 'Legal Documents Update'; } }
+    private static final String AGENCY_ADDRESS_UPDATE { get { return 'Agency Address Update'; } }
+    private static final string OPEN_HOUSE_REQUEST_RT { get { return 'OpenHouseRequest'; } }
 
     
     /* public static void caseandJointOwnerSharePercentage(List<Case> trgNewList) {
@@ -102,7 +122,9 @@ c.addError(
         Id bnkAccDtlRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,BANK_ACC_DTAIL_SR_RT);
         Id generalEnquiryRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,GENERAL_ENQUIRY_RT);
         Id salesOperationRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_OPERATION_RT);
-        Id brokerAgencyDetailsRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_Agency_Details_Update);
+        Id brokerAgencyDetailsRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE);
+        Id brokerOpenHouseRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType,OPEN_HOUSE_REQUEST_RT);//US-915
+         
         
         Set<Id> accountIds = new Set<Id>();
         for (Case c : newCases) {
@@ -161,18 +183,22 @@ c.addError(
                 caseRecord.Priority = priorityMap.get(caseRecord.SubCategory__c);
             }
             if (caseRecord.RecordTypeId == brokerAgencyDetailsRTId && caseRecord.Type == 'Broker Service Request' && caseRecord.ApprovalStatus__c == 'Approved' &&
-                oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null &&
+                oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null && (caseRecord.Step__c == '1' || caseRecord.Step__c == 'Final') &&
                 (caseRecord.SubType__c == 'Bank Details Update' ||caseRecord.SubType__c == 'VAT Details Update' || caseRecord.SubType__c == 'Legal Documents Update')) {
-                  caseRecord.addError('Please select a Post Approval Action before proceeding.');
+                  caseRecord.addError(System.Label.BAPP_Validation_Post_Approval);
                 }
             if (caseRecord.RecordTypeId == brokerAgencyDetailsRTId && caseRecord.Type == 'Broker Service Request' && caseRecord.ApprovalStatus__c == 'Approved' &&
                 oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null && 
                 caseRecord.SubType__c == 'Trade License Expiry Update'){
                     Account acc = accountMap.get(caseRecord.AccountId);
                     if(acc.AgreementExpiryDate__c < Date.today()){
-                        caseRecord.addError('Agency Agreement is expired please select the Post Approval Action before proceeding.');
+                        caseRecord.addError(System.Label.BAPP_Validation_Agency_Agreement);
                     }
                 }
+            if (caseRecord.RecordTypeId == brokerOpenHouseRequestRTId && caseRecord.SalesManager__c != null && caseRecord.SalesManager__c != oldCase.SalesManager__c) {
+                // Change Case Owner to Sales Head
+                caseRecord.AgentEventInviteStatus__c = 'Pending';
+            }
         }
     }
     
@@ -339,6 +365,7 @@ c.addError(
         Id cancellationRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,CANCELLATION_REQUEST_RT);
         Id tawtheeqEnrollmentRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,TAWTHEEQ_ENROLLMENT_RT); 
         Id commonAreaRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMMON_AREA_REQUEST_RT); 
+    //     Id vehicleParkingRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, VEHICLE_PARKING_REQUEST_RT_DEV_NAME);
         
         List<Case> vehicleRegistrationServiceCaseList = new List<Case>();
         List<Case> postSalePaymentDeferralCaseList = new List<Case>();
@@ -348,6 +375,7 @@ c.addError(
         List<Case> generalEnquiryList = new List<Case>();
         List<Case> complaintRequestList = new List<Case>();
          List<Case> cancellationRequestList = new List<Case>();
+         List<Case> vehicleParkingRequestList = new List<Case>();
         
         for(Case objCase :newList){
             if(objCase.RecordTypeId == postSalePaymentDeferralRecordTypeId){
@@ -371,6 +399,9 @@ c.addError(
                else if(objCase.RecordTypeId == cancellationRequestID){
                 cancellationRequestList.add(objCase);
             }
+        /*       else if(objCase.RecordTypeId == vehicleRegistrationServiceRecordTypeId){
+                vehicleParkingRequestList.add(objCase);
+            }*/
             
             if(objCase.RecordTypeId == postSalePaymentDeferralRecordTypeId 
                 || objCase.RecordTypeId == resaleMasterRecordTypeId
@@ -385,6 +416,7 @@ c.addError(
                 || objCase.RecordTypeId == salesOperationRTID
                 || objCase.RecordTypeId == tawtheeqEnrollmentRTID
                 || objCase.RecordTypeId == commonAreaRequestRTId
+                || objCase.RecordTypeId == vehicleRegistrationServiceRecordTypeId
                 ){
                    serviceRequestAcknowledgementList.add(objCase);
                }
@@ -406,7 +438,10 @@ c.addError(
             DefaultUnitCaseHandler.getInstance().createDocuments(defaultUnitCaseList);
         }
         if(!vehicleRegistrationServiceCaseList.isEmpty()){
-            CommunitySiteController.invokeANPRApprovaProcess(vehicleRegistrationServiceCaseList);
+          //   ANPRHandler.getInstance().createFirstTask(vehicleRegistrationServiceCaseList);
+        //    ANPRHandler objANPRHandler = ANPRHandler.getInstance();
+            ANPRHandler.getInstance().invokeANPRApprovaProcess(vehicleRegistrationServiceCaseList);
+           
         }     
          if(!generalEnquiryList.isEmpty()){
              GeneralEnquirySRHandler.getInstance().createFirstTask(generalEnquiryList);
@@ -420,6 +455,10 @@ c.addError(
              CancellationRequestSRHandler.getInstance().createFirstTask(cancellationRequestList);
            
         } 
+        /*  if(!vehicleParkingRequestList.isEmpty()){
+             ANPRHandler.getInstance().createFirstTask(vehicleParkingRequestList);
+           
+        }*/
     }
 
     public static void handleAfterUpdate(List<Case> newList, Map<Id,Case> oldMap){
@@ -446,11 +485,11 @@ c.addError(
                   activityService.closeTasks(tasksToClose);
                 
             }
-             if(objCase.RecordTypeId == cancellationRequestID && objCase.PendingWith__c  == 'CRM'){
+          /*   if(objCase.RecordTypeId == cancellationRequestID && objCase.PendingWith__c  == 'CRM'){
                 objCase.Refund_Type__c = 'No Refund';
                  cancellationRequestCases.add(objCase);
                 
-            }
+            }*/
         }
          
         if(!complaintCases.isEmpty()){
@@ -474,10 +513,10 @@ c.addError(
         Set<Id> unitIdSet = new Set<Id>();
         
         for(Case c : caseList){
-            if(c.RecordTypeId == vehicleRegistrationServiceRecordTypeId && c.VehicleRegistrationStatus__c == 'Approved' && oldMap.get(c.Id).VehicleRegistrationStatus__c != 'Approved'){
+            if(c.RecordTypeId == vehicleRegistrationServiceRecordTypeId && c.ApprovalStatus__c == 'Approved' && oldMap.get(c.Id).ApprovalStatus__c != 'Approved'){
                 caseVRSApprovedIdSet.add(c.Id);
             }
-            if(c.RecordTypeId == vehicleRegistrationServiceRecordTypeId && c.VehicleRegistrationStatus__c == 'Rejected' && oldMap.get(c.Id).VehicleRegistrationStatus__c != 'Rejected'){
+            if(c.RecordTypeId == vehicleRegistrationServiceRecordTypeId && c.ApprovalStatus__c == 'Rejected' && oldMap.get(c.Id).ApprovalStatus__c != 'Rejected'){
                 caseVRSRejectedIdSet.add(c.Id);
             }
         }
@@ -491,9 +530,9 @@ c.addError(
                 if(c.VehicleParkingDetails__r.isEmpty()){
                     continue;
                 }
-                System.debug('test-----size--------'+c.VehicleParkingDetails__r.size());
+            
                 for(VehicleParkingDetails__c vpd : c.VehicleParkingDetails__r){
-                    System.debug('test-------------'+vpd);
+                  
                  //   vehicleParkingList.add(new VehicleParking__c(VehicleMakeModel__c = vpd.VehicleMakeModel__c, VehiclePlateNumber__c = vpd.VehiclePlateNumber__c, Status__c = 'Active', Unit__c = vpd.Unit__c, StartDate__c = Date.today()));
                     vehicleParkingList.add(new VehicleParking__c( VehicleMakeModel__c = vpd.VehicleMakeModel__c, VehiclePlateNumber__c = vpd.VehiclePlateNumber__c, CountryRegion__c = vpd.CountryRegion__c, Category__c = vpd.Category__c, Status__c = 'Active', Unit__c = vpd.Unit__c, StartDate__c = vpd.EffectiveStartDate__c, EndDate__c = vpd.EffectiveEndDate__c ));
                     
@@ -503,7 +542,8 @@ c.addError(
             
             //Update old Vehicle Parking records to Inactive under respective units
             if(!unitIdSet.isEmpty()){
-                CommunitySiteController.inactiveVehicleParkingByUnitIds(unitIdSet);
+                ANPRHandler objANPRHandler = ANPRHandler.getInstance();
+                objANPRHandler.inactiveVehicleParkingByUnitIds(unitIdSet);
             }
             
             //Create new Vehicle Parking records under respective units
@@ -513,8 +553,9 @@ c.addError(
         }
         
         if(!caseVRSApprovedIdSet.isEmpty() ||  !caseVRSRejectedIdSet.isEmpty()){
-            CommunitySiteController.invokeApprovedNRejectedEmail(caseVRSApprovedIdSet, caseVRSRejectedIdSet);
-        }
+            ANPRHandler objANPRHandler = ANPRHandler.getInstance();
+            objANPRHandler.invokeApprovedNRejectedEmail(caseVRSApprovedIdSet, caseVRSRejectedIdSet);
+       }
     }
     
     public static void handleBeforeInsert(List<Case> listOfCases){
@@ -607,6 +648,8 @@ c.addError(
         Id otherServiceRequestRTId = Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName()
             .get('BrokerGeneralServiceRequest')
             .getRecordTypeId();
+        Id openHouseRequestRTId = Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('OpenHouseRequest').getRecordTypeId(); //Open House Service Request
+        
 
         
         // Collect Case Ids
@@ -810,6 +853,28 @@ c.addError(
                         }
                 }
             }
+            // ---- Logic for OpenHouseRequest ----
+            else if (cs.RecordTypeId == openHouseRequestRTId) {
+                
+                Set<Id> existingDocTypeIds = new Set<Id>();
+                
+                if (existingDocsMap.containsKey(cs.Id)) {
+                    for (Document__c existingDoc : existingDocsMap.get(cs.Id)) {
+                        existingDocTypeIds.add(existingDoc.DocumentType__c);
+                    }
+                }
+                
+                for (DocumentType__c dt : caseDocTypeList) {
+                    
+                    if (dt.RecordTypeDevName__c == 'OpenHouseRequest' && dt.ObjectType__c == 'Case' && !existingDocTypeIds.contains(dt.Id)) {
+                        documentList.add(new Document__c(
+                            Case__c = cs.Id,
+                            DocumentType__c = dt.Id,
+                            Document_Name__c = dt.Type__c
+                        ));
+                    }
+                }
+            }
         }
                 
         if (!documentList.isEmpty()) {
@@ -884,12 +949,12 @@ c.addError(
             Contact con;
             
             Boolean isDomestic     = cs.RecordTypeId == brokerAgentDetailsUpdateRecordTypeId 
-                                  && cs.TypeofEstablishment__c == 'Domestic' 
+                                  && cs.TypeofEstablishment__c == DOMESTIC 
                                   && String.isNotBlank(cs.NationalID__c) 
                                   && cs.AccountId != null;
             
             Boolean isInternational = cs.RecordTypeId == brokerAgentDetailsUpdateRecordTypeId 
-                                   && cs.TypeofEstablishment__c == 'International' 
+                                   && cs.TypeofEstablishment__c == INTERNATIONAL
                                    && String.isNotBlank(cs.PassportNumber__c);
             
             if (isDomestic) {
@@ -974,27 +1039,27 @@ c.addError(
             if (acc == null) continue;
             
             acc.AgreementRenewalStatus__c = updateAgreementRenewalStatus ? 'Agreement Signed' : acc.AgreementRenewalStatus__c;
-            Boolean isAgreementRenewal = cs.SubType__c == 'Broker Agreement Renewal Complete Details Update';
+            Boolean isAgreementRenewal = cs.SubType__c == BROKER_AGREEMENT_RENEWAL_COMPLETE_DETAILS_UPDATE;
             
             caseToAccountMap.put(cs.Id, cs.AccountId);
             
             // ---- Account-level updates ----
             // Trade License
-            if (cs.SubType__c == 'Trade License Expiry Update' || isAgreementRenewal) {
+            if (cs.SubType__c == TRADE_LICENSE_EXPIRY_UPDATE || isAgreementRenewal) {
                 acc.Trade_License_Expiry_Date__c = cs.TradeLicenseExpiryDate__c;
                 accountsForDocuments.add(acc);
             }
             
             // VAT Details
-            if (cs.SubType__c == 'VAT Details Update' || isAgreementRenewal) {
+            if (cs.SubType__c == VAT_DETAILS_UPDATE || isAgreementRenewal) {
                 acc.VATUndertakingIssueDate__c = cs.VATUndertakingIssue_Date__c;
-                acc.TaxRegistrationNumber__c = cs.TaxRegistrationNumber__c;
+                acc.UAEVATRegisterNumber__c = cs.TaxRegistrationNumber__c;
                 acc.Is_VAT_Registered__c = cs.IsVATRegistered__c ? 'Yes' : 'No';
                 accountsForDocuments.add(acc);
             }
             
             // Agency Address
-            if (cs.SubType__c == 'Agency Address Update' || isAgreementRenewal) {
+            if (cs.SubType__c == AGENCY_ADDRESS_UPDATE || isAgreementRenewal) {
                 
                 acc.Phone__c = cs.PhoneNumber__c;
                 
@@ -1011,18 +1076,18 @@ c.addError(
             }
             
             // Commercial License
-            if (cs.SubType__c == 'Commercial License Expiry Update' || isAgreementRenewal) {
+            if (cs.SubType__c == COMMERCIAL_LICENSE_EXPIRY_UPDATE || isAgreementRenewal) {
                 acc.CommercialLicenseExpiryDate__c = cs.CommercialLicenseExpiryDate__c;
                 accountsForDocuments.add(acc);
             }
             
             // Legal Documents
-            if (cs.SubType__c == 'Legal Documents Update' || isAgreementRenewal) {
+            if (cs.SubType__c == LEGAL_DOCUMENTS_UPDATE || isAgreementRenewal) {
                 accountsForDocuments.add(acc);
             }
             
             // Agency Name or Type
-            if (cs.SubType__c == 'Agency Name or Type Update' || isAgreementRenewal) {
+            if (cs.SubType__c == AGENCY_NAME_OR_TYPE_UPDATE || isAgreementRenewal) {
                 acc.Name = cs.AgencyName__c;
                 acc.Type__c = cs.AgencyType__c;
                 accountsForDocuments.add(acc);
@@ -1031,7 +1096,7 @@ c.addError(
             accountsToUpdate.add(acc);
             
             // ---- BankAccount updates ----
-            if ((cs.SubType__c == 'Bank Details Update' || isAgreementRenewal) && acc.BankAccount__c != null) {
+            if ((cs.SubType__c == BANK_DETAILS_UPDATE || isAgreementRenewal) && acc.BankAccount__c != null) {
                     
                     BankAccount__c bankAcc = new BankAccount__c(
                         Id = acc.BankAccount__c,
@@ -1087,7 +1152,7 @@ c.addError(
             Contact con = contactMap.get(targetContactId);
             if (con == null) continue;
             
-            if (cs.Type == 'Broker Service Request' || cs.SubType__c == 'Broker Agent Details Update') {
+            if (cs.Type == BROKER_SERVICE_REQUEST || cs.SubType__c == BROKER_AGENT_DETAILS_UPDATE) {
                 // con.RecordTypeId = brokerContactRTId;
                 con.CaseId__c = cs.Id;
                 con.BrokerContactRole__c = cs.BrokerContactRole__c;
@@ -1097,7 +1162,8 @@ c.addError(
                 //con.PassportExpiryDate__c = cs.PassportExpiryDate__c;
                 con.PassportExpiryDate__c = cs.PassportExpiryDate__c != null ? cs.PassportExpiryDate__c : con.PassportExpiryDate__c;
                 //con.MobileCountryCode__c = cs.Mobile_Country_Code__c;
-                con.BRN_RERA_Expiry_Date__c = cs.BRN_RERA_Expiry_Date__c;
+                //con.BRN_RERA_Expiry_Date__c = cs.BRN_RERA_Expiry_Date__c;
+                con.BRN_RERA_Expiry_Date__c = cs.BRN_RERA_Expiry_Date__c != null ? cs.BRN_RERA_Expiry_Date__c : con.BRN_RERA_Expiry_Date__c;
                 con.AccountId = cs.AccountId;
                 
                 contactsToUpdate.add(con);
@@ -1124,15 +1190,16 @@ c.addError(
         
         Set<Id> catalogIds = new Set<Id>();
         List<Case> caseWithSendEmailActions = new List<Case>();
+        Set<String> validRTIds = new Set<String>{
+                                            Utilities.getRecordTypeId('Case', COMMUNITY_GSR_RT),
+                                            Utilities.getRecordTypeId('Case', MOVEIN_RT)
+                                        };
         for(sObject sObj:newCases){
             Case rec = (Case)sobj;
-            Set<String> validRTIds = new Set<String>{
-                Utilities.getRecordTypeId('Case', COMMUNITY_GSR_RT),
-                    Utilities.getRecordTypeId('Case', MOVEIN_RT)
-                    };
-                        if (rec.Service_Catalog__c != null && validRTIds.contains(rec.RecordTypeId)){
-                            caseWithSendEmailActions.add(rec);
-                        }  
+            
+            if (rec.Service_Catalog__c != null && validRTIds.contains(rec.RecordTypeId)){
+                caseWithSendEmailActions.add(rec);
+            }  
         }
         if (!caseWithSendEmailActions.isEmpty()) {
             BCAPP_SendNotificationAction notifyHandler = new BCAPP_SendNotificationAction(caseWithSendEmailActions,oldMap);
@@ -1148,10 +1215,10 @@ c.addError(
         Set<Id> caseIdsToClose = new Set<Id>();
         
         Set<String> brokerRecordTypes = new Set<String>{
-            'BrokerCommissionIssue',
-            'BrokerGeneralServiceRequest',
-            'BrokerAgencyDetailsUpdate',
-            'BrokerAgentRegistrationAndUpdate'
+            BROKER_COMMISSION_ISSUE,
+            BROKER_GENERAL_SERVICE_REQUEST,
+            BROKER_AGENCY_DETAILS_UPDATE,
+            BROKER_AGENT_REGISTRATION_AND_UPDATE
         };
         
         for (Case cs : brokerCases) {
@@ -1164,8 +1231,8 @@ c.addError(
             Boolean statusChanged = cs.Status != oldCase.Status;
             Boolean approvalChanged = cs.ApprovalStatus__c != oldCase.ApprovalStatus__c;
             
-            if ((statusChanged && (cs.Status == 'Closed' || cs.Status == 'Cancelled')) ||
-                (approvalChanged && cs.ApprovalStatus__c == 'Rejected')) {
+            if ((statusChanged && (cs.Status == CLOSED_STR || cs.Status == CANCELLED_STR)) ||
+                (approvalChanged && cs.ApprovalStatus__c == REJECTED)) {
                 caseIdsToClose.add(cs.Id);
             }
         }
@@ -1176,56 +1243,74 @@ c.addError(
     }
     
     public static void sendBBMQueueEmails(List<Case> casesToSend) {
-        if (casesToSend == null || casesToSend.isEmpty()) return;
+        if (casesToSend == null || casesToSend.isEmpty()) {
+            return;
+        }
         
-        // Get BBM Queue users
-        Group brokerTeamQueue = QueueService.getInstance()
-            .getGroupByDeveloperNameAndType('Broker_Mangement_Team', 'Regular');
-        if (brokerTeamQueue == null) return;
+        List<Id> caseIds = new List<Id>();
+        for (Case cs : casesToSend) {
+            Boolean shouldSend = false;
+            
+            if ((cs.SubType__c == BANK_DETAILS_UPDATE || cs.SubType__c == VAT_DETAILS_UPDATE ||
+                 cs.SubType__c == TRADE_LICENSE_EXPIRY_UPDATE || cs.SubType__c == COMMERCIAL_LICENSE_EXPIRY_UPDATE) &&
+                cs.ApprovalStatus__c == APPROVED && !cs.StopEmailsToCustomer__c) {
+                    shouldSend = true;
+            } else if (cs.SubType__c == BROKER_AGENT_DETAILS_UPDATE  && cs.ApprovalStatus__c == APPROVED) {
+                List<String> roles = cs.BrokerContactRole__c != null ? cs.BrokerContactRole__c.split(';') : new List<String>();
+                if (roles.contains('AuthorizedSignatoryOfficer')) shouldSend = true;
+            }
+            
+            if (shouldSend) {
+                caseIds.add(cs.Id);
+            }
+        }
+
+        if (caseIds.isEmpty()) {
+            return;
+        }
+
+        List<Case> fullCases = CaseService.getInstance().getCaseDetailsWithBrokerAppNumber(caseIds);
+        if (fullCases.isEmpty()) {
+            return;
+        }
+
+        Group brokerTeamQueue = QueueService.getInstance().getGroupByDeveloperNameAndType(BROKER_MANGEMENT_TEAM, REGULAR);
+        if (brokerTeamQueue == null) {
+            return;
+        }
         
         List<GroupMember> members = QueueService.getInstance().getGroupMembersByGroupId(brokerTeamQueue.Id);
-        if (members.isEmpty()) return;
+        if (members.isEmpty()) {
+            return;
+        }
         
         Set<Id> userIds = new Set<Id>();
-        for (GroupMember gm : members) userIds.add(gm.UserOrGroupId);
-        
-        // Fetch active users
+        for (GroupMember gm : members) {
+            userIds.add(gm.UserOrGroupId);
+        }
+
         List<User> users = UserService.getInstance().getActiveUsersWithEmailByIds(userIds);
-        if (users.isEmpty()) return;
+        if (users.isEmpty()) {
+            return;
+        }
         
         // Collect user emails
         List<String> toEmails = new List<String>();
-        for (User u : users) toEmails.add(u.Email);
+        for (User u : users) {
+            toEmails.add(u.Email);
+        }
         
         // Fetch email template
         EmailTemplate template = EmailTemplateService.getEmailTemplateByDeveloperName('BAPPCommissionUpdates');
-        if (template == null) return;
-        
-        // Get Org-Wide Email Address ID 
+        if (template == null) {
+            return;
+        }
+
         String orgWideEmail = MetadataService.getInstance().getAppSettingTextValue('BAPPOrgWideEmailAddress');
-        
-        // Re-query cases with related Account fields
-        List<Id> caseIds = new List<Id>();
-        for (Case c : casesToSend) caseIds.add(c.Id);
-        
-        List<Case> fullCases = CaseService.getInstance().getCaseDetailsWithBrokerAppNumber(caseIds);
-        
+
         List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
         
         for (Case cs : fullCases) {
-            Boolean shouldSend = false;
-            
-            if ((cs.SubType__c == 'Bank Details Update' || cs.SubType__c == 'VAT Details Update' ||
-                 cs.SubType__c == 'Trade License Expiry Update' || cs.SubType__c == 'Commercial License Expiry Update') &&
-                cs.ApprovalStatus__c == 'Approved' && !cs.StopEmailsToCustomer__c) {
-                    shouldSend = true;
-                } else if (cs.SubType__c == 'Broker Agent Details Update'  && cs.ApprovalStatus__c == 'Approved') {
-                    List<String> roles = cs.BrokerContactRole__c != null ? cs.BrokerContactRole__c.split(';') : new List<String>();
-                    if (roles.contains('AuthorizedSignatoryOfficer')) shouldSend = true;
-                }
-            
-            if (!shouldSend) continue;
-            
             // Prepare dynamic HTML by replacing placeholders
             String htmlBody = template.HtmlValue
                 .replace('{{CaseType}}', cs.Type != null ? cs.Type : '')

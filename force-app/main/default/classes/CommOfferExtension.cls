@@ -16,10 +16,10 @@ public with sharing class CommOfferExtension {
             throw new AuraHandledException('Leasing Order Id is required.');
         }
       
-        LeasingOrder__c order = [ SELECT Id,Name,Account__r.Name,Project__r.Name,Unit__r.UnitType__c,Unit__r.UnitNumber__c,Unit__r.Internal_Saleable_Area_Sq_F__c,Unit__r.External_Saleable_Area__c,LeasingStartDate__c,LeasingEndDate__c,TotalRentAfterDiscount__c,SecurityDeposit__c,TOR__c,RenewalFee__c FROM LeasingOrder__c WHERE Id = :leasingOrderId LIMIT 1];
+      LeasingOrder__c order = [ SELECT Id, Name, Account__r.Name, Project__r.Name,Account__r.FirstName,Project__r.Location_Name__c, Unit__r.UnitType__c,PermittedUse__c,FitOutSecurityDeposit__c, Unit__r.UnitNumber__c, Unit__r.Internal_Saleable_Area_Sq_F__c, Unit__r.External_Saleable_Area__c, LeasingStartDate__c, LeasingEndDate__c, TotalRentAfterDiscount__c, SecurityDeposit__c, TOR__c, RenewalFee__c, UnitHandOverDate__c, ContractPeriod__c, TermofPayment__c, PaymentTerm__c FROM LeasingOrder__c WHERE Id = :leasingOrderId LIMIT 1 ];
         
         /*Query Escalation Schedule*/
-        List<LeasingEscalationSchedule__c> escalationSchedules = [SELECT Id, LeasingStartDate__c, LeasingEndDate__c,AnnualRent__c FROM LeasingEscalationSchedule__c WHERE LeasingOrder__c = :leasingOrderId ORDER BY LeasingStartDate__c ASC];
+        List<LeasingEscalationSchedule__c> escalationSchedules = [SELECT Id, LeasingStartDate__c, LeasingEndDate__c,TotalRent__c FROM LeasingEscalationSchedule__c WHERE LeasingOrder__c = :leasingOrderId ORDER BY LeasingStartDate__c ASC];
         
         /*Query Other Charges*/
         
@@ -35,6 +35,9 @@ public with sharing class CommOfferExtension {
         
         /*Calculate First Year Charges*/
         populateOtherCharges(wrapper,order,otherCharges);
+
+        // Populate Fees & Details
+        populateFeesAndDetails(wrapper,order,otherCharges);
         
         /*Other Fields*/
         wrapper.securityDeposit =order.SecurityDeposit__c != null? order.SecurityDeposit__c: 0;
@@ -56,15 +59,31 @@ public with sharing class CommOfferExtension {
         
         wrapper.todayDate =System.today();
         
-        wrapper.tenantName =order.Account__r != null ? order.Account__r.Name: '';
-        
+        wrapper.tenantFirstName =order.Account__r != null ? order.Account__r.FirstName: '';
+        wrapper.tenantFullName =order.Account__r != null ? order.Account__r.Name: '';
+
         wrapper.developmentName =order.Project__r != null? order.Project__r.Name: '';
         
         wrapper.unitType =order.Unit__r != null? order.Unit__r.UnitType__c: '';
         
         wrapper.unitNumber =order.Unit__r != null? order.Unit__r.UnitNumber__c: '';
+         wrapper.fitOutSecurity =order.FitOutSecurityDeposit__c != null? order.FitOutSecurityDeposit__c: 0;
+
         
-        wrapper.location ='Al Bateen – Abu Dhabi';
+        
+        
+        if (
+            order.Project__r != null &&
+            String.isNotBlank(order.Project__r.Location_Name__c)
+        ) {
+            wrapper.location = order.Project__r.Location_Name__c;
+        }
+        else if (order.Project__r != null) {
+            wrapper.location = order.Project__r.Name;
+        }
+        else {
+            wrapper.location = '';
+        }
         
         wrapper.internalArea =order.Unit__r != null? order.Unit__r.Internal_Saleable_Area_Sq_F__c: null;
         
@@ -78,6 +97,157 @@ public with sharing class CommOfferExtension {
         
         wrapper.leaseTerms =calculateLeaseTerms(order.LeasingStartDate__c,order.LeasingEndDate__c);
     }
+    private static void populateFeesAndDetails(
+        CommercialOfferWrapper wrapper,
+        LeasingOrder__c order,
+        List<LeasingOrdersOtherCharges__c> otherCharges
+    ) {
+        
+        Decimal adminFee = 0;
+        Decimal designReviewFee = 0;
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Admin Fee + Design Review Fee
+         * ------------------------------------------------------------
+         */
+        
+        for (LeasingOrdersOtherCharges__c charge : otherCharges) {
+            
+            Decimal amount =
+                charge.TotalAmount__c != null
+                    ? charge.TotalAmount__c
+                    : 0;
+            
+            
+            /*
+             * Admin Fee
+             */
+            
+            if (charge.Type__c == 'Admin Fee') {
+                adminFee += amount;
+            }
+            
+            
+            /*
+             * Design & Review Fee
+             */
+            
+            else if (charge.Type__c == 'Design & Review Fee') {
+                designReviewFee += amount;
+            }
+        }
+        
+        
+        wrapper.adminFee = adminFee;
+        
+        wrapper.designReviewFee = designReviewFee;
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Handover Date
+         * ------------------------------------------------------------
+         */
+        
+        wrapper.handoverDate = order.UnitHandOverDate__c;
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Rent Commencement Date
+         *
+         * LeasingStartDate__c
+         * ------------------------------------------------------------
+         */
+        
+        wrapper.rentCommencementDate =
+            order.LeasingStartDate__c;
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Fit-out Period
+         *
+         * Rent Commencement Date - Handover Date
+         * ------------------------------------------------------------
+         */
+        
+        if (
+            wrapper.handoverDate != null &&
+            wrapper.rentCommencementDate != null
+        ) {
+            
+            wrapper.fitOutPeriod =
+                wrapper.handoverDate.daysBetween(
+                    wrapper.rentCommencementDate
+                );
+        }
+        else {
+            wrapper.fitOutPeriod = 0;
+        }
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Contract Period
+         * ------------------------------------------------------------
+         */
+        
+        if (order.ContractPeriod__c != null) {
+            wrapper.contractPeriod =
+                String.valueOf(order.ContractPeriod__c);
+        }
+        else {
+            wrapper.contractPeriod = '';
+        }
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Lease Expiry
+         *
+         * Using existing LeasingEndDate__c
+         * ------------------------------------------------------------
+         */
+        
+        wrapper.leaseExpiry =
+            order.LeasingEndDate__c;
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Permitted Use
+         * ------------------------------------------------------------
+         *
+         * IMPORTANT:
+         * Replace PermittedUse__c below with your actual field API
+         * name if different.
+         *
+         * ------------------------------------------------------------
+         */
+        
+         wrapper.permittedUse = order.PermittedUse__c;
+        
+        
+        /*
+         * ------------------------------------------------------------
+         * Term of Payment
+         * ------------------------------------------------------------
+         */
+        
+        wrapper.termOfPayment = order.PaymentTerm__c;
+           
+    }
+    
+    
+    
+    /*
+     * ================================================================
+     * LEASE TERMS
+     * ================================================================
+     */
     
     
     private static String calculateLeaseTerms(Date startDate,Date endDate) {
@@ -120,10 +290,10 @@ public with sharing class CommOfferExtension {
             
             row.endDate =schedule.LeasingEndDate__c;
             
-            row.totalBaseRent = schedule.AnnualRent__c != null? schedule.AnnualRent__c: 0;
+            row.totalBaseRent = schedule.TotalRent__c != null? schedule.TotalRent__c: 0;
             
-            if (internalArea != null && internalArea != 0 && schedule.AnnualRent__c != null) {
-                row.baseRentPerSqm =schedule.AnnualRent__c / internalArea;
+            if (internalArea != null && internalArea != 0 && schedule.TotalRent__c != null) {
+                row.baseRentPerSqm =schedule.TotalRent__c / internalArea;
             } else {
                 row.baseRentPerSqm = 0;
             }

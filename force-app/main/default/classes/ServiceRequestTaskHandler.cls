@@ -40,6 +40,7 @@ public inherited sharing class ServiceRequestTaskHandler {
     private static final string KYC_UPDATE_REQUEST_RT { get { return 'KYCUpdateRequest'; } }
     private static final string SUPER_APP_OPERATION_TEAM_CASE_ASSIGNMENT { get { return 'Super App Operation Team Case Assignment'; } }
     private static final string PROCESS_TYPE_SALES { get { return 'Sales'; } }
+     private static final string VEHICLE_PARKING_REQUEST_RT_DEV_NAME { get { return 'VehicleParkingRequest'; } }
 
     
     private static ServiceRequestTaskHandler instance; 
@@ -197,14 +198,21 @@ public inherited sharing class ServiceRequestTaskHandler {
             if (hasNextCatalogActions && caseCatalogVsNextAction.containsKey(caseObj.ServiceCatalog__c)) {
                 ServiceAction__c nextAction = caseCatalogVsNextAction.get(caseObj.ServiceCatalog__c);   
                 Task tsk = new Task();
-                List<Task> tsks= objActivityService.fetchOpenTaskFromServiceAction(nextAction,caseobj.id); 
+                List<Task> tsks= objActivityService.fetchOpenTaskFromServiceAction(nextAction,caseobj.id);
+                System.debug(LoggingLevel.ERROR, 'ANPR TASK DEBUG 3 - NEXT ACTION=' + nextAction.Id + ', Subject=' + nextAction.TaskSubject__c + ', SubType=' + nextAction.TaskSubType__c + ', Department=' + nextAction.Department__c + ', Owner=' + nextAction.OwnerId + ', AssignToOwner=' + nextAction.AssignToOwner__c );
                 List<Task> closedTasksForDept = objActivityService.fetchClosedTaskByDept(nextAction.Department__c,caseobj.id);
+                // ================= ANPR DEBUG =================
+                System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - Case = ' + caseObj.Id + ', Case Owner = ' + caseObj.OwnerId + ', nextAction = ' + nextAction.Id + ', AssignToOwner = ' + nextAction.AssignToOwner__c );
+                System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - Existing Tasks = ' + tsks.size() );
+                System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - Closed Dept Tasks = ' + closedTasksForDept.size() );
+                // ============================================== 
                 //if there are no existing tasks for this service action, only then create a new task
                 if(tsks.isEmpty()){
                     if(superAppKYCRequestIds != null && updatedKycCaseMap.containsKey(caseObj.Id) && nextAction.Order__c == 2){
                         caseObj.OwnerId = updatedKycCaseMap.get(caseObj.Id).OwnerId;
                     }
                     tsk = objActivityService.createTaskFromServiceAction(nextAction);
+                    System.debug(LoggingLevel.ERROR, 'ANPR TASK DEBUG 5 - TASK CREATED IN MEMORY' + ', Subject=' + tsk.Subject + ', SubType=' + tsk.SubType__c );
                     tsk.WhatId = caseObj.Id; 
                     tsk.Type = 'Other';
                     tsk.Department__c = nextAction.Department__c;
@@ -225,7 +233,9 @@ public inherited sharing class ServiceRequestTaskHandler {
                           }
                         
                     }
+                    System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - FINAL TASK OWNER = ' + tsk.OwnerId );
                     taskToInsert.add(tsk); 
+                    System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - taskToInsert SIZE = ' + taskToInsert.size() );
                 }
                 else{
                     tsk=tsks[0];  

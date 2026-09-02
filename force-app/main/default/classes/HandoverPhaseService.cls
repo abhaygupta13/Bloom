@@ -27,7 +27,7 @@ public inherited sharing class HandoverPhaseService {
        return [select id,Name,Project__c from HandoverPhase__c WHERE Project__c = :projectId];
      }
      public HandoverPhase__c getHandoverPhaseDetails(Id phaseId) {
-       return [select id,Name,FirstHOPaymentReminderEmailTempId__c,SecondHOPaymentReminderEmailTempId__c,ThirdHOPaymentReminderEmailTempId__c,BCCEmailTemplateId__c,CHOinviteEmailTempId__c,DoorNumberClarificationEmailTempId__c,SignHoDOCInvitationTempId__c,KHOAppointmentConfirmEmailTempId__c,HOTitleDeedEmailTempID__c,
+       return [select id,Name,HOTitleDeedIssuedEmailTemplate__c,FirstHOPaymentReminderEmailTempId__c,SecondHOPaymentReminderEmailTempId__c,ThirdHOPaymentReminderEmailTempId__c,BCCEmailTemplateId__c,CHOinviteEmailTempId__c,DoorNumberClarificationEmailTempId__c,SignHoDOCInvitationTempId__c,KHOAppointmentConfirmEmailTempId__c,HOTitleDeedEmailTempID__c,
                HOOutstandingConfirmationTempId__c,CHOReschedulingappoingmentTempId__c,CHOAppointmentConfirmEmailTempId__c,
                AppointmentConfirmSignEmailTempId__c,ChoAppointmentCanceledEmailTempId__c,NOCCHOEmailtemplateId__c,ChoDesnaggingEmailTempId__c,
                HomeOrientationByBloomEmailTempId__c,ChoCustomerNotattendedEmailTempId__c,CHOAttendedbyCustomerEmailTempId__c,
@@ -35,7 +35,7 @@ public inherited sharing class HandoverPhaseService {
      }
     
      public List<HandoverPhase__c> getHandoverPhaseInfo(set<id>phaseids) {
-       return [select id,Name,FirstHOPaymentReminderEmailTempId__c,SecondHOPaymentReminderEmailTempId__c,ThirdHOPaymentReminderEmailTempId__c,BCCEmailTemplateId__c,CHOinviteEmailTempId__c,DoorNumberClarificationEmailTempId__c,SignHoDOCInvitationTempId__c,KHOAppointmentConfirmEmailTempId__c,HOTitleDeedEmailTempID__c,
+       return [select id,Name,HOTitleDeedIssuedEmailTemplate__c,FirstHOPaymentReminderEmailTempId__c,SecondHOPaymentReminderEmailTempId__c,ThirdHOPaymentReminderEmailTempId__c,BCCEmailTemplateId__c,CHOinviteEmailTempId__c,DoorNumberClarificationEmailTempId__c,SignHoDOCInvitationTempId__c,KHOAppointmentConfirmEmailTempId__c,HOTitleDeedEmailTempID__c,
                HOOutstandingConfirmationTempId__c,CHOReschedulingappoingmentTempId__c,CHOAppointmentConfirmEmailTempId__c,
                AppointmentConfirmSignEmailTempId__c,ChoAppointmentCanceledEmailTempId__c,NOCCHOEmailtemplateId__c,ChoDesnaggingEmailTempId__c,
                HomeOrientationByBloomEmailTempId__c,ChoCustomerNotattendedEmailTempId__c,CHOAttendedbyCustomerEmailTempId__c,

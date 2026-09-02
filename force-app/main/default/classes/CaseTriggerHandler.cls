@@ -29,8 +29,26 @@ public class CaseTriggerHandler implements ITriggerHandler{
     private static final string RESALE_MASTER_RT { get {return 'Resale_Master' ; } }
     private static final string CASE_RT_DEV_NAME_BROKER_REGISTRATION { get { return 'BrokerAgentRegistrationAndUpdate'; } }
     private static final string Broker_Agreement_Renewal { get { return 'BrokerAgreementRenewal'; } }
+    private static final string BROKER_AGENCY_DETAILS_UPDATE_RT { get { return 'BrokerAgencyDetailsUpdate'; } }
+    private static final string BROKER_COMMISSION_ISSUE_RT { get { return 'BrokerCommissionIssue'; } }
+    private static final string BROKER_GENERAL_SERVICE_REQUEST_RT { get { return 'BrokerGeneralServiceRequest'; } }
+    private static final string BROKER_NEW_AGENT_REGISTRATION { get { return 'Broker New Agent Registration'; } }
+    private static final string SECOND_APPROVAL { get { return 'Second Approval'; } }
+    private static final string CLOSED { get { return 'Closed'; } }
+    private static final string BROKER_SERVICE_REQUEST { get { return 'Broker Service Request'; } }
+    private static final string SUB_CAT_BROKER_AGREEMENT_RENEWAL { get { return 'Broker Agreement Renewal'; } }
+    private static final string BROKER_AGENCY_DETAILS_UPDATE { get { return 'Broker Agency Details Update'; } }
+    private static final string BROKER_AGENT_DETAILS_UPDATE { get { return 'Broker Agent Details Update'; } }
+    private static final string GENERATE_RENEWAL_AGREEMENT { get { return 'Generate Renewal Agreement'; } }
+    private static final string BANK_DETAILS_UPDATE { get { return 'Bank Details Update'; } }
+    private static final string TRADE_LICENSE_EXPIRY_UPDATE { get { return 'Trade License Expiry Update'; } }
+    private static final string VAT_DETAILS_UPDATE { get { return 'VAT Details Update'; } }
+    private static final string LEGAL_DOCUMENTS_UPDATE { get { return 'Legal Documents Update'; } }
+    private static final string AGENCY_NAME_OR_TYPE_UPDATE { get { return 'Agency Name or Type Update'; } }
+    private static final string BROKER_AGREEMENT_RENEWAL_COMPLETE_DETAILS_UPDATE { get { return 'Broker Agreement Renewal Complete Details Update'; } }
      
     private static final string ACCESS_PERMIT_RT { get { return 'Access_Permit'; } }
+    private static final String STATUS_APPROVED { get { return 'Approved'; } }
     private static final string MOVE_IN_RT { get { return 'Move_In'; } }
     private static final string MOVE_IN_HOLIDAY_HOMES_RT { get { return 'Move_In_Holiday_Homes'; } }
     private static final string MOVE_IN_OWNER_RT { get { return 'Move_In_Owner'; } }
@@ -132,14 +150,12 @@ public class CaseTriggerHandler implements ITriggerHandler{
         CaseTriggerHelper.createDocuments((List<Case>) newList);
         
         CaseTriggerHelper.handleAfterInsert(newList);
-        //allow 
-        Id recordTypeId = Schema.SObjectType.Case.getRecordTypeInfosByName().get('Access Permit').getRecordTypeId();
+        Id accessPermitRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, ACCESS_PERMIT_RT);
         Id brokerAgreementRenewalRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_Agreement_Renewal);
-        Id brokerAgreementRenewalTypeId = Schema.SObjectType.Case.getRecordTypeInfosByName().get('Broker Agreement Renewal').getRecordTypeId();
         List<Case> accessPermitCases = new List<Case>();
         List<Case> brokerAgreementRenewalCases = new List<Case>();
         for(case rec:(List<Case>)newList){
-           if(rec.Status=='Approved'  && rec.recordTypeId==recordTypeId){
+           if(rec.Status == STATUS_APPROVED && rec.recordTypeId == accessPermitRecordTypeId){
                  accessPermitCases.add(rec);
            }
             if (rec.RecordTypeId == brokerAgreementRenewalRTId) {
@@ -171,7 +187,6 @@ public class CaseTriggerHandler implements ITriggerHandler{
 
         CaseTriggerHelper.handleAfterUpdate((List<Case>)newList,(Map<Id,Case>)oldMap);
 
-        MetadataService objMetadataService = MetadataService.getInstance();
         Id caseSocialMediaRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_SOCIAL_MEDIA);
         Id caseBrokerRegistrationRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_BROKER_REGISTRATION);
         Id defaultUnitRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,DEFAULT_UNIT_RT);
@@ -207,11 +222,11 @@ public class CaseTriggerHandler implements ITriggerHandler{
             }
             
             // Add for Broker Contact creation
-            if (objCase.RecordTypeId == caseBrokerRegistrationRecordTypeId && objCase.TypeofEstablishment__c != null && objCase.SubType__c == 'Broker New Agent Registration') {
+            if (objCase.RecordTypeId == caseBrokerRegistrationRecordTypeId && objCase.TypeofEstablishment__c != null && objCase.SubType__c == BROKER_NEW_AGENT_REGISTRATION) {
                     Case oldCase = (Case) oldMap.get(objCase.Id);
                     if (oldCase != null) {
-                    if (objCase.ApprovalStatus__c == 'Approved' && objCase.FinalApprovalStage__c == 'Second Approval' && objCase.SubStatus__c == 'Closed' &&
-                        (oldCase.ApprovalStatus__c != 'Approved' || oldCase.FinalApprovalStage__c != 'Second Approval' || oldCase.SubStatus__c != 'Closed')) {
+                    if (objCase.ApprovalStatus__c == STATUS_APPROVED && objCase.FinalApprovalStage__c == SECOND_APPROVAL && objCase.SubStatus__c == CLOSED &&
+                        (oldCase.ApprovalStatus__c != STATUS_APPROVED || oldCase.FinalApprovalStage__c != SECOND_APPROVAL || oldCase.SubStatus__c != CLOSED)) {
                         objBrokerCaseList.add(objCase);
                         }   
                     }
@@ -233,7 +248,14 @@ public class CaseTriggerHandler implements ITriggerHandler{
             //CaseTriggerHelper.createBrokerContacts(objBrokerCaseList, recordTypeMap);
             CaseTriggerHelper.createBrokerContacts(objBrokerCaseList); // US-745
         }
-
+        
+        // Get RecordType Ids
+        Id brokerAgencyDetailsRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE_RT);
+        Id brokerAgentDetailsRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_BROKER_REGISTRATION);
+        Id brokerCommissionRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_COMMISSION_ISSUE_RT);
+        Id brokerOtherRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_GENERAL_SERVICE_REQUEST_RT);
+        Id brokerAgreementRenewalRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_Agreement_Renewal);
+        
            // Collect Case Ids from trigger context
         Set<Id> caseIds = new Set<Id>();
         for (Case cs : (List<Case>) newList) {
@@ -241,18 +263,7 @@ public class CaseTriggerHandler implements ITriggerHandler{
         }
         
         // Query once for all conditions
-        List<Case> casesWithService = [
-            SELECT Id, RecordTypeId, ApprovalStatus__c,ParentId,AccountId, ContactId, Type, SubType__c, TradeLicenseExpiryDate__c, VATUndertakingIssue_Date__c, IsVATRegistered__c, Address1__c, Address2__c, PhoneNumber__c, TaxRegistrationNumber__c, CommercialLicenseExpiryDate__c, ServiceCatalog__c, ServiceCatalog__r.Category__c, ServiceCatalog__r.SubCategory__c, BrokerContactRole__c, NationalIDExpiryDate__c, PassportExpiryDate__c, BRN_RERA_Expiry_Date__c, AccountNumber__c, BankName__c, BankAddress__c, IBANNumber__c, SwiftCode__c, Broker_Agent__c,PostApprovalAction__c, AgencyName__c,AgencyType__c
-            FROM Case
-            WHERE Id IN :caseIds
-        ];
-        
-        // Get RecordType Ids
-        Id brokerAgencyDetailsRTId = Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('BrokerAgencyDetailsUpdate').getRecordTypeId();
-        Id brokerAgentDetailsRTId = Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('BrokerAgentRegistrationAndUpdate').getRecordTypeId();
-        Id brokerCommissionRTId = Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('BrokerCommissionIssue').getRecordTypeId();
-        Id brokerOtherRTId = Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('BrokerGeneralServiceRequest').getRecordTypeId();
-        Id brokerAgreementRenewalRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_Agreement_Renewal);
+        List<Case> casesWithService = CaseService.getInstance().getCaseByIds(caseIds);
         
         // Separate lists
         List<Case> casesToApprove = new List<Case>();
@@ -270,7 +281,7 @@ public class CaseTriggerHandler implements ITriggerHandler{
             Case oldCase = (Case) oldMap.get(cs.Id);
 
             // Update Account from ParentCase when child case Approved
-            if (cs.RecordTypeId == brokerAgreementRenewalRTId && cs.ServiceCatalog__r.Category__c == 'Broker Service Request' && cs.ServiceCatalog__r.SubCategory__c == 'Broker Agreement Renewal' && cs.ApprovalStatus__c == 'Approved' &&
+            if (cs.RecordTypeId == brokerAgreementRenewalRTId && cs.ServiceCatalog__r.Category__c == BROKER_SERVICE_REQUEST && cs.ServiceCatalog__r.SubCategory__c == SUB_CAT_BROKER_AGREEMENT_RENEWAL && cs.ApprovalStatus__c == STATUS_APPROVED &&
                 oldCase.ApprovalStatus__c != cs.ApprovalStatus__c) {
                     if(cs.ParentId !=null){
                     ParentCaseIds.add(cs.ParentId);
@@ -282,14 +293,14 @@ public class CaseTriggerHandler implements ITriggerHandler{
             
          
             // Create Broker Accounts -> update Account
-            if (cs.RecordTypeId == brokerAgencyDetailsRTId && cs.ServiceCatalog__r.Category__c == 'Broker Service Request' && cs.ServiceCatalog__r.SubCategory__c == 'Broker Agency Details Update' && cs.ApprovalStatus__c == 'Approved' &&
+            if (cs.RecordTypeId == brokerAgencyDetailsRTId && cs.ServiceCatalog__r.Category__c == BROKER_SERVICE_REQUEST && cs.ServiceCatalog__r.SubCategory__c == BROKER_AGENCY_DETAILS_UPDATE && cs.ApprovalStatus__c == STATUS_APPROVED &&
                 oldCase.ApprovalStatus__c != cs.ApprovalStatus__c) {
                 childCases.add(cs);
                     
                     Boolean createsChildCase = false;
-                    if ((cs.PostApprovalAction__c == 'Generate Renewal Agreement' && (cs.SubType__c == 'Bank Details Update' || cs.SubType__c == 'Trade License Expiry Update' ||
-                                                                                      cs.SubType__c == 'VAT Details Update' || cs.SubType__c == 'Legal Documents Update')) || 
-                        cs.SubType__c == 'Agency Name or Type Update'|| cs.SubType__c == 'Broker Agreement Renewal Complete Details Update') {
+                    if ((cs.PostApprovalAction__c == GENERATE_RENEWAL_AGREEMENT && (cs.SubType__c == BANK_DETAILS_UPDATE || cs.SubType__c == TRADE_LICENSE_EXPIRY_UPDATE ||
+                                                                                      cs.SubType__c == VAT_DETAILS_UPDATE || cs.SubType__c == LEGAL_DOCUMENTS_UPDATE)) || 
+                        cs.SubType__c == AGENCY_NAME_OR_TYPE_UPDATE || cs.SubType__c == BROKER_AGREEMENT_RENEWAL_COMPLETE_DETAILS_UPDATE) {
                             
                             createsChildCase = true;
                         }
@@ -302,7 +313,7 @@ public class CaseTriggerHandler implements ITriggerHandler{
             
             // Broker Agent Service Request -> update Contact
   
-            if (cs.RecordTypeId == brokerAgentDetailsRTId && cs.ServiceCatalog__r.Category__c == 'Broker Service Request' && cs.ServiceCatalog__r.SubCategory__c == 'Broker Agent Details Update' && cs.ApprovalStatus__c == 'Approved') {
+            if (cs.RecordTypeId == brokerAgentDetailsRTId && cs.ServiceCatalog__r.Category__c == BROKER_SERVICE_REQUEST && cs.ServiceCatalog__r.SubCategory__c == BROKER_AGENT_DETAILS_UPDATE && cs.ApprovalStatus__c == STATUS_APPROVED) {
                 system.debug('Cs-->'+cs);
                 brokerAgentCases.add(cs);
             }

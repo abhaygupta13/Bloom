@@ -18,6 +18,11 @@ public class BAWebServiceHelper {
     private static final string SALES_ORDER_STATUS_BOOKED { get { return 'Booked'; } }
     private static final string SALES_ORDER_STATUS_RESERVED { get { return 'Reserved'; } }
     private static final string SALES_ORDER_STATUS_SOLD { get { return 'Sold'; } }
+    private static final string SCHEDULED_STR { get { return 'Scheduled'; } }
+    private static final string RESCHEDULED_STR { get { return 'Rescheduled'; } }
+    private static final string CANCELLED_STR { get { return 'Cancelled'; } }
+    private static final string APPOINTMENT_STR { get { return 'Appointment'; } }
+    private static final string MEETING_STR { get { return 'Meeting'; } }
     
     private static BAWebServiceHelper instance;
     
@@ -70,6 +75,7 @@ public class BAWebServiceHelper {
                                                                 DocumentService objDocumentService = DocumentService.getInstance();
                                                                 
                                                                 Map<String, Object> data = new Map<String, Object>();
+
                                                                 if(String.isBlank(customerId) || !isOtpVerified(customerId, otpEmailTxnId, otpSMSTxnId, email, phoneCountryCode + mobileNumber) || !isValidCustomer(customerId)){
                                                                     return data;
                                                                 }
@@ -198,15 +204,66 @@ public class BAWebServiceHelper {
         Id organizationAccountRecordTypeId = Utility.getRecordTypeIdByDevName(Account.SObjectType, ACCOUNT_RT_DEV_NAME_ORGANIZATION_ACCOUNT);
         
         List<Contact> objContactList = new List<Contact>();
+        List<Lead> objLeadList = new List<Lead>();
         if(idType == 'EID'){
             objContactList = objContactService.getContactByEmiratesId(idValue);
         }else if (idType == 'AB2CID'){
             objContactList = objContactService.getContactByActiveDirectoryId(idValue);
-        }else if (idType == 'UAEPASS'){
-            objContactList = objContactService.getContactByEmiratesId(idValue);
         }
-        
-        if(!objContactList.isEmpty()){
+        else if (idType == 'UAEPASS'){
+            objLeadList = LeadService.getInstance().getADHALeadByEID(idValue);
+        }
+
+        if(!objLeadList.isEmpty()){
+            Lead objLead = objLeadList[0];
+            data.put('customer_id', objLead.Id);
+            data.put('customer_number', objLead.ApplicationNumber__c);
+            data.put('full_name', objLead.Name);
+            data.put('date_of_birth', objLead.Birthdate__c);
+            data.put('nationality', objLead.nationality__c);
+            data.put('primary_country_code', objLead.PhoneCountryCode__c);
+            data.put('primary_phone', objLead.MobilePhone);
+            data.put('passport_number', objLead.Passport_Number__c);
+            data.put('emairates_id', objLead.Emirates_Id__c);
+            data.put('loan_Amount', objLead.LoanAmount__c);
+
+            if(objLead.ProjectLookup__c != null){
+                data.put('project_id', objLead.ProjectLookup__c);
+                data.put('project_name', objLead.ProjectLookup__r.Name);
+                data.put('handover_date', objLead.ProjectLookup__r.TentativeHandoverTimeline__c);
+            }
+            else{
+                data.put('project_id', null);
+                data.put('project_name', null);
+                data.put('handover_date', null);
+            }
+
+            if(objLead.Unit__c != null){
+                data.put('unit_id', objLead.Unit__c);
+                data.put('unit_name', objLead.Unit__r.Name);
+                data.put('booking_date', objLead.Unit__r.BlockedDate__c);
+                data.put('booking_expiry_date', objLead.Unit__r.Block_Till__c);
+            }
+            else{
+                data.put('unit_id', null);
+                data.put('unit_name', null);
+                data.put('booking_date', null);
+                data.put('booking_expiry_date', null);
+            }
+
+            data.put('booking_form_sent_date', objLead.BookingFormSentDate__c );
+            data.put('booking_form_signed_date', objLead.BookingFormSignedDate__c);
+            data.put('current_status', objLead.BookingStatus__c);
+
+            Map<String, Object> salesAgentDetailObj = new Map<String, Object>();
+            salesAgentDetailObj.put('agent_id', objLead.OwnerId);
+            salesAgentDetailObj.put('name', objLead.Owner.Name);
+            salesAgentDetailObj.put('email', objLead.Owner.Email);
+            salesAgentDetailObj.put('phone_number', objLead.Owner.Phone);
+
+            data.put('sales_agent_details', salesAgentDetailObj); 
+        }
+        else if(!objContactList.isEmpty()){
             Contact objContact = objContactList[0];
             if(individualAccountRecordTypeId == objContact.Account.RecordTypeId){
                 customerDocList = objDocumentService.getAppDocumentsByParentId(objContact.AccountId);
@@ -276,7 +333,6 @@ public class BAWebServiceHelper {
                 soData.put('documents', docDataList);
                 salesOrderDataList.add(soData);
             }
-
             data.put('customer_id', objContact.Id);
             data.put('customer_number', objContact.UniqueIdentifierNumber__c);
             if(objAppRegistrationList != NULL && !objAppRegistrationList.isEmpty()){
@@ -330,7 +386,7 @@ public class BAWebServiceHelper {
 
         List<InstallmentLines__c> objInstallmentLines = InstallmentLineService.getInstance().getInstallmentLinesBySalesOrderId(salesOrderId);
         Map<Id,InstallmentLines__c> objInstallmentLinesWithAllocationsMap = new Map<Id,InstallmentLines__c>(InstallmentLineService.getInstance().getInstallmentLinesNAllocationBySalesOrderId(salesOrderId));
-        List<SalesOrderOtherCharges__c> objSalesOrderOtherCharges = SalesOrderOtherChargesService.getInstance().getSalesOrderChargesBySalesOrderId(salesOrderId);
+        List<SalesOrderOtherCharges__c> objSalesOrderOtherCharges = SalesOrderOtherChargesService.getInstance().getActiveSalesOrderChargesBySalesOrderId(salesOrderId);
         for(InstallmentLines__c objInstallmentLine :objInstallmentLines){
             Map<String, Object> soData = new Map<String, Object>();
             soData.put('id',objInstallmentLine.Id);
@@ -635,6 +691,104 @@ public class BAWebServiceHelper {
         OTPHandler objOTPHandler = OTPHandler.getInstance();
         Boolean isValid = objOTPHandler.verifySuperAppOTP(parentId, otp, transactionId);
         data.put('isValid', isValid);
+        return data;
+    }
+
+
+    public Map<String, Object> getAuthorizedUAEPassLoginUser(String eid, String uuid, String phoneNumber, String email){
+        
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('isValid', false);
+
+        List<Lead> leadList = LeadService.getInstance().getADHALeadByEID(eid);
+        
+        if(!leadList.isEmpty()){
+
+            Lead objLead = leadList[0];
+
+            if(objLead.UUID__c != uuid){
+                objLead.UUID__c = uuid;
+                LeadService.getInstance().updateLead(objLead);
+            }
+
+            data.put('uuid', uuid);
+            data.put('isValid', true);
+            return data;
+        }
+
+        //if EID not found on lead check for the contact record
+
+        List<Contact> objContactList = new List<Contact>();
+        objContactList = ContactService.getInstance().getContactByEmiratesId(eid);
+
+        if(!objContactList.isEmpty()){
+
+            Contact objContact = objContactList[0];
+
+            if(objContact.User__c != null){
+
+                User__c objUser = objContact.User__r;
+                if (objUser.UUID__c != uuid) {
+                    objUser.UUID__c = uuid;
+                    CustomUserService.getInstance().updateUser(objUser);
+                }
+                data.put('uuid', uuid);
+                data.put('isValid', true);
+            }
+        }
+        return data;
+    }
+
+    public Map<String, Object> manageAppointment(String customerId, String appointmentSlotId, String actionType, String reason, String eventId){
+        
+        Map<String, Object> data = new Map<String, Object>();
+
+        ActivityService objActivityService = ActivityService.getInstance();
+        AppointmentSlotService objAppointmentSlotService = AppointmentSlotService.getInstance();
+        
+        List<AppointmentSlot__c> appointmentSlots = new List<AppointmentSlot__c>();
+
+        if(actionType == SCHEDULED_STR && String.isNotBlank(appointmentSlotId)){
+
+            appointmentSlots = objAppointmentSlotService.getAppointmentSlotsByIds(new Set<Id>{appointmentSlotId});
+            Event objEvent = objActivityService.createEventObj(customerId, appointmentSlotId, SCHEDULED_STR, appointmentSlots[0].StartDateTime__c, appointmentSlots[0].EndDateTime__c, MEETING_STR, APPOINTMENT_STR);
+            objActivityService.insertEvents(new List<Event>{objEvent});
+            
+            data.put('event_id', objEvent.Id);
+
+        }
+        else if(actionType == CANCELLED_STR && String.isNotBlank(eventId)){
+
+            Event objEvent = new Event();
+            objEvent.Id = eventId;
+            objEvent.AppointmentStatus__c = CANCELLED_STR;
+            objEvent.RescheduledCancellationReason__c = reason;
+            objActivityService.updateEvents(new List<Event>{objEvent});
+            data.put('event_id', objEvent.Id);
+            
+        }
+        else if(actionType == RESCHEDULED_STR && String.isNotBlank(appointmentSlotId) && String.isNotBlank(eventId)){
+
+            appointmentSlots = objAppointmentSlotService.getAppointmentSlotsByIds(new Set<Id>{appointmentSlotId});
+            Event oldEvent = new Event();
+            oldEvent.Id = eventId;
+            oldEvent.AppointmentStatus__c = RESCHEDULED_STR;
+            oldEvent.RescheduledCancellationReason__c = reason;
+            objActivityService.updateEvents(new List<Event>{oldEvent});
+
+            //new event
+            Event newEvent = objActivityService.createEventObj(customerId, appointmentSlotId, SCHEDULED_STR, appointmentSlots[0].StartDateTime__c, appointmentSlots[0].EndDateTime__c, MEETING_STR, APPOINTMENT_STR);
+            objActivityService.insertEvents(new List<Event>{newEvent});
+            data.put('event_id', newEvent.Id);
+        }
+
+        return data;
+    }
+
+    public Map<String, Object> sendDocumentForSignature(String documentType, Id parentId, Id customerId){
+        Map<String, Object> data = new Map<String, Object>();
+        data.put('doc_type', documentType);
+        data.put('resent_date_time', System.now());
         return data;
     }
 }

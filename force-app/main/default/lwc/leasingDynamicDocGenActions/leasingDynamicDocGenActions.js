@@ -10,6 +10,7 @@ export default class LeasingDynamicDocGenActions extends LightningElement {
     showSecond = false;
     showThird = false;
     showFourth = false;
+    showFifth = false;
     statementDate = new Date().toISOString().split('T')[0];
     get options() {
         return [
@@ -17,7 +18,8 @@ export default class LeasingDynamicDocGenActions extends LightningElement {
             { label: 'Leasing Contract & other docs', value: 'Leasing Contract' },
             { label: 'Statement of Account - Invoice', value: 'SOA-Invoice' },
             { label: 'Statement of Account - Full', value: 'SOA-Full' },
-            { label: 'Statement of Account - SAP', value: 'SOA-SAP' }
+            { label: 'Statement of Account - SAP', value: 'SOA-SAP' },
+            { label: 'Leasing Exit Letter', value: 'Leasing Exit Letter' }
         ];
     }
 
@@ -44,31 +46,46 @@ export default class LeasingDynamicDocGenActions extends LightningElement {
             this.showSecond = false;
             this.showThird = false;
             this.showFourth = false;
+            this.showFifth = false;
         } else if (this.selectedAction === 'Leasing Contract') {
             this.showSecond = true;
             this.showFirst = false;
             this.showThird = false;
             this.showFourth = false;
+            this.showFifth = false;
+
         }
         else if (this.selectedAction === 'SOA-Invoice') {
             this.showThird = true;
             this.showFirst = false;
             this.showSecond = false;
             this.showFourth = false;
+            this.showFifth = false;
+
         }
         else if (this.selectedAction === 'SOA-Full') {
             this.showThird = false;
             this.showFirst = false;
             this.showSecond = false;
             this.showFourth = true;
+            this.showFifth = false;
+
         }
         else if (this.selectedAction === 'SOA-SAP') {
             this.showThird = false;
             this.showFirst = false;
             this.showSecond = false;
             this.showFourth = false;
-            console.log('insider 1');
+            this.showFifth = false;
             this.handleSOAPDFGeneration();
+        }
+        else if (this.selectedAction === 'Leasing Exit Letter') {
+            this.showThird = false;
+            this.showFirst = false;
+            this.showSecond = false;
+            this.showFourth = false;
+            this.showFifth = true;
+
         }
     }
 

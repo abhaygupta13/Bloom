@@ -17,6 +17,7 @@ public class DocumentTriggerHelper {
     private static final String LOContract {get{ return 'Leasing Contract - Signed';} }
     private static final String LContractDoc {get{ return 'Leasing Receipt document';} }
     private static final String BrokerAgreement {get{ return 'Broker Agreement';} }
+    private static final String BOOKING_FORM_STR {get{ return 'Booking Form';} }
     
     public static void updateDocumentUploadDate(List<Document__c> newDocumentsList, Map<Id, Document__c> oldMap){
         Set<String> setOfSalesOrderIds = new Set<String>();
@@ -40,7 +41,7 @@ public class DocumentTriggerHelper {
             }
         }
         if(loList != null && !loList.isEmpty()){
-            LeasingOrderService.getInstance().updateLeasingOrderswithOutTrigger(loList);
+            LeasingOrderService.getInstance().updateLeasingOrders(loList);
         }
         if(setOfSalesOrderIds != null && !setOfSalesOrderIds.isEmpty()){
             SalesOrderService sos = SalesOrderService.getInstance();
@@ -171,4 +172,50 @@ if (!handoversToUpdate.isEmpty()) {
             DocumentArchiveService.getInstance().insertdocumentArchives(documentArchiveList);
         }
     }
+
+    public static void processDocuSignForLeadDocuments(List<Document__c> newDocumentsList, Map<Id, Document__c> oldMap) {
+        System.debug('----->>>>>inside processDocuSignForLeadDocuments--->>>');
+        List<Document__c> validDocToLeadMap = new List<Document__c>();
+        Set<String> documentNames = new Set<String>();
+
+        for (Document__c newDoc : newDocumentsList) {
+            Document__c oldDoc = (oldMap != null) ? oldMap.get(newDoc.Id) : null;
+            
+            Boolean isContentDocAdded = newDoc.ContentDocumentId__c != null && newDoc.ContentDocumentId__c != oldDoc.ContentDocumentId__c;
+
+            if (newDoc.Lead__c != null && isContentDocAdded && String.isNotBlank(newDoc.Document_Name__c) && newDoc.Document_Name__c == BOOKING_FORM_STR) {
+                validDocToLeadMap.add(newDoc);
+                documentNames.add(newDoc.Document_Name__c);
+            }
+        }
+
+        if (!validDocToLeadMap.isEmpty()) {
+
+            Map<String, DocumentType__c> docTypeMap = new Map<String, DocumentType__c>();
+            
+            List<DocumentType__c> documentTypes = DocumentTypeService.getInstance().getDocumentTypeByType(new List<String>{BOOKING_FORM_STR}, 'Lead');
+            System.debug('documentTypes-->'+documentTypes);
+            if(!documentTypes.isEmpty()){
+                DocumentType__c documentType = documentTypes[0];
+
+                for (Document__c docRec : validDocToLeadMap) {
+
+                    if (documentType != null && documentType.Docusign_Envelope_Template__r?.dfsle__DocuSignId__c != null) {
+                        String docusignenvid = documentType.Docusign_Envelope_Template__r.dfsle__DocuSignId__c;
+                        String emailSubject = 'Documents for your Signature';
+                        String docoutputname = documentType.Document_Output_Name__c;
+                        String descrip = documentType.Document_Digital_Name__c;
+                        System.debug('docusignenvid-->'+docusignenvid);
+                        System.debug('docRec.Id-->'+docRec.Id);
+                        System.debug('docRec.Lead__c-->'+docRec.Lead__c);
+                        System.debug('docoutputname-->'+docoutputname);
+                        System.debug('emailSubject-->'+emailSubject);
+                        System.enqueueJob(new DocuSignQueueable( 'Lead', docusignenvid, descrip, docRec.Id, docRec.Lead__c, docoutputname, emailSubject ));
+                    }
+                }
+            }
+            
+        }
+    }
+
 }

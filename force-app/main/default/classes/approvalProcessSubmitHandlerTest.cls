@@ -147,6 +147,11 @@ public class approvalProcessSubmitHandlerTest {
     @IsTest
     static void testSubmitSalesOrderApproval() {
 
+        PushNotificationTemplate__c pnt = new PushNotificationTemplate__c(Name = 'Booking Confirmation', 
+                                                                          NotificationType__c = 'Test', SenderBloomPartnersID__c = '123',
+                                                                         Body__c = '<h>ABC</h>', Title__c = '<h>ABC</h>');
+        insert pnt;
+        
         User salesManager = createUser(true);
 
         SalesOrder__c so = [
@@ -388,4 +393,5 @@ static void testGeneralEnquiryCaseApproval_Success() {
         testCase.Id
     );
 }
+    
 }

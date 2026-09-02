@@ -5,25 +5,29 @@
 
     <lightning-card>
         <div class="slds-p-around_medium">
-            <div class="slds-text-align_center slds-m-bottom_medium">
-                <h1 class="slds-text-heading_large slds-text-color_success">
-                    Welcome, {customerName}!
-                </h1>
-                <p class="slds-text-body_regular slds-m-top_x-small">
-                    Please select your unit to view or update your vehicle parking information.
-                </p>
-            </div>
-            <!-- Unit Selection -->
-            <div class="slds-m-bottom_large slds-align_absolute-center">
-                <lightning-combobox
-                    style="width: 20%;"
-                    name="unit"
-                    label="Select Your Unit"
-                    value={selectedUnitId}
-                    options={unitOptions}
-                    placeholder="Choose a unit"
-                    onchange={handleUnitChange}>
-                </lightning-combobox>
+            <div class="slds-align_absolute-center">
+                <div class="slds-box slds-theme_default slds-m-top_medium" style="width: 95%">
+                    <div class="slds-text-align_center slds-m-bottom_medium">
+                        <h1 class="slds-text-heading_large slds-text-color_success">
+                            Welcome, {customerName}!
+                        </h1>
+                        <p class="slds-text-body_regular slds-m-top_x-small">
+                            Please select your unit to view or update your vehicle parking information.
+                        </p>
+                    </div>
+                    <!-- Unit Selection -->
+                    <div class="slds-m-bottom_large slds-align_absolute-center">
+                        <lightning-combobox
+                            style="width: 20%;"
+                            name="unit"
+                            label="Select Your Unit"
+                            value={selectedUnitId}
+                            options={unitOptions}
+                            placeholder="Choose a unit"
+                            onchange={handleUnitChange}>
+                        </lightning-combobox>
+                    </div>
+                    </div>
             </div>
             <!-- Vehicle Parking Details -->
             <template if:true={unitFound}>
@@ -101,24 +105,10 @@
                                                 variant="label-hidden"
                                                 data-index={index}
                                                 onchange={handleInputChange}
-                                                 onclick={handleCountryClick}
                                                 dropdown-alignment="bottom-left"> 
                                                
                                             </lightning-combobox>
                                         </td> 
-                                        <!-- <td>
-                                            <lightning-combobox
-                                                name="Group"
-                                                value={row.Group}
-                                                options={groupOptions}
-                                                variant="label-hidden"
-                                                data-index={index}
-                                                onchange={handleInputChange}
-                                                dropdown-alignment="auto">
-                                            </lightning-combobox>
-                                        </td>  -->
-                                         <!-- Category -->
-                                            
                                         <td>
                                         <lightning-input
                                             style="margin-bottom:0px"
@@ -211,7 +201,7 @@
                 </div>
             </template>
             <template if:true={showSuccess}>
-                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_success slds-m-bottom_medium slds-align_absolute-center" role="alert" style="width: 35%;">
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_success slds-m-bottom_medium slds-align_absolute-center" role="alert" style="width: 95%;">
                     <span class="slds-icon_container slds-icon-utility-success slds-m-right_x-small" title="Success">
                         <lightning-icon icon-name="utility:success" size="small" variant="inverse"></lightning-icon>
                     </span>
@@ -219,7 +209,7 @@
                 </div>
             </template>
             <template if:true={showInProgressMessage}>
-                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error slds-m-bottom_medium slds-align_absolute-center" role="alert" style="width: 40%;">
+                <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error slds-m-bottom_medium slds-align_absolute-center" role="alert" style="width: 95%;">
                     <lightning-icon icon-name="utility:error" size="small" variant="inverse" class="slds-m-right_small"></lightning-icon>
                     <h2>
                         Your vehicle registration request is already in progress.

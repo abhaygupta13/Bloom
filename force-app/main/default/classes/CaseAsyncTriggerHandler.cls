@@ -59,6 +59,7 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
     private static final string TAWTHEEQ_ENROLLMENT_RT { get { return 'TawtheeqEnrollment'; } }
     private static final string BROKER_AGREEMENT_RENEWAL_RT { get { return 'BrokerAgreementRenewal'; } } //US-912
     private static final Set<String> BROKER_AGENCY_DETAILS_UPDATE_SUBTYPES = new Set<String>{'Trade License Expiry Update','Commercial License Expiry Update','VAT Details Update','Bank Details Update','Agency Address Update','Legal Documents Update','Agency Name or Type Update','Broker Agreement Renewal Complete Details Update'};
+    private static final string BROKER_MANAGEMENT_REQUEST_RT { get { return 'Broker_Management_Services'; } }
     
     //Use this variable to disable this trigger from transaction
     public static Boolean isAsyncTriggerDisabled = false;
@@ -117,6 +118,7 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         String digitalCaseCreatedByIds = objMetadataService.getAppSettingTextValue(DIGITAL_CASE_CREATED_BY_IDS);
      //   String complaintCaseRecordTypeIds =  objMetadataService.getAppSettingTextValue(CASE_RT_IDS);
         Id brokerBrokerAgreementRenewalRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGREEMENT_RENEWAL_RT); //US-912
+         Id brokerManagementRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_MANAGEMENT_REQUEST_RT);
         
         List<Id> digitalCaseCreatedByUserIdList = digitalCaseCreatedByIds.split(',');
         
@@ -169,6 +171,7 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         Set<Id> draftSubmittedCaseIds = new Set<Id>();
          List<Id> caseClosedIds = new List<Id>();
         List<Id> brokerAgreementRenewalCaseIds = new List<Id>();//US-912
+         List<Id> brokerManagementSRIds = new List<Id>();
 
         Set<Id> communityCaseRTIds = new Set<Id>{accessPermitServiceRequestRecordTypeId, moveINServiceRequestRecordTypeId, moveINHolidayHomesServiceRequestRecordTypeId,
                                                 moveINOwnerServiceRequestRecordTypeId, moveOUTServiceRequestRecordTypeId, renewalServiceRequestRecordTypeId};
@@ -309,6 +312,10 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                         brokerAgreementRenewalCaseIds.addAll(header.getRecordIds());
                         System.debug('brokerAgreementRenewalCaseIds =======>'+brokerAgreementRenewalCaseIds);
                     }
+                    else if (event.RecordTypeId == brokerManagementRTId) {
+                        brokerManagementSRIds.addAll(header.getRecordIds());
+                        
+                    }
                 }
                 when 'UPDATE'{
                     if (header.changedFields.contains('Draft__c') && event.Draft__c == false)
@@ -397,6 +404,7 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         
         if(!approvedCaseIds.isEmpty()){
             CaseAsyncTriggerHelper.processApprovedCustomerTypeUpdateCases(new Set<Id>(approvedCaseIds));
+            CaseAsyncTriggerHelper.handlePushNotifications(new Set<Id>(approvedCaseIds));
         }
         if(!caseCancelledIds.isEmpty()){
             ServiceRequestTaskHandler.getInstance().closeAllOpenTasksOnCancel(new Set<Id>(caseCancelledIds));
@@ -426,6 +434,9 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
 
         if(!anprCaseIds.isEmpty()){
             AssignmentRuleHandler.anprCaseAssignment(anprCaseIds);
+             List<Case> anprCaseList = CaseService.getInstance().getCaseByIds(new Set<Id>(anprCaseIds)); 
+             ANPRHandler.getInstance().createFirstTask(anprCaseList);
+            
         }    
         
         if(!communityAppServiceRequestCaseIds.isEmpty()){
@@ -570,6 +581,12 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
             List<Case> brokerAgreementRenewalList = servObj.getCaseByIds(new Set<Id>(brokerAgreementRenewalCaseIds));
             BrokerAgreementRenewalSRHandler obj = BrokerAgreementRenewalSRHandler.getInstance();
             obj.createFirstTask(brokerAgreementRenewalList); 
+            }
+        
+        if(!brokerManagementSRIds.isEmpty()){
+            List<Case> brokerManagementSRList = servObj.getCaseByIds(new Set<Id>(brokerManagementSRIds));
+           
+            BrokerMangementSRHandler.getInstance().createFirstTask(brokerManagementSRList); 
             }
         }
 }

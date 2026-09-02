@@ -89,14 +89,6 @@ public class ContactTriggerHandler  implements ITriggerHandler{
         Id brokerContactRecordTypeId = Utility.getRecordTypeIdByDevName(Contact.SObjectType, CONTACT_RT_DEV_NAME_BROKER);
         List<Contact> contacts = (List<Contact>)newList;
     
-        // Collect only broker contacts
-        List<Contact> brokerContacts = new List<Contact>();
-        for (Contact con : contacts) {
-            if (con.RecordTypeId == brokerContactRecordTypeId) {
-                brokerContacts.add(con);
-            }
-        }
-    
         // --- 1. Call updateContactDocuments only if BrokerContactRole__c is updated ---
         Boolean isBrokerContactRoleUpdated = false;
         for (Contact newCon : contacts) {

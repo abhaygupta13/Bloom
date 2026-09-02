@@ -159,5 +159,16 @@ public inherited sharing class NotificationService {
 
         return mapData;
     }
+    
+        public Map<String, PushNotificationTemplate__c> getPushNotificationTemplates(Set<String> templateNames) {
+        Map<String, PushNotificationTemplate__c> mapData = new Map<String, PushNotificationTemplate__c>();
+        
+        for (PushNotificationTemplate__c temp : [SELECT Id,DynamicParams__c,Body__c,Name,Language__c,NotificationType__c,SenderBloomPartnersID__c,Title__c 
+                                                 FROM PushNotificationTemplate__c WHERE Name IN :templateNames]) {
+                                                     mapData.put(temp.Name, temp);
+                                                 }
+        
+        return mapData;
+    }
 
 }

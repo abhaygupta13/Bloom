@@ -36,7 +36,7 @@ public inherited sharing class UserService {
     }
     
     public User getUsersById(Id userId) {
-        return [SELECT Id, Name, Name_In_Arabic__c, ProfileId, Title, Email, Phone FROM User WHERE Id =: userId];
+        return [SELECT Id, Name, Name_In_Arabic__c, ProfileId, Title, Email, Phone, ClickToDialSkill__c FROM User WHERE Id =: userId];
     }
     
     public List<User> getUsersByIds(Set<Id> userIds) {
@@ -75,7 +75,7 @@ public inherited sharing class UserService {
     }
     
     public Map<Id, User> getActiveUsersByIds(Set<Id> userIds) {
-        Map<Id, User> userMap = new Map<Id, User>([SELECT Id, Email FROM User WHERE Id = :userIds AND isActive = true]);
+        Map<Id, User> userMap = new Map<Id, User>([SELECT Id, Name, Email, Phone, MobilePhone FROM User WHERE Id = :userIds AND isActive = true]);
         return userMap;
     }
     

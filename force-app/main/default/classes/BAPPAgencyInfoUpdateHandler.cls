@@ -1,5 +1,11 @@
 public with sharing class BAPPAgencyInfoUpdateHandler {
-    
+    private static final String STATUS_NEW = 'New';
+    private static final String NOT_APPROVED = 'Not Approved';
+    private static final String PORTAL = 'Portal';
+    private static final String SUBMITTED = 'Submitted';
+    private static final String PENDING = 'Pending';
+    private static final String CONTENT_TYPE = 'Content-Type';
+    private static final String APPLICATION_JSON = 'application/json;charset=UTF-8';
     // -----------------------------
     // Request Wrapper
     // -----------------------------
@@ -19,6 +25,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
         public AddressDetails addressDetails;
         public BankDetails bankDetails;
     }
+    
     public class AgencyInformation {
         public Date tradeLicenseExpiryDate;
         public Date commercialLicenseExpiryDate;
@@ -28,12 +35,14 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
         public String agencyName;
         public String agencyType;
     }
+    
     public class AddressDetails {
         public String addressLine01;
         public String addressLine02;
         public String companyPhoneNumber;
         public String countryCode;
     }
+    
     public class BankDetails {
         public String bankName;
         public String accountNumber;
@@ -94,12 +103,12 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
                 return;
             }
             
-            Contact contact = [SELECT Id, Name,AccountId, BrokerContactRole__c FROM Contact WHERE Id = :input.contactId LIMIT 1];
+            Contact contact = ContactService.getInstance().getContactById(input.contactId);
             
             
             // --- Verify contact belongs to the account ---
             if (contact.AccountId != input.accountId) {
-                RestContext.response.addHeader('Content-Type', 'application/json;charset=UTF-8');
+                RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
                 RestContext.response.responseBody = Blob.valueOf(JSON.serialize(new Map<String, Object>{
                     'status' => 'error',
                         'message' => 'The provided contactId does not belong to the specified accountId.'
@@ -110,7 +119,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             // Access control check for multipicklist field
             if (String.isBlank(contact.BrokerContactRole__c)) {
-                RestContext.response.addHeader('Content-Type', 'application/json;charset=UTF-8');
+                RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
                 RestContext.response.responseBody = Blob.valueOf(JSON.serialize(new Map<String, Object>{
                     'status' => 'error',
                         'message' => 'Access Denied: Only Admins and Super Admin can perform this action.'
@@ -127,7 +136,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             // Deny access if user is neither Admin nor SuperAdmin
             if (!(roles.contains('admin') || roles.contains('superadmin'))) {
-                RestContext.response.addHeader('Content-Type', 'application/json;charset=UTF-8');
+                RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
                 RestContext.response.responseBody = Blob.valueOf(JSON.serialize(new Map<String, Object>{
                     'status' => 'error',
                         'message' => 'Access Denied: Only Admins can perform this action.'
@@ -138,22 +147,13 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             
             // Get the Types of establishment
-            Account agencyType = [
-                SELECT Id, Name, TypeofEstablishment__c 
-                FROM Account 
-                WHERE Id = :input.accountId 
-                LIMIT 1
-            ];
+            Account agencyType = AccountService.getInstance().getAccountById(input.accountId);
             
             // --- Fetch matching Service Catalog record ---
             ServiceCatalog__c sc;
             if (!String.isBlank(input.subCategory)) {
-                List<ServiceCatalog__c> scList = [
-                    SELECT Id, Name, RecordTypeDevName__c
-                    FROM ServiceCatalog__c
-                    WHERE SubCategory__c = :input.subCategory
-                    LIMIT 1
-                ];
+                List<ServiceCatalog__c> scList = ServiceCatalogService.getInstance().getServiceCatalogBySubCategory(input.subCategory);
+
                 if (!scList.isEmpty()) {
                     sc = scList[0];
                 }
@@ -161,13 +161,8 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             Id bloomQueueId;
             try {
-                bloomQueueId = [
-                    SELECT Id 
-                    FROM Group 
-                    WHERE Type = 'Queue'
-                    AND DeveloperName = 'Bloom_Broker_Management_BBM' 
-                    LIMIT 1
-                ].Id;
+                bloomQueueId = QueueService.getInstance().getGroupByDeveloperNameAndType(MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM'), 'Queue').Id; 
+
             } catch (Exception e) {
                 bloomQueueId = null;
             }
@@ -181,59 +176,26 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
                 caseRec.RecordTypeId = brokerRegistrationRecordTypeId;
                 caseRec.AccountId = input.accountId;
                 caseRec.ContactId = input.contactId;
-                caseRec.Status = 'New';
+                caseRec.Status = STATUS_NEW;
                 caseRec.Draft__c = true;
-                caseRec.ApprovalStatus__c = 'Not Approved';
+                caseRec.ApprovalStatus__c = NOT_APPROVED;
                 caseRec.TypeofEstablishment__c = agencyType.TypeofEstablishment__c;
                 caseRec.Subject = input.subCategory;
-            	caseRec.Origin = 'Portal';
+            	caseRec.Origin = PORTAL;
                 caseRec.OwnerId = bloomQueueId;
             } else {
                 // -------- UPDATE CASE --------
-                caseRec = [
-                    SELECT Id,
-                    OwnerId,
-                    AccountId,
-                    ContactId,
-                    Description,
-                    Status,
-                    ApprovalStatus__c,
-                    Category__c,
-                    Sub_category__c,
-                    Type,
-                    ApprovalComments__c,
-                    RejectionComments__c,
-                    TradeLicenseExpiryDate__c,
-                    CommercialLicenseExpiryDate__c,
-                    IsVATRegistered__c,
-                    VATUndertakingIssue_Date__c,
-                    TaxRegistrationNumber__c,
-                    Address1__c,
-                    Address2__c,
-                    BankName__c,
-                    AccountNumber__c,
-                    BankAddress__c,
-                    IBANNumber__c,
-                    SwiftCode__c,
-                    Subject,
-                    Origin,
-                    Step__c,
-                    CaseType__c,
-                    Draft__c, AgencyName__c, AgencyType__c
-                    FROM Case
-                    WHERE Id = :input.caseId
-                    LIMIT 1
-                ];
+                caseRec = CaseService.getInstance().getCaseById(input.caseId);
                 
                 // --- Access check ---
                 if (caseRec.AccountId != input.accountId || caseRec.ContactId != input.contactId) {
-                    sendError('Access Denied. You can update cases only from your own Agency.');
+                    sendError(System.Label.BAPP_Error_Update_Case);
                     return;
                 }
                 
                 // --- Status check ---
                 if (caseRec.Draft__c == false) {
-                    sendError('You cannot update the Service Request once Submitted.');
+                    sendError(System.Label.BAPP_Error_Update_Service_Request);
                     return;
                 }
                 
@@ -242,7 +204,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             
             //Assign Bloom_Broker_Management queue as Owner on update
-            if (bloomQueueId  != null) {
+            if (bloomQueueId != null) {
                 caseRec.OwnerId = bloomQueueId;
                 
             }
@@ -250,7 +212,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             // Common fields for Create/Update
             caseRec.Description = input.caseDescription;
             // caseRec.Category__c = input.category;
-             caseRec.SubType__c  = input.serviceRequestType;
+             caseRec.SubType__c = input.serviceRequestType;
             //caseRec.ApprovalStatus__c = input.caseStatus;
             //caseRec.Status = input.caseStatus;
             caseRec.Type = input.category;
@@ -286,19 +248,16 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             Boolean isSubmitted = false;
 
-            if (input.caseStatus == 'Submitted') {
+            if (input.caseStatus == SUBMITTED) {
                 //caseRec.Status = 'New';
                 caseRec.Draft__c = false;
-                caseRec.ApprovalStatus__c = 'Pending';
+                caseRec.ApprovalStatus__c = PENDING;
                 isSubmitted = true;
             }
             
             if (String.isBlank((String)input.caseId)) {
-            
                 insert caseRec;
-            
             } else {
-            
                 Case updatedCase = CaseService.getInstance().updateCase(caseRec);
             }
             
@@ -312,9 +271,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             system.debug('input.addressDetails>>>>'+input.addressDetails);
             if (input.addressDetails != null 
                 && (!String.isBlank(input.addressDetails.companyPhoneNumber) || !String.isBlank(input.addressDetails.countryCode))) {
-                    
                     Account accToUpdate = new Account(Id = input.accountId);
-                    
                     if (!String.isBlank(input.addressDetails.companyPhoneNumber)) {
                         accToUpdate.Phone = input.addressDetails.companyPhoneNumber;
                     }
@@ -327,8 +284,8 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             
             
             // Build Response
-            Account acc = [SELECT Id, Name, PhoneCountryCode__c, Phone FROM Account WHERE Id = :input.accountId LIMIT 1];
-            Contact con = [SELECT Id, Name FROM Contact WHERE Id = :input.contactId LIMIT 1];
+            Account acc = AccountService.getInstance().getAccountById(input.accountId);
+            Contact con = ContactService.getInstance().getContactById(input.contactId);
             
             Map<String, Object> respMap = buildAgencyInfoUpdateResponse(caseRec, acc, con, input);
             sendSuccess(respMap);
@@ -339,12 +296,13 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
     }
     
     private static void sendSuccess(Object resp) {
-        RestContext.response.addHeader('Content-Type','application/json;charset=UTF-8');
+        RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
         RestContext.response.responseBody = Blob.valueOf(JSON.serialize(resp));
         RestContext.response.statusCode = 200;
     }
+    
     private static void sendError(String msg) {
-        RestContext.response.addHeader('Content-Type','application/json;charset=UTF-8');
+        RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
         RestContext.response.responseBody = Blob.valueOf(JSON.serialize(
             new Map<String, Object>{ 'status' => 'error', 'message' => msg }
         ));

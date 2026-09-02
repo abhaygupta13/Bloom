@@ -263,6 +263,7 @@ public inherited sharing class ResaleServiceRequestHandler {
             resaleHandler.cancelAndReassignSalesOrdersForResale(caseRecord);
         }
         else if (step == 'Final') {
+            resaleHandler.updateBrokerDetails(caseRecord);
             resaleHandler.cancelAndReassignSalesOrdersForResale(caseRecord);
         }
            
@@ -420,6 +421,11 @@ public inherited sharing class ResaleServiceRequestHandler {
                 cancelAndReassignSalesOrdersForResale(caseRecord);
                 
             }
+            if (caseRecord.Step__c == 'Final') {
+               updateBrokerDetails(caseRecord);
+          
+        }
+        
             handleNextSteps(caseRecord); 
         }
         
@@ -505,6 +511,11 @@ public inherited sharing class ResaleServiceRequestHandler {
             if(caseRecord.Step__c =='5') {
                 resaleUnderConstructionObj.cancelAndReassignSalesOrdersForResale(caseRecord);
             }
+            if (caseRecord.Step__c == 'Final') {
+            resaleUnderConstructionObj.updateBrokerDetails(caseRecord);
+          
+        }
+        
             
             handleNextSteps(caseRecord);
         }
@@ -1453,7 +1464,7 @@ private Boolean validatePersonDetails(Case caseObj) {
             ordr.PaymentPlan__c = caseRec.Sales_Order__r.PaymentPlan__c;
         }
         
-        if (caseRec.TypeOfResale__c == 'Gifting' ||
+       /* if (caseRec.TypeOfResale__c == 'Gifting' ||
             caseRec.TypeOfResale__c == 'Addition of Kin' ||
             caseRec.TypeOfResale__c == 'Deletion of Kin') {
                 
@@ -1478,7 +1489,7 @@ private Boolean validatePersonDetails(Case caseObj) {
                      ordr.ServiceChargeStartDate__c =  System.today().addDays(1);
                     
                     
-                }
+                }*/
         
         
         //ordr.ADM_DLD_Pre_Registered__c = caseRec.Sales_Order__r.ADM_DLD_Pre_Registered__c;
@@ -2529,12 +2540,16 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
             ordrToUpdate.Send_to_SAP__c = true;
             ordrToUpdate.Resale__c = true;
             ordrToUpdate.Name = caseObj.Unit__r.name + '-' + formattedDate;
-            //ordrToUpdate.Handover__c = Old Sales Order --> Handover__c;
-            updateHandoverDetails(caseObj);
-            if(caseObj.TypeOfResale__c == 'Resale' 
+           
+            if(!caseObj.Sales_Order__r.Handover__r.Is_Property_keys_given__c){
+              updateHandoverDetails(caseObj,ordrToUpdate);
+            }
+           
+            
+            /*if(caseObj.TypeOfResale__c == 'Resale' 
                ||caseObj.TypeOfResale__c =='Swap'){
                    ordrToUpdate.ServiceChargeStartDate__c  =System.today().addDays(2);    
-               }
+               }*/
             ordersToUpdate.add(ordrToUpdate);
     
            
@@ -2592,7 +2607,7 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
         if(!Test.isRunningTest()){
             if (!ordersToUpdate.isEmpty()) {
                 salesOrderService.updateSalesOrdersWithoutTrigger(ordersToUpdate);
-                //updateHandoverRecords(new List<Case>{caseObj});
+                
             }
             if (!oppToUpdate.isEmpty()){
                 oppServiceObj.updateOpportunitiesWithoutTrigger(oppToUpdate);
@@ -2615,6 +2630,27 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
             } 
         }   
     }   
+    public void updateBrokerDetails(Case caseObj) {
+        
+        SalesOrderService salesOrderService = SalesOrderService.getInstance();
+        List<SalesOrder__c> ordersToUpdate = new List<SalesOrder__c>();
+        
+        if (caseObj.NewSalesOrder__c != null) {
+            SalesOrder__c ordrToUpdate = new SalesOrder__c();
+            ordrToUpdate.Id = caseObj.NewSalesOrder__c;
+            if(caseObj.Broker_Agent__c!=null)
+                ordrToUpdate.ResaleBrokerAgent__c = caseObj.Broker_Agent__c;
+            if(caseObj.BrokerAgency__c!=null)
+                ordrToUpdate.ResaleBrokerAgency__c = caseObj.BrokerAgency__c;
+            ordersToUpdate.add(ordrToUpdate);
+        }
+        if(!Test.isRunningTest()){
+            if (!ordersToUpdate.isEmpty()) {
+                salesOrderService.updateSalesOrdersWithoutTrigger(ordersToUpdate);
+                
+            }   
+        }       
+    }
     
     // Define a wrapper to hold amount + charge type
     public class ChargeWrapper {
@@ -2631,45 +2667,7 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
         return (value1 == null ? 0 : value1) + (value2 == null ? 0 : value2);
     }
     
-    /* public void updateHandoverRecords(List<Case> caseList) {
-
-        if(caseList == null || caseList.isEmpty()){
-            return;
-        }
-
-        Map<Id, Case> salesOrderCaseMap = new Map<Id, Case>();
-
-        for(Case c : caseList){
-            if(c.Sales_Order__c != null &&
-            c.NewSalesOrder__c != null &&
-            c.NewCustomerAccount__c != null){
-                salesOrderCaseMap.put(c.Sales_Order__c, c);
-            }
-        }
-
-        if(salesOrderCaseMap.isEmpty()){
-            return;
-        }
-
-    
-        List<Handover__c> handoversToUpdate = [SELECT Id,Sales_Order__c,Account__c,Sub_Status__c,Previous_HO_Status__c,Is_Property_keys_given__c FROM Handover__c WHERE Sales_Order__c IN :salesOrderCaseMap.keySet() AND Sub_Status__c = 'Under Resale' AND Is_Property_keys_given__c = false];
-
-        for(Handover__c handover : handoversToUpdate){
-        Case relatedCase = salesOrderCaseMap.get(handover.Sales_Order__c);
-
-            if(relatedCase != null){
-                handover.Sales_Order__c = relatedCase.NewSalesOrder__c;
-                handover.Account__c = relatedCase.NewCustomerAccount__c; 
-                handover.Sub_Status__c = handover.Previous_HO_Status__c;
-                handover.Previous_HO_Status__c = 'Under Resale';
-            }
-        }
-
-        if(!handoversToUpdate.isEmpty()){
-            HandoverService.getInstance().updateHandoversWithoutTrigger(handoversToUpdate);
-        }
-        return;
-    } */
+  
 
     public void cancelDraftSalesOrders(Set<Id> caseIds) {
         CaseService caseObjService = CaseService.getInstance();
@@ -2687,8 +2685,46 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
              SalesOrderService.getInstance().updateSalesOrdersWithoutTrigger(ordersToUpdate); 
         
     }
-    public void updateHandoverDetails(Case caseObj){
-        
+  private void updateHandoverDetails(
+    Case caseRec,
+    SalesOrder__c orderToUpdate
+) {
+    orderToUpdate.Handover__c = caseRec.Sales_Order__r.Handover__c;
+
+    if (caseRec.InitialOwnerRemoved__c == 'Yes' &&
+        (caseRec.TypeOfResale__c == 'Addition of Kin' ||
+         caseRec.TypeOfResale__c == 'Deletion of Kin')) {
+
+        SalesOrder__c oldOrder = caseRec.Sales_Order__r;
+
+        if (oldOrder.Offer__c != null) {
+            orderToUpdate.Offer__c = oldOrder.Offer__c;
+        }
+
+        if (oldOrder.ServiceChargesWaiverEndDate__c != null) {
+            orderToUpdate.ServiceChargesWaiverEndDate__c =
+                oldOrder.ServiceChargesWaiverEndDate__c;
+        }
+
+        if (oldOrder.ServiceChargesWaiverStartDate__c != null) {
+            orderToUpdate.ServiceChargesWaiverStartDate__c =
+                oldOrder.ServiceChargesWaiverStartDate__c;
+        }
+
+        if (oldOrder.ServiceChargeWaivedYears__c != null) {
+            orderToUpdate.ServiceChargeWaivedYears__c =
+                oldOrder.ServiceChargeWaivedYears__c;
+        }
+
+        if (oldOrder.ServiceChargeStartDate__c != null) {
+            orderToUpdate.ServiceChargeStartDate__c =
+                oldOrder.ServiceChargeStartDate__c;
+        }
+
+    } else {
+        orderToUpdate.ServiceChargeStartDate__c =
+            System.today().addDays(2);
     }
+}
     
 }

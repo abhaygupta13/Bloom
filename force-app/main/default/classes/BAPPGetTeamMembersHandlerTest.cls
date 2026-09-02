@@ -103,4 +103,14 @@ public class BAPPGetTeamMembersHandlerTest {
         insert con;
         return con;
     }
+    
+    @IsTest
+    public static void testGetTeamMemberResponse() {
+        Account acc = [SELECT Id FROM Account WHERE Name='Test Broker Account' LIMIT 1];
+        
+        Case cse = new Case(AccountId = acc.Id, Origin = 'Portal', SubType__c = 'Broker New Agent Registration', RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgentRegistrationAndUpdate'));
+        insert cse;
+        
+        BAPPGetTeamMembersHandler.getTeamMemberResponse(String.valueOf(acc.Id));
+    }
 }

@@ -419,22 +419,36 @@ public inherited sharing class AssignmentRuleHandler {
 
     //ANPR Case Auto Assignment
     public static void anprCaseAssignment(List<Id> recordIds){
+        System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - recordIds = ' + recordIds );
         CaseService objCaseService = CaseService.getInstance();
         Set<Id> caseIds = new Set<Id>(recordIds);
         List<Case> caseList = objCaseService.getCaseByIds(caseIds);
-        
+        List<Case> caseListToUpdate = New List<Case>();
+        System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - caseList size = ' + caseList.size() );
         if(!caseList.isEmpty()){
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             List<AssignmentRule__c> objAssignmentRules = objAssignmentRuleService.getAssignmentRules(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_ANPR_SERVICE_REQUEST_ASSIGNMENT, COMMUNITY_MANAGEMENT_STR);
+            System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - Assignment Rules returned = ' + objAssignmentRules.size() );
             for(Case c : caseList){
+                System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - CASE BEFORE ASSIGNMENT = ' + 'Id=' + c.Id + ', CaseNumber=' + c.CaseNumber + ', Owner=' + c.OwnerId + ', Project=' + c.Project__r.Name + ', Type=' + c.Type + ', SubType=' + c.SubType__c );
                 for(AssignmentRule__c assignRule : objAssignmentRules){
+                    System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - RULE CHECK = ' + assignRule.Name + ', Project=' + assignRule.Project__c + ', CaseProject=' + c.Project__r.Name);
+                 /*   if(assignRule.Project__c != null && assignRule.Project__c.split(';').contains(c.Project__r.Name)){
+                        c.OwnerId = String.isNotBlank(assignRule.DefaultQueueID__c) ? (Id)assignRule.DefaultQueueID__c : assignRule.DefaultUser__c; //cmt for testing
+                        System.debug('ANPR DEBUG - OWNER CHANGING');
+                        break;
+                    }*/
+                    
+                    //prashant for testing added condition
                     if(assignRule.Project__c != null && assignRule.Project__c.split(';').contains(c.Project__r.Name)){
-                        c.OwnerId = String.isNotBlank(assignRule.DefaultQueueID__c) ? (Id)assignRule.DefaultQueueID__c : assignRule.DefaultUser__c;
+                        List<AssignmentUser__c> assignmentUserList =objAssignmentRuleService.getAvailableAssignmentUsers(assignRule.AssignmentUsers__r);
+                        // Assign Case using AssignmentUser / round-robin logic.   // This will assign the Case to the configured Assignment User.
+                        caseListToUpdate.addAll((List<Case>)objAssignmentRuleService.assignRecordOwner(new List<Case>{c},assignRule,assignmentUserList));
                         break;
                     }
                 }
             }
-            objCaseService.updateCasesWithoutTrigger(caseList);
+            objCaseService.updateCasesWithoutTrigger(caseListToUpdate);
         }
     }
     

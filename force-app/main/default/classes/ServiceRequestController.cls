@@ -77,6 +77,9 @@ public without sharing class ServiceRequestController {
         private static final string COMPLAINT_REQUEST_RT { get { return 'ComplaintRequest'; } }
      private static final string UNIT_CANCELLATION_SUB_CATEGORY { get { return 'Unit Cancellation'; } }
      private static final string CANCELLATION_REQUEST_CATEGORY { get { return 'Cancellation Request'; } }
+    private static final string BROKER_MANAGEMENT_REQUEST_CATEGORY { get { return 'Broker Management Services'; } }
+    private static final string BROKER_ENQUIRY_SUB_CATEGORY { get { return 'Broker Enquiry'; } }
+    
     
     @AuraEnabled(cacheable=true)
     public static List<sobject> getRelatedUnits(Id recordId){
@@ -152,21 +155,28 @@ return 'This unit is not eligible for the selected service request';
         CONSTRUCTION_UPDATE_SUB_CATEGORY, HANDOVER_UPDATE_SUB_CATEGORY, HASSANTUK_SUB_CATEGORY, 
         PROPERTY_ENROLLMENT_SUB_CATEGORY, TAQA_SUB_CATEGORY, SPA_SUB_CATEGORY, BROKER_SERVICE_REQUEST_CATEGORY,OTHER_SERVICE_REQUEST_CATEGORY,
         SITE_VISIT_PROPERTY_VIEWING_SUB_CATEGORY, LETTER_SUB_CATEGORY,DELAYED_COMMISSION_PAYMENT_SUB_CATEGORY,INCORRECT_COMMISSION_AMOUNT_SUB_CATEGORY,BROKER_AGENT_DETAILS_UPDATE_SUB_CATEGORY,BROKER_AGENCY_DETAILS_UPDATE_SUB_CATEGORY,AGENT_ONBOARDING_SUB_CATEGORY,
-        GENERAL_PAYMENT_ENQUIRY_SUB_CATEGORY,FLOOR_PLAN_COPY_SUB_CATEGORY,
+
         CONTACT_DETAILS_SUB_CATEGORY,SPA_PRE_REGISTRATION_SUB_CATEGORY,TITLE_MORTGAGE_DEED_SUB_CATEGORY,
         RENT_SECURITY_DEPOSIT_REFUND_SUB_CATEGORY,RENT_REFUND_SUB_CATEGORY,DOCUMENT_CONTROLLER_SUB_CATEGORY,DATA_ANALYSTICS_SUB_CATEGORY,OFFICE_MANAGER_SUB_CATEGORY,BROKER_MANAGEMENT_SUB_CATEGORY,
-        SALES_OPERATION_SUB_CATEGORY,POST_SALES_OPERATION_SUB_CATEGORY,CUSTOMER_FINANCE_SUB_CATEGORY,CUSTOMER_TYPE_UPDATE_SUB_CATEGORY,POOR_KNOWLEDGE_SUB_CATEGORY,
-        TAWTHEEQ_ENROLLMENT_SUB_CATEGORY,UNIT_CANCELLATION_SUB_CATEGORY};
+        SALES_OPERATION_SUB_CATEGORY,POST_SALES_OPERATION_SUB_CATEGORY,CUSTOMER_FINANCE_SUB_CATEGORY,CUSTOMER_TYPE_UPDATE_SUB_CATEGORY,
+        TAWTHEEQ_ENROLLMENT_SUB_CATEGORY,UNIT_CANCELLATION_SUB_CATEGORY,BROKER_ENQUIRY_SUB_CATEGORY };
             
-            
+            List<String> complaintSubCategories = new List<String>();
+      //  complaintSubCategories.addAll(subCategoryList);
+
+for (ServiceCatalog__c record : [SELECT SubCategory__c FROM ServiceCatalog__c WHERE Type__c = 'Complaint' AND SubCategory__c != null]) {
+    complaintSubCategories.add(record.SubCategory__c);
+}
+        subCategoryList.addAll(complaintSubCategories);
         if(subCategory == POST_SALE_PAYMENT_DEFERRAL && String.isBlank(recordId)){
             return 'No active Sales Order is linked to this unit, Please choose other Account/Unit to proceed.';
         }
         
-        if (!isComplaintRecordType ||
+        if (
             (subCategory == POST_SALE_PAYMENT_DEFERRAL && String.isBlank(recordId)) ||
             (!subCategoryList.contains(subCategory) && !isAvailableForTenant && isTenantUnit) ||
-            (!subCategoryList.contains(subCategory) && !isAvailableForOwner && !isTenantUnit)
+            (!subCategoryList.contains(subCategory) && !isAvailableForOwner && !isTenantUnit) 
+            
         ) {
             return 'This unit is not eligible for the selected service request';
         }
@@ -488,6 +498,10 @@ return 'This unit is not eligible for the selected service request';
                     List<ServiceCatalog__c> scs = servObj.getServiceCatalog(selectedType, selectedCategory, selectedSubCategory); 
                     newCase = objTawtheeqEnrollmentSRHandler.createCaseRecord(objSalesOrderService.getSalesOrdersById(recordId), scs[0], accountId, unitId, null, selectedType, description, origin, stopEmailsToCustomer);  
                 }
+                 else if(selectedType == SERVICE_REQUEST && selectedCategory == BROKER_MANAGEMENT_REQUEST_CATEGORY && selectedSubCategory == BROKER_ENQUIRY_SUB_CATEGORY) {
+                    List<ServiceCatalog__c> scs = servObj.getServiceCatalog(selectedType, selectedCategory, selectedSubCategory); 
+                    newCase = BrokerMangementSRHandler.getInstance().createCaseRecord(objSalesOrderService.getSalesOrdersById(recordId), scs[0], accountId, unitId, selectedType,description, origin, stopEmailsToCustomer);  
+                }
             }
             else if (String.isNotBlank(recordId) && recordId.getSobjectType() == CommonArea__c.getSobjectType() && selectedType == SERVICE_REQUEST && selectedCategory == COMMUNITY_SERVICE_REQUEST && selectedSubCategory == COMMON_AREA_SERVICE_REQUEST){
                 List<ServiceCatalog__c> scs = servObj.getServiceCatalog(selectedType, selectedCategory, selectedSubCategory);
@@ -548,6 +562,9 @@ return 'This unit is not eligible for the selected service request';
                 }
                 else if(selectedType == SERVICE_REQUEST && selectedCategory == BROKER_SERVICE_REQUEST_CATEGORY && selectedSubCategory == BROKER_AGREEMENT_RENEWAL_SUB_CATEGORY) {
                     newCase = BrokerAgreementRenewalSRHandler.createCaseRecord(null, scs[0], accountId, unitId, selectedType, description, origin, typeOfEstablishment);
+                }
+                  else if(selectedType == SERVICE_REQUEST && selectedCategory == BROKER_MANAGEMENT_REQUEST_CATEGORY && selectedSubCategory == BROKER_ENQUIRY_SUB_CATEGORY) {
+                    newCase = BrokerMangementSRHandler.getInstance().createCaseRecord(null, scs[0], accountId, unitId, selectedType, description, origin, stopEmailsToCustomer);
                 }
             }
             

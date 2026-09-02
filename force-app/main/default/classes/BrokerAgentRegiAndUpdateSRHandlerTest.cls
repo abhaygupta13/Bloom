@@ -727,4 +727,119 @@ public class BrokerAgentRegiAndUpdateSRHandlerTest {
         }
         insert actions;
     }
+
+    @IsTest
+    static void testValidateCaseForNextReview2() {
+        Case c = createValidCase('New', 'Rejected', '1', false);
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview3() {
+        Case c = createValidCase('New', 'Rejected', '1', false);
+        c.SubType__c = 'Broker New Agent Registration';
+        c.TypeofEstablishment__c = 'Domestic';
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview4() {
+        Case c = createValidCase('New', 'Rejected', '1', false);
+        c.SubType__c = 'Broker Agent Details Update';
+        c.TypeofEstablishment__c = 'Domestic';
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview5() {
+        Case c = createValidCase('New', 'Draft', '1', false);
+        c.SubType__c = 'Broker Agent Details Update';
+        c.TypeofEstablishment__c = 'Domestic';
+        c.SendToBL__c = false;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview6() {
+        Case c = createValidCase('New', 'Draft', '1', false);
+        c.SubType__c = 'Broker New Agent Registration';
+        c.TypeofEstablishment__c = 'Domestic';
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview7() {
+        Case c = createValidCase('New', 'Draft', '1', false);
+        c.SubType__c = 'Broker New Agent Registration';
+        c.TypeofEstablishment__c = 'Domestic';
+        c.Origin = 'Portal';
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testValidateCaseForNextReview8() {
+        Case c = createValidCase('New', 'Draft', '1', false);
+        c.SubType__c = 'Broker New Agent Registration';
+        c.TypeofEstablishment__c = 'Domestic';
+        c.Origin = 'Portal';
+        c.SendToBL__c =  false;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
+    
+    @IsTest
+    static void testValidateCaseForNextReview9() {
+        Case c = createValidCase('New', 'Draft', '1', false);
+        c.SubType__c = 'Broker New Agent Registration';
+        c.TypeofEstablishment__c = 'Domestic';
+        c.Origin = 'Portal';
+        c.SendToBL__c =  true;
+        update c;
+
+        Test.startTest();
+        Map<String, Object> result =
+            BrokerAgentRegiAndUpdateSRHandler.getInstance().validateCaseForNextReview(c);
+        Test.stopTest();
+
+    }
 }

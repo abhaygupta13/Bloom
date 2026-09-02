@@ -14,6 +14,7 @@
 public without sharing class SalesOrderTriggerHelper { 
     
     private static final string SALES_ORDER_STATUS_CANCELLED { get { return 'Cancelled'; } }
+    private static final string SALES_ORDER_STATUS_BOOKED { get { return 'Booked'; } }
     private static final string SALES_ORDER_STATUS_BOOK_CANCELLED { get { return 'Book Cancelled'; } }
     private static final string SALES_ORDER_SUBSTATUS_CANCELLATION_INITIATED { get { return 'Cancellation Initiated'; } }
     private static final string SALES_ORDER_SUBSTATUS_APPROVED_BY_AD_SALES { get { return 'Approved by AD Sales'; } }
@@ -49,7 +50,7 @@ public without sharing class SalesOrderTriggerHelper {
             }
         }
         if(!salesorderUnitIds.isEmpty()){
-            handoversToUpdate = objHandoverService.getHandoversByUnitIds(salesorderUnitIds); 
+            handoversToUpdate = objHandoverService.getHandoversByUnitIdForResale(salesorderUnitIds); 
            
         }  
         List<Handover__c> updatedHandovers = new List<Handover__c>();
@@ -239,6 +240,14 @@ Document_Name__c = objDocumentType.Type__c
     }
     
     public static void handleBeforeUpdateFieldUpdates(List<SalesOrder__c> newList, Map<Id,SalesOrder__c> oldMap){
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        
+        NotificationService objNotificationService = NotificationService.getInstance();
+        Set<String> templateNames = new Set<String>{'Booking Confirmation'};
+         Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+
+
         //Set<Id> soldSalesOrderUnitIds = new Set<Id>();
         for(SalesOrder__c objSalesOrder : newList){
             if(objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c) {
@@ -266,7 +275,16 @@ Document_Name__c = objDocumentType.Type__c
                 if(!objSalesOrder.Resale__c)
                 objSalesOrder.SoldDate__c = objSalesOrder.Bloom_Signed_SPA_Date__c;
             }
+                if(objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c && objSalesOrder.Status__c == SALES_ORDER_STATUS_BOOKED){
+                List<String> values = new List<String>{objSalesOrder.UnitCode__c,objSalesOrder.ProjectName__c};
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(objSalesOrder, templateMap.get('Booking Confirmation'),values));
+            }
         }
+        if (!pushNotificationRecords.isEmpty()) {
+            insert pushNotificationRecords;
+            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
+        }
+        
         /* if(!soldSalesOrderUnitIds.isEmpty()){
             handleSoldSalesOrderDetailsUpdate(soldSalesOrderUnitIds, newList);
         } */

@@ -1097,7 +1097,7 @@ export default class ReceiptAcknowledgement extends NavigationMixin(LightningEle
                     receiptAcknowledgementRec.SAP_Special_GL_Indicator__c = 'X';
                 } else if (this.parentRecord.installmentRec.Installment_Type__c == 'Tax' && this.parentRecord.installmentRec.SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_ADM_Charges__c) {
                     receiptAcknowledgementRec.Bank_Account__c = this.bankAccount;
-                    receiptAcknowledgementRec.SAP_Special_GL_Indicator__c = '';
+                    receiptAcknowledgementRec.SAP_Special_GL_Indicator__c = 'X';
                 }
 
             } else if (this.relatedObject == 'SalesOrdersOtherCharges__r') {

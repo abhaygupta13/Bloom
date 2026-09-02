@@ -15,6 +15,8 @@ public class approvalProcessSubmitHandler {
     
     private static final string Broker_Registration_RT { get { return 'BrokerAgentRegistrationAndUpdate'; } } //Bapp
     private static final string GENERAL_ENQUIRY_RT { get { return 'GeneralEnquiry'; } }
+    private static final string BROKER_NEW_AGENT_REGISTRATION { get { return 'Broker New Agent Registration'; } }
+    private static final String BROKER_AGENCY_DETAILS_UPDATE_RT {get { return 'BrokerAgencyDetailsUpdate'; }}
     
     @AuraEnabled
     public static void callApprovalProcess(String recid){
@@ -39,13 +41,13 @@ public class approvalProcessSubmitHandler {
             Broker_Registration_RT
         );
         
-        Id generalEnquiryRTId = Utility.getRecordTypeIdByDevName(
+        Id brokerAgencyDetailsUpdateRTId = Utility.getRecordTypeIdByDevName(
             Case.SObjectType,
-            GENERAL_ENQUIRY_RT
+            BROKER_AGENCY_DETAILS_UPDATE_RT
         );
          
-        if(cs.RecordTypeId == brokerRegistrationRTId &&
-           cs.SubType__c == 'Broker New Agent Registration') {
+        if((cs.RecordTypeId == brokerRegistrationRTId &&
+           cs.SubType__c == BROKER_NEW_AGENT_REGISTRATION) || cs.RecordTypeId == brokerAgencyDetailsUpdateRTId) {
                
                if(cs.OwnerId != null &&
                   String.valueOf(cs.OwnerId).startsWith('00G')) {

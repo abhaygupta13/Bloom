@@ -77,7 +77,7 @@ public class LeasingRATriggerHelper {
             }
         } else{
             For(LeasingReceiptAcknowledgment__c lca : newMap.values()){
-                if(lca.HoldDate__c == Null && !lca.OnHold__c && !lca.Withdrawal__c && !lca.Replacement__c &&
+                if(lca.HoldDate__c == Null && !lca.OnHold__c && !lca.Withdrawal__c && !lca.Replacement__c && String.isNotBlank(lca.SAPDocumentNumber__c) &&
                 ((lca.MarkDeleteReverse__c != oldMap.get(lca.Id).MarkDeleteReverse__c && lca.MarkDeleteReverse__c)
                 || (lca.ChequeBounced__c != oldMap.get(lca.Id).ChequeBounced__c && lca.ChequeBounced__c))){
                     lca.SendtoSAP__c = true;

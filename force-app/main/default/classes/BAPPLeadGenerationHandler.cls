@@ -297,7 +297,12 @@ public with sharing class BAPPLeadGenerationHandler {
         
         // Added by Ashish Rana
         if(!String.isBlank(req.unitNumberId)){
-        leadRec.Unit__c = req.unitNumberId;
+            leadRec.Unit__c = req.unitNumberId;
+            List<Unit__c> selectedUnits = [SELECT Id, Project__c FROM Unit__c WHERE Id = :req.unitNumberId LIMIT 1];
+            //List<Unit__c> selectedUnits = UnitService.getInstance().fetchUnitDetailsById(req.unitNumberId);
+            if(!selectedUnits.isEmpty() && selectedUnits[0].Project__c != null){
+                leadRec.ProjectLookup__c = selectedUnits[0].Project__c;
+            }
         }
 
 

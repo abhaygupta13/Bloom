@@ -185,7 +185,7 @@ public inherited sharing class AccountService {
                 Move_In_Date__c,Emirates_ID_number__c,Emirates_ID_expiry_date__c,Emergency_contact_01__c,Emergency_contact_02__c,
                 Total_Number_of_Adults_Occupants__c,Special_Needs_Comments__c,Total_Number_of_Child_Occupants__c,Occupant_with_special_needs__c
                 ,Representative_Contact_Number__c,Representative_Email__c,Representative_Name__c, VATUndertakingIssueDate__c, AddressLine01__c, AddressLine02__c
-                ,Owner__c,Tenant__c,BillingStreet,BillingCity,BillingCountry,BillingPostalCode,BillingState,BillingStateCode
+                ,Owner__c,Tenant__c,BillingStreet,BillingCity,BillingCountry,BillingPostalCode,BillingState,BillingStateCode,PersonHomePhone,PersonOtherPhone, TypeofEstablishment__c, PhoneCountryCode__c
                 FROM Account WHERE Id = :accountId];
     }
     
@@ -456,7 +456,7 @@ public inherited sharing class AccountService {
         if (accountIds == null || accountIds.isEmpty()) {
             return new Map<Id, Account>();
         }
-        return new Map<Id, Account>([SELECT Id,AgreementRenewalStatus__c,AgreementExpiryDate__c, Trade_License_Expiry_Date__c, VATUndertakingIssueDate__c, CommercialLicenseExpiryDate__c, TaxRegistrationNumber__c, AddressLine01__c, AddressLine02__c, BillingStreet, Phone__c, BankAccount__c, BankAccount__r.Id, BankAccount__r.AccountNumberCorporate__c, BankAccount__r.BankNameCorporate__c, BankAccount__r.BankAddress__c, BankAccount__r.IBANNoCorporate__c, BankAccount__r.SwiftCodeCorporate__c FROM Account WHERE Id IN :accountIds]);
+        return new Map<Id, Account>([SELECT Id,NameinArabic__c,Name,PersonEmail,AgreementRenewalStatus__c,AgreementExpiryDate__c, Trade_License_Expiry_Date__c, VATUndertakingIssueDate__c, CommercialLicenseExpiryDate__c, TaxRegistrationNumber__c, AddressLine01__c, AddressLine02__c, BillingStreet, Phone__c, BankAccount__c, BankAccount__r.Id, BankAccount__r.AccountNumberCorporate__c, BankAccount__r.BankNameCorporate__c, BankAccount__r.BankAddress__c, BankAccount__r.IBANNoCorporate__c, BankAccount__r.SwiftCodeCorporate__c FROM Account WHERE Id IN :accountIds]);
     }
     
     // BAPP Update Account

@@ -42,6 +42,9 @@ public class DocumentTriggerHandler implements ITriggerHandler{
             (List<Document__c>) newList, 
             (Map<Id, Document__c>) oldMap
         );
+
+        //send the document for signature
+        DocumentTriggerHelper.processDocuSignForLeadDocuments((List<Document__c>) newList, (Map<Id, Document__c>) oldMap);
     }
     
     public void beforeDelete(List<sObject> oldList , Map<Id, sObject> oldMap) {

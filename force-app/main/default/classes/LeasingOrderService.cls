@@ -8,6 +8,7 @@ TestClass   :
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
 ****************************************************************************************************************/
+
 public inherited sharing class LeasingOrderService {
     private static LeasingOrderService instance;
     private static final string INTEGRATION_ACTION_UPDATE { get { return 'U'; } }
@@ -58,10 +59,10 @@ public inherited sharing class LeasingOrderService {
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.AccountNumberCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.SwiftCodeCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.IBANNoCorporate__c, Opportunity__r.Account.Name,Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c, Unit__r.SAP_Business_Entity_No__c, 
-            (SELECT Id,Name, DueDate__c, ClearedAmount__c, DueAmount__c, TotalInstallmentAmount__c,RefDocno__c
+            (SELECT Id,Name, DueDate__c, ClearedAmount__c, DueAmount__c, TotalInstallmentAmount__c,RefDocno__c, (SELECT Id, SAPDocumentNo__c FROM Leasing_Receipt_Allocations__r)
              FROM Payment_Plan_Schedules__r 
              ORDER BY ID ASC),
-            (SELECT Id, Duedate__c, ClearedAmount__c, DueAmount__c, Type__c,Name, TotalAmount__c,RefDocno__c
+            (SELECT Id, Duedate__c, ClearedAmount__c, DueAmount__c, Type__c,Name, TotalAmount__c,RefDocno__c, (SELECT Id, SAPDocumentNo__c FROM Leasing_Receipt_Allocations__r)
              FROM Leasing_Orders_Other_Charges__r
              ORDER BY ID ASC),
             (SELECT Id, Name,UnappliedAmount__c, Amount__c, ChequeDate__c,SAPDocumentNumber__c  
@@ -314,6 +315,34 @@ paramsMap.put('Param26', String.valueOf(leasingOrder.AdminFee__c));
                 WHERE Id IN :unitIds
             ]
         );
+    }
+
+    public Map<Id, List<ContentVersion>> getLeasingOrderAttachments(Set<Id> leasingOrderIds, Map<Id, List<String>> orderToDocumentNames, List<String> types) {
+        Map<Id, List<ContentVersion>> orderToContentVersions = new Map<Id, List<ContentVersion>>();
+        Map<Id, Id> contentDocToOrderMap = new Map<Id, Id>();
+        DocumentService docService = DocumentService.getInstance();
+        ContentDocumentService contentDocService = new ContentDocumentService();
+        List<Document__c> docs = docService.getLeasingSignDocuments(leasingOrderIds, types);
+        Map<Id, String> fileNameMap = new Map<Id, String>();
+        for (Document__c doc : docs) {
+            List<String> requiredDocs = orderToDocumentNames.get(doc.LeasingOrder__c);
+            if (requiredDocs != null && requiredDocs.contains(doc.Document_Name__c) && doc.ContentDocumentId__c != null) {
+                contentDocToOrderMap.put(doc.ContentDocumentId__c, doc.LeasingOrder__c);
+                fileNameMap.put(doc.ContentDocumentId__c, doc.Document_Name__c);
+            }
+        }
+        if (contentDocToOrderMap.isEmpty()) {
+            return orderToContentVersions;
+        }
+        for (ContentVersion cv : contentDocService.fetchContentVersionByContentIds(contentDocToOrderMap.keySet())) {
+            cv.Title = fileNameMap.get(cv.ContentDocumentId);
+            Id orderId = contentDocToOrderMap.get(cv.ContentDocumentId);
+            if (!orderToContentVersions.containsKey(orderId)) {
+                orderToContentVersions.put(orderId, new List<ContentVersion>());
+            }
+            orderToContentVersions.get(orderId).add(cv);
+        }
+        return orderToContentVersions;
     }
     
     public Map<Id, LeasingOrder__c> getLeasingOrdersWithSAPContractId(Set<Id> leasingOrderIds) {

@@ -41,5 +41,9 @@
             <c-generate-leasing-order-full-soa record-id={recordId} onclosequickaction={handleCloseQuickAction}>
             </c-generate-leasing-order-full-soa>
         </template>
+         <template if:true={showFifth}>
+            <c-leasing-exit-letter-generator record-id={recordId} onclosequickaction={handleCloseQuickAction}>
+            </c-leasing-exit-letter-generator>
+        </template>
     </lightning-quick-action-panel>
 </template>

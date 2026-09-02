@@ -151,7 +151,7 @@
             }
             //paramMap.put('Param9',  String.valueOf(leasingPaymentPlan.IsReversed__c ));
             paramMap.put('Param10',  String.valueOf(leasingPaymentPlan.ReversedDate__c ));
-            paramMap.put('Param11',  String.valueOf(leasingPaymentPlan.ReversedReason__c));
+            paramMap.put('Param11',  getSAPReversalCode(leasingPaymentPlan.ReversedReason__c));
             paramMap.put('Param12',  String.valueOf(leasingPaymentPlan.ReversedRemarks__c));
             paramMap.put('Param14',  String.valueOf(leasingPaymentPlan.Refdocno__c ));
             paramMap.put('Param15',  String.valueOf(leasingPaymentPlan.Paymentdoc__c ));
@@ -178,5 +178,27 @@
            LeasingOrder__r.Project__r.LeasingBankAccount__r.AccountNumberCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.IBANNoCorporate__c, 
            LeasingOrder__r.Project__r.LeasingBankAccount__r.SwiftCodeCorporate__c
            FROM PaymentPlanSchedule__c WHERE Id = :paymentPlanId];
+        }
+        //SAP Reversal code mapping
+        public static String getSAPReversalCode(String sfReason) {
+            if (String.isBlank(sfReason)) return '';
+            
+            Map<String, String> reasonCodeMap = new Map<String, String>{
+                'Return Cheque from Customer' => '06',
+                'Bounced Cheque' => '06',
+                'PDC Withdrawal' => '07',
+                'Incorrect Entry' => '08',
+                'Wrong calculation of fees because of wrong input' => '08',
+                'Wrong calculation of charges' => '08',
+                'Wrong allocation of payment' => '08',
+                'Wrong client charged' => '08',
+                'Reversal in current period' => '01',
+                'Reversal in Subsequent period' => '02',
+                'Actual reversal in current period' => '03',
+                'Actual reversal in closed period' => '04',
+                'Accrual/deferral posting' => '05'
+            };
+            
+            return reasonCodeMap.containsKey(sfReason) ? reasonCodeMap.get(sfReason) : sfReason;
         }
     }

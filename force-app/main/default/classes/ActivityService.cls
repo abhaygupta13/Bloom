@@ -1,9 +1,9 @@
 /*****************************************************************************************
 Class       : ActivityService
-Author      : Rajat Rastogi
-Description : Activity service class
-Created Date: 02 SEP 2024
-*****************************************************************************************/
+    Author      : Rajat Rastogi
+    Description : Activity service class
+    Created Date: 02 SEP 2024
+     *****************************************************************************************/
 public inherited sharing class ActivityService {
     
     private static ActivityService instance;
@@ -12,7 +12,7 @@ public inherited sharing class ActivityService {
         
     }
     
-    public static ActivityService getInstance() {  
+    public static ActivityService getInstance() {
         if(instance == null) {
             instance = new ActivityService();
         }
@@ -28,14 +28,14 @@ public inherited sharing class ActivityService {
                 Limit 1];
         
     }
-        public List<Task> fetchOpenTaskForCase(Case caseObj){
+    public List<Task> fetchOpenTaskForCase(Case caseObj){
         return [SELECT Id,FinalTask__c,WhatId,OwnerId FROM Task 
                 WHERE WhatId =:caseObj.id 
                 AND Status = 'Open' 
                 Limit 2];
         
     }
-
+    
     public List<Task> getOpenTaskForHandoverTeam(Handover__c handoverObj){
         return [SELECT Id,FinalTask__c,WhatId,SubType__c,OwnerId,CompletedDateTime__c FROM Task 
                 WHERE WhatId =:handoverObj.id 
@@ -49,7 +49,7 @@ public inherited sharing class ActivityService {
         return  [SELECT Id,Status,Subject,WhoId FROM Task WHERE WhoId IN :whoIds];
     }
     
-    public List<Task> getTasksByIds(Set<Id> recordIds){ 
+    public List<Task> getTasksByIds(Set<Id> recordIds){
         return[SELECT Id,Type__c,SubType__c,WhatId FROM Task WHERE Id IN :recordIds ];
     }
     
@@ -58,7 +58,7 @@ public inherited sharing class ActivityService {
     }
     
     public Task createTaskFromServiceAction(ServiceAction__c sa){
-        Task tsk = new Task(); 
+        Task tsk = new Task();
         tsk.Subject = sa.TaskSubject__c;
         tsk.Order__c = sa.Order__c;
         tsk.FinalTask__c = sa.FinalTask__c;
@@ -68,7 +68,7 @@ public inherited sharing class ActivityService {
     }
     
     public Task fetchTaskFromServiceAction(ServiceAction__c sa,String WhatId){
-       
+        
         return [SELECT Id,Type__c,SubType__c,FinalTask__c,WhatId,OwnerId,Owner.email,Subject,Department__c 
                 FROM Task 
                 WHERE WhatId =:WhatId 
@@ -76,9 +76,9 @@ public inherited sharing class ActivityService {
                 AND SubType__c = :sa.TaskSubType__c
                 order by lastmodifieddate desc LIMIT 1];
     }
-
+    
     public List<Task> fetchCompletedTaskFromServiceAction(ServiceAction__c sa,String WhatId){
-       
+        
         return [SELECT Id,Type__c,SubType__c,FinalTask__c,WhatId,OwnerId,Owner.email,Subject,Department__c, BusinessHours__c
                 FROM Task 
                 WHERE WhatId =:WhatId 
@@ -86,23 +86,23 @@ public inherited sharing class ActivityService {
                 AND SubType__c = :sa.TaskSubType__c
                 order by lastmodifieddate desc LIMIT 1];
     }
-
+    
     public List<Task> fetchClosedTaskByDept(String Dept, String WhatId){
-          return [SELECT Id,Type__c,SubType__c,FinalTask__c,WhatId,OwnerId,Owner.email,Subject,Department__c 
+        return [SELECT Id,Type__c,SubType__c,FinalTask__c,WhatId,OwnerId,Owner.email,Subject,Department__c 
                 FROM Task 
                 WHERE WhatId =:WhatId 
                 AND Status = 'Completed'
                 AND Department__c = :Dept
                 order by lastmodifieddate asc LIMIT 1];
     }
- 
+    
     public List<Task> fetchLatestOpenTaskOnCase(String recordId){
         return  [SELECT Id,Type__c,SubType__c,FinalTask__c,WhatId,OwnerId,Owner.email,Department__c 
                  FROM Task 
                  WHERE WhatId =: recordId 
                  AND Status != 'Completed' Order By CreatedDate DESC LIMIT 1];
     }
-
+    
     public List<Task> fetchOpenTaskFromServiceAction(ServiceAction__c sa,String WhatId){
         if (sa == null || String.isBlank(WhatId)) {
             return new List<Task>();
@@ -113,9 +113,9 @@ public inherited sharing class ActivityService {
                  AND Status = 'Open'
                  AND SubType__c = :sa.TaskSubType__c];
     }
-
+    
     public List<Task> fetchTasksFromServiceAction(ServiceAction__c sa,String WhatId){
-       
+        
         return [SELECT Id,Type__c,SubType__c,FinalTask__c,WhatId,OwnerId,Owner.email,Subject,Department__c, BusinessHours__c
                 FROM Task 
                 WHERE WhatId =:WhatId 
@@ -123,67 +123,67 @@ public inherited sharing class ActivityService {
                 order by lastmodifieddate desc LIMIT 1];
     }
     
-    public List<Task> updateTasks(List<Task> taskList){ 
+    public List<Task> updateTasks(List<Task> taskList){
         if(taskList != NULL && !taskList.isEmpty()){
             update taskList;
         }
-        return taskList; 
+        return taskList;
     }
-    public List<Task> updateTasksWithoutTrigger(List<Task> taskList){ 
+    public List<Task> updateTasksWithoutTrigger(List<Task> taskList){
         if(taskList != NULL && !taskList.isEmpty()){
             TaskTriggerHandler.isTriggerDisabled = false;
             update taskList;
             TaskTriggerHandler.isTriggerDisabled = true;
             
         }
-        return taskList; 
+        return taskList;
     }
     
     public List<Event> getEventByWhatId(Set<Id> whatId){
         return [SELECT Id, WhatId, Subject, StartDateTime,EndDateTime,Type FROM Event WHERE WhatId IN :whatId];
     }
-
+    
     public List<Event> getEventByWhatIdAndType(Set<Id> whatId, Set<String> typeList){
         return [SELECT Id, WhatId, Subject, StartDateTime,EndDateTime,Type FROM Event WHERE WhatId IN :whatId AND Type IN :typeList];
     }
     
-    public Task getActivity(String subject, Date ActivityDate, Datetime dueDateTime, String description, 
-                            String status, String type, String priority, Integer count, Id ownerId, Id whoId){ 
-                                Task objTask = new Task();
-                                objTask.Subject = String.isNotBlank(subject) ? subject : null;
-                                objTask.ActivityDate = ActivityDate != null ? ActivityDate : null;
-                                objTask.Due_Date_Time__c = dueDateTime != null ? dueDateTime : null;
-                                objTask.Description = String.isNotBlank(description) ? description : null;
-                                objTask.Status = String.isNotBlank(status) ? status : null;
-                                objTask.Type = String.isNotBlank(type) ? type : null;
-                                objTask.Priority = String.isNotBlank(priority) ? priority : null;
-                                objTask.Count__c = count != null ? count : null;
-                                objTask.OwnerId = ownerId != null ? ownerId : null;
-                                objTask.WhoId = whoId != null ? whoId : null;
-                                return objTask;
-                            }
+    public Task getActivity(String subject, Date ActivityDate, Datetime dueDateTime, String description,
+    String status, String type, String priority, Integer count, Id ownerId, Id whoId){
+        Task objTask = new Task();
+        objTask.Subject = String.isNotBlank(subject) ? subject : null;
+        objTask.ActivityDate = ActivityDate != null ? ActivityDate : null;
+        objTask.Due_Date_Time__c = dueDateTime != null ? dueDateTime : null;
+        objTask.Description = String.isNotBlank(description) ? description : null;
+        objTask.Status = String.isNotBlank(status) ? status : null;
+        objTask.Type = String.isNotBlank(type) ? type : null;
+        objTask.Priority = String.isNotBlank(priority) ? priority : null;
+        objTask.Count__c = count != null ? count : null;
+        objTask.OwnerId = ownerId != null ? ownerId : null;
+        objTask.WhoId = whoId != null ? whoId : null;
+        return objTask;
+    }
     
-    public Task getActivityWithSLA(String subject, Date ActivityDate, Datetime dueDateTime, String description, 
-                                   String status, String type, String priority, Integer count, Id ownerId, Id whoId, 
-                                   Datetime slaDateTime, Id BusinessHourId, Decimal slaHours, Integer reminderBeforeHours){ 
-                                Task objTask = new Task();
-                                objTask.Subject = String.isNotBlank(subject) ? subject : null;
-                                objTask.ActivityDate = ActivityDate != null ? ActivityDate : null;
-                                objTask.Due_Date_Time__c = dueDateTime != null ? dueDateTime : null;
-                                objTask.Description = String.isNotBlank(description) ? description : null;
-                                objTask.Status = String.isNotBlank(status) ? status : null;
-                                objTask.Type = String.isNotBlank(type) ? type : null;
-                                objTask.Priority = String.isNotBlank(priority) ? priority : null;
-                                objTask.Count__c = count != null ? count : null;
-                                objTask.OwnerId = ownerId != null ? ownerId : null;
-                                objTask.WhoId = whoId != null ? whoId : null;
-                                objTask.SLADateTime__c   = slaDateTime != null ? slaDateTime : null;
-                                objTask.SLAHours__c = slaHours != null ? slaHours : slaDateTime != null ? (slaDateTime.getTime() - Datetime.now().getTime()) / (1000.0 * 60 * 60) : null;
-                                objTask.BusinessHours__c = BusinessHourId != null ? BusinessHourId : null;
-                                       objTask.ReminderBeforeHours__c = reminderBeforeHours != null ? reminderBeforeHours : null;
-                                
-                                return objTask;
-                            }
+    public Task getActivityWithSLA(String subject, Date ActivityDate, Datetime dueDateTime, String description,
+    String status, String type, String priority, Integer count, Id ownerId, Id whoId,
+    Datetime slaDateTime, Id BusinessHourId, Decimal slaHours, Integer reminderBeforeHours){
+        Task objTask = new Task();
+        objTask.Subject = String.isNotBlank(subject) ? subject : null;
+        objTask.ActivityDate = ActivityDate != null ? ActivityDate : null;
+        objTask.Due_Date_Time__c = dueDateTime != null ? dueDateTime : null;
+        objTask.Description = String.isNotBlank(description) ? description : null;
+        objTask.Status = String.isNotBlank(status) ? status : null;
+        objTask.Type = String.isNotBlank(type) ? type : null;
+        objTask.Priority = String.isNotBlank(priority) ? priority : null;
+        objTask.Count__c = count != null ? count : null;
+        objTask.OwnerId = ownerId != null ? ownerId : null;
+        objTask.WhoId = whoId != null ? whoId : null;
+        objTask.SLADateTime__c   = slaDateTime != null ? slaDateTime : null;
+        objTask.SLAHours__c = slaHours != null ? slaHours : slaDateTime != null ? (slaDateTime.getTime() - Datetime.now().getTime()) / (1000.0 * 60 * 60) : null;
+        objTask.BusinessHours__c = BusinessHourId != null ? BusinessHourId : null;
+        objTask.ReminderBeforeHours__c = reminderBeforeHours != null ? reminderBeforeHours : null;
+        
+        return objTask;
+    }
     
     public Task getTasksById(Id taskId){
         Task objTask = [SELECT Id, Subject, Status ,WhatId, Description, Priority, WhoId, OwnerId FROM Task WHERE Id =: taskId LIMIT 1];
@@ -194,16 +194,23 @@ public inherited sharing class ActivityService {
         List<Task> taskList = [SELECT Id, WhatId, OwnerId FROM Task WHERE WhatId IN :caseIds AND Subject LIKE '%CRM%'];
         return taskList;
     }
-
+    
     public List<Task> getTasksByCaseIds(Set<Id> caseIds){
         List<Task> taskList = [SELECT Id, WhatId, OwnerId FROM Task WHERE WhatId IN :caseIds];
         return taskList;
     }
-
+    
     public void deleteEvents(List<Event> events){
         if(events != NULL && !events.isEmpty()){
             delete events;
         }
+    }
+    
+    public Event insertEvent(Event event){
+        if(event != NULL ){
+            event = insertEvents(new List<Event>{event})[0];
+        }
+        return event;
     }
     
     public List<Event> insertEvents(List<Event> eventList){
@@ -224,7 +231,7 @@ public inherited sharing class ActivityService {
         Map<Id,List<Task>> caseVsOpenTask = new Map<Id,List<Task>>();
         Set<Id> caseIds = new  Set<Id>();
         for(Case caseObj : listOfCases){
-            caseIds.add(caseObj.id); 
+            caseIds.add(caseObj.id);
         }
         
         ActivityService objActivityService = ActivityService.getInstance();
@@ -247,14 +254,14 @@ public inherited sharing class ActivityService {
         
     }
     
-    public List<Task> closeTasks(List<Task> taskList){ 
+    public List<Task> closeTasks(List<Task> taskList){
         if(taskList != NULL && !taskList.isEmpty()){
             for(Task tsk : taskList){
                 tsk.Status = 'Completed';
             }
         }
         
-        return updateTasks(taskList); 
+        return updateTasks(taskList);
     }
     
     public Map<Id, Task> getTasksBySubjectAndWhoId(Set<Id> whoIds, String subject){
@@ -283,14 +290,51 @@ public inherited sharing class ActivityService {
         return taskList;
     }
     
-    public List<Task> upsertTasks(List<Task> taskList){ 
+    public List<Task> upsertTasks(List<Task> taskList){
         if(taskList != NULL && !taskList.isEmpty()){
             upsert taskList;
         }
-        return taskList; 
+        return taskList;
     }
     
     public Task updateTask(Task tsk){
         return updateTasks(new List<Task>{tsk})[0];
     }
+
+    public Event createEventObj(Id whoId, Id appointmentSlotId, String status, DateTime startDateTime, DateTime endDateTime, String subject, String type){
+        Event objEvent = new Event();
+        objEvent.WhoId = whoId;
+        objEvent.AppointmentSlot__c = appointmentSlotId;
+        objEvent.AppointmentStatus__c = status;
+        objEvent.StartDateTime = startDateTime;
+        objEvent.EndDateTime = endDateTime;
+        objEvent.Subject = subject;
+        objEvent.Type = type;
+        return objEvent;
+    }
+
+    public List<Event> updateEvents(List<Event> eventList){ 
+        if(eventList != NULL && !eventList.isEmpty()){
+            update eventList;
+        }
+        return eventList; 
+    }
+          
+    public Messaging.SingleEmailMessage createAppointmentNotificationEmail(EmailTemplate emailTemplate, Event eventRec, Map<String, String> templateFieldValues){
+        EmailService objEmailService = EmailService.getInstance();
+            String emailBody = emailTemplate.HtmlValue;
+            String emailSubject = emailTemplate.Subject;
+            String appointmentDate = eventRec.StartDateTime != null ? eventRec.StartDateTime.format('yyyy-MM-dd') : '';
+            String appointmentTime = (eventRec.StartDateTime != null && eventRec.EndDateTime != null) ? eventRec.StartDateTime.format('HH:mm a') + ' - ' + eventRec.EndDateTime.format('HH:mm a') : '';
+            String body = emailBody.replace('[Customer_Name]', templateFieldValues.get('customerName'))
+                .replace('[Customer_Name_Arabic]', templateFieldValues.get('customerNameArabic'))
+                .replace('[Date]', appointmentDate)
+                .replace('[Slot_Time]', appointmentTime)
+                .replace('[Location]', String.isBlank(eventRec.Location) ? '' : eventRec.Location)
+                .replace('[Manager_Name]', String.isBlank(templateFieldValues.get('accountManagerName')) ? '' : templateFieldValues.get('accountManagerName'))
+                .replace('[Manager_Number]', String.isBlank(templateFieldValues.get('accountManagerPhone')) ? '' : templateFieldValues.get('accountManagerPhone'));
+            return objEmailService.getSingleEmailMessage(null, null, eventRec.WhoId, emailSubject, body, templateFieldValues.get('NoReplyBloomEmail'));
+    }
+
+
 }

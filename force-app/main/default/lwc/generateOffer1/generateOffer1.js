@@ -1,5 +1,5 @@
 import { LightningElement, api, wire } from 'lwc';
-import generatePDF from '@salesforce/apex/generateOffer1Controller.generatePDF';
+import generatePDF from '@salesforce/apex/GenerateNewOfferController.generatePDF';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { CurrentPageReference } from 'lightning/navigation';

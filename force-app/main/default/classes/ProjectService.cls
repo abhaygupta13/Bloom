@@ -71,6 +71,12 @@ query += ' WHERE isEnabledMIP__c=true';
     public List<Project__c> getActiveProjects(){
         return [SELECT Id, Name FROM Project__c WHERE IsActive__c = true  WITH SECURITY_ENFORCED ORDER BY Name];
     }
+    
+    public Project__c getProjectForUnitRegistration(String projectRecordId){
+        return [SELECT Id, Name, ProjectRegistrationDate__c, ProjectRegistrationRemark__c, ProjectRegistrationNumber__c
+                FROM Project__c WHERE Id = :projectRecordId];
+    }
+    
     public Project__c getProjectDetailsWithUnitsAndDocuments(String projectRecordId, String salesOrderStatus, String documentName){
         return [SELECT Id, Name, ProjectRegistrationDate__c, ProjectRegistrationRemark__c, ProjectRegistrationNumber__c,
                 (SELECT Id, Name, RegistrationDate__c, Active_Sales_Order__c, ADM_Fee_Included__c, Active_Sales_Order__r.Name, Active_Sales_Order__r.SoldDate__c, 

@@ -38,23 +38,34 @@ public without sharing class LeadAsyncTriggerHandler implements IAsyncTriggerHan
         List<Id> leasingLeadIds = new List<Id>();
         List<Id> contactCentreAndQualifiedLeadIds = new List<Id>();
         List<Id> createSMAndLOLeadTaskLeadIds = new List<Id>();
+       
+        List<Id> pushNotificationLeadIds = new List<Id>(); 
+        List<Id> generateBookingFormLeadIds = new List<Id>(); 
+
         List<Id> leadEmailNotificationIds = new List<Id>();
+        List<Id> adhaLeadClosureEmailNotificationIds = new List<Id>();
+        List<Id> leadOwnerChangeNotificationIds = new List<Id>();
         
         for (LeadChangeEvent event : objLeadChangeEventList) {
             //Get event header fields
             EventBus.ChangeEventHeader header = event.ChangeEventHeader;
             switch on header.changeType {
                 when 'CREATE'{
+
                     if(digitalLeadCreatedByUserIdList.contains(event.CreatedById) && event.get('Status') == 'New' && event.get('LeadSource') != 'Government Entity' && event.get('Lead_Channel__c') != 'Broker Portal'){
                         digitalLeadIds.addAll(header.getRecordIds());
                     } else if(event.get('LeadTeam__c') != 'Leasing' && event.get('Lead_Channel__c') == 'API Integration' && event.get('LeadSource') == 'Government Entity' &&  event.get('leadsubsource__c') == 'ADHA' && String.isNotBlank((String)event.get('ApplicationNumber__c'))){
                         adhaLeadIds.addAll(header.getRecordIds());  
                     }
-                    if(event.get('Email') != Null){
-                        leadEmailNotificationIds.addAll(header.getRecordIds());  
+                    leadEmailNotificationIds.addAll(header.getRecordIds());  
+                    if(event.get('Lead_Channel__c') == 'API Integration' && event.get('LeadSource') == 'Government Entity' &&  event.get('leadsubsource__c') == 'ADHA' && String.isNotBlank((String)event.get('ApplicationNumber__c'))){
+                         // NEW: Add every newly created Lead for Push Notification
+                        pushNotificationLeadIds.addAll(header.getRecordIds());
                     }
+                    
                 }
                 when 'UPDATE'{
+
                     if(event.get('ContactCentreLeadStatus__c') != NULL && event.get('ContactCentreLeadStatus__c') == 'Qualified'){
                         qualifiedLeadIds.addAll(header.getRecordIds());
                     }
@@ -68,6 +79,24 @@ public without sharing class LeadAsyncTriggerHandler implements IAsyncTriggerHan
                     if(event.get('FollowUpDate__c') != NULL || event.get('WaitingListDate__c') != NULL ){
                         createSMAndLOLeadTaskLeadIds.addAll(header.getRecordIds());
                     }
+                    if( event.get('Status') == 'Closed'){
+                        adhaLeadClosureEmailNotificationIds.addAll(header.getRecordIds());
+                    }
+                    if(event.get('OwnerId') != NULL ){
+                        leadOwnerChangeNotificationIds.addAll(header.getRecordIds());
+                    }
+                    if (event.get('Unit__c') != null) {
+                        generateBookingFormLeadIds.addAll(header.getRecordIds());
+                    }
+                    if(header.getChangedFields().contains('Status') &&
+                        event.get('Status') == 'Cancelled' &&
+                        event.get('Lead_Channel__c') == 'API Integration' &&
+                        event.get('LeadSource') == 'Government Entity' &&
+                        event.get('leadsubsource__c') == 'ADHA' &&
+                        String.isNotBlank((String)event.get('ApplicationNumber__c'))) {
+
+                            pushNotificationLeadIds.addAll(header.getRecordIds());
+                        }
                 }
                 when 'DELETE'{
                     
@@ -95,7 +124,24 @@ public without sharing class LeadAsyncTriggerHandler implements IAsyncTriggerHan
             LeadAsyncTriggerHelper.createSMAndLOLeadTask(createSMAndLOLeadTaskLeadIds);
         }
         if(!leadEmailNotificationIds.isEmpty()){
-            LeadAsyncTriggerHelper.leadEmailNotificationToCustomer(leadEmailNotificationIds);
+            LeadAsyncTriggerHelper.leadEmailNotification(leadEmailNotificationIds);
+        }
+        if(!leadOwnerChangeNotificationIds.isEmpty()){
+            LeadAsyncTriggerHelper.sendLeadOwnerChangeNotification(leadOwnerChangeNotificationIds);
+        }
+        if(!adhaLeadClosureEmailNotificationIds.isEmpty()){
+            LeadAsyncTriggerHelper.sendADHALeadClosureEmailNotification(adhaLeadClosureEmailNotificationIds);
+        } 
+        if(!pushNotificationLeadIds.isEmpty()){
+           LeadAsyncTriggerHelper.handlePushNotifications( new Set<Id>(pushNotificationLeadIds) );
+        }
+
+        if(!generateBookingFormLeadIds.isEmpty()){
+            Map<Id, Lead> leadMap = new Map<Id, Lead>(LeadService.getInstance().getADHALeadByIds(new Set<Id>(generateBookingFormLeadIds)));
+    
+            if (!leadMap.isEmpty()) {
+                LeadAsyncTriggerHelper.generateBookingForm(leadMap.keySet());
+            }
         }
     }
 }

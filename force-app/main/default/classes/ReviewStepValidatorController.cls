@@ -38,6 +38,11 @@ public without sharing class ReviewStepValidatorController {
      private static final string CANCELLATION_REQUEST_RT { get { return 'CancellationRequest'; } }
     private static final string TAWTHEEQ_ENROLLMENT_RT { get { return 'TawtheeqEnrollment'; } }
     private static final String BROKER_AGREEMENT_RENEWAL_RT {get { return 'BrokerAgreementRenewal'; }}
+    private static final string VEHICLE_PARKING_REQUEST_RT_DEV_NAME { get { return 'VehicleParkingRequest'; } }
+    private static final String BROKER_AGENT_DETAILS_UPDATE { get { return 'Broker Agent Details Update'; } }
+    private static final String INCORRECT_COMMISSION_AMOUNT { get { return 'Incorrect Commission Amount'; } }
+    private static final String BROKER_NEW_AGENT_REGISTRATION { get { return 'Broker New Agent Registration'; } }
+    private static final string BROKER_MANAGEMENT_REQUEST_RT { get { return 'Broker_Management_Services'; } }
     
     @AuraEnabled
     public static Map<String, Object> validateForNextReview(Id recordId){
@@ -113,6 +118,8 @@ public without sharing class ReviewStepValidatorController {
             TawtheeqEnrollmentSRHandler objTawtheeqEnrollmentSRHandler = TawtheeqEnrollmentSRHandler.getInstance();
         	BrokerAgreementRenewalSRHandler objBrokerAgreementRenewalSRHandler = BrokerAgreementRenewalSRHandler.getInstance();//US-912
          CancellationRequestSRHandler cancellationrequestObj = CancellationRequestSRHandler.getInstance();
+         ANPRHandler anprHandlerobj = ANPRHandler.getInstance();
+        BrokerMangementSRHandler brokerManagementSRObj = BrokerMangementSRHandler.getInstance();
             
             Id postSalePaymentDeferralRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,POST_SALE_PAYMENT_DEFERRAL_RT_DEV_NAME);
             Id resalePropertyUnderConstructionSRrecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,RESALE_PROPERTY_UNDER_CONSTRUCTION_RT_DEV_NAME);
@@ -142,6 +149,8 @@ public without sharing class ReviewStepValidatorController {
             Id tawtheeqEnrollmentRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType, TAWTHEEQ_ENROLLMENT_RT);
         	Id brokerAgreementRenewalRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGREEMENT_RENEWAL_RT); //US-912
         Id cancellationRequestRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,CANCELLATION_REQUEST_RT);
+          Id vehicleParkingRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, VEHICLE_PARKING_REQUEST_RT_DEV_NAME);
+         Id brokerManagementRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_MANAGEMENT_REQUEST_RT);
         
             if(caseRec.RecordTypeId == postSalePaymentDeferralRecordTypeId){
                response = obj.validateCaseForNextReview(caseRec);  
@@ -209,12 +218,15 @@ public without sharing class ReviewStepValidatorController {
           else if(caseRec.RecordTypeId == cancellationRequestRTID){
                 response = cancellationrequestObj.validateCaseForNextReview(caseRec);
             }
+          else if(caseRec.RecordTypeId == vehicleParkingRTId){
+                response = anprHandlerobj.validateCaseForNextReview(caseRec);
+            }
             else if(caseRec.RecordTypeId == kycUpdateRequestRTID){
                 response = objKYCUpdateRequestSRHandler.validateCaseForNextReview(caseRec);
             }
         	//BAPP
             else if(caseRec.RecordTypeId == brokerCommissionIssueRTID){
-                if(caseRec.SubType__c == 'Incorrect Commission Amount'){
+                if(caseRec.SubType__c == INCORRECT_COMMISSION_AMOUNT){
                     response = objIncorrectCommissionAmountSRHandler.validateCaseForNextReview(caseRec);
                 } else {
                     response = objDelayedCommissionPaymentSRHandler.validateCaseForNextReview(caseRec);
@@ -223,14 +235,14 @@ public without sharing class ReviewStepValidatorController {
             else if(caseRec.RecordTypeId == otherRTID){
                 response = objOtherSRHandler.validateCaseForNextReview(caseRec);
             }
-        	else if(caseRec.RecordTypeId == brokerAgentRegistrationUpdateRTId && caseRec.Subject == 'Broker Agent Details Update'){
+        	else if(caseRec.RecordTypeId == brokerAgentRegistrationUpdateRTId && caseRec.Subject == BROKER_AGENT_DETAILS_UPDATE){
                 response = objBrokerAgentDetailsUpdateSRHandler.validateCaseForNextReview(caseRec);
             }
         	else if(caseRec.RecordTypeId == brokerAgencyDetailsUpdateRTId){
                 response = objBrokerAgencyDetailsUpdateSRHandler.validateCaseForNextReview(caseRec);
             }
             //BAPP
-            else if(caseRec.RecordTypeId == brokerAgentRegistrationUpdateRTId && caseRec.Subject == 'Broker New Agent Registration'){
+            else if(caseRec.RecordTypeId == brokerAgentRegistrationUpdateRTId && caseRec.Subject == BROKER_NEW_AGENT_REGISTRATION){
                 response = objBrokerRegistrationSRHandler.validateCaseForNextReview(caseRec);
             }
             else if(caseRec.RecordTypeId == tawtheeqEnrollmentRTID){
@@ -238,6 +250,9 @@ public without sharing class ReviewStepValidatorController {
             }
             else if(caseRec.RecordTypeId == brokerAgreementRenewalRTId){
                 response = objBrokerAgreementRenewalSRHandler.validateCaseForNextReview(caseRec);
+            }
+         else if(caseRec.RecordTypeId == brokerManagementRTId){
+                response = brokerManagementSRObj.validateCaseForNextReview(caseRec);
             }
         	else {
                 // Fallback if no matching record type found

@@ -5,7 +5,7 @@ Description : Case service class
 test Class  : CaseServiceTest
 Created Date: 29 AUG 2024
 *****************************************************************************************/
-public inherited sharing  class CaseService {
+public inherited sharing class CaseService {
     
     private static final String MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
     private static final string MTD_COMMUNITY_SR_ASSIGNMENT_EMAIL_TEMPLATE_ID { get { return 'CommunityAppSRAssignmentEmailTempId'; } }
@@ -35,20 +35,38 @@ public inherited sharing  class CaseService {
                 FROM Case WHERE Id IN: caseIds AND CreatedById IN:createdByIds];
      }
     
-    public List<Case> getCaseByIds(Set<Id> caseIds){
-        return [SELECT Id, deviceRegistrationId__c,CaseNumber,ContactId, OwnerId, CreatedById, RoundRobinNumber__c,Sales_Order__c,Owner.email,Status,CaseType__c,CaseClosureRemarks__c ,
-                RequesterEmail__c,BFMRequestStatus__c,BFMServiceRequestId__c,RecordType.DeveloperName,RequesterName__c,RequesterContactNumber__c,ApprovalStatus__c,Draft__c,PostApprovalAction__c,
-                Sales_Order__r.Offer__r.Name,Sales_Order__r.First_Installment_Received_Amount__c,Unit__c,Project__c,AccountId,IsDocumentAvailable__c,isNotRegistered__c,
-                Sales_Order__r.First_Installment_Amount__c,NewSalesOrder__r.IsDraftOrder__c,Sales_Order__r.Offer__c,RecordTypeId,ServiceCatalog__c,DeferralApprovalStatus__c,Deferral_Within_1_Month__c,
-                IsDPCleared__c,RecordType.Name,Sales_Order__r.Unit__r.Name,Step__c,PaymentDeferralReason__c,Account.isPersonAccount,SubType__c,AgreementRenewalStatus__c,
-                Payment_Booked__c, Payment_Due_Date__c,Case_Sub_Status__c, Finance_document_verified__c, SubStatus__c, Project__r.Name,Case_Contact_Name__c,Resolved__c,
-                VehicleRegistrationStatus__c,Account.Name,Account.NameinArabic__c,Account.PersonContactId, FinanceDocumentsUploadedManually__c, Remarks__c, TPFType__c,
-                RequestRaisedToBank__c, Neccessory_fees_collected__c,Broker_Agent__c,CancellationFees__c,TotalADMFees__c,ChequeWithWithdrawlFees__c,No_of_Withdrawal_Cheques__c,
-                StopEmailsToCustomer__c,TradeLicenseExpiryDate__c,VATUndertakingIssue_Date__c,TaxRegistrationNumber__c,PhoneNumber__c,Address1__c,Address2__c,CommercialLicenseExpiryDate__c,
-                AccountNumber__c,BankName__c,BankAddress__c,IBANNumber__c,SwiftCode__c,IsVATRegistered__c,
-                EarlySettlement__c,Email_Address__c,Return_Comments__c,SendToBL__c,Unit__r.Project__c,CreatedBy.ProfileId,Origin,Projectname__c,Customer_Type__c,Customer_Sub_Type__c,NameofCorporate__c,AgencyName__c,AgencyType__c
-                FROM Case WHERE Id IN :caseIds ORDER BY CreatedDate];
-        
+    public List<Case> getCaseByIds(Set<Id> caseIds) {
+        return [
+            SELECT Id, deviceRegistrationId__c, CaseNumber, ContactId, OwnerId, CreatedById, RoundRobinNumber__c,
+                   Sales_Order__c, Owner.email, Status, CaseType__c, CaseClosureRemarks__c, FullName__c,
+                   RequesterEmail__c, BFMRequestStatus__c, BFMServiceRequestId__c, RecordType.DeveloperName,
+                   RequesterName__c, RequesterContactNumber__c, ApprovalStatus__c, Draft__c, PostApprovalAction__c,
+                   Sales_Order__r.Offer__r.Name, Sales_Order__r.First_Installment_Received_Amount__c,
+                   Unit__c, Project__c, AccountId, IsDocumentAvailable__c, isNotRegistered__c,
+                   Sales_Order__r.First_Installment_Amount__c, NewSalesOrder__r.IsDraftOrder__c,
+                   Sales_Order__r.Offer__c, RecordTypeId, ServiceCatalog__c, DeferralApprovalStatus__c,
+                   Deferral_Within_1_Month__c, IsDPCleared__c, RecordType.Name, Sales_Order__r.Unit__r.Name,
+                   Step__c, PaymentDeferralReason__c, Account.isPersonAccount, SubType__c, AgreementRenewalStatus__c,
+                   Payment_Booked__c, Payment_Due_Date__c, Case_Sub_Status__c, Finance_document_verified__c,
+                   SubStatus__c, Project__r.Name, Case_Contact_Name__c, Resolved__c,
+                   Account.Name, Account.NameinArabic__c, Account.PersonContactId,
+                   FinanceDocumentsUploadedManually__c, Remarks__c, TPFType__c,
+                   RequestRaisedToBank__c, Neccessory_fees_collected__c, Broker_Agent__c, CancellationFees__c,
+                   TotalADMFees__c, ChequeWithWithdrawlFees__c, No_of_Withdrawal_Cheques__c,
+                   StopEmailsToCustomer__c, TradeLicenseExpiryDate__c, VATUndertakingIssue_Date__c,
+                   TaxRegistrationNumber__c, PhoneNumber__c, Address1__c, Address2__c,
+                   CommercialLicenseExpiryDate__c, AccountNumber__c, BankName__c, BankAddress__c,
+                   IBANNumber__c, SwiftCode__c, IsVATRegistered__c,
+                   EarlySettlement__c, Email_Address__c, Return_Comments__c, SendToBL__c,
+                   Unit__r.Project__c, CreatedBy.ProfileId, Origin, Projectname__c,
+                   Customer_Type__c, Customer_Sub_Type__c, NameofCorporate__c, AgencyName__c, AgencyType__c,
+                   ParentId, Type, ServiceCatalog__r.Category__c, ServiceCatalog__r.SubCategory__c,
+                   ServiceCatalog__r.Id, ServiceCatalog__r.Name, BrokerContactRole__c,
+                   NationalIDExpiryDate__c, PassportExpiryDate__c, BRN_RERA_Expiry_Date__c
+            FROM Case
+            WHERE Id IN :caseIds
+            ORDER BY CreatedDate
+        ];
     }
 
     public List<Messaging.SingleEmailMessage> sendEmailToCaseOwner(List<Case> caseList){
@@ -72,7 +90,7 @@ public inherited sharing  class CaseService {
     
     public Case getCaseById(Id caseId) {
         return [
-            SELECT CommonArea__r.CommonAreaName__c,CommonArea__r.Name,PendingWith__c,AssignTeam__c,CreatedBy.Name,PostApprovalAction__c,
+            SELECT ContactId, AgencyName__c, AgencyType__c, Sub_category__c, CommonArea__r.CommonAreaName__c,CommonArea__r.Name,PendingWith__c,AssignTeam__c,CreatedBy.Name,PostApprovalAction__c,
             Id, CaseNumber, Subject,deviceRegistrationId__c, Description, Status, Priority, Origin, Type, Category__c, SubCategory__c,SubType__c,TotalADMFees__c,No_of_Withdrawal_Cheques__c,IsDocumentAvailable__c,
             OwnerId, CreatedById, RecordTypeId, RecordType.Name, RecordType.DeveloperName, RequestType__c, Discipline__c, Area__c, User_Type__c, Request_Number__c,CaseClosureRemarks__c ,
             RequesterRemarks__c, RequesterName__c, RequesterContactNumber__c, RequesterEmail__c, Contacts_Case_Email__c, Comments, CaseType__c,ApprovalComments__c,RejectionComments__c,
@@ -123,6 +141,8 @@ public inherited sharing  class CaseService {
             Sales_Order__r.Pre_Title_Deed_Status__c,
             Sales_Order__r.Title_Deed_Status__c,
             Sales_Order__r.Handover_Status__c,
+            Sales_Order__r.Handover__c,
+            Sales_Order__r.Handover__r.Is_Property_keys_given__c,
             Sales_Order__r.ADDC__c,
             Sales_Order__r.PaymentPlan__c,
             Sales_Order__r.PaymentPlan__r.Name,
@@ -522,15 +542,20 @@ public inherited sharing  class CaseService {
             IsVATRegistered__c, TaxRegistrationNumber__c, AccountNumber__c, CaseNumber,
             BankName__c, BankAddress__c, IBANNumber__c, SwiftCode__c, TypeofEstablishment__c, Mobile_Country_Code__c,
             ServiceCatalog__r.Category__c, ServiceCatalog__r.SubCategory__c, BrokerCommission__c, Broker_Agent__c, CreatedDate, Address1__c, Address2__c, VATUndertakingIssue_Date__c,
-            NationalIDExpiryDate__c, PassportExpiryDate__c, BRN_RERA_Expiry_Date__c, Mobile_Number__c, Type, AgencyType__c
+            NationalIDExpiryDate__c, PassportExpiryDate__c, BRN_RERA_Expiry_Date__c, Mobile_Number__c, Type, AgencyType__c, EventName__c,EventStartDate__c,EventEndDate__c,EventStartTime__c,LatitudeLongitude__c,FloorBuilding__c,SalesAgentRequired__c,LatitudeLongitude__Latitude__s,LatitudeLongitude__Longitude__s,EventRequestType__c
             FROM Case
-            WHERE ContactId = :contactId AND RecordType.DeveloperName IN ('BrokerCommissionIssue','BrokerGeneralServiceRequest','BrokerAgencyDetailsUpdate','BrokerAgentRegistrationAndUpdate')
+            WHERE ContactId = :contactId AND RecordType.DeveloperName IN ('BrokerCommissionIssue','BrokerGeneralServiceRequest','BrokerAgencyDetailsUpdate','BrokerAgentRegistrationAndUpdate','OpenHouseRequest')
             ORDER BY CreatedDate DESC
         ];
     }
     public List<Case> getBloomAppCasesByCustomerId(Set<Id> customerIds, String origin){
         return [SELECT Id,CaseNumber,Sales_Order__c, Sales_Order__r.Unit__r.Name, Status, Case_Contact_Name__c,CreatedDate,LastModifiedDate,SubStatus__c,Description,Subject,ClosedDate  FROM Case WHERE Origin = :origin AND ContactId IN :customerIds];
     }
+    
+    public List<Case> getCasesByIdAndOrigin(Set<Id> caseIds, String origin) {
+        return [SELECT Id FROM Case WHERE Id IN :caseIds AND Origin = :origin];
+    }
+    
     //Rushikesh
     public List<Case> getCaseDetailsWithBrokerAppNumber(List<Id> caseIds) {
         if (caseIds == null || caseIds.isEmpty()) {
@@ -560,16 +585,51 @@ public inherited sharing  class CaseService {
             WHERE Id IN :caseIds
         ]);
     }
-     public List<Case> getCaseBySalesOrderUnitAccountId(String salesOrderId,String unitId,String accId){
-        return [SELECT Id, CaseNumber,RecordType.DeveloperName FROM Case WHERE Status NOT IN ('Closed', 'Cancelled') AND (Sales_Order__c =: salesOrderId OR Unit__c =: unitId) AND AccountId =: accId];
+
+    public List<Case> getCaseBySalesOrderUnitAccountId(String salesOrderId, String unitId, String accId) {
+        return [SELECT Id, CaseNumber, RecordType.DeveloperName FROM Case WHERE Status NOT IN ('Closed', 'Cancelled') AND (Sales_Order__c =: salesOrderId OR Unit__c =: unitId) AND AccountId =: accId];
     }
-      public List<Case> getCaseByAccountId(String accId){
-        return [SELECT Id, CaseNumber,RecordType.DeveloperName FROM Case WHERE Status NOT IN ('Closed', 'Cancelled') AND AccountId =: accId];
+
+    public List<Case> getCaseByAccountId(String accId) {
+        return [SELECT Id, CaseNumber, RecordType.DeveloperName FROM Case WHERE Status NOT IN ('Closed', 'Cancelled') AND AccountId =: accId];
     }
     public static Set<Id> getValidBrokerCaseIds(Set<Id> caseIds, String recordTypeDevName) {
         if (caseIds == null || caseIds.isEmpty()) {
             return new Set<Id>();
         }
         return new Map<Id, Case>([SELECT Id FROM Case WHERE Id IN :caseIds AND RecordType.DeveloperName = :recordTypeDevName]).keySet();
+    }
+    
+    public List<Case> getCasesByAccountIdAndOriginAndSubType(Id accountId, String recordTypeDeveloperName, String origin, String subType) {
+        return [
+            SELECT Id, Email_Address__c, PhoneNumber__c, FullName__c, Title__c, First_Name__c,
+                   MiddleName__c, Last_Name__c, NationalID__c, NationalIDExpiryDate__c,
+                   DateOfBirth__c, ShareHoldingPercentage__c, Draft__c,
+                   Designation__c, BrokerContactRole__c, Country__c, PassportNumber__c,
+                   Mobile_Country_Code__c, PassportExpiryDate__c, CaseNumber, TypeofEstablishment__c,
+                   LastModifiedDate, ApprovalStatus__c, BRN_RERA_Expiry_Date__c, BRN_RERA_Number__c
+            FROM Case
+            WHERE AccountId = :accountId
+              AND RecordType.DeveloperName = :recordTypeDeveloperName
+              AND Origin = :origin
+              AND SubType__c = :subType
+        ];
+    }
+
+    public Case getCaseWithCommentsById(Id caseId) {
+        return [
+            SELECT Id, CaseNumber, Status, SubStatus__c, Type, SubType__c,
+                   EventRequestType__c, Description, EventName__c,
+                   EventStartDate__c, EventEndDate__c, EventStartTime__c,
+                   FloorBuilding__c, SalesAgentRequired__c,
+                   LatitudeLongitude__Latitude__s, LatitudeLongitude__Longitude__s,
+                   ApprovalComments__c, RejectionComments__c, ApprovalStatus__c,
+                   (SELECT Id, CommentBody, CreatedById, CreatedBy.Name, CreatedDate, IsPublished
+                    FROM CaseComments
+                    ORDER BY CreatedDate DESC)
+            FROM Case
+            WHERE Id = :caseId
+            LIMIT 1
+        ];
     }
 }

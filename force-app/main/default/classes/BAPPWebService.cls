@@ -62,6 +62,9 @@ global class BAPPWebService {
             when 'verifyDocument' {
                 BAPPVerifyDocumentHandler.handleVerifyDocument(requestBodyString);
             }
+            when 'openHouseRequest' {
+                BAPPOpenHouseRequestHandler.createOpenHouseRequest(requestBodyString);
+            }
         }
     }
     ////Handles HTTP GET requests

@@ -25,7 +25,7 @@ public inherited sharing class HandoverService {
     }
     
     public List<Handover__c> getHandoverByUnitId(Id unitId) {
-        return [SELECT Id,unit__r.UnitNumber__c,Name,Unit__r.ADMAddressingNumber__c,Unit__r.Name,Account__r.Name,Account__r.NameinArabic__c,
+        return [SELECT Id,Englishformatteddate__c,unit__r.UnitNumber__c,Name,Unit__r.ADMAddressingNumber__c,Unit__r.Name,Account__r.Name,Account__r.NameinArabic__c,
                 Unit_Plot_Number__c,Unit__r.DoorNumber__c, Unit__c,Unit__r.Status__c, Unit__r.SAP_Unit_Number__c, Sub_Status__c, 
                 Customer_Email__c,CustomerEmail__c, Customer_Name__c, Is_BCC_Announcement_Sent__c, 
                 Project__r.Name, Account_Manager_Name__c, Account_Manager_Email__c, Sales_Order__r.Status__c,
@@ -107,7 +107,7 @@ public inherited sharing class HandoverService {
     }
     
     public Handover__c getHandoverById(Id handoverId) {
-        return [SELECT Id, Name,Project__r.BloomPhoneArabic__c,Unit_Plot_Number__c,Unit__r.DoorNumber__c,Unit__r.Status__c,ProjectName__c,Sub_Status__c,ProjectNameArabic__c,BuildingPhase__c,LocationName__c,
+        return [SELECT Id,Englishformatteddate__c, Name,IsOustandingPaymentconfirmedsent__c,IsHandoverSigningInvitationSent__c,Project__r.BloomPhoneArabic__c,Unit_Plot_Number__c,Unit__r.DoorNumber__c,Unit__r.Status__c,ProjectName__c,Sub_Status__c,ProjectNameArabic__c,BuildingPhase__c,LocationName__c,
                 BloomPhone__c,BloomEmail__c,NOC_Expiry_Date__c, Unit__c,Project__r.Handover_Community_Guidelines_English__c,
                 Project__r.Handover_Community_Guidelines_Arabic__c, Unit__r.SAP_Unit_Number__c, 
                 Customer_Email__c,CustomerEmail__c, Customer_Name__c, Project__r.Name, 
@@ -158,8 +158,8 @@ public inherited sharing class HandoverService {
              Project__r.NewSaleWithMortgageAdminFeeApt__c, Project__r.NewSaleWithMortgageAdminFeeVilla__c, Project__r.NewSaleWithMortgageEvaluationFeeApt__c, Next_Step__c, Customer_Availability_for_CHO__c,
              Sales_Order__r.NetAmount__c,Unit__r.UnitType__c,UnitCategory__c,Mortgage_Value__c, ServiceCatalog__c, RecordTypeId, PendingWithDepartment__c, Previous_HO_Status__c,
              Account__c, Account__r.PersonEmail, Account__r.FirstName, Account__r.LastName, Unit__c, Unit__r.UnitNumber__c,Unit__r.HO_Agent__c, Sub_Status__c, Is_Manual__c,
-             Orientation_Appointment_Status__c, Is_Notice_of_Completion_Sent__c, Payment_Type__c, Is_Appointment_Booked__c, Unit_Type__c, Handover_Phase__r.ExcludedHandoverStages__c, Handover_Phase__r.SkipHandoverCHOTasks__c,
-             HandoverType__c
+             Orientation_Appointment_Status__c, Is_Notice_of_Completion_Sent__c, Payment_Type__c, Is_Appointment_Booked__c, Unit_Type__c,Handover_Phase__c, Handover_Phase__r.ExcludedHandoverStages__c, Handover_Phase__r.SkipHandoverCHOTasks__c,
+             HandoverType__c, ProjectName__c
              FROM Handover__c WHERE Id IN :handoverIds];
     }
             
@@ -275,6 +275,9 @@ public inherited sharing class HandoverService {
      public List<Handover__c> getHandoversByUnitIds(Set<Id> unitIds) {
         return [SELECT Id, Name,Sales_Order__c,Unit__r.SAP_Unit_Number__c,Unit__r.Status__c,Unit__r.Project__c,Unit__r.BuildingSectionName__r.Project__c,Unit__r.Active_Sales_Order__r.Account__c, Unit__r.Active_Sales_Order__c, Sub_Status__c, Unit__c FROM Handover__c WHERE Unit__c IN :unitIds];
     }
+     public List<Handover__c> getHandoversByUnitIdForResale(Set<Id> unitIds) {
+        return [SELECT Id, Name,Sales_Order__c,Unit__r.SAP_Unit_Number__c,Unit__r.Status__c,Unit__r.Project__c,Unit__r.BuildingSectionName__r.Project__c,Unit__r.Active_Sales_Order__r.Account__c, Unit__r.Active_Sales_Order__c, Sub_Status__c, Unit__c FROM Handover__c WHERE Unit__c IN :unitIds and Is_Property_keys_given__c=:false];
+    }
       public List<Handover__c> updateHandoversWithoutTrigger(List<Handover__c> handoverList){
         if(handoverList != NULL && !handoverList.isEmpty()){
             HandoverTriggerHandler.isTriggerDisabled = true;
@@ -336,7 +339,7 @@ public inherited sharing class HandoverService {
      
     public List<Handover__c> getNOCHOByHandoverIds(set<id>recordIds) {
         return[
-            SELECT Id,Handover_Phase__r.DoorNumberClarificationrequired__c,Handover_Phase__r.NOCCHOEmailtemplateId__c,contact__c,unit__r.UnitNumber__c,
+            SELECT Id,Englishformatteddate__c,Handover_Phase__r.AfterHONoticeSubstatus__c,Handover_Phase__r.DoorNumberClarificationrequired__c,Handover_Phase__r.NOCCHOEmailtemplateId__c,contact__c,unit__r.UnitNumber__c,
             Account__r.Name,Account__r.NameinArabic__c,
             Unit__r.ADMAddressingNumber__c,Name,Unit__r.Name,Unit_Plot_Number__c,
             Unit__r.DoorNumber__c,Purchase_Price__c,ProjectbyFormula__c,
@@ -381,7 +384,7 @@ public inherited sharing class HandoverService {
     
     public List<Handover__c> getHandoverRecordsByUnitId(Set<Id> recordIds) {
         return [
-            SELECT Id, Name,Unit__r.DoorNumber__c,Contact__c,Unit__r.UnitNumber__c,Unit__r.Name,Account__r.Name,Account__r.NameinArabic__c,Unit_Plot_Number__c,Purchase_Price__c,Handover_Phase__r.BCCEmailTemplateId__c,ProjectbyFormula__c,Unit__r.Status__c,ProjectNameArabic__c,ProjectName__c,BuildingPhase__c, Unit__c,LocationName__c,BloomPhone__c,BloomEmail__c,NOC_Expiry_Date__c,Project__r.Handover_Community_Guidelines_English__c,Project__r.Handover_Community_Guidelines_Arabic__c, Unit__r.SAP_Unit_Number__c, Sub_Status__c, 
+            SELECT Id, Name,Unit__r.DoorNumber__c,Englishformatteddate__c,Contact__c,Unit__r.UnitNumber__c,Unit__r.Name,Account__r.Name,Account__r.NameinArabic__c,Unit_Plot_Number__c,Purchase_Price__c,Handover_Phase__r.BCCEmailTemplateId__c,ProjectbyFormula__c,Unit__r.Status__c,ProjectNameArabic__c,ProjectName__c,BuildingPhase__c, Unit__c,LocationName__c,BloomPhone__c,BloomEmail__c,NOC_Expiry_Date__c,Project__r.Handover_Community_Guidelines_English__c,Project__r.Handover_Community_Guidelines_Arabic__c, Unit__r.SAP_Unit_Number__c, Sub_Status__c, 
             Customer_Email__c,CustomerEmail__c, Customer_Name__c, Project__r.Name, 
             Account_Manager_Name__c, Home_Orientation_Invitation_Date__c, 
             Promise_to_Pay_Date__c, Account_Manager_Email__c, Drawloop_Next_1__c,
@@ -395,7 +398,7 @@ public inherited sharing class HandoverService {
             Location__c,Customer_Number__c,Bloom_Email__c,Bloom_Phone__c,
             Address__c, NOC_Date__c,SettlementFollowUpDate__c,
             HomeOrientationInvitationDate__c,HO_DD_MM_YYYY__c,Location_Name__c,Date__c,Unit_Code__c,Unit__r.UnitType__c
-            FROM Handover__c WHERE Unit__c IN :recordIds
+            FROM Handover__c WHERE Id IN :recordIds
         ];
     }
 

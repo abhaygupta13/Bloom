@@ -47,9 +47,18 @@ public without sharing class LeadAsyncTriggerHelper {
     private static final String MTD_ContactCenter_Leasing { get { return 'LeasingLeadContactCenterTeamEmailTemp'; } }
     
     private static final String MTD_SLA_FIRST_CONTACT_HOURS { get { return 'SLAFirstContactHours'; } }
+    private static final String MTD_CUSTOMER_WELCOME_EMAIL_TEMPLATE { get { return 'CustomerWelcomeEmailTemplateId'; } } 
+    private static final String MTD_ADHA_NOTIFICATION_EMAIL { get { return 'ADHANewLeadNotificationEmail'; } }
+    private static final String MTD_ADHA_NOTIFICATION_EMAIL_TEMPLATE { get { return 'ADHALeadNotificationEmailTemplateId'; } }
+    private static final String MTD_ADHA_CLOSURE_EMAIL_TEMPLATE = 'ADHAClosureEmailTemplateId';
+    private static final String LEAD_OWNER_CUSTOM_NOTIFICATION_TYPE = 'Bloom_Custom_Notifications';
+    private static final String LEAD_OWNER_CUSTOM_NOTIFICATION_TITLE = 'Lead Assigned'; 
+    private static final String MTD_LEASING_QUALIFIED_EMAIL_TEMPLATE = 'LeasingQualifiedEmailTemplateId'; 
     
-    public static void leadEmailNotificationToCustomer(List<Id> leadIds){
-       
+    public static void leadEmailNotification(List<Id> leadIds){
+        if (leadIds == null || leadIds.isEmpty()) {
+            return;
+        }
         MetadataService objMetadataService = MetadataService.getInstance();
         EmailService objEmailService = EmailService.getInstance();
         LeadService objLeadService = LeadService.getInstance();
@@ -63,34 +72,53 @@ public without sharing class LeadAsyncTriggerHelper {
         Id salesManagerWithoutBrokerId = objMetadataService.getAppSettingTextValue(MTD_SalesManager_Without_Broker);
         Id contactCenterSalesId = objMetadataService.getAppSettingTextValue(MTD_ContactCenter_Sales);
         Id contactCenterLeasingId = objMetadataService.getAppSettingTextValue(MTD_ContactCenter_Leasing);
-       
+        
+        Id welcomeEmailTemplateId = objMetadataService.getAppSettingTextValue( MTD_CUSTOMER_WELCOME_EMAIL_TEMPLATE );
+        Id adhaEmailTemplateId = objMetadataService.getAppSettingTextValue(MTD_ADHA_NOTIFICATION_EMAIL_TEMPLATE);
+        String adhaNotificationEmails =objMetadataService.getAppSettingTextValue( MTD_ADHA_NOTIFICATION_EMAIL);
+        
+        
         List<Lead> leadList = objLeadService.getLeadByIds(new Set<Id>(leadIds));
         for(Lead objLead :leadList){
             String emailTemplateId;
             if (objLead.CreatedBy.Profile.Name == 'Reception Team') {
                 emailTemplateId = (objLead.BrokerAgency__c != null && objLead.BrokerAgent__c != null) ? receptionWithBrokerId :receptionWithoutBrokerId;
-            } 
-            else if (objLead.CreatedBy.Profile.Name == 'Sales Manager') {
+            } else if (objLead.CreatedBy.Profile.Name == 'Sales Manager') {
                 emailTemplateId = (objLead.BrokerAgency__c != null && objLead.BrokerAgent__c != null)  ? salesManagerWithBrokerId :salesManagerWithoutBrokerId;
-            } 
-            else if (objLead.CreatedBy.Profile.Name == 'Contact Centre Team') {
+            } else if (objLead.CreatedBy.Profile.Name == 'Contact Centre Team') {
                 if (objLead.LeadTeam__c == 'Sales') {
                     emailTemplateId = contactCenterSalesId;
                 } 
                 else if (objLead.LeadTeam__c == 'Leasing') {
                     emailTemplateId = contactCenterLeasingId;
                 } 
-            }else{
-                System.debug('emailTemplateDefaultIds'+emailTemplateDefaultIds);
+            }
+            else if(objLead.ApplicationNumber__c == null){
                 emailTemplateId=emailTemplateDefaultIds;
+                
+            }  // Only process ADHA Leads
+            else if ( objLead.Lead_Channel__c == 'API Integration' && objLead.LeadSource == 'Government Entity' && objLead.leadsubsource__c == 'ADHA' && String.isNotBlank(objLead.ApplicationNumber__c) && adhaEmailTemplateId != null  && !String.isBlank(adhaNotificationEmails)) {
+                List<String> adhaEmailList = adhaNotificationEmails.trim().split(',');
+                if (adhaEmailList != null && !adhaEmailList.isEmpty()) {
+                    Messaging.SingleEmailMessage adhaEmail = objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient( adhaEmailTemplateId, noReplyOWDId, null, objLead.Id, adhaEmailList, null, null );       
+                    adhaEmail.setTreatTargetObjectAsRecipient(false);
+                    emailList.add(adhaEmail);
+                }
             }
             
             if(emailTemplateId != null){
-               emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient( emailTemplateId, noReplyOWDId, null, objLead.Id, Null, Null, Null )); 
+                emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient( emailTemplateId, noReplyOWDId, null, objLead.Id, Null, Null, Null )); 
+            }
+            
+            // for customer emails
+            if(objLead.Email != Null && welcomeEmailTemplateId != null){
+                Messaging.SingleEmailMessage welcomeEmail = objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient( welcomeEmailTemplateId, noReplyOWDId, null, objLead.Id, null, null, null );
+                emailList.add(welcomeEmail);
             }
         }
+        // Custom notification
+        sendLeadOwnerCustomNotification(leadList);
         objEmailService.sendEmail(emailList);
-
     }
     
     public static void createContactCenterLeadTask(List<Id> leadIds){
@@ -135,7 +163,7 @@ public without sharing class LeadAsyncTriggerHelper {
                     taskList.add(objTask);
                 }
             }
-                 objActivityService.insertTasks(taskList);
+            objActivityService.insertTasks(taskList);
             //objActivityService.insertTasksWithoutTrigger(taskList);
             
         }
@@ -151,7 +179,7 @@ public without sharing class LeadAsyncTriggerHelper {
         Date nextBusinessDate = objBHService.getNextBusinessDate(defaultBHId,System.now());
         Integer slaHours = 24 ;// objMetadataService.getAppSettingNumberValue(MTD_SLA_FIRST_CONTACT_HOURS);
         Integer reminderBeforeHours = 8 ;//objMetadataService.getAppSettingNumberValue(MTD_SLA_FIRST_CONTACT_HOURS);  // 8 hours
-            
+        
         LeadService objLeadService = LeadService.getInstance();
         List<Lead> qualifiedLeads = new List<Lead>();
         qualifiedLeads = objLeadService.getLeadByIds(new Set<Id>(leadIds));
@@ -172,11 +200,12 @@ public without sharing class LeadAsyncTriggerHelper {
                     taskList.add(objTask);
                 }
             }
-                        objActivityService.insertTasks(taskList);
+            objActivityService.insertTasks(taskList);
             //objActivityService.insertTasksWithoutTrigger(taskList);
             
         }
     }
+    
     public static void createSMAndLOLeadTask(List<Id> leadIds){
         MetadataService objMetadataService = MetadataService.getInstance();
         LeadService objLeadService = LeadService.getInstance();
@@ -269,42 +298,195 @@ public without sharing class LeadAsyncTriggerHelper {
                     }
                 }  
             }
-                 objActivityService.upsertTasks(taskList);
+            objActivityService.upsertTasks(taskList);
             //objActivityService.upsertTasksWithoutTrigger(taskList);
             
         }
     }
     
     /*
-    public static void updateAssignedDate(List<Id> leadIds) {
+public static void updateAssignedDate(List<Id> leadIds) {
+MetadataService objMetadataService = MetadataService.getInstance();
+LeadService objLeadService = LeadService.getInstance();
+String contactCentreProfileIds = objMetadataService.getAppSettingTextValue(CONTACT_CENTER_PROFILE_ID);
+List<Id> contactCentreProfileIdList = contactCentreProfileIds.split(',');
+String salesManagerProfileIds = objMetadataService.getAppSettingTextValue(SALES_MANAGER_PROFILE_ID);
+List<Id> salesManagerProfileIdList = salesManagerProfileIds.split(',');
+String leasingTeamProfileIds = objMetadataService.getAppSettingTextValue(LEASING_TEAM_PROFILE_ID);
+List<Id> leasingTeamProfileIdList = leasingTeamProfileIds.split(',');
+List<Lead> leadNewList = new List<Lead>();
+
+List<Lead> leadList = objLeadService.getLeadByIds(new Set<Id>(leadIds));
+
+for(Lead objLead :leadList){
+String profileId = (objLead.Owner.profileId != null ? String.valueOf(objLead.Owner.profileId).substring(0, 15) : null);
+if(profileId != null){
+if(contactCentreProfileIdList.contains(profileId)){
+objLead.ContactCenterAssignedDate__c = System.now();
+leadNewList.add(objLead);
+}
+if(salesManagerProfileIdList.contains(profileId) || leasingTeamProfileIdList.contains(profileId)){
+objLead.LeadManagerAssignedDate__c = System.now();
+leadNewList.add(objLead);
+}
+}
+}
+
+objLeadService.updateLeadsWithoutDuplicateRule(leadNewList);
+}
+*/
+    // Only process ADHA Leads            
+    public static void sendADHALeadClosureEmailNotification(List<Id> leadIds) {        
+        if (leadIds == null || leadIds.isEmpty()) {
+            return;
+        }        
         MetadataService objMetadataService = MetadataService.getInstance();
+        EmailService objEmailService = EmailService.getInstance();
         LeadService objLeadService = LeadService.getInstance();
-        String contactCentreProfileIds = objMetadataService.getAppSettingTextValue(CONTACT_CENTER_PROFILE_ID);
-        List<Id> contactCentreProfileIdList = contactCentreProfileIds.split(',');
-        String salesManagerProfileIds = objMetadataService.getAppSettingTextValue(SALES_MANAGER_PROFILE_ID);
-        List<Id> salesManagerProfileIdList = salesManagerProfileIds.split(',');
-        String leasingTeamProfileIds = objMetadataService.getAppSettingTextValue(LEASING_TEAM_PROFILE_ID);
-        List<Id> leasingTeamProfileIdList = leasingTeamProfileIds.split(',');
-        List<Lead> leadNewList = new List<Lead>();
         
+        Id noReplyOWDId = objMetadataService.getAppSettingTextValue(MTD_NO_REPLY_OWEID_SETTING);
+        Id adhaClosureEmailTemplateId = objMetadataService.getAppSettingTextValue( MTD_ADHA_CLOSURE_EMAIL_TEMPLATE);
+        String adhaNotificationEmails = objMetadataService.getAppSettingTextValue(MTD_ADHA_NOTIFICATION_EMAIL);
+        
+        List<String> adhaEmailList = adhaNotificationEmails.trim().split(',');
+        
+        List<Lead> leadList = objLeadService.getADHALeadByIds(new Set<Id>(leadIds));
+        List<Messaging.SingleEmailMessage> emailList =new List<Messaging.SingleEmailMessage>();
+        if (adhaClosureEmailTemplateId != null && !adhaEmailList.isEmpty() && !leadList.isEmpty()) {
+            for (Lead objLead : leadList) {      
+                Messaging.SingleEmailMessage adhaClosureEmail = objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient( adhaClosureEmailTemplateId, noReplyOWDId, null, objLead.Id, adhaEmailList, null, null );
+                adhaClosureEmail.setTreatTargetObjectAsRecipient(false);                
+                emailList.add(adhaClosureEmail);
+            } 
+        }
+        objEmailService.sendEmail(emailList);
+    }
+    
+    public static void sendLeadOwnerChangeNotification( List<Id> leadIds){
+        if(leadIds == null || leadIds.isEmpty()){
+            return;
+        }
+        MetadataService objMetadataService = MetadataService.getInstance();
+        EmailService objEmailService = EmailService.getInstance();
+        LeadService objLeadService = LeadService.getInstance();
+        
+        Id noReplyOWDId = objMetadataService.getAppSettingTextValue(MTD_NO_REPLY_OWEID_SETTING);
+        Id LEASING_QUALIFIED_EmailTemplateId =objMetadataService.getAppSettingTextValue( MTD_LEASING_QUALIFIED_EMAIL_TEMPLATE);
+        
+        List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
         List<Lead> leadList = objLeadService.getLeadByIds(new Set<Id>(leadIds));
         
-        for(Lead objLead :leadList){
-            String profileId = (objLead.Owner.profileId != null ? String.valueOf(objLead.Owner.profileId).substring(0, 15) : null);
-            if(profileId != null){
-                if(contactCentreProfileIdList.contains(profileId)){
-                    objLead.ContactCenterAssignedDate__c = System.now();
-                    leadNewList.add(objLead);
-                }
-                if(salesManagerProfileIdList.contains(profileId) || leasingTeamProfileIdList.contains(profileId)){
-                    objLead.LeadManagerAssignedDate__c = System.now();
-                    leadNewList.add(objLead);
-                }
+        for(Lead objLead : leadList){
+            if(objLead.OwnerId != null && objLead.OwnerId.getSObjectType() == User.SObjectType && objLead.Status == 'Qualified' && objLead.LeadTeam__c == 'Leasing' && String.isNotBlank(objLead.Email)){
+                    Messaging.SingleEmailMessage emailMessage = objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(LEASING_QUALIFIED_EmailTemplateId, noReplyOWDId, null, objLead.Id, new List<String>{ objLead.Owner.Email }, null, null );
+                    emailMessage.setTreatTargetObjectAsRecipient(false);
+                    emailList.add(emailMessage);
+            }
+        }
+        // Custom notification on Owner change
+        sendLeadOwnerCustomNotification(leadList); 
+        objEmailService.sendEmail(emailList);
+    }
+    
+    public static void sendLeadOwnerCustomNotification(List<Lead> leadList) {
+        if (leadList == null || leadList.isEmpty()) {
+            return;
+        }
+        CustomNotificationType notificationType = CustomNotificationService.getInstance().getCustomNotificationTypeByName(LEAD_OWNER_CUSTOM_NOTIFICATION_TYPE);
+        
+        for (Lead objLead : leadList) {            
+            if (objLead.OwnerId != null && objLead.OwnerId.getSObjectType() == User.SObjectType) {
+                Set<String> recipientIds = new Set<String>{ String.valueOf(objLead.OwnerId) };
+                    String notificationBody = 'A new lead has been assigned to you. Lead Number: ' + objLead.LeadNumber__c;
+                CustomNotificationService.sendCustomNotification(recipientIds,String.valueOf(objLead.Id),notificationType,LEAD_OWNER_CUSTOM_NOTIFICATION_TITLE,notificationBody);
+            }
+        }
+    } 
+    
+    //Push-Notifications
+    public static void handlePushNotifications(Set<Id> leadIds){
+        System.debug('Leads are created, check it-------->>>>');
+        System.debug(leadIds);
+        LeadService objLeadService = LeadService.getInstance();
+        List<Lead> leadList = objLeadService.getLeadByIds(new Set<Id>(leadIds));
+        
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        
+        NotificationService objNotificationService = NotificationService.getInstance();
+        //Set<String> templateNames = new Set<String>{'VAT Details Updated','VAT Update Rejected'}; // for use dummy data
+        Set<String> templateNames = new Set<String>{ 'Lead Created' };  //cmt for testing
+            Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+        
+        for (Lead ld : leadList) {
+            //for use dummy data
+            //   if (ld.SubType__c == 'VAT Details Update') {  
+            //       pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(ld, templateMap.get('VAT Details Updated'),new List<String>{}));    
+            //   }
+            
+            pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(ld,templateMap.get('Lead Created'),new List<String>{ ld.Name }));
+            
+        }
+        if (!pushNotificationRecords.isEmpty()) {
+            insert pushNotificationRecords;
+            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
+        }
+    }
+    
+    public static void generateBookingForm(Set<Id> leadIds) {
+        if (leadIds == null || leadIds.isEmpty()) {
+            return;
+        }
+        
+        List<DocumentType__c> docTypeList = DocumentTypeService.getInstance().getDocumentTypeByTypeAndDocName('Lead', 'Booking Form');
+        
+        if (docTypeList.isEmpty()) {
+            return;
+        }
+        
+        DocumentType__c leadDocumentType = docTypeList[0];
+        
+        Map<Id, Document__c> leadToDocumentMap = new Map<Id, Document__c>();
+        for (Document__c docRec : DocumentService.getInstance().getLeadDocumentName(leadIds,'Booking Form')){
+            leadToDocumentMap.put(docRec.Lead__c, docRec);
+        }
+        
+        Map<Id, Lead> leadMap = new Map<Id, Lead>(LeadService.getInstance().getLeadByIds(leadIds));
+        
+        List<Lead> leadsToReset = new List<Lead>();
+        List<Lead> leadsToUpdate = new List<Lead>();
+        Map<Id, String> leadToDrawloopValue = new Map<Id, String>();
+        
+        for (Id leadId : leadIds) {
+            Document__c docRec = leadToDocumentMap.get(leadId);
+            if (docRec == null) {
+                continue;
+            }
+            
+            String drawloopNextVal = 'SFLead:' + leadId +
+                ';SFDocument__c:' + docRec.Id +
+                ';DDPId:' + leadDocumentType.DocGenPackage__c +
+                ';Deploy:' + leadDocumentType.DeliveryOption__c;
+            
+            leadToDrawloopValue.put(leadId, drawloopNextVal);
+            
+            Lead existingLead = leadMap.get(leadId);
+            if (existingLead != null && String.isNotBlank(existingLead.Drawloop_Next_1__c) && existingLead.Drawloop_Next_1__c.equalsIgnoreCase(drawloopNextVal)) {
+                leadsToReset.add(new Lead(Id = leadId, Drawloop_Next_1__c = ''));
             }
         }
         
-        objLeadService.updateLeadsWithoutDuplicateRule(leadNewList);
+        if (!leadsToReset.isEmpty()) {
+            update leadsToReset;
+        }
+        
+        for (Id leadId : leadToDrawloopValue.keySet()) {
+            leadsToUpdate.add(new Lead(Id = leadId, Drawloop_Next_1__c = leadToDrawloopValue.get(leadId)));
+        }
+        
+        if (!leadsToUpdate.isEmpty()) {
+            update leadsToUpdate;
+        }
     }
-    */
     
 }

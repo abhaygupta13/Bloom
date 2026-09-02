@@ -319,4 +319,28 @@ public class Utility {
         phoneNumber = phoneNumber.replaceAll('[^0-9]', '');
         return phoneNumber;
     }
+    
+     //prashant
+    public static List<String> getActivePicklistValues(Schema.SObjectType sObjType,String fieldAPIName) {
+        List<String> values = new List<String>();
+        
+        if (sObjType == null || String.isBlank(fieldAPIName)) {
+            return values;
+        }
+        
+        Map<String, Schema.SObjectField> fieldMap =sObjType.getDescribe().fields.getMap();
+        
+        if (!fieldMap.containsKey(fieldAPIName)) {
+            return values;
+        }
+        
+        Schema.DescribeFieldResult fieldDescribe = fieldMap.get(fieldAPIName).getDescribe();
+        
+        for (Schema.PicklistEntry entry : fieldDescribe.getPicklistValues()) {
+            if (entry.isActive()) {
+                values.add(entry.getValue());
+            }
+        }
+        return values;
+    }
 }

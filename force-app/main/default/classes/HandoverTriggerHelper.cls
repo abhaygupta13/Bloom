@@ -661,17 +661,35 @@ public without sharing class HandoverTriggerHelper {
             if(handoverPhase==null) continue;
             
                 Handover__c handoverRecord = new Handover__c(Id = hoRec.Id);
+            
                switch on hoRec.Sub_Status__c {
-                when 'Title Deed Registration Completed', 'Transfer Utilities' {
-                    if (!hoRec.Is_Title_Deed_Registration__c && String.isNotBlank(handoverPhase.HOTitleDeedEmailTempID__c)) {
+                
+                when  'Handover Signing Document (KHO) Appointment' {
+                    if (!hoRec.KeyHandoverInvitationSent__c && String.isNotBlank(handoverPhase.KeyHandoverInvitationEmailTempId__c)) {
+                        SendEmailInvocable.sendEmail(handoverPhase.KeyHandoverInvitationEmailTempId__c, hoRec.Id);
+                    }
+                }
+                   when 'Register Title Deed' {
+                    if (!hoRec.IsOustandingPaymentconfirmedsent__c && String.isNotBlank(handoverPhase.HOOutstandingConfirmationTempId__c)) {
+                        SendEmailInvocable.sendEmail(handoverPhase.HOOutstandingConfirmationTempId__c, hoRec.Id);
+                    }
+                       if (!hoRec.Is_Title_Deed_Registration__c && String.isNotBlank(handoverPhase.HOTitleDeedEmailTempID__c)) {
                         SendEmailInvocable.sendEmail(handoverPhase.HOTitleDeedEmailTempID__c, hoRec.Id);
                         handoverRecord.Is_Title_Deed_Registration__c = true;
                         handoverRecordsToUpdate.add(handoverRecord);
                     }
                 }
-                when 'Utilities Transfer Completed', 'Mortgage Cheque Clearance', 'Handover Signing Document (KHO) Appointment' {
-                    if (!hoRec.KeyHandoverInvitationSent__c && String.isNotBlank(handoverPhase.KeyHandoverInvitationEmailTempId__c)) {
+                   when 'Transfer Utilities', 'Mortgage Cheque Clearance' {
+                    if (!hoRec.TitleDeedIssuedEmailSent__c && String.isNotBlank(handoverPhase.HOTitleDeedIssuedEmailTemplate__c)) {
+                        SendEmailInvocable.sendEmail(handoverPhase.HOTitleDeedIssuedEmailTemplate__c, hoRec.Id);
+                    }
+                        if (!hoRec.KeyHandoverInvitationSent__c && String.isNotBlank(handoverPhase.KeyHandoverInvitationEmailTempId__c)) {
                         SendEmailInvocable.sendEmail(handoverPhase.KeyHandoverInvitationEmailTempId__c, hoRec.Id);
+                    }
+                }
+                   when 'Handover Signing Document' {
+                    if (!hoRec.IsHandoverSigningInvitationSent__c && String.isNotBlank(handoverPhase.SignHoDOCInvitationTempId__c)) {
+                        SendEmailInvocable.sendEmail(handoverPhase.SignHoDOCInvitationTempId__c, hoRec.Id);
                     }
                 }
                 when 'Handover Completed' {

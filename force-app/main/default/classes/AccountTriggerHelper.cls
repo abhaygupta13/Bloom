@@ -257,6 +257,14 @@ public without sharing class AccountTriggerHelper {
         List<Contact> contactsToUpdate = new List<Contact>();
         List<Id> accountIdsForEmail = new List<Id>();
         
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();        
+        
+        NotificationService objNotificationService = NotificationService.getInstance();
+        Set<String> templateNames = new Set<String>{'Account Terminated','Account Suspended'};
+            Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+
+        
         for (Account acc : newList) {
             Account oldAcc = oldMap.get(acc.Id);
             
@@ -269,6 +277,7 @@ public without sharing class AccountTriggerHelper {
                         
                         Account accUpdate = new Account(Id = acc.Id, IsActive__c = false, IsSuspended__c = true);
                         accountsToUpdate.add(accUpdate);
+                        pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Account Suspended'),new List<String>{}));
                         
                         List<Contact> conSuspendList = ContactService.getInstance().getContactByAccountId(acc.Id);
                         
@@ -293,6 +302,8 @@ public without sharing class AccountTriggerHelper {
                     
                     Account accUpdate = new Account(Id = acc.Id, IsActive__c = false, Blacklisted__c = true, TerminationDate__c = System.today());
                     accountsToUpdate.add(accUpdate);
+                    
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Account Terminated'),new List<String>{}));
                     
                     List<Contact> conTerminateList = ContactService.getInstance().getContactByAccountId(acc.Id);
                     // Related Contacts
@@ -323,6 +334,10 @@ public without sharing class AccountTriggerHelper {
                          acc.Scenarios__c == 'Terminate') {
                              sendNotificationEmail(acc, 'Line Manager Approved');
                          }
+            }
+            if (!pushNotificationRecords.isEmpty()) {
+                insert pushNotificationRecords;
+                system.debug('pushNotificationRecords-->'+pushNotificationRecords);
             }
         }
         

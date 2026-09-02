@@ -137,7 +137,13 @@ public class DocumentController {
                             DocumentType__r.MultiDocuments__c,Contact__c
                             FROM Document__c WHERE Community__c  = :recordId AND DocumentType__c != null];
         }
-
+         else if(recordId.getSObjectType() == Lead.SobjectType){
+            documentList = [SELECT Id, Name, Lead__c , Document_Name__c, DocumentType__c, ContentDocumentId__c,
+                            CreatedDate, CreatedById, CreatedBy.Name, LastModifiedDate, LastModifiedBy.Name,
+                            DocumentType__r.ShareWithCustomer__c, DocumentType__r.IsSystemUpload__c,
+                            DocumentType__r.MultiDocuments__c,Contact__c
+                            FROM Document__c WHERE Lead__c  = :recordId AND DocumentType__c != null];
+        }
         return documentList;
     }
     

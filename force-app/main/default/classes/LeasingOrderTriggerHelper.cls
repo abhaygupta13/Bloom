@@ -123,6 +123,8 @@ public class LeasingOrderTriggerHelper {
         Set<Id> updatedLeasingOrderIds = new Set<Id>();
         Set<Id> leasedOrderIds = new Set<Id>();
         Set<Id> welcomeLetterIds = new Set<Id>();
+        Set<Id> preliminaryNTCIds = new Set<Id>();
+        Set<Id> finalNTCIds = new Set<Id>();
         
         Map<Id, Integer> unitCountMap = new Map<Id, Integer>();
         
@@ -213,14 +215,29 @@ public class LeasingOrderTriggerHelper {
                contract.isLeasingContractSigned__c  ){
                    
                    welcomeLetterIds.add(contract.Id);
+                   finalNTCIds.add(contract.Id);
                    
                }
+            if (oldMap != null &&
+                !oldMap.get(contract.Id).isLeasingOfferSigned__c &&
+                contract.isLeasingOfferSigned__c) {
+                    
+                    preliminaryNTCIds.add(contract.Id);
+                }
         }
         
         if (!welcomeLetterIds.isEmpty()) {
             System.enqueueJob(
                 new WelcomeLetterQueueable(welcomeLetterIds)
             );
+        }
+        
+        if (!preliminaryNTCIds.isEmpty()) {
+            System.enqueueJob(new PreliminaryNTCQueueable(preliminaryNTCIds));
+        }
+        
+        if (!finalNTCIds.isEmpty()) {
+            System.enqueueJob(new FinalNTCQueueable(finalNTCIds));
         }
         
         if (!accountIdsToUpdate.isEmpty()) {

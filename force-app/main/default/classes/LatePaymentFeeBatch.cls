@@ -24,7 +24,6 @@ public class LatePaymentFeeBatch implements Database.Batchable<sObject>, Schedul
     }
     
     public void execute(Database.BatchableContext BC, List<Project__c> scope){
-        System.debug('scope'+scope);
         MetadataService objMetadataService = MetadataService.getInstance();
         LatePaymentFeeService latePaymentService = LatePaymentFeeService.getInstance();
         SalesOrderOtherChargesService salesOrderOtherChargeService = SalesOrderOtherChargesService.getInstance();
@@ -59,6 +58,11 @@ public class LatePaymentFeeBatch implements Database.Batchable<sObject>, Schedul
             Integer gracePeriodDays = 0;
             Boolean shouldCalculateLPF = false;
             Date projectLPFStartDate = pi.SalesOrder__r.Unit__r.Project__r.LatePaymentFeeCalculationStartDate__c;
+            Decimal lpfThresholdAmount = pi.SalesOrder__r.Unit__r.Project__r.LPFThresholdAmount__c;
+            
+            if (lpfThresholdAmount != null && (pi.PendingAmount__c == null || pi.PendingAmount__c < lpfThresholdAmount)) {
+                continue;
+            }
             
             if (pi.Type__c == 'Handover') {
                 gracePeriodDays = pi.SalesOrder__r.Unit__r.Project__r.HandoverLPFGracePeriod__c != null ? 
@@ -94,8 +98,7 @@ public class LatePaymentFeeBatch implements Database.Batchable<sObject>, Schedul
             if (shouldCalculateLPF) {
                 Integer daysToCharge = calculationStartDate.daysBetween(currentDate) + 1; // Include current date
                 Decimal dailyLPFPercent = pi.SalesOrder__r.Unit__r.Project__r.DailyLPFPercentage__c;
-                Decimal lpfThresholdAmount = pi.SalesOrder__r.Unit__r.Project__r.LPFThresholdAmount__c;
-                
+
                 // Skip calculation if Daily LPF Percentage is not configured
                 if (dailyLPFPercent == null || dailyLPFPercent <= 0) {
                     continue;
@@ -103,11 +106,6 @@ public class LatePaymentFeeBatch implements Database.Batchable<sObject>, Schedul
                 
                 Decimal fee = pi.PendingAmount__c * (dailyLPFPercent / 100) * daysToCharge;
                 fee = fee.setScale(3, RoundingMode.HALF_UP);
-                
-                // Skip LPF creation if calculated LPF amount is below threshold
-                if (lpfThresholdAmount != null && fee < lpfThresholdAmount) {
-                    continue;
-                }
                 
                 LatePaymentFee__c objLatePaymentFee = new LatePaymentFee__c(
                     DueAmount__c = pi.PendingAmount__c, DueDate__c = pi.Due_Date__c,
@@ -211,10 +209,13 @@ public class LatePaymentFeeBatch implements Database.Batchable<sObject>, Schedul
         String subject = mail.getSubject();
         Datetime dt = Datetime.newInstance(pi.Due_Date__c.year(),pi.Due_Date__c.month(),pi.Due_Date__c.day());
         String formattedDate = dt.format('dd-MM-yyyy');
+        String formattedArabicDate = dt.format('yyyy-MM-dd');
         
         body = body.replace('[Project_Name]', pi.SalesOrder__r.Unit__r.Project__r.Name != null ? pi.SalesOrder__r.Unit__r.Project__r.Name : '')
+            .replace('[Unit_Code]', pi.SalesOrder__r.Unit__r.Name != null ? pi.SalesOrder__r.Unit__r.Name : '')
             .replace('[Amount]', soc.Amount__c != null ? String.valueOf(soc.Amount__c) : '')
-            .replace('[Installment_Date]', formattedDate != null ? formattedDate : '');
+            .replace('[Installment_Date]', formattedDate != null ? formattedDate : '')
+            .replace('[Installment_Date_Arabic]', formattedArabicDate != null ? formattedArabicDate : '');
         
         mail.setHtmlBody(body);
         subject = subject

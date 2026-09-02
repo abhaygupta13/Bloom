@@ -54,8 +54,8 @@ public class HandoverTriggerHandler implements ITriggerHandler{
         //HandoverTriggerHelper.updateHOPreviousStatus((Map<Id, Handover__c>) newMap, (Map<Id, Handover__c>)oldMap);
         HandoverTriggerHelper.updateInstallmentLineItems((Map<Id, Handover__c>)oldMap, (List<Handover__c>) newList);
         //HandoverTriggerHelper.notifyOwners((List<Handover__c>) newList, (Map<Id, Handover__c>)oldMap);
-      //  HandoverTriggerHelper.notifyCustomers((List<Handover__c>) newList, (Map<Id, Handover__c>)oldMap);
-        HandoverTriggerHelper.updateRelatedSalesorder((Map<Id, Handover__c>)oldMap, (List<Handover__c>) newList);
+        HandoverTriggerHelper.notifyCustomers((List<Handover__c>) newList, (Map<Id, Handover__c>)oldMap);
+
         HandoverTriggerHelper.updateServiceChargeDatesOnSalesOrder((Map<Id, Handover__c>)oldMap, (List<Handover__c>) newList);
     }
     

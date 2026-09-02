@@ -5,6 +5,14 @@ public with sharing class BAPPCaseServiceRequestHandler {
     private static final String STATUS_SUCCESS = 'success';
     private static final String STATUS_ERROR = 'error';
  	private static final String ORIGIN_PORTAL = 'Portal';
+    private static final String SUBCATEGORY_OTHER_SR = 'Other Service Request';
+    private static final String SUBCATEGORY_OTHER = 'Other';
+    private static final String SUBCATEGORY_BROKER_AGENT_DETAILS_UPDATE = 'Broker Agent Details Update';
+    private static final String SUBCATEGORY_BROKER_AGENCY_DETAILS_UPDATE = 'Broker Agency Details Update';
+    private static final String SUBCATEGORY_DELAYED_COMMISSION_PAYMENT = 'Delayed Commission Payment';
+    private static final String SUBCATEGORY_INCORRECT_COMMISSION_AMOUNT = 'Incorrect Commission Amount';
+    private static final String APPROVAL_STATUS_PENDING = 'Pending';
+    private static final String TYPE_VAT_DETAILS_UPDATE = 'VAT Details Update';
     
     // ===== Request DTOs =====
     public class CaseRequest {
@@ -51,6 +59,7 @@ public with sharing class BAPPCaseServiceRequestHandler {
         public Map<String, Object> agentDetails;
         public Map<String, Object> agencyDetails;
         public Map<String, Object> other;
+        public Map<String, Object> openHouseDetails;
     }
     
     public class DocumentResponse {
@@ -130,6 +139,8 @@ public with sharing class BAPPCaseServiceRequestHandler {
             }
             
             // Build responses
+            Map<Id, List<RequiredItem__c>> reqItemMap = RequiredItemService.getInstance().getRequiredItemsByCaseIds(caseIds);
+            
             List<CaseGetResponse> caseResponses = new List<CaseGetResponse>();
             for (Case c : cases) {
                 CaseGetResponse responseObj = new CaseGetResponse();
@@ -155,14 +166,17 @@ public with sharing class BAPPCaseServiceRequestHandler {
                 responseObj.typeOfEstablishment = c.TypeofEstablishment__c;
                 
                 List<DocumentResponse> relatedDocs = docMap.containsKey(c.Id) ? docMap.get(c.Id) : new List<DocumentResponse>();
+                List<RequiredItem__c> relatedReqItems = reqItemMap.containsKey(c.Id) ? reqItemMap.get(c.Id) : new List<RequiredItem__c>();
                 String subCat = responseObj.subcategory;
                 
-                if (subCat == 'Broker Agent Details Update') {
+                if (subCat == SUBCATEGORY_BROKER_AGENT_DETAILS_UPDATE) {
                     responseObj.agentDetails = buildAgentDetails(c, contact, relatedDocs, contactToUpdateMap);
-                } else if (subCat == 'Broker Agency Details Update') {
+                } else if (subCat == SUBCATEGORY_BROKER_AGENCY_DETAILS_UPDATE) {
                     responseObj.agencyDetails = buildAgencyDetails(c, acc, relatedDocs);
-                } else if (subCat == 'Delayed Commission Payment' || subCat == 'Incorrect Commission Amount' || subCat == 'Other Service Request') {
+                } else if (subCat == SUBCATEGORY_DELAYED_COMMISSION_PAYMENT || subCat == SUBCATEGORY_INCORRECT_COMMISSION_AMOUNT || subCat == SUBCATEGORY_OTHER_SR || subCat == SUBCATEGORY_OTHER) {
                     responseObj.other = buildOtherDetails(c, relatedDocs);
+                }else if (subCat == 'Open House Request') {
+                    responseObj.openHouseDetails = buildOpenHouseDetails(c, relatedDocs, relatedReqItems);
                 }
                 
                 caseResponses.add(responseObj);
@@ -206,7 +220,7 @@ public with sharing class BAPPCaseServiceRequestHandler {
             else if (requestedSubCategory.equalsIgnoreCase('Delayed Commission Payment')) {
                 normalizedSubType = 'BrokerCommissionIssue';
             } 
-            else if (requestedSubCategory.equalsIgnoreCase('Other')) {
+            else if (requestedSubCategory.equalsIgnoreCase(SUBCATEGORY_OTHER)) {
                 // internally use this label
                 requestedSubCategory = 'Other Service Request';
                 normalizedSubType = 'BrokerGeneralServiceRequest';
@@ -227,7 +241,7 @@ public with sharing class BAPPCaseServiceRequestHandler {
             }
             Id bbmQueueId;
                 try {
-                    bbmQueueId = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'Bloom_Broker_Management_BBM' LIMIT 1].Id;
+                    bbmQueueId = QueueService.getInstance().getGroupByDeveloperNameAndType(MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM'), 'Queue').Id;
                 } catch (Exception e) {
                     bbmQueueId = null;
                 }
@@ -274,7 +288,7 @@ public with sharing class BAPPCaseServiceRequestHandler {
             Case createdCase = CaseService.getInstance().getCaseById(inserted[0].Id);
             
             Case latestCase = CaseService.getInstance().getCaseById(created.Id);
-            latestCase.ApprovalStatus__c = 'Pending';
+            latestCase.ApprovalStatus__c = APPROVAL_STATUS_PENDING;
             CaseService.getInstance().updateCase(latestCase);
 
             List<Document__c> relatedDocs = DocumentService.getInstance().getExistingDocuments(new Set<Id>{ created.Id });
@@ -308,21 +322,25 @@ public with sharing class BAPPCaseServiceRequestHandler {
         Contact contactToUpdate;
         if (String.isNotBlank(c.Broker_Agent__c)) {
             Id cid = Id.valueOf(c.Broker_Agent__c);
-            if (contactToUpdateMap.containsKey(cid)) contactToUpdate = contactToUpdateMap.get(cid);
+            if (contactToUpdateMap != null && contactToUpdateMap.containsKey(cid)){
+                contactToUpdate = contactToUpdateMap.get(cid);
+            }
         }
         
+        Contact targetContact = contactToUpdate != null ? contactToUpdate : contact;
+        
         return new Map<String, Object>{
-            'mobileNumber'        => contact.PrimaryMobilePhone__c,
+            'mobileNumber'        => targetContact != null ? targetContact.PrimaryMobilePhone__c : null,
                 'nationalIDExpiryDate'=> c.NationalIDExpiryDate__c,
                 'passportExpiryDate'  => c.PassportExpiryDate__c,
                 'brnReraExpiryDate'   => c.BRN_RERA_Expiry_Date__c,
                 'contactIdToUpdate'   => c.Broker_Agent__c,
                 'contactToUpdateName' => contactToUpdate != null ? contactToUpdate.Name : null,
                     'roleToUpdate'        => contactToUpdate != null ? contactToUpdate.BrokerContactRole__c : null,
-                        'countryCode'         => contact.MobileCountryCode__c,
-                        'documents'           => docs
-                        };
-                            }
+                        'countryCode'         => targetContact != null ? targetContact.MobileCountryCode__c : null,
+                            'documents'           => docs
+                            };
+                                }
     
     private static Map<String, Object> buildAgencyDetails(Case c, Account acc, List<DocumentResponse> docs) {
         Map<String, Object> agencyInformation = new Map<String, Object>{
@@ -334,7 +352,7 @@ public with sharing class BAPPCaseServiceRequestHandler {
                 'agencyType'       => c.AgencyType__c
                 };
                     
-                    if (c.Type == 'VAT Details Update' && c.IsVATRegistered__c != null) {
+                    if (c.Type == TYPE_VAT_DETAILS_UPDATE && c.IsVATRegistered__c != null) {
                         agencyInformation.put('isVATRegistered', c.IsVATRegistered__c);
                     }
         
@@ -362,6 +380,109 @@ public with sharing class BAPPCaseServiceRequestHandler {
             'commissionId' => c.BrokerCommission__c,
                 'documents'    => docs
                 };
+                    }
+    
+    private static Map<String, Object> buildOpenHouseDetails(
+        Case c,
+        List<DocumentResponse> docs,
+        List<RequiredItem__c> requiredItemRecords
+    ) {
+        Map<String, Object> openHouseDetails = new Map<String, Object>();
+        
+        openHouseDetails.put('caseId', c.Id);
+        openHouseDetails.put('caseNumber', c.CaseNumber);
+        
+        openHouseDetails.put('eventName', c.EventName__c);
+        openHouseDetails.put('eventStartDate', c.EventStartDate__c);
+        openHouseDetails.put('eventEndDate', c.EventEndDate__c);
+        openHouseDetails.put('requestType', c.EventRequestType__c);
+        
+        openHouseDetails.put(
+            'eventStartTime',
+            formatTimeForResponse(c.EventStartTime__c)
+        );
+        
+        openHouseDetails.put(
+            'floorBuilding',
+            c.FloorBuilding__c
+        );
+        
+        openHouseDetails.put(
+            'salesAgentRequired',
+            c.SalesAgentRequired__c
+        );
+        
+        // Location
+        if (
+            c.LatitudeLongitude__Latitude__s != null ||
+            c.LatitudeLongitude__Longitude__s != null
+        ) {
+            openHouseDetails.put(
+                'location',
+                new Map<String, Object>{
+                    'latitude'  => c.LatitudeLongitude__Latitude__s,
+                        'longitude' => c.LatitudeLongitude__Longitude__s
+                        }
+            );
+        } else {
+            openHouseDetails.put('location', null);
+        }
+        
+        // Required Items (Pre-fetched in bulk)
+        if (requiredItemRecords == null) {
+            requiredItemRecords = new List<RequiredItem__c>();
+        }
+        
+        List<Map<String, Object>> requiredItems =
+            new List<Map<String, Object>>();
+        
+        for (RequiredItem__c item : requiredItemRecords) {
+            requiredItems.add(
+                new Map<String, Object>{
+                    'id'              => item.Id,
+                        'itemType'        => item.ItemType__c,
+                        'projectName'     => item.ProjectName__c,
+                        'projectType'     => item.ProjectType__c,
+                        'quantity'        => item.Quantity__c,
+                        'additionalNotes'=> item.AdditionalNotes__c
+                        }
+            );
+        }
+        
+        openHouseDetails.put(
+            'requiredItems',
+            requiredItems
+        );
+        
+        // Documents
+        openHouseDetails.put(
+            'documents',
+            docs
+        );
+        
+        return openHouseDetails;
+    }
+    private static String formatTimeForResponse(Time t) {
+        if (t == null) {
+            return null;
+        }
+        
+        Integer hour = t.hour();
+        String amPm = hour < 12 ? 'AM' : 'PM';
+        
+        Integer displayHour = Math.mod(hour, 12);
+        
+        if (displayHour == 0) {
+            displayHour = 12;
+        }
+        
+        String minute = String.valueOf(t.minute()).leftPad(2, '0');
+        
+        return String.valueOf(displayHour)
+            + ':'
+            + minute
+            + ' '
+            + amPm;
                     }
     
     

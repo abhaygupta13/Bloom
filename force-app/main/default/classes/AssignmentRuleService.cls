@@ -24,7 +24,7 @@ public inherited sharing class AssignmentRuleService {
         return [SELECT Id, Name, DefaultQueueID__c, RecordType__c, ProcessName__c, Project__c,
                 (SELECT Id, AssignmentDays__c, MaximumCapacity__c, BusinessHours__c,
                  BusinessHours__r.name,BusinessHours__r.IsActive,
-                 User__c FROM AssignmentUsers__r WHERE IsActive__c = true
+                 User__c, User__r.Name FROM AssignmentUsers__r WHERE IsActive__c = true
                  AND User__r.IsActive = true AND User__c != NULL), PropertyType__c, DefaultUser__c
                 FROM AssignmentRule__c WHERE IsActive__c = true
                 AND ProcessName__c = :processName AND RecordType__c = :recordType];
@@ -92,7 +92,7 @@ public inherited sharing class AssignmentRuleService {
         System.debug('Business Hours: ' + objAssignmentUser.BusinessHours__c);
         System.debug('BH Active: ' + objAssignmentUser.BusinessHours__r.IsActive);
         System.debug('Current Time: ' + currentDateTime);
-        System.debug('Is Within: ' + BusinessHours.isWithin(objAssignmentUser.BusinessHours__c, currentDateTime));
+        //System.debug('Is Within: ' + BusinessHours.isWithin(objAssignmentUser.BusinessHours__c, currentDateTime));
             if(objAssignmentUser.BusinessHours__r.IsActive && BusinessHours.isWithin(objAssignmentUser.BusinessHours__c, currentDateTime)){
                 availableAssignmentUserList.add(objAssignmentUser); 
             }
@@ -128,10 +128,21 @@ public inherited sharing class AssignmentRuleService {
         if(!sObjectList.isEmpty()){
             Integer assignmentAgentIndex = 0;
             Integer roundRobinNumber = 0;
+              System.debug('sObjectList = ' + sObjectList);
+            System.debug('assignmentRule----'+assignmentRule);
+            System.debug('assignmentUserList-----'+assignmentUserList);
             if(assignmentRule != NULL){
                 for(sObject obj :sObjectList){
-                    roundRobinNumber = obj.get('RoundRobinNumber__c') != NULL ? Integer.valueOf(obj.get('RoundRobinNumber__c')) : 0;
+                    Map<String, Object> populatedFields = obj.getPopulatedFieldsAsMap();
+                    System.debug('List<sObject>  sObjectList---'+assignmentRule);
+                    if (populatedFields.containsKey('RoundRobinNumber__c') && populatedFields.get('RoundRobinNumber__c') != null) {
+                        roundRobinNumber = Integer.valueOf(populatedFields.get('RoundRobinNumber__c'));
+                    }
+                    //roundRobinNumber = obj.get('RoundRobinNumber__c') != NULL ? Integer.valueOf(obj.get('RoundRobinNumber__c')) : 0;
+                     System.debug('assignmentUserList-----'+assignmentUserList);
                     if(assignmentUserList != NULL && !assignmentUserList.isEmpty()){
+                         System.debug('assignmentUserList-----'+assignmentUserList);
+                        
                         assignmentAgentIndex = Math.MOD(roundRobinNumber, assignmentUserList.size());
                         obj.put('OwnerId', assignmentUserList[assignmentAgentIndex].User__c);
                         /*if(obj.getSObjectType() == Case.SObjectType){obj.put('Status', 'In Progress');}*/

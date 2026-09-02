@@ -117,7 +117,7 @@ public  inherited sharing  class LeasingOtherChargesService {
         }
         //paramMap.put('Param9',  String.valueOf(leasingOrderOtherCharge.IsReversed__c ));
         paramMap.put('Param10',  String.valueOf(leasingOrderOtherCharge.ReversedDate__c ));
-        paramMap.put('Param11',  String.valueOf(leasingOrderOtherCharge.ReversedReason__c));
+        paramMap.put('Param11',  getSAPReversalCode(leasingOrderOtherCharge.ReversedReason__c));
         paramMap.put('Param12',  String.valueOf(leasingOrderOtherCharge.ReversedRemarks__c));
         paramMap.put('Param13',  String.valueOf(leasingOrderOtherCharge.ReversalCategory__c ));
         paramMap.put('Param14',  String.valueOf(leasingOrderOtherCharge.Refdocno__c ));
@@ -260,6 +260,28 @@ public  inherited sharing  class LeasingOtherChargesService {
     //     'Notice penalty - Residential' => 'Penalities',
     //     'cheque replace fee' => 'Other fee'
     // };
+  	//SAP Reversal code mapping
+     public static String getSAPReversalCode(String sfReason) {
+        if (String.isBlank(sfReason)) return '';
+        
+        Map<String, String> reasonCodeMap = new Map<String, String>{
+            'Return Cheque from Customer' => '06',
+            'Bounced Cheque' => '06',
+            'PDC Withdrawal' => '07',
+            'Incorrect Entry' => '08',
+            'Wrong calculation of fees because of wrong input' => '08',
+            'Wrong calculation of charges' => '08',
+            'Wrong allocation of payment' => '08',
+            'Wrong client charged' => '08',
+            'Reversal in current period' => '01',
+            'Reversal in Subsequent period' => '02',
+            'Actual reversal in current period' => '03',
+            'Actual reversal in closed period' => '04',
+            'Accrual/deferral posting' => '05'
+        };
+        
+        return reasonCodeMap.containsKey(sfReason) ? reasonCodeMap.get(sfReason) : sfReason;
+    }
     
     public Map<String, String> getTypeToConditionTypeMap() {
         return TYPE_TO_CONDITIONTYPE_MAP;

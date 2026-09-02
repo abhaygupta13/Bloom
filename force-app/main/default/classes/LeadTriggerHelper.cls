@@ -229,6 +229,27 @@ public without sharing class LeadTriggerHelper {
         List<Id> salesmanagerProfileIdsList = salesManagerProfileIds.split(',');
         Set<Id> userOwnerIds = new Set<Id>();
         Map<String, LeadCategoryMapping__mdt> mappingData = objMetadataService.getLeadCategoryMapping();
+
+        // push notification
+        NotificationService objNotificationService = NotificationService.getInstance();
+        Set<String> templateNames = new Set<String>{'Lead Disqualified','Lead Confirmation'};
+        Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
+        
+        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
+        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+
+        Set<Id> unitIds = new Set<Id>();
+
+        for (Lead objLead : newList) {
+            if (objLead.Unit__c != oldMap.get(objLead.Id).Unit__c && objLead.Unit__c != null) {
+                unitIds.add(objLead.Unit__c);
+            }
+        }
+        Map<Id, Unit__c> unitMap = new Map<Id, Unit__c>();
+        if (!unitIds.isEmpty()) {
+            unitMap = new Map<Id, Unit__c>([ SELECT Id, Status__c FROM Unit__c WHERE Id IN :unitIds ]);
+        }
+
         for(Lead objLead :newList){
             if(objLead.Emirates_Id__c != oldMap.get(objLead.Id).Emirates_Id__c){
                 objLead.Emirates_Id__c = Utility.formatEmiratesId(objLead.Emirates_Id__c);
@@ -278,6 +299,27 @@ public without sharing class LeadTriggerHelper {
                     objLead.Lead_Type__c = 'Company Lead';
                 }
             }
+           if(objLead.IsConverted && oldMap.get(objLead.Id).IsConverted == false){
+                List<String> values = new List<String>{objLead.LeadCustomerName__c};
+                pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(objLead, templateMap.get('Lead Confirmation'),values));
+            }
+            if(objLead.ContactCentreLeadStatus__c == LEAD_CC_STATUS_DISQUALIFIED && oldMap.get(objLead.Id).ContactCentreLeadStatus__c != LEAD_CC_STATUS_DISQUALIFIED){
+                List<String> values = new List<String>{objLead.LeadCustomerName__c};
+                pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(objLead, templateMap.get('Lead Disqualified'),values));
+            }
+        
+            if(objLead.Unit__c != oldMap.get(objLead.Id).Unit__c){
+             
+                // if (objLead.Unit__c != null && unitMap.containsKey(objLead.Unit__c) && unitMap.get(objLead.Unit__c).Status__c != 'Available') {
+                //     objLead.addError( 'The selected Unit is no longer available for booking.' );
+                // }
+                objLead.LastUnitBookedDate__c = objLead.Unit__c != null ? System.now() : null;
+                objLead.BookingStatus__c = objLead.Unit__c != null ? 'Booked' : null;
+            }
+        }
+        if (!pushNotificationRecords.isEmpty()) {
+            insert pushNotificationRecords;
+            system.debug('integrationRecords-->'+pushNotificationRecords);
         }
     }
     
@@ -458,4 +500,125 @@ public without sharing class LeadTriggerHelper {
             objEmailService.sendEmail(emailList);
         }
     }
+
+    public static void blockLeadUnit(List<Lead> newList, Map<Id, Lead> oldMap){
+        UnitService objUnitService = UnitService.getInstance();
+        Set<Id> newUnitIds = new Set<Id>();
+        Set<Id> unblockUnitIds = new Set<Id>();
+        Map<Id, Id> unitToLeadMap = new Map<Id, Id>();
+        List<Unit__c> unitsToUpdate = new List<Unit__c>();
+
+        for(Lead objLead : newList){
+            if(objLead.Unit__c != null && objLead.Unit__c != oldMap.get(objLead.Id).Unit__c){
+                newUnitIds.add(objLead.Unit__c);
+                unitToLeadMap.put(objLead.Unit__c, objLead.Id);
+
+                if (oldMap.get(objLead.Id).Unit__c != null) {
+                    unblockUnitIds.add(oldMap.get(objLead.Id).Unit__c);
+                }
+            }
+            else if(objLead.Unit__c == null && oldMap.get(objLead.Id).Unit__c != null ){
+                unblockUnitIds.add(oldMap.get(objLead.Id).Unit__c);
+            }
+        }
+
+        if(newUnitIds.isEmpty() && unblockUnitIds.isEmpty()){
+            return;
+        }
+        if (!newUnitIds.isEmpty()) {
+
+            for(Unit__c unitObj : UnitService.getInstance().getUnitsByIds(newUnitIds)){
+                unitObj.Status__c = 'Booked';
+                unitObj.BookedForLead__c = unitToLeadMap.get(unitObj.Id);
+                unitObj.BlockedReason__c = 'ADHA Customer';
+                unitObj.BlockedDate__c = System.now();
+                unitObj.Block_Till__c = System.now().addDays(15);
+                unitObj.LockedBy__c = UserInfo.getUserId();
+                unitsToUpdate.add(unitObj);
+            }
+        }   
+        if (!unblockUnitIds.isEmpty()) {
+            for(Unit__c unitObj : UnitService.getInstance().getUnitsByIds(unblockUnitIds)){
+                unitObj.Status__c = 'Available';
+                unitObj.BookedForLead__c = null;
+                unitObj.BlockedReason__c = null;
+                unitObj.BlockedDate__c = null;
+                unitObj.Block_Till__c = null;
+                unitObj.LockedBy__c = null;
+                unitsToUpdate.add(unitObj);
+            }
+        }
+
+        if(!unitsToUpdate.isEmpty()){
+            objUnitService.updateUnits(unitsToUpdate);
+        }
+
+       
+    }
+
+    
+    
+ public static void createLeadDocumentPlaceholder(List<Lead> leadList) {
+    
+    if (leadList == null || leadList.isEmpty()) {
+        System.debug('No Leads received');
+        return;
+    }
+    
+    DocumentService docService = DocumentService.getInstance();
+    
+    List<Lead> eligibleLeads = new List<Lead>();
+    
+    for (Lead l : leadList) {
+        
+        System.debug('Lead Id: ' + l.Id);
+        System.debug('SubSource: ' + l.leadsubsource__c);
+        System.debug('Lead Team: ' + l.LeadTeam__c);
+        
+        
+        if (l.leadsubsource__c == 'ADHA' &&
+            l.LeadTeam__c == 'Sales') {
+            
+            eligibleLeads.add(l);
+        }
+    }
+    
+    System.debug('Eligible Leads: ' + eligibleLeads.size());
+    
+    if (eligibleLeads.isEmpty()) {
+        System.debug('No eligible Leads found');
+        return;
+    }
+    
+    List<DocumentType__c> docTypes =
+        docService.getDocTypesByObject('Lead');
+    
+    System.debug('Document Types: ' + docTypes);
+    System.debug('Document Type Count: ' + docTypes.size());
+    
+    if (docTypes.isEmpty()) {
+        System.debug('No active Document Types found for Lead');
+        return;
+    }
+    
+    List<Document__c> docsToInsert = new List<Document__c>();
+    
+    for (Lead l : eligibleLeads) {
+        
+        for (DocumentType__c docType : docTypes) {
+            
+            docsToInsert.add(new Document__c(
+                Lead__c = l.Id,
+                DocumentType__c = docType.Id,
+                Document_Name__c = docType.Type__c
+            ));
+        }
+    }
+    
+    System.debug('Documents to Insert: ' + docsToInsert.size());
+    
+    if (!docsToInsert.isEmpty()) {
+        docService.insertDocuments(docsToInsert);
+    }
+}
 }

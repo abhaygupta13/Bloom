@@ -11,7 +11,7 @@
 *****************************************************************************************************/
 
 global class BCAPP_WebServiceHelper {
-
+	Public static final String DOC_AVAILABLE = 'Document Available';
 
      public static void createVacationRequest(String requestBodyString) {
 
@@ -1450,13 +1450,14 @@ makeServerErrorResponse(result);
                 }
                 Map<String, ContentDistribution> existingDocs;
                 if (!linkEntityIds.isEmpty()) {
-                    existingDocs = utility.getFileUrls(
-                        new List<Id>(linkEntityIds.keySet())
+                    existingDocs = utility.getFileUrls(			// get file url 
+                        new List<Id>(linkEntityIds.keySet())  
                     );
                 }
                 
                 for (BCAPP_WrapperUtility.RequiredDocuments docs : requiredDocs) {
                     if (catalogIds.containsKey(docs.sCatalogDocId)) {
+                        
                         if (
                             existingDocs != null &&
                             existingDocs.get(catalogIds.get(docs.sCatalogDocId)) != null &&
@@ -1464,7 +1465,7 @@ makeServerErrorResponse(result);
                             .ContentDownloadUrl != null
                         ) {
                             docs.url = existingDocs.get(catalogIds.get(docs.sCatalogDocId))
-                                .ContentDownloadUrl;
+                                .ContentDownloadUrl;								
                         }
                         if (
                             existingDocs != null &&
@@ -1483,6 +1484,8 @@ makeServerErrorResponse(result);
                 // result.put('data',requestData);
                 makeSuccessResponse(result);
             }
+            	
+                    
         } catch (Exception e) {
             result.put('errorMessage', e.getMessage());
             makeServerErrorResponse(result);
@@ -1644,35 +1647,16 @@ makeServerErrorResponse(result);
                         contentDocumentIds
                     );
                     Map<Id, ContentVersion> contentVersionMap = new Map<Id, ContentVersion>();
-                    List<ContentDistribution> lstId = new List<ContentDistribution>();
+                    Map<Id, String> mapPublicLink = new Map<Id, String>(); 
+                    //List<ContentDistribution> lstId = new List<ContentDistribution>(); // creating cd object
                     System.debug('###$$##' + contentVersions);
                     
                     for (ContentVersion version : contentVersions) {
-                        ContentDistribution cd = new ContentDistribution();
-                        cd.ContentVersionId = version.Id;
-                        cd.Name = 'My Public Link';
-                        cd.PreferencesAllowViewInBrowser = true;
-                        cd.PreferencesLinkLatestVersion = true;
-                        lstId.add(cd);
-                        
+                       
                         contentVersionMap.put(version.ContentDocumentId, version);
+                        mapPublicLink.put(version.Id, DOC_AVAILABLE);
                     }
-                    insert lstId;
-                    List<ContentDistribution> cds = [
-                        SELECT ContentVersionId, DistributionPublicUrl, ContentDownloadUrl
-                        FROM ContentDistribution
-                        WHERE ContentDocumentID IN :contentDocumentIds
-                    ];
-                    System.debug('###$$##' + contentVersions);
-                    Map<Id, String> mapPublicLink = new Map<Id, String>();
-                    for (ContentDistribution eachRecord : cds) {
-                        if (eachRecord.DistributionPublicUrl != null) {
-                            mapPublicLink.put(
-                                eachRecord.ContentVersionId,
-                                eachRecord.ContentDownloadUrl
-                            );
-                        }
-                    }
+                    
                     // Prepare the response
                     System.debug('#####' + mapPublicLink);
                     // Iterate over customer documents and prepare the response

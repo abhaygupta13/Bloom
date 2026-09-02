@@ -53,7 +53,8 @@ export default class ApprovalProcessSubmitComponent extends LightningElement {
 
                 //this.recordTypeDeveloperName = result;
                 this.isBrokerAgentRegistration =
-                    result === 'BrokerAgentRegistrationAndUpdate';
+                    result === 'BrokerAgentRegistrationAndUpdate'||
+                    result === 'BrokerAgencyDetailsUpdate';
 
                 console.log('isBrokerAgentRegistration => ',
                     this.isBrokerAgentRegistration);
