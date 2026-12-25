@@ -27,7 +27,8 @@ public class BrokerApplicantTriggerHelper {
         }
         
         // First fetch the flat list of existing docs
-        List<Document__c> existingDocs = objDocumentService.getBappDocuments(applicantIds);
+        //List<Document__c> existingDocs = objDocumentService.getBappDocuments(applicantIds);
+        List<Document__c> existingDocs = objDocumentService.getExistingDocuments(applicantIds);
         
         // Group them into a Map<BrokerApplicantId, List<Document__c>>
         Map<Id, List<Document__c>> existingDocsMap = new Map<Id, List<Document__c>>();

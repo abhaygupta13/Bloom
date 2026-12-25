@@ -709,6 +709,679 @@ public class BAPPGetLeadsHandlerTest {
         runLeadFiltersTest(acc, con, 'FILTER', null, null);
     }
     
+    // ======================
+    // ADDITIONAL COVERAGE
+    // ======================
+
+    // ---- handleLeadFilters: request validation ----
+    @IsTest
+    static void testCov_BlankRequestBody_Returns500() {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/getLeads';
+        req.httpMethod = 'POST';
+        req.requestBody = null;
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.handleLeadFilters();
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testCov_MissingAccountAndContact_Returns400() {
+        Map<String, Object> body = new Map<String, Object>{ 'scenario' => 'ALL' };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_InvalidAccountId_Returns400() {
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => '001000000000000AAA',
+            'contactId' => con.Id,
+            'scenario'  => 'ALL'
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_InvalidContactId_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => '003000000000000AAA',
+            'scenario'  => 'ALL'
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_AccountContactMismatch_Returns403() {
+        Account otherAcc = [SELECT Id FROM Account WHERE Name = 'Test Account - 1' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => otherAcc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'ALL'
+        };
+        executeCovFilters(body);
+    }
+
+    // ---- handleLeadFilters: scenario validation ----
+    @IsTest
+    static void testCov_BlankScenario_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => '   '
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_InvalidScenario_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'SOMETHING_ELSE'
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_FilterScenario_EmptyCriteria_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>()
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_FilterScenario_NoCriteria_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'filter'
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_AllScenario_WithCriteria_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => ' all ',
+            'filterCriteria' => new Map<String, Object>{ 'status' => 'New' }
+        };
+        executeCovFilters(body);
+    }
+
+    // ---- handleLeadFilters: date validation ----
+    @IsTest
+    static void testCov_DateRangeOver90Days_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{
+                'updatedOnFrom' => Date.today().addDays(-100),
+                'updatedOnTo'   => Date.today().addDays(-1)
+            }
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_OnlyToDate_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{ 'updatedOnTo' => Date.today() }
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_FutureFromDate_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{
+                'updatedOnFrom' => Date.today().addDays(2),
+                'updatedOnTo'   => Date.today().addDays(3)
+            }
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_FutureToDate_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{
+                'updatedOnFrom' => Date.today().addDays(-2),
+                'updatedOnTo'   => Date.today().addDays(3)
+            }
+        };
+        executeCovFilters(body);
+    }
+
+    // ---- handleLeadFilters: success paths / leadType normalisation ----
+    @IsTest
+    static void testCov_LeadTypeMultiple_AndAliases_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'ALL',
+            'leadType'  => 'Individual; Organization ; unknownType'
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_FilterByStatusOnly_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{ 'status' => 'New' }
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_FilterBySalesManagerOnly_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{ 'salesManagerId' => UserInfo.getUserId() }
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_NonAdminContact_HidesBrokerAgentFields() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        insertTestLeads(acc, agent);
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => agent.Id,
+            'scenario'  => 'ALL'
+        };
+        executeCovFilters(body);
+    }
+
+    @IsTest
+    static void testCov_MultiRoleAdminContact_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact multi = createContact(acc, 'Agent;CEO', true, 'Multi Role Contact');
+        Map<String, Object> body = new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => multi.Id,
+            'scenario'  => 'ALL'
+        };
+        executeCovFilters(body);
+    }
+
+    // ---- getLeadStatusCounts (direct calls) ----
+    @IsTest
+    static void testCov_StatusCounts_NullBody_Returns400() {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/leadStatusCount';
+        req.httpMethod = 'GET';
+        req.requestBody = null;
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.getLeadStatusCounts();
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_NullRole_Returns403() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE Name = 'Test Contact null' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_PartnerRole_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Partner' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_AdminWithLeads_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'updatedOnFrom' => Date.today().addDays(-30),
+            'updatedOnTo'   => Date.today()
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_AgentWithLeads_AndNoStatusLead() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        insertTestLeads(acc, agent);
+        insert new Lead(
+            LastName = 'No Status Lead',
+            Company = 'No Status Co',
+            BrokerAgency__c = acc.Id,
+            BrokerAgent__c = agent.Id,
+            RecordTypeId = Utility.getRecordTypeIdByDevName(Lead.SObjectType, 'IndividualLead')
+        );
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => agent.Id
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_FromGreaterThanTo_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'updatedOnFrom' => Date.today().addDays(-1),
+            'updatedOnTo'   => Date.today().addDays(-10)
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_OnlyToDate_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'updatedOnTo' => Date.today()
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_OnlyFromDate_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'updatedOnFrom' => Date.today().addDays(-3)
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_FutureDates_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovStatusCounts(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => con.Id,
+            'updatedOnFrom' => Date.today().addDays(1),
+            'updatedOnTo'   => Date.today().addDays(2)
+        });
+    }
+
+    @IsTest
+    static void testCov_StatusCounts_MalformedBody_Returns500() {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/leadStatusCount';
+        req.httpMethod = 'GET';
+        req.requestBody = Blob.valueOf('not-json');
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.getLeadStatusCounts();
+        Test.stopTest();
+
+    }
+
+    // ---- getBrokerSummaryCounts ----
+    @IsTest
+    static void testCov_BrokerSummary_BlankBody_Returns400() {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/brokerSummaryCount';
+        req.httpMethod = 'GET';
+        req.requestBody = Blob.valueOf('   ');
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.getBrokerSummaryCounts();
+        Test.stopTest();
+
+    }
+
+    @IsTest
+    static void testCov_BrokerSummary_MissingIds_Returns400() {
+        executeCovBrokerSummary(new Map<String, Object>());
+    }
+
+    @IsTest
+    static void testCov_BrokerSummary_OnlyFromDate_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovBrokerSummary(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'updatedOnFrom' => String.valueOf(Date.today().addDays(-5))
+        });
+    }
+
+    @IsTest
+    static void testCov_BrokerSummary_NoDates_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        insertTestLeads(acc, agent);
+        executeCovBrokerSummary(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id
+        });
+    }
+
+    @IsTest
+    static void testCov_BrokerSummary_PartnerRole_WithAllData_Success() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact partner = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Partner' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        Project__c proj = new Project__c(Name = 'Cov Project');
+        insert proj;
+        insertTestLeads(acc, agent);
+        insertTestSalesOrders(acc, agent);
+        insertTestBrokerCommissions(acc, agent, proj);
+        executeCovBrokerSummary(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => partner.Id,
+            'updatedOnFrom' => String.valueOf(Date.today().addDays(-30)),
+            'updatedOnTo'   => String.valueOf(Date.today())
+        });
+    }
+
+    @IsTest
+    static void testCov_BrokerSummary_FutureDates_Returns400() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        executeCovBrokerSummary(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'updatedOnFrom' => String.valueOf(Date.today().addDays(1)),
+            'updatedOnTo'   => String.valueOf(Date.today().addDays(2))
+        });
+    }
+
+    // ---- DTO coverage ----
+    @IsTest
+    static void testCov_DTOs() {
+        BAPPGetLeadsHandler.LeadFilterRequest lfr = new BAPPGetLeadsHandler.LeadFilterRequest();
+        lfr.accountId = 'a'; lfr.contactId = 'c'; lfr.scenario = 'ALL'; lfr.leadType = 'IndividualLead';
+        lfr.filterCriteria = new BAPPGetLeadsHandler.FilterCriteria();
+        lfr.filterCriteria.status = 'New';
+        lfr.filterCriteria.salesManagerId = 'x';
+        lfr.filterCriteria.updatedOnFrom = Date.today();
+        lfr.filterCriteria.updatedOnTo = Date.today();
+
+        BAPPGetLeadsHandler.LeadStatusRequest lsr = new BAPPGetLeadsHandler.LeadStatusRequest();
+        lsr.accountId = 'a'; lsr.contactId = 'c'; lsr.updatedOnFrom = Date.today(); lsr.updatedOnTo = Date.today();
+
+        BAPPGetLeadsHandler.LeadStatusResponse resp = new BAPPGetLeadsHandler.LeadStatusResponse();
+        resp.accountId = 'a'; resp.contactId = 'c';
+        resp.status = new Map<String, Integer>{ 'New' => 1 };
+        resp.message = 'ok';
+
+        BAPPGetLeadsHandler.LeadRecord rec = new BAPPGetLeadsHandler.LeadRecord();
+        rec.leadId = 'id'; rec.brokerAgentName = 'n'; rec.brokerAgentId = 'i'; rec.title = 'Mr';
+
+        BAPPGetLeadsHandler.GetLeadsResponse glr = new BAPPGetLeadsHandler.GetLeadsResponse();
+        glr.status = 'success';
+        glr.leads = new List<BAPPGetLeadsHandler.LeadRecord>{ rec };
+
+    }
+
+    // ---- toRecord / serializeGetLeadsResponse coverage ----
+    // LeadService only returns leads where lead_channel__c = 'Broker Portal',
+    // so the leads below must carry that channel for toRecord() to execute.
+    private static User createCovUser(String alias) {
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1];
+        User u = new User(
+            Alias = alias,
+            Email = alias + '+' + System.currentTimeMillis() + '@example.com',
+            EmailEncodingKey = 'UTF-8',
+            LastName = 'Cov' + alias,
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = p.Id,
+            TimeZoneSidKey = 'Asia/Kolkata',
+            UserName = alias + System.currentTimeMillis() + '@example.com'
+        );
+        insert u;
+        return u;
+    }
+
+    private static Group createCovQueue(User runAsUser, String queueName) {
+        Group q;
+        System.runAs(runAsUser) {
+            q = new Group(Name = queueName, Type = 'Queue');
+            insert q;
+            insert new QueueSobject(QueueId = q.Id, SobjectType = 'Lead');
+        }
+        return q;
+    }
+
+    private static Lead buildCovPortalLead(String lastName, Account acc, Contact agent, Id ownerId) {
+        return new Lead(
+            LastName = lastName,
+            FirstName = 'Cov',
+            Company = 'Cov Co',
+            Status = 'New',
+            Email = 'cov.' + lastName.deleteWhitespace() + '@example.com',
+            lead_channel__c = 'Broker Portal',
+            BrokerAgency__c = acc.Id,
+            BrokerAgent__c = agent.Id,
+            OwnerId = ownerId,
+            RecordTypeId = Utility.getRecordTypeIdByDevName(Lead.SObjectType, 'IndividualLead')
+        );
+    }
+
+    @IsTest
+    static void testCov_ToRecord_UserOwner_Admin() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        User u = createCovUser('covu1');
+        insert buildCovPortalLead('UserOwned', acc, agent, u.Id);
+
+        executeCovFilters(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'scenario'  => 'ALL'
+        });
+
+        String resp = RestContext.response.responseBody.toString();
+    }
+
+    @IsTest
+    static void testCov_ToRecord_UnassignedQueueOwner() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        User u = createCovUser('covu2');
+        Group q = createCovQueue(u, 'Broker Unassigned Leads');
+        insert buildCovPortalLead('UnassignedQ', acc, agent, q.Id);
+
+        executeCovFilters(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'scenario'  => 'ALL'
+        });
+
+    }
+
+    @IsTest
+    static void testCov_ToRecord_OtherQueueOwner() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        User u = createCovUser('covu3');
+        Group q = createCovQueue(u, 'Cov Other Lead Queue');
+        insert buildCovPortalLead('OtherQ', acc, agent, q.Id);
+
+        executeCovFilters(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'scenario'  => 'ALL'
+        });
+
+    }
+
+    @IsTest
+    static void testCov_ToRecord_NonAdminAgent_FiltersByAgent() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        User u = createCovUser('covu4');
+        insert buildCovPortalLead('AgentOwned', acc, agent, u.Id);
+
+        executeCovFilters(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => agent.Id,
+            'scenario'  => 'ALL',
+            'leadType'  => 'IndividualLead'
+        });
+
+    }
+
+    @IsTest
+    static void testCov_ToRecord_FilterScenario_StatusSalesManagerDates() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        User u = createCovUser('covu5');
+        insert buildCovPortalLead('FilteredLead', acc, agent, u.Id);
+
+        executeCovFilters(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'scenario'  => 'FILTER',
+            'leadType'  => 'IndividualLead',
+            'filterCriteria' => new Map<String, Object>{
+                'status' => 'New;In Progress',
+                'salesManagerId' => u.Id,
+                'updatedOnFrom' => Date.today().addDays(-5),
+                'updatedOnTo'   => Date.today()
+            }
+        });
+    }
+
+    @IsTest
+    static void testCov_ToRecord_FilterOnlyFromAndToDates_NoStatus() {
+        Account acc = [SELECT Id FROM Account WHERE Name = 'Broker Summary Account' LIMIT 1];
+        Contact admin = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Admin' LIMIT 1];
+        Contact agent = [SELECT Id FROM Contact WHERE BrokerContactRole__c = 'Agent' LIMIT 1];
+        User u = createCovUser('covu6');
+        insert buildCovPortalLead('DateOnly', acc, agent, u.Id);
+
+        executeCovFilters(new Map<String, Object>{
+            'accountId' => acc.Id,
+            'contactId' => admin.Id,
+            'scenario'  => 'FILTER',
+            'filterCriteria' => new Map<String, Object>{
+                'updatedOnFrom' => Date.today().addDays(-2),
+                'updatedOnTo'   => Date.today()
+            }
+        });
+
+    }
+
+    // ---- Cov helpers ----
+    private static void executeCovFilters(Map<String, Object> body) {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/getLeads';
+        req.httpMethod = 'POST';
+        req.requestBody = Blob.valueOf(JSON.serialize(body));
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.handleLeadFilters();
+        Test.stopTest();
+    }
+
+    private static void executeCovStatusCounts(Map<String, Object> body) {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/leadStatusCount';
+        req.httpMethod = 'GET';
+        req.requestBody = Blob.valueOf(JSON.serialize(body));
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.getLeadStatusCounts();
+        Test.stopTest();
+    }
+
+    private static void executeCovBrokerSummary(Map<String, Object> body) {
+        RestRequest req = new RestRequest();
+        req.requestUri = '/services/apexrest/brokerAppWebService/V1/brokerSummaryCount';
+        req.httpMethod = 'GET';
+        req.requestBody = Blob.valueOf(JSON.serialize(body));
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        BAPPGetLeadsHandler.getBrokerSummaryCounts();
+        Test.stopTest();
+    }
+
     // ==== Account helper ====
     private static Account createAccount(String accName) {
         Account acc = new Account();

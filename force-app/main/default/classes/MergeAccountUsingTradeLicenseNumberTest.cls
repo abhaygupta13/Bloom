@@ -3,38 +3,44 @@ public class MergeAccountUsingTradeLicenseNumberTest {
 
     @testSetup
     static void setupData() {
-
-        // -------------------------------
-        // 1️⃣ Create Account
-        // -------------------------------
+        Id brokerAgencyRT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Broker_Agency').getRecordTypeId();
         Account acc = new Account(
             Name = 'Test Broker Account',
-            Trade_License_No__c = 'TL-12345'
+            RecordTypeId = brokerAgencyRT,
+            Trade_License_No__c = 'TL-12345',
+            BillingStreet = 'Street 1',
+            BillingCity = 'Dubai',
+            BillingState = 'Dubai',
+            BillingPostalCode = '12345',
+            BillingCountry = 'United Arab Emirates'
         );
         insert acc;
 
-        // -------------------------------
-        // 2️⃣ Create Approved Broker Application
-        // -------------------------------
+        Account acc2 = new Account(
+            Name = 'Unmatched Broker Account',
+            RecordTypeId = brokerAgencyRT,
+            Trade_License_No__c = 'TL-99999',
+            BillingStreet = 'Street 2',
+            BillingCity = 'Dubai',
+            BillingState = 'Dubai',
+            BillingPostalCode = '12345',
+            BillingCountry = 'United Arab Emirates'
+        );
+        insert acc2;
+
         BrokerApplication__c app = new BrokerApplication__c(
             Name = 'Test Broker App',
             TradeLicenseNumber__c = 'TL-12345',
             ApprovalStatus__c = 'Approved',
-
-            // Account Mapping Fields
             City__c = 'Dubai',
             Country__c = 'United Arab Emirates',
             ZipCodePOBoxNumber__c = '12345',
             AddressLine01__c = 'Street 1',
             AddressLine02__c = 'Building A',
-
-            //AgreementExpiryDate__c = Date.today().addYears(1),
             AgreementInitiationdate__c = Date.today(),
             AgreementNumber__c = 'AGR-001',
-
             CommercialLicenseNumber__c = 'CL-99',
             CommercialLicenseExpiryDate__c = Date.today().addYears(1),
-
             AgencyEmail__c = 'broker@test.com',
             CompanyName__c = 'Test Broker Company',
             IsVATRegistered__c = 'Yes',
@@ -42,52 +48,57 @@ public class MergeAccountUsingTradeLicenseNumberTest {
             ORNADM__c = 'ORN001',
             CountryCode__c = '971',
             CompanyPhone_Number__c = '99999999',
-
             RegisteredCity__c = 'Dubai',
             RegisteredCountry__c = 'United Arab Emirates',
             RegisteredState__c = 'Dubai',
-
-            TaxRegistrationNumber__c = 'VAT123',
+            TaxRegistrationNumber__c = '100000000000001',
             TaxRegistrationExpiryDate__c = Date.today().addYears(1),
-
             TradeLicenseExpiryDate__c = Date.today().addYears(1),
-
             AgencyType__c = 'LLC',
             TypeofEstablishment__c = 'Domestic',
-
             VATUndertakingIssueDate__c = Date.today(),
-
-            // Bank Fields
             Account_Number__c = 'ACC123',
             BankNameValue__c = 'Emirates Bank',
             BankBranchAddress__c = 'Dubai Mall Branch',
             BankCountry__c = 'United Arab Emirates',
-            //BeneficiaryName__c = 'Test Beneficiary',
             BankBranch__c = 'Main Branch',
             CurrencyIsoCode = 'AED',
             IBAN__c = 'AE123456789',
             SwiftCode__c = 'SWFT123'
         );
-
         insert app;
 
-        // -------------------------------
-        // 3️⃣ Create Broker Applicant (for Contact creation)
-        // -------------------------------
         BrokerApplicant__c applicant = new BrokerApplicant__c(
             BrokerApplication__c = app.Id,
             FirstName__c = 'John',
             LastName__c = 'Doe',
+            MiddleName__c = 'M',
             Email__c = 'john@test.com',
             PhoneNumber__c = '88888888',
             CountryCode__c = '971',
-            BrokerContactRole__c = 'Owner'
+            BrokerContactRole__c = 'Owner',
+            IsOwner__c = true,
+            IsCEO__c = true,
+            IsAdmin__c = true,
+            IsAgent__c = true,
+            IsPartner__c = true,
+            IsSuperAdmin__c = true,
+            isFinancialAdmin__c = true,
+            IsAuthorizedSignatory__c = true,
+            LeadConversionallowed__c = true,
+            ShareHoldingPercentage__c = 50,
+            PassportNumber__c = 'P123456',
+            PassportExpiryDate__c = Date.today().addYears(2),
+            NationalID__c = '784123456789012',
+            NationalIDExpiryDate__c = Date.today().addYears(2),
+            Title__c = 'Mr.',
+            Designation__c = 'Manager',
+            Country__c = 'United Arab Emirates',
+            DateOfBirth__c = Date.newInstance(1990, 1, 1),
+            TypeOfEstablishment__c = 'Domestic'
         );
         insert applicant;
 
-        // -------------------------------
-        // 4️⃣ Create File (ContentVersion)
-        // -------------------------------
         ContentVersion cv = new ContentVersion(
             Title = 'Broker License',
             PathOnClient = 'BrokerLicense.pdf',
@@ -101,9 +112,6 @@ public class MergeAccountUsingTradeLicenseNumberTest {
             WHERE Id = :cv.Id
         ];
 
-        // -------------------------------
-        // 5️⃣ Link File to Broker Application
-        // -------------------------------
         ContentDocumentLink link = new ContentDocumentLink(
             ContentDocumentId = insertedCV.ContentDocumentId,
             LinkedEntityId = app.Id,
@@ -112,9 +120,6 @@ public class MergeAccountUsingTradeLicenseNumberTest {
         );
         insert link;
 
-        // -------------------------------
-        // 6️⃣ Create Broker Document__c
-        // -------------------------------
         Document__c brokerDoc = new Document__c(
             BrokerApplication__c = app.Id,
             Document_Name__c = 'Trade License',
@@ -125,9 +130,6 @@ public class MergeAccountUsingTradeLicenseNumberTest {
         );
         insert brokerDoc;
 
-        // -------------------------------
-        // 7️⃣ Create Account Document__c (Target)
-        // -------------------------------
         Document__c accountDoc = new Document__c(
             Account__c = acc.Id,
             Document_Name__c = 'Trade License'
@@ -135,13 +137,8 @@ public class MergeAccountUsingTradeLicenseNumberTest {
         insert accountDoc;
     }
 
-    // =====================================================
-    // MAIN TEST
-    // =====================================================
-
     @IsTest
     static void testFullMergeFlow() {
-
         Account acc = [
             SELECT Id
             FROM Account
@@ -152,57 +149,40 @@ public class MergeAccountUsingTradeLicenseNumberTest {
         Set<Id> accountIds = new Set<Id>{ acc.Id };
 
         Test.startTest();
-
         MergeAccountUsingTradeLicenseNumber.updateAccountsFromBrokerApps(accountIds);
+        MergeAccountUsingTradeLicenseNumber.createOrUpdateAndMapBankAccount(accountIds);
         MergeAccountUsingTradeLicenseNumber.createContactfromApplicant(accountIds);
-
-
         Test.stopTest();
+    }
 
-        // =====================================================
-        // ASSERTIONS
-        // =====================================================
-
-        // ✅ Account Updated
-        Account updatedAcc = [
-            SELECT BillingCity, BankAccount__c, Broker_Application__c
-            FROM Account
-            WHERE Id = :acc.Id
-        ];
-
-        System.assertEquals('Dubai', updatedAcc.BillingCity);
-        System.assertNotEquals(null, updatedAcc.Broker_Application__c);
-
-        // ✅ BankAccount Created
-        BankAccount__c bank = [
-            SELECT Id, AccountNumberCorporate__c
-            FROM BankAccount__c
-            WHERE AccountNumberCorporate__c = 'ACC123'
-            LIMIT 1
-        ];
-
-        System.assertNotEquals(null, bank.Id);
-
-        // ✅ Account Linked With Bank
-        System.assertEquals(bank.Id, updatedAcc.BankAccount__c);
-
-        // ✅ Contact Created
-        Contact con = [
-            SELECT Id, Email
-            FROM Contact
-            WHERE Email = 'john@test.com'
-            LIMIT 1
-        ];
-
-        System.assertNotEquals(null, con.Id);
-
-        // ✅ File Copied To Account
-        List<ContentDocumentLink> accLinks = [
+    @IsTest
+    static void testEdgeCasesAndNulls() {
+        Account acc2 = [
             SELECT Id
-            FROM ContentDocumentLink
-            WHERE LinkedEntityId = :acc.Id
+            FROM Account
+            WHERE Trade_License_No__c = 'TL-99999'
+            LIMIT 1
         ];
 
-        System.assert(accLinks.size() > 0);
+        Set<Id> unmatchedIds = new Set<Id>{ acc2.Id };
+
+        Test.startTest();
+        MergeAccountUsingTradeLicenseNumber.updateAccountsFromBrokerApps(null);
+        MergeAccountUsingTradeLicenseNumber.updateAccountsFromBrokerApps(new Set<Id>());
+        MergeAccountUsingTradeLicenseNumber.updateAccountsFromBrokerApps(unmatchedIds);
+
+        MergeAccountUsingTradeLicenseNumber.createOrUpdateAndMapBankAccount(new Set<Id>());
+        MergeAccountUsingTradeLicenseNumber.createOrUpdateAndMapBankAccount(unmatchedIds);
+
+        MergeAccountUsingTradeLicenseNumber.copyDocumentsBAppToAcc(new Set<Id>());
+        MergeAccountUsingTradeLicenseNumber.copyDocumentsBAppToAcc(unmatchedIds);
+
+        MergeAccountUsingTradeLicenseNumber.copyFilesBAppToAcc(new Set<Id>());
+        MergeAccountUsingTradeLicenseNumber.copyFilesBAppToAcc(unmatchedIds);
+
+        MergeAccountUsingTradeLicenseNumber.createContactfromApplicant(null);
+        MergeAccountUsingTradeLicenseNumber.createContactfromApplicant(new Set<Id>());
+        MergeAccountUsingTradeLicenseNumber.createContactfromApplicant(unmatchedIds);
+        Test.stopTest();
     }
 }

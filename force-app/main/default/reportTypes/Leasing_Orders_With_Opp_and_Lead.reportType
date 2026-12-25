@@ -6,10 +6,10 @@
     <description>Leasing_Orders_With_Opp_and_Lead</description>
     <join>
         <join>
-            <outerJoin>false</outerJoin>
+            <outerJoin>true</outerJoin>
             <relationship>Leasing_Contracts__r</relationship>
         </join>
-        <outerJoin>false</outerJoin>
+        <outerJoin>true</outerJoin>
         <relationship>Opportunities__r</relationship>
     </join>
     <label>Leasing Orders With Opp and Lead</label>
@@ -1446,47 +1446,52 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADHAType__c</field>
+            <field>AdditionalInformation__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BusinessHour__c</field>
+            <field>ADHASubStatus__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Unit__c</field>
+            <field>ADHABatchNo__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BPType__c</field>
+            <field>DBRStatus__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ReshuffleCount__c</field>
+            <field>TopUpEligibility__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LastDBRAssessmentDate__c</field>
+            <field>IsBlockedForThisLead__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LoanAmount__c</field>
-            <table>Lead</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ProjectLookup__c</field>
+            <field>Change_from_5BR_to_4BR__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Drawloop_Next_1__c</field>
+            <table>Lead</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>InformationRequested__c</field>
+            <table>Lead</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PreferredCallbackTime__c</field>
             <table>Lead</table>
         </columns>
         <masterLabel>Leads</masterLabel>
@@ -1939,16 +1944,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Count_Verified_Receipt__c</field>
-            <table>Lead.Opportunities__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Amount_Verified_Receipt__c</field>
-            <table>Lead.Opportunities__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Lead_CC_Description__c</field>
             <table>Lead.Opportunities__r</table>
         </columns>
@@ -2030,11 +2025,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>LeasingDocumentsApproved__c</field>
-            <table>Lead.Opportunities__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ADHAType__c</field>
             <table>Lead.Opportunities__r</table>
         </columns>
         <masterLabel>Opportunities</masterLabel>
@@ -2632,32 +2622,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LOSyncUser__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsLOSyncUser__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RentForPeriod__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>RenewalFee__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalInstallment__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RentPerArea__c</field>
             <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
         </columns>
         <columns>
@@ -2667,97 +2632,22 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
+            <field>RentForPeriod__c</field>
             <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RenewalResponse__c</field>
+            <field>OccupantName__c</field>
             <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TORType__c</field>
+            <field>Trade_License__c</field>
             <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TOR__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Account_Name__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>InitiateOfferSignature__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Lease_Expiry_Date_c__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsCompanyEntity__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>CompanyEntityName__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalRentForPeriod__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriod__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalRentForPeriodWithVAT__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriodEN__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriodAR__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Category__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SubCategory__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PermittedUse__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>FitOutdays__c</field>
-            <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UnitHandOverDate__c</field>
+            <field>Trade_License_Expiry_Date__c</field>
             <table>Lead.Opportunities__r.Leasing_Contracts__r</table>
         </columns>
         <masterLabel>Leasing Orders</masterLabel>

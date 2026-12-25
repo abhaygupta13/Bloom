@@ -151,10 +151,12 @@
     <compactLayouts>
         <fullName>Sales_Order_Other_Charges_Layout</fullName>
         <fields>Name</fields>
+        <fields>Account__c</fields>
         <fields>SalesOrder__c</fields>
         <fields>TypeOfCharge__c</fields>
         <fields>Amount__c</fields>
         <fields>Due_Date__c</fields>
+        <fields>Status__c</fields>
         <label>Sales Order Other Charges Layout</label>
     </compactLayouts>
     <deploymentStatus>Deployed</deploymentStatus>
@@ -253,7 +255,7 @@
         <defaultValue>TODAY()</defaultValue>
         <label>Due Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -261,7 +263,7 @@
         <fullName>EndDate__c</fullName>
         <label>End Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -379,23 +381,23 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
     <fields>
         <fullName>IsReversed__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>Is Reversed?</label>
-        <trackHistory>false</trackHistory>
+        <label>Reversed</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>IsVATApplicable__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>VAT Applicable?</label>
-        <trackHistory>false</trackHistory>
+        <label>VAT Applicable</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -477,7 +479,7 @@
         <fullName>Reason__c</fullName>
         <label>Reason</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -616,7 +618,7 @@
         <fullName>ReversalApprovalDate__c</fullName>
         <label>Reversal Approval Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -632,7 +634,7 @@
         <fullName>ReversalApprovalStatus__c</fullName>
         <label>Reversal Approval Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -659,7 +661,7 @@
         <referenceTo>User</referenceTo>
         <relationshipName>SalesOrdersOtherCharges</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -736,7 +738,7 @@
         <referenceTo>User</referenceTo>
         <relationshipName>SalesOrdersOtherCharges1</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -744,7 +746,7 @@
         <fullName>ReversedDate__c</fullName>
         <label>Reversed Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -754,7 +756,7 @@
         <label>SAP Reversal Document No</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -903,7 +905,7 @@
         <fullName>StartDate__c</fullName>
         <label>Start Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -953,7 +955,7 @@
         <precision>9</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -974,7 +976,7 @@
         <description>Type of charge that the customer has to make</description>
         <label>Type Of Charge</label>
         <required>true</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -982,14 +984,14 @@
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
-                    <fullName>ADM Fee</fullName>
+                    <fullName>ADDC</fullName>
                     <default>false</default>
-                    <label>ADM Fee</label>
+                    <label>ADDC</label>
                 </value>
                 <value>
-                    <fullName>Late Payment Charges</fullName>
+                    <fullName>Additional ADM Fee</fullName>
                     <default>false</default>
-                    <label>Late Payment Charges</label>
+                    <label>Additional ADM Fee</label>
                 </value>
                 <value>
                     <fullName>ADM Admin Fee</fullName>
@@ -997,14 +999,9 @@
                     <label>ADM Admin Fee</label>
                 </value>
                 <value>
-                    <fullName>Service Charge</fullName>
+                    <fullName>ADM Fee</fullName>
                     <default>false</default>
-                    <label>Service Charge</label>
-                </value>
-                <value>
-                    <fullName>Transfer Fee</fullName>
-                    <default>false</default>
-                    <label>Transfer Fee</label>
+                    <label>ADM Fee</label>
                 </value>
                 <value>
                     <fullName>Admin Charges</fullName>
@@ -1017,19 +1014,19 @@
                     <label>Cheque Bounce Fee</label>
                 </value>
                 <value>
-                    <fullName>Pending Fee</fullName>
+                    <fullName>Cheque Postponement Fee</fullName>
                     <default>false</default>
-                    <label>Pending Fee</label>
+                    <label>Cheque Postponement Fee</label>
                 </value>
                 <value>
-                    <fullName>Recovery Fee</fullName>
+                    <fullName>Cheque Withdrawal Fee</fullName>
                     <default>false</default>
-                    <label>Recovery Fee</label>
+                    <label>Cheque Withdrawal Fee</label>
                 </value>
                 <value>
-                    <fullName>Mortgage Fees</fullName>
+                    <fullName>Dari Title Deed Fee</fullName>
                     <default>false</default>
-                    <label>Mortgage Fees</label>
+                    <label>Dari Title Deed Fee</label>
                 </value>
                 <value>
                     <fullName>Evaluation Fees</fullName>
@@ -1042,34 +1039,9 @@
                     <label>Hassantuk Fee</label>
                 </value>
                 <value>
-                    <fullName>Dari Title Deed Fee</fullName>
+                    <fullName>Late Payment Charges</fullName>
                     <default>false</default>
-                    <label>Dari Title Deed Fee</label>
-                </value>
-                <value>
-                    <fullName>ADDC</fullName>
-                    <default>false</default>
-                    <label>ADDC</label>
-                </value>
-                <value>
-                    <fullName>Resale Admin fee</fullName>
-                    <default>false</default>
-                    <label>Resale Admin fee</label>
-                </value>
-                <value>
-                    <fullName>Cheque Postponement Fee</fullName>
-                    <default>false</default>
-                    <label>Cheque Postponement Fee</label>
-                </value>
-                <value>
-                    <fullName>Cheque Withdrawal Fee</fullName>
-                    <default>false</default>
-                    <label>Cheque Withdrawal Fee</label>
-                </value>
-                <value>
-                    <fullName>Property Enrollment Under Tawtheeq</fullName>
-                    <default>false</default>
-                    <label>Property Enrollment Under Tawtheeq</label>
+                    <label>Late Payment Charges</label>
                 </value>
                 <value>
                     <fullName>Merged Paid Installment</fullName>
@@ -1077,24 +1049,54 @@
                     <label>Merged Paid Installment</label>
                 </value>
                 <value>
+                    <fullName>Mortgage Fees</fullName>
+                    <default>false</default>
+                    <label>Mortgage Fees</label>
+                </value>
+                <value>
+                    <fullName>Pending Fee</fullName>
+                    <default>false</default>
+                    <label>Pending Fee</label>
+                </value>
+                <value>
+                    <fullName>Property Enrollment Under Tawtheeq</fullName>
+                    <default>false</default>
+                    <label>Property Enrollment Under Tawtheeq</label>
+                </value>
+                <value>
                     <fullName>Rebate</fullName>
                     <default>false</default>
                     <label>Rebate</label>
                 </value>
                 <value>
-                    <fullName>Additional ADM Fee</fullName>
+                    <fullName>Recovery Fee</fullName>
                     <default>false</default>
-                    <label>Additional ADM Fee</label>
+                    <label>Recovery Fee</label>
                 </value>
                 <value>
-                    <fullName>UAE Pass Fee</fullName>
+                    <fullName>Resale Admin fee</fullName>
                     <default>false</default>
-                    <label>UAE Pass Fee</label>
+                    <label>Resale Admin fee</label>
+                </value>
+                <value>
+                    <fullName>Service Charge</fullName>
+                    <default>false</default>
+                    <label>Service Charge</label>
                 </value>
                 <value>
                     <fullName>Technology Fee</fullName>
                     <default>false</default>
                     <label>Technology Fee</label>
+                </value>
+                <value>
+                    <fullName>Transfer Fee</fullName>
+                    <default>false</default>
+                    <label>Transfer Fee</label>
+                </value>
+                <value>
+                    <fullName>UAE Pass Fee</fullName>
+                    <default>false</default>
+                    <label>UAE Pass Fee</label>
                 </value>
                 <value>
                     <fullName>Unit Cancellation Fees</fullName>
@@ -1149,7 +1151,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1159,7 +1161,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1170,7 +1172,7 @@
         <referenceTo>User</referenceTo>
         <relationshipName>Sales_Orders_Other_Charges</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1178,7 +1180,7 @@
         <fullName>WaivedDate__c</fullName>
         <label>Waived Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -1186,7 +1188,7 @@
         <fullName>WaivedRemarks__c</fullName>
         <label>Waived Remarks</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>TextArea</type>
     </fields>
@@ -1207,24 +1209,8 @@
     </searchLayouts>
     <sharingModel>ControlledByParent</sharingModel>
     <validationRules>
-        <fullName>Bounce_Cheque_Fee_Validation</fullName>
-        <active>false</active>
-        <errorConditionFormula>AND(
-NOT(
-OR(
-$Profile.Name = &quot;System Administrator&quot;,
-$Permission.BypassValidationRule
-)
-),
-ISPICKVAL(TypeOfCharge__c, &quot;Cheque Bounce Fee&quot;),
-ISBLANK(Installment_Line__c)
-)</errorConditionFormula>
-        <errorDisplayField>Installment_Line__c</errorDisplayField>
-        <errorMessage>Installment must be entered when Type of Charge is Bounce Cheque Fee.</errorMessage>
-    </validationRules>
-    <validationRules>
         <fullName>Restrict_LPF_Billing_Reversal</fullName>
-        <active>true</active>
+        <active>false</active>
         <errorConditionFormula>AND(NOT( ISBLANK(SAP_Document_No__c)),   ISPICKVAL(ReversalCategory__c, &apos;Reversal of LPF billing&apos;))</errorConditionFormula>
         <errorMessage>Cannot proceed with Reversal of LPF billing if Receipt is posted to SAP</errorMessage>
     </validationRules>

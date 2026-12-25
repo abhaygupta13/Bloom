@@ -9,6 +9,18 @@
         </users>
     </queueMembers>
     <queueSobject>
+        <sobjectType>Case</sobjectType>
+    </queueSobject>
+    <queueSobject>
         <sobjectType>LeasingOrder__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceAction__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceCatalog__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Service_Catalog__c</sobjectType>
     </queueSobject>
 </Queue>

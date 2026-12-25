@@ -24,16 +24,27 @@ public with sharing class LeasingOtherChargeTaxInvoicePDFHandler {
     public String swiftCode {get; set;}
     public String unit {get; set;}
     
+    public Boolean hasError { get; set; }
+    public String errorMessage { get; set; }
+    
     private static final Decimal VAT_PERCENT = 5;
     public Decimal vatRate { get; set; }
     public Boolean showVat { get; set; }
     private static final String DOC_NAME = 'Tax Invoice';
 
     public LeasingOtherChargeTaxInvoicePDFHandler() {
+        hasError = false;
+        errorMessage = '';
         Id ocId = ApexPages.currentPage().getParameters().get('id');
         if (ocId == null) return;
         
         LeasingOrdersOtherCharges__c oc = LeasingOtherChargesService.getInstance().getOtherChargesById(ocId) ;
+        
+        if (oc == null || String.isBlank(oc.RefDocno__c)) {
+            hasError = true;
+            errorMessage = Label.BL_TaxInvoiceOtherChargeNotSynced;
+            return;
+        }
         
         invoiceNo   = oc.RefDocno__c;
         //invoiceDate = formatDate(Date.today());
@@ -47,8 +58,13 @@ public with sharing class LeasingOtherChargeTaxInvoicePDFHandler {
         customerAccNumber = oc.LeasingOrder__r.SAPBPNumber__c;
         //
         customerVat  = oc.LeasingOrder__r.Account__r.TaxRegistrationNumber__c;
-        //propertyName = pps.LeasingOrder__r.Property__c;
-        propertyName = oc.LeasingOrder__r.PropertyName__c;
+        propertyName = String.isNotBlank(oc.LeasingOrder__r.PropertyName__c)
+            ? oc.LeasingOrder__r.PropertyName__c
+            : (oc.LeasingOrder__r.Project__c != null && String.isNotBlank(oc.LeasingOrder__r.Project__r.Name)
+                ? oc.LeasingOrder__r.Project__r.Name
+                : (oc.LeasingOrder__r.Unit__r != null && oc.LeasingOrder__r.Unit__r.Project__c != null && String.isNotBlank(oc.LeasingOrder__r.Unit__r.Project__r.Name)
+                    ? oc.LeasingOrder__r.Unit__r.Project__r.Name
+                    : ''));
         
         amount      = oc.ChargeAmount__c;
         vatRate = (oc.isVATApplied__c && oc.LeasingOrder__r.Project__r.Leasing_Company__r.LeasingVAT__c != null)
@@ -57,7 +73,10 @@ public with sharing class LeasingOtherChargeTaxInvoicePDFHandler {
         vatAmount = showVat ? (amount * vatRate) / 100 : 0;
         totalAmount = amount + vatAmount;
         
-        description   = String.isNotBlank(oc.Note__c) ? oc.Note__c : oc.Type__c +' - ' + supplyDate;
+        String chargeType = oc.Type__c != null ? oc.Type__c.replace('CheckoutDamage', 'Checkout Damage') : '';
+        description   = String.isNotBlank(oc.Note__c)
+            ? oc.Note__c.replace('CheckoutDamage', 'Checkout Damage')
+            : (String.isNotBlank(chargeType) ? chargeType + ' - ' + supplyDate : '');
         //amountInWords = totalAmount + ' Only';
         amountInWords = AmountToWordsUtil.convert(totalAmount);
         bankAccName = oc.LeasingOrder__r.Project__r.LeasingBankAccount__r.BeneficiaryNameCorporate__c;
@@ -73,6 +92,10 @@ public with sharing class LeasingOtherChargeTaxInvoicePDFHandler {
 
     @AuraEnabled
     public static String generateAndAttachPdf(Id ocId) {
+        LeasingOrdersOtherCharges__c oc = LeasingOtherChargesService.getInstance().getOtherChargesById(ocId);
+        if (oc == null || String.isBlank(oc.RefDocno__c)) {
+            throw new AuraHandledException(Label.BL_TaxInvoiceOtherChargeNotSynced);
+        }
         
         PageReference pdfPage = Page.LeasingOtherChargeTaxInvoice;
         pdfPage.getParameters().put('id', ocId);
@@ -84,18 +107,51 @@ public with sharing class LeasingOtherChargeTaxInvoicePDFHandler {
             pdfBlob = pdfPage.getContent();
         }
         
-        Document__c doc = DocumentService.getInstance().getOtherChargeDocumentByName(ocId,DOC_NAME);
+        Id targetDocumentId = getOrCreateDocument(ocId);
         
         ContentVersion cv = new ContentVersion();
         cv.Title = 'Tax Invoice';
         cv.PathOnClient = 'Tax_Invoice.pdf';
         cv.VersionData = pdfBlob;
         
-        if (!Test.isRunningTest()) {
-            cv.FirstPublishLocationId = doc.Id;
+        if (!Test.isRunningTest() && targetDocumentId != null) {
+            cv.FirstPublishLocationId = targetDocumentId;
         }
         
         insert cv;
         return cv.Id;
+    }
+    
+    private static Id getOrCreateDocument(Id ocId) {
+        if (ocId == null) {
+            return null;
+        }
+        
+        DocumentService docService = DocumentService.getInstance();
+        List<DocumentType__c> docTypes = docService.getActiveDocumentTypesByTypeAndObjectType('LeasingOrdersOtherCharges__c', new List<String>{ DOC_NAME });
+        Id docTypeId = !docTypes.isEmpty() ? docTypes[0].Id : null;
+        
+        List<Document__c> docs = docService.getDocumentsByNameAndParentIds(
+            new List<String>{ DOC_NAME }, 
+            new Set<Id>{ ocId }, 
+            LeasingOrdersOtherCharges__c.SObjectType
+        );
+        
+        if (docs != null && !docs.isEmpty()) {
+            Document__c existingDoc = docs[0];
+            if (existingDoc.DocumentType__c == null && docTypeId != null) {
+                existingDoc.DocumentType__c = docTypeId;
+                docService.updateDocument(existingDoc);
+            }
+            return existingDoc.Id;
+        }
+        
+        Document__c newDoc = new Document__c(
+            Document_Name__c = DOC_NAME,
+            DocumentType__c = docTypeId,
+            LeasingOrdersOtherCharges__c = ocId
+        );
+        docService.insertDocument(newDoc);
+        return newDoc.Id;
     }
 }

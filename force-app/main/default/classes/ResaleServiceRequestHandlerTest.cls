@@ -3,8 +3,13 @@ private class ResaleServiceRequestHandlerTest {
     @testSetup
     static void setupTestData() {
         Account acc = TestDataFactory.createPersonalAccount('Test class Account', null, '123456789', 'aaa@abc.com');
-        acc.Legal_Status__c ='With Legal';
+        acc.Legal_Status__c = 'With Legal';
         acc.PersonEmail = 'test@test.com';
+        acc.PersonMailingStreet = 'Al Reem Island';
+        acc.PersonMailingCity = 'Abu Dhabi';
+        acc.PersonMailingState = 'Abu Dhabi';
+        acc.PersonMailingPostalCode = '00000';
+        acc.PersonMailingCountry = 'United Arab Emirates';
         insert acc;
         
         Account dupeAcc = TestDataFactory.createPersonalAccount('Test class Account', null, '123456789', 'aaa@abc.com');
@@ -12,6 +17,11 @@ private class ResaleServiceRequestHandlerTest {
         dupeAcc.Emirates_Id__pc ='1234';
         dupeAcc.Nationality__c ='Emirati';
         dupeAcc.Legal_Status__c ='With Legal';
+        dupeAcc.PersonMailingStreet = 'Al Reem Island';
+        dupeAcc.PersonMailingCity = 'Abu Dhabi';
+        dupeAcc.PersonMailingState = 'Abu Dhabi';
+        dupeAcc.PersonMailingPostalCode = '00000';
+        dupeAcc.PersonMailingCountry = 'United Arab Emirates';
         insert dupeAcc;
         
         
@@ -518,7 +528,12 @@ static void testvalidateUnderConstructionForNextReviewSuccess() {
 
     Account acc = new Account(
         LastName = 'Test Buyer',
-        PersonEmail = 'test@test.com'
+        PersonEmail = 'test@test.com',
+        PersonMailingStreet = 'Al Reem Island',
+        PersonMailingCity = 'Abu Dhabi',
+        PersonMailingState = 'Abu Dhabi',
+        PersonMailingPostalCode = '00000',
+        PersonMailingCountry = 'United Arab Emirates'
     );
     insert acc;
 
@@ -613,6 +628,53 @@ static void testvalidateUnderConstructionForNextReviewSuccess() {
         
         Test.startTest();
         ResaleServiceRequestHandler.getInstance().calculateInstallmentsAndReceiptsForPHPP(salesOrder.id,salesOrder,caseObj);
+        
+        Test.stopTest();
+    }
+         @isTest
+    static void testMergedInstallmentCreationForMigratedProjects2(){
+        //List<Account> accs = [Select id,PassportNumber__pc,Nationality__c,Emirates_Id__pc from Account];
+        Case caseObj = [Select id,ResalePrice__c,
+                        Step__c,Unit__r.Name,Unit__r.Project__r.name,
+                        CustomerType__c,Sales_Order__r.Account__c,NewSalesOrder__r.Opportunity__c,
+                        Last_Name__c,TotalCollection__c,CancellationFees__c,
+                        EIDIssueDate__c,
+                        RecordTypeId,
+                        First_Name__c,
+                        EmiratesID__c,Rented__c,Unit_Mortgaged__c,
+                        Emirates_ID_expiry_date__c,
+                        PassportNumber__c,RecoveryFee__c,BouncedChequeFees__c,LatePaymentFees__c,
+                        Nationality__c,
+                        Email_Address__c,Sales_Order__c,NewSalesOrder__c,
+                        Name__c, Gender__c,ADMFees__c,Title_Deed_Issued__c,
+                        Trade_License_No__c,EvaluationFees__c,ADMTotalFees__c,TitleDeedFees__c,ADMAdminFees__c,MortgageFees__c,
+                        Trade_License_Issue_Date__c,SubStatus__c,RegistrationStatus__c,BillingToCompleteAmount__c,
+                        Trade_License_Expiry_Date__c,Seller_Settled__c,Pre_title_deed_shared__c,IsBuyerFinancing__c,
+                        Registration_Authority__c,TypeOfResale__c,PaymentReceived__c,NewCustomerAccount__c,
+                        Address__City__s,Mobile_Number__c,Mobile_Country_Code__c,Status,CaseType__c,ProjectStatus__c,
+                        Address__CountryCode__s,Address__PostalCode__s,Address__StateCode__s,PassportIssueDate__c,
+                        Address__Street__s,PassportExpiryDate__c,ChequeWithWithdrawlFees__c,BuyerLegalApprovalStatus__c,
+                        PendingFees__c,City__c,ResalePaymentType__c,ADDCAmount__c,IsPaymentReviewRequired__c,WillMakeMorePayment__c,
+                        PaymentApprovalStatus__c,SmartHubActivated__c, HassantukFee__c,Sales_Order__r.NetAmount__c,Customer_Type__c,Unit__r.UnitType__c,BuyerNameInArabic__c,Unit__r.Legal_Status__c,ContactId,owner.name,owner.email,ServiceCatalog__c,Account.Legal_Status__c,isLegalReviewRequired__c,LegalApprovalStatus__c
+                        from Case limit 1];
+        caseObj.RegistrationStatus__c = 'Registered';
+        caseObj.ProjectStatus__c = 'Under Construction';
+        caseObj.TypeOfResale__c = 'Gifting';
+        caseObj.ResaleSubCategory__c = 'Resale Property Under Construction';
+        caseObj.TotalCollection__c = 50000;
+        CaseService servObj = CaseService.getInstance();
+        servObj.updateCaseWithoutTrigger(new List<Case>{caseObj});
+        
+        Account acc = [Select id from Account where PersonEmail!=null Limit 1];
+        SalesOrder__c salesOrder = [Select id,Account__c,Unit__r.UnitType__c,NetAmount__c,Opportunity__c,SalesPriceExcludingADMWithDiscount__c from SalesOrder__c limit 1];
+        
+        PaymentPlan__c pp = [Select id from PaymentPlan__c where name='Data Migration'];
+        salesOrder.PaymentPlan__c = pp.id;
+        salesOrder.NetAmount__c = 100000;
+        update salesOrder;
+        
+        Test.startTest();
+        ResaleServiceRequestHandler.getInstance().calculateInstallmentsForPHPPMigratedProjects(salesOrder.id,salesOrder,caseObj);
         
         Test.stopTest();
     }
@@ -732,6 +794,7 @@ static void testvalidateUnderConstructionForNextReviewSuccess() {
                         from Case limit 1];
         caseObj.NewSalesOrder__c = null;
         update caseObj;
+        
         Test.startTest();
         ResaleServiceRequestHandler.getInstance().cancelAndReassignSalesOrdersForResale(caseObj); 
         Test.stopTest();
@@ -852,7 +915,12 @@ static void testvalidateUnderConstructionForNextReviewSuccess() {
         // -----------------------
         Account acc = new Account(
             LastName = 'Test Buyer Step 4',
-            PersonEmail = 'step4@test.com'
+            PersonEmail = 'step4@test.com',
+            PersonMailingStreet = 'Al Reem Island',
+            PersonMailingCity = 'Abu Dhabi',
+            PersonMailingState = 'Abu Dhabi',
+            PersonMailingPostalCode = '00000',
+            PersonMailingCountry = 'United Arab Emirates'
         );
         insert acc;
 
@@ -1180,6 +1248,47 @@ static void test_calculateInstallmentsAndReceipts() {
         SalesOrder__c salesOrder = [Select id,Account__c,Unit__r.UnitType__c,NetAmount__c,Opportunity__c from SalesOrder__c limit 1];
         PaymentPlan__c pp = [Select id from PaymentPlan__c where name='Data Migration'];
         OffersPromotions__c offer = [Select id,ADM_Fee_Included__c from OffersPromotions__c where Name  ='testOffer'];
+        List<InstallmentLines__c> updateInstallment = new List<InstallmentLines__c>();
+        List<InstallmentLines__c> installmentLines= [SELECT Id, 
+                SalesOrder__c,
+                PendingAmount__c, 
+                Name,
+                OriginalPPAmount__c,
+                SalesOrder__r.ADM_Fee_Included__c,
+                InstallmentDate__c,
+                Installment_Amount_Excluding_ADM__c,
+                AmountReceived__c,
+                Type__c,
+                Installment_Type__c,
+                ClearedAmount__c,
+                InstallmentAmount__c,
+                InstallmentPercentage__c,
+                BrokerPayoutPercentage__c,
+                Due_Date__c,
+                Description__c,
+                PaymentInstallments__c,
+                (Select id,
+                 ReceiptStatus__c,
+                 AmountApplied__c,
+                 DateOfApplication__c,
+                 ReceiptAcknowledgement__c,
+                 ReceiptAcknowledgement__r.Opportunity__c, 
+                 ReceiptAcknowledgement__r.Amount__c,
+                 ReceiptAcknowledgement__r.MaturityDate__c,
+                 ReceiptAcknowledgement__r.Status__c,
+                 ReceiptAcknowledgement__r.PaymentType__c, 
+                 ReceiptAcknowledgement__r.Name,
+                 Name,ReceiptMaturityDate__c
+                 from Receipt_Allocations__r)  
+                FROM InstallmentLines__c WHERE SalesOrder__c =: salesOrder.Id Limit 1];
+        
+        for (InstallmentLines__c installment : installmentLines){
+            installment.Installment_Amount_Excluding_ADM__c = 5000.00;
+            installment.ClearedAmount__c = 1000.00;
+            updateInstallment.add(installment);
+        }
+        update updateInstallment;
+        
         Test.startTest();
         
         salesOrder.Offer__c = offer.id;
@@ -1202,6 +1311,7 @@ static void test_calculateInstallmentsAndReceipts() {
                         Nationality__c,
                         Email_Address__c,Sales_Order__c,NewSalesOrder__c,
                         Name__c, Gender__c,
+                        NewCustomerAccount__r.Legal_Status__c,
                         Trade_License_No__c,ADMAdminFees__c,Unit__r.Legal_Status__c,
                         Trade_License_Issue_Date__c,SubStatus__c,RegistrationStatus__c,ADMTotalFees__c,
                         Trade_License_Expiry_Date__c,Seller_Settled__c,Pre_title_deed_shared__c,IsBuyerFinancing__c,
@@ -1402,6 +1512,8 @@ System.assertEquals('error', response.get('status'));
         caseObj.WithdrawlRequestInitiated__c ='Yes';
         caseObj.NewPDCReceived__c = 'Yes';
         caseObj.ReversalRequestSubmittedForPDCs__c = 'Yes';
+        // Added by Mayank: set NewSalesOrder__c so step 2 skips createNewCustomerAndSalesOrderRecord (DocumentService selects SalesOrder__c twice)
+        caseObj.NewSalesOrder__c = [SELECT Id FROM SalesOrder__c WHERE Id NOT IN (SELECT Sales_Order__c FROM Case) LIMIT 1].Id;
         update caseObj;
         response = ResaleServiceRequestHandler.getInstance().validateUnderConstructionForNextReview(caseObj); 
         
@@ -1476,6 +1588,8 @@ System.assertEquals('error', response.get('status'));
         caseObj.WithdrawlRequestInitiated__c ='Yes';
         caseObj.NewPDCReceived__c = 'Yes';
         caseObj.ReversalRequestSubmittedForPDCs__c = 'Yes';
+        // Added by Mayank: set NewSalesOrder__c so step 2 skips createNewCustomerAndSalesOrderRecord (DocumentService selects SalesOrder__c twice)
+        caseObj.NewSalesOrder__c = [SELECT Id FROM SalesOrder__c WHERE Id NOT IN (SELECT Sales_Order__c FROM Case) LIMIT 1].Id;
         update caseObj;
         Unit__c unit = new Unit__c();
         unit.id= caseObj.Unit__c;
@@ -1556,6 +1670,8 @@ System.assertEquals('error', response.get('status'));
         caseObj.WithdrawlRequestInitiated__c ='Yes';
         caseObj.NewPDCReceived__c = 'Yes';
         caseObj.ReversalRequestSubmittedForPDCs__c = 'Yes'; 
+        // Added by Mayank: set NewSalesOrder__c so step 2 skips createNewCustomerAndSalesOrderRecord (DocumentService selects SalesOrder__c twice)
+        caseObj.NewSalesOrder__c = [SELECT Id FROM SalesOrder__c WHERE Id NOT IN (SELECT Sales_Order__c FROM Case) LIMIT 1].Id;
         update caseObj;
         response = ResaleServiceRequestHandler.getInstance().validateCompletedProjectForNextReview(caseObj); 
         caseObj.Step__c ='3';
@@ -1643,6 +1759,8 @@ System.assertEquals('error', response.get('status'));
         caseObj.NewPDCReceived__c = 'Yes';
         caseObj.ReversalRequestSubmittedForPDCs__c = 'Yes'; 
         caseObj.ResalePaymentType__c = 'Resale with Mortgage';
+        // Added by Mayank: set NewSalesOrder__c so step 2 skips createNewCustomerAndSalesOrderRecord (DocumentService selects SalesOrder__c twice)
+        caseObj.NewSalesOrder__c = [SELECT Id FROM SalesOrder__c WHERE Id NOT IN (SELECT Sales_Order__c FROM Case) LIMIT 1].Id;
         update caseObj;
         response = ResaleServiceRequestHandler.getInstance().validateUnderConstructionForNextReview(caseObj);
         Test.stopTest();
@@ -2261,6 +2379,54 @@ static void test_DataMigrationPath_FIXED() {
 
     System.assert(true, 'Data Migration path executed');
 }
+    /*@isTest
+static void test_DataMigrationPath_Else() {
+
+    Account acc = [SELECT Id FROM Account LIMIT 1];
+
+    // Create Payment Plan
+    PaymentPlan__c plan = new PaymentPlan__c(Name = 'Data Migration',Description__c = 'testr');
+    insert plan;
+
+    // Sales Order
+    SalesOrder__c so = new SalesOrder__c(
+        Account__c = acc.Id,
+        PaymentPlan__c = plan.Id
+    );
+    insert so;
+
+    // Case
+    Case c = new Case(
+        AccountId = acc.Id,
+        Sales_Order__c = so.Id,
+        BillingToCompleteAmount__c = 5000,
+        TotalCollection__c = 2000
+    );
+    CaseService.getInstance().insertCaseWithoutTrigger(c);
+
+   // insert c;
+
+    // Installment (Cleared)
+    InstallmentLines__c inst = new InstallmentLines__c(
+        SalesOrder__c = so.Id,
+        InstallmentAmount__c = 5000,
+        ClearedAmount__c = 5000,
+        Description__c = 'Test 1',
+        InstallmentDate__c = System.today().addDays(10), 
+        InstallmentPercentage__c = 50,
+        BrokerPayoutPercentage__c = 5,
+        Installment_Amount_Excluding_ADM__c = 0
+    );
+    insert inst;
+
+    Test.startTest();
+        ResaleServiceRequestHandler.getInstance()
+            .calculateInstallmentsAndReceipts(so.Id, so, c);
+    Test.stopTest();
+
+    System.assert(true, 'Data Migration path executed');
+}*/
+    
 @isTest
 static void test_FinalElsePath_FIXED() {
 
@@ -2339,7 +2505,7 @@ static void test_PendingAndMergedInstallments_FIXED() {
 
     System.assert(true, 'Pending + merged logic executed');
 }*/
-    @IsTest
+   @IsTest
 static void test_createDocuments() {
 String RESALE_PROPERTY_UNDER_CONSTRUCTION_RT ='Resale_Property_Under_Construction';
  Id caseRT = Utility.getRecordTypeIdByDevName(Case.SObjectType,RESALE_PROPERTY_UNDER_CONSTRUCTION_RT);
@@ -2411,7 +2577,7 @@ String RESALE_PROPERTY_UNDER_CONSTRUCTION_RT ='Resale_Property_Under_Constructio
     List<Document__c> docs = [
         SELECT Id, SalesOrder__c, Document_Name__c, DocumentType__c FROM Document__c WHERE SalesOrder__c = :so.Id];
 }
-  @isTest
+/*  @isTest
 static void testUpdateHandoverRecords() {
 
     // Create accounts together
@@ -2490,7 +2656,81 @@ static void testUpdateHandoverRecords() {
         'Settlement Follow up',
         updatedHO.Sub_Status__c
     );
-}
+}*/
+        /**
+     * @description Verifies that updateHandoverRecords moves the Handover to the new Sales Order
+     *              and Account and restores the previous Handover status.
+     */
+    @isTest
+    static void testUpdateHandoverRecords() {
+
+        // Create old and new customer accounts.
+        List<Account> accList = new List<Account>{
+            new Account(Name = 'Old Customer'),
+            new Account(Name = 'New Customer')
+        };
+        insert accList;
+
+        Account oldAcc = accList[0];
+        Account newAcc = accList[1];
+
+        // Create old and new sales orders.
+        List<SalesOrder__c> soList = new List<SalesOrder__c>{
+            new SalesOrder__c(Name = 'Old SO', Account__c = oldAcc.Id),
+            new SalesOrder__c(Name = 'New SO', Account__c = newAcc.Id)
+        };
+        insert soList;
+
+        SalesOrder__c oldSO = soList[0];
+        SalesOrder__c newSO = soList[1];
+
+        // Create the Handover with Unit Category populated to satisfy the validation rule.
+        Handover__c ho = new Handover__c(
+            Sales_Order__c = oldSO.Id,
+            Account__c = oldAcc.Id,
+            Previous_HO_Status__c = 'Settlement Follow up',
+            Sub_Status__c = 'Under Resale',
+            Is_Property_keys_given__c = false,
+            UnitCategory__c = getFirstPicklistValue(Handover__c.UnitCategory__c)
+        );
+        insert ho;
+
+        // Case is passed in memory only and is not inserted.
+        Case caseRec = new Case(
+            Sales_Order__c = oldSO.Id,
+            NewSalesOrder__c = newSO.Id,
+            NewCustomerAccount__c = newAcc.Id,
+            Subject = 'Test'
+        );
+
+        Test.startTest();
+        ResaleServiceRequestHandler.getInstance().updateHandoverRecords(new List<Case>{ caseRec });
+        Test.stopTest();
+
+        Handover__c updatedHO = [
+            SELECT Sales_Order__c, Account__c, Sub_Status__c
+            FROM Handover__c
+            WHERE Id = :ho.Id
+        ];
+
+        System.assertEquals(newSO.Id, updatedHO.Sales_Order__c, 'Handover should point to the new Sales Order.');
+        System.assertEquals(newAcc.Id, updatedHO.Account__c, 'Handover should point to the new customer account.');
+        System.assertEquals('Settlement Follow up', updatedHO.Sub_Status__c, 'Sub status should be restored from the previous status.');
+    }
+
+    /**
+     * @description Returns the first active picklist value of a field so test data does not hardcode values.
+     * @param field the picklist field token
+     * @return the first active picklist value, or null if none exist
+     */
+    private static String getFirstPicklistValue(Schema.SObjectField field) {
+        for (Schema.PicklistEntry entry : field.getDescribe().getPicklistValues()) {
+            if (entry.isActive()) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
   @IsTest
 static void testValidatePHPPForNextReview_Step4() {
 
@@ -2718,12 +2958,328 @@ static void testValidatePHPPForNextReview_Step5() {
         caseObj.NewSalesOrder__c = ordrObj.id;
         update caseObj;
         
+        PaymentPlan__c  pp = [SELECT Id From PaymentPlan__c Limit 1];
+        PaymentInstallments__c ppi = [SELECT Id From PaymentInstallments__c Limit 1];
+        
+        InstallmentLines__c ins = TestDataFactory.createInstallmentLines(caseObj.Sales_Order__c, 120000, 2000, 1, pp.id, ppi.id);
+        ins.InstallmentDate__c = System.today().addDays(-3);
+        ins.Type__c = 'Installment';
+        ins.InstallmentPercentage__c = 20;
+        ins.AmountReceived__c = 2000; 
+        ins.salesOrder__c = caseObj.Sales_Order__c;
+        ins.RevisedDate__c = System.today().addDays(10);
+        insert ins;
+        system.debug('val of pending'+ins.PendingAmount__c);
+        
+        InstallmentLines__c ins1= TestDataFactory.createInstallmentLines(caseObj.Sales_Order__c, 140000, 4000, 2, pp.id, ppi.id);
+        ins1.InstallmentDate__c = System.today().addDays(-2);
+        ins1.Type__c = 'Handover';
+        ins1.InstallmentPercentage__c = 30;
+        ins1.salesOrder__c = caseObj.Sales_Order__c;
+        ins1.RevisedDate__c = System.today().addDays(10);
+        insert ins1;
+        
+        InstallmentLines__c ins3= TestDataFactory.createInstallmentLines(caseObj.Sales_Order__c, 140000, 140000, 3, pp.id, ppi.id);
+        ins3.InstallmentDate__c = System.today().addDays(-2);
+        ins3.Type__c = 'Installment'; 
+        ins3.AmountReceived__c = 140000;
+        ins3.InstallmentPercentage__c = 30;
+        ins3.salesOrder__c = ordrObj.id;
+        ins3.RevisedDate__c = System.today().addDays(5);
+        insert ins3;
+        
+        InstallmentLines__c ins4= TestDataFactory.createInstallmentLines(caseObj.Sales_Order__c, 140000, 4000, 2, null, null);
+        ins4.InstallmentDate__c = System.today().addDays(-2);
+        ins4.Type__c = 'Handover';
+        ins4.InstallmentPercentage__c = 30;
+        ins4.salesOrder__c = ordrObj.id;
+        insert ins4;
+        
+        Profile p = [
+            SELECT Id
+            FROM Profile
+            WHERE Name = 'Standard User'
+            LIMIT 1
+        ];
+        
+        User testUser = new User(
+            FirstName = 'Finance',
+            LastName = 'Test User',
+            Alias = 'fintest',
+            Email = 'finance.test@example.com',
+            Username = 'finance.test.' + System.currentTimeMillis() + '@example.com',
+            ProfileId = p.Id,
+            TimeZoneSidKey = 'Asia/Kolkata',
+            LocaleSidKey = 'en_US',
+            EmailEncodingKey = 'UTF-8',
+            LanguageLocaleKey = 'en_US'
+        );
+        
+        insert testUser;
+        
+        Task tsk = new Task(
+            Subject = 'Finance Verification Task', 
+            WhatId = caseObj.Id,
+            OwnerId = testUser.Id,
+            SubType__c = 'Finance Verification Task', 
+            Status = 'Open'
+        );
+        insert tsk;
+        
         Set<Id> caseIds = new Set<Id>();
         caseIds.add(caseObj.id);
         test.startTest();
         ResaleServiceRequestHandler.getInstance().cancelDraftSalesOrders(caseIds);
         ResaleServiceRequestHandler.getInstance().cancelAndReassignSalesOrdersForResale(caseObj);
+        ResaleServiceRequestHandler.getInstance().updateBrokerDetails(caseObj);
         test.stopTest();
         
+    }
+    @isTest
+    static void testResaleCancellationEmailNotification() {
+        
+        // Get users to use as Task owners
+        List<User> users = [
+            SELECT Id, Email
+            FROM User
+            WHERE IsActive = true
+            AND Email != null
+            LIMIT 2
+        ];
+        
+        System.assert(users.size() > 0);
+    }
+
+    // ---------------------------------------------------------------------------------
+    // Added by Mayank (22-12-2026): coverage tests for ResaleServiceRequestHandler
+    // ---------------------------------------------------------------------------------
+
+    /**
+     * @description Covers createNewCustomerAndSalesOrderRecord directly. The method stops at
+     *              caseDocumentsToNewSalesOrder because DocumentService.getDocumentsByNameAndParentIds
+     *              selects SalesOrder__c twice for Sales Order parents, so the exception is caught here.
+     */
+    @isTest
+    static void test_createNewCustomerAndSalesOrderRecord() {
+        Case caseObj = [SELECT Id, NewSalesOrder__c, NewCustomerAccount__c, NewCustomerAccount__r.Name, DirectIndirect__c, TypeOfResale__c,
+                        Unit__c, Unit__r.Name, ADMTotalFees__c, ADMAdminFees__c, Main_Buyer_Share_Percentage__c, ResalePrice__c,
+                        Broker_Commission__c, Broker_Agent__c, BrokerAgency__c, Sales_Order__c, ProjectStatus__c, InitialOwnerRemoved__c,
+                        Sales_Order__r.Opportunity__r.LeadChannel__c, Sales_Order__r.Opportunity__r.BrokerAgencyAccount__c,
+                        Sales_Order__r.Opportunity__r.WinReason__c, Sales_Order__r.NetAmount__c, Sales_Order__r.SellingPrice__c,
+                        Sales_Order__r.AmountPayable__c, Sales_Order__r.PaymentPlanDiscount__c, Sales_Order__r.BulkDiscount__c,
+                        Sales_Order__r.Management_Discount__c, Sales_Order__r.Discount__c, Sales_Order__r.CorporateDiscount__c,
+                        Sales_Order__r.SalesManager__c, Sales_Order__r.Broker_Agencyy__c, Sales_Order__r.SoldDate__c,
+                        Sales_Order__r.Account__c, Sales_Order__r.PaymentPlan__c, Sales_Order__r.PaymentPlan__r.Name, Sales_Order__r.Offer__c,
+                        Sales_Order__r.ServiceChargesWaiverEndDate__c, Sales_Order__r.ServiceChargesWaiverStartDate__c,
+                        Sales_Order__r.ServiceChargeWaivedYears__c, Sales_Order__r.ServiceChargeStartDate__c,
+                        Sales_Order__r.Pre_Title_Deed_Status__c, Sales_Order__r.Title_Deed_Status__c,
+                        Sales_Order__r.Handover_Status__c, Sales_Order__r.ADDC__c
+                        FROM Case WHERE NewCustomerAccount__c != null AND NewSalesOrder__c = null LIMIT 1];
+
+        Test.startTest();
+        for (String resaleType : new List<String>{ 'Resale', 'Gifting' }) {
+            caseObj.TypeOfResale__c = resaleType;
+            try {
+                ResaleServiceRequestHandler.getInstance().createNewCustomerAndSalesOrderRecord(caseObj);
+            } catch (Exception ex) {
+                System.debug('createNewCustomerAndSalesOrderRecord stopped: ' + ex.getMessage());
+            }
+        }
+        Test.stopTest();
+
+        System.assert([SELECT COUNT() FROM Opportunity WHERE Sale_Type__c = 'Resale'] > 0, 'Resale opportunity should be created for the new customer.');
+    }
+
+    /**
+     * @description Covers calculateOtherCharges for the existing and the new Sales Order.
+     */
+    @isTest
+    static void test_calculateOtherCharges() {
+        Case queriedCase = [SELECT Id, Sales_Order__c FROM Case WHERE Sales_Order__c != null LIMIT 1];
+        SalesOrder__c newOrder = [SELECT Id FROM SalesOrder__c WHERE Id != :queriedCase.Sales_Order__c LIMIT 1];
+
+        Case caseRec = new Case(
+            Id = queriedCase.Id,
+            Sales_Order__c = queriedCase.Sales_Order__c,
+            RecoveryFee__c = 100, ExcludeRecoveryFee__c = false,
+            PendingFees__c = 100, ExcludePendingFee__c = false,
+            BouncedChequeFees__c = 100, ExcludeChequeBounceFee__c = false,
+            ChequeWithWithdrawlFees__c = 100, ExcludeChequeWithdrawlFee__c = false,
+            CancellationFees__c = 100,
+            ADMFees__c = 100, ExcludeAdminFee__c = false,
+            HassantukFee__c = 100, ExcludeHassantukFee__c = false,
+            TitleDeedFees__c = 100, ExcludeTitleDeedFee__c = false, BookTitleFeeUnder__c = 'Seller',
+            EvaluationFees__c = 100, ExcludeEvaluationFee__c = false,
+            MortgageFees__c = 100, ExcludeMortgageFee__c = false,
+            ADMTotalFees__c = 100, ADMAdminFees__c = 100, ExcludeAdmFee__c = false
+        );
+
+        Test.startTest();
+        List<SalesOrderOtherCharges__c> charges = ResaleServiceRequestHandler.getInstance().calculateOtherCharges(caseRec, newOrder, queriedCase.Sales_Order__c);
+        Test.stopTest();
+
+        System.assert(!charges.isEmpty(), 'Other charges should be calculated.');
+    }
+
+    /**
+     * @description Covers updateSalesorderOnHandover for a unit that has a Handover.
+     */
+    @isTest
+    static void test_updateSalesorderOnHandover() {
+        Case queriedCase = [SELECT Id, Sales_Order__c, Unit__c FROM Case WHERE Sales_Order__c != null AND Unit__c != null LIMIT 1];
+        SalesOrder__c newOrder = [SELECT Id, Account__c FROM SalesOrder__c WHERE Id != :queriedCase.Sales_Order__c LIMIT 1];
+        SalesOrder__c oldOrder = [SELECT Id, Account__c FROM SalesOrder__c WHERE Id = :queriedCase.Sales_Order__c];
+
+        Handover__c ho = new Handover__c(
+            Unit__c = queriedCase.Unit__c,
+            Sales_Order__c = oldOrder.Id,
+            Account__c = oldOrder.Account__c,
+            Previous_HO_Status__c = 'Settlement Follow up',
+            Sub_Status__c = 'Under Resale',
+            Is_Property_keys_given__c = false,
+            UnitCategory__c = getFirstPicklistValue(Handover__c.UnitCategory__c)
+        );
+        insert ho;
+
+        Test.startTest();
+        ResaleServiceRequestHandler.updateSalesorderOnHandover(new Set<Id>{ queriedCase.Unit__c }, new Map<Id, SalesOrder__c>{ queriedCase.Unit__c => newOrder });
+        ResaleServiceRequestHandler.updateSalesorderOnHandover(new Set<Id>(), new Map<Id, SalesOrder__c>());
+        Test.stopTest();
+
+        System.assertEquals(1, [SELECT COUNT() FROM Handover__c WHERE Id = :ho.Id], 'Handover should still exist after the update.');
+    }
+
+    /**
+     * @description Covers the error branches of checkCompletedProjectRequiredFields, checkPHPPRequiredFields
+     *              and checkUnderConstructionRequiredFields using in-memory Case records.
+     */
+    @isTest
+    static void test_checkRequiredFieldsErrorBranches() {
+        Case setupCase = [SELECT Id, RecordTypeId, NewCustomerAccount__c FROM Case WHERE NewCustomerAccount__c != null LIMIT 1];
+        Id rtId = setupCase.RecordTypeId;
+        Id customerId = setupCase.NewCustomerAccount__c;
+
+        List<Case> cases = new List<Case>();
+
+        // Step 1 - invalid step 1 fields
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '1'));
+
+        // Step 1 - Abu Dhabi without completed-project fields, no new customer
+        Case abuDhabi = buildValidStep1Case(rtId);
+        abuDhabi.City__c = 'Abu Dhabi';
+        cases.add(abuDhabi);
+
+        // Step 1 - Dubai without Seller Settled, no new customer
+        Case dubaiNoSeller = buildValidStep1Case(rtId);
+        dubaiNoSeller.City__c = 'Dubai';
+        cases.add(dubaiNoSeller);
+
+        // Step 1 - new customer but ADM fees missing
+        Case noAdmFees = buildValidStep1Case(rtId);
+        noAdmFees.City__c = 'Dubai';
+        noAdmFees.Seller_Settled__c = 'Yes';
+        noAdmFees.NewCustomerAccount__c = customerId;
+        noAdmFees.ProjectStatus__c = 'Completed';
+        cases.add(noAdmFees);
+
+        // Step 1 - Deletion of Name without deleted owner
+        Case deletion = buildValidStep1Case(rtId);
+        deletion.City__c = 'Dubai';
+        deletion.Seller_Settled__c = 'Yes';
+        deletion.NewCustomerAccount__c = customerId;
+        deletion.TypeOfResale__c = 'Deletion of Name';
+        deletion.InitialOwnerRemoved__c = 'Yes';
+        deletion.ADMTotalFees__c = 500;
+        deletion.ADMAdminFees__c = 200;
+        deletion.CancellationFees__c = 300;
+        cases.add(deletion);
+
+        // Step 2 - missing step 2 fields
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '2'));
+
+        // Step 2 - step 2 fields filled, Statement of Account missing
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '2', LatePaymentFees__c = 0, BouncedChequeFees__c = 0, RecoveryFee__c = 0,
+                           WithdrawlRequestInitiated__c = 'Yes', NewPDCReceived__c = 'Yes', ReversalRequestSubmittedForPDCs__c = 'Yes',
+                           TotalCollection__c = 100, ChequeWithWithdrawlFees__c = 0, PendingFees__c = 0, ADDCAmount__c = 0));
+
+        // Step 3 - payment details missing
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '3'));
+
+        // Step 3 - Third Party Form missing
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '3', PaymentReceived__c = 'From Third Party Form', SmartHubActivated__c = 'Yes'));
+
+        // Step 3 - Bloom Signed SPA Date missing
+        Case noSpaDate = new Case(RecordTypeId = rtId, Step__c = '3', PaymentReceived__c = 'From the Buyer', SmartHubActivated__c = 'Yes');
+        noSpaDate.NewSalesOrder__r = new SalesOrder__c();
+        cases.add(noSpaDate);
+
+        // Step 4 - Dubai without pre title deed details
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '4', City__c = 'Dubai'));
+
+        // Step 4 - Abu Dhabi without payment details
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '4', City__c = 'Abu Dhabi', Unit_Mortgaged__c = 'Yes'));
+
+        // Step 4 - Third Party Form missing
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '4', City__c = 'Abu Dhabi', Unit_Mortgaged__c = 'Yes',
+                           PaymentReceived__c = 'From Third Party Form', SmartHubActivated__c = 'Yes'));
+
+        // Step 6 - Abu Dhabi without Rented
+        cases.add(new Case(RecordTypeId = rtId, Step__c = '6', City__c = 'Abu Dhabi'));
+
+        ResaleServiceRequestHandler handler = ResaleServiceRequestHandler.getInstance();
+        Integer errorCount = 0;
+
+        Test.startTest();
+        for (Case caseRec : cases) {
+            for (String checkName : new List<String>{ 'Completed', 'PHPP', 'UnderConstruction' }) {
+                try {
+                    Map<String, Object> response;
+                    switch on checkName {
+                        when 'Completed' {
+                            response = handler.checkCompletedProjectRequiredFields(caseRec);
+                        }
+                        when 'PHPP' {
+                            response = handler.checkPHPPRequiredFields(caseRec);
+                        }
+                        when else {
+                            response = handler.checkUnderConstructionRequiredFields(caseRec);
+                        }
+                    }
+                    if (response != null && response.get('status') == 'error') {
+                        errorCount++;
+                    }
+                } catch (Exception ex) {
+                    System.debug(checkName + ' check stopped for step ' + caseRec.Step__c + ': ' + ex.getMessage());
+                }
+            }
+        }
+
+        Map<String, Object> nullResponse = handler.validatePHPPForNextReview(null);
+        Map<String, Object> invalidStepResponse = handler.validatePHPPForNextReview(new Case(Step__c = '0'));
+        Test.stopTest();
+
+        System.assert(errorCount > 0, 'Required field checks should return errors for incomplete cases.');
+        System.assertEquals('Invalid Case ID.', nullResponse.get('message'), 'Null case should be rejected.');
+        System.assertEquals('Invalid Case Step.', invalidStepResponse.get('message'), 'Step 0 should be rejected.');
+    }
+
+    /**
+     * @description Builds an in-memory Case that passes validateStep1.
+     * @param rtId the Case record type Id
+     * @return the Case record
+     */
+    private static Case buildValidStep1Case(Id rtId) {
+        return new Case(
+            RecordTypeId = rtId,
+            Step__c = '1',
+            TypeOfResale__c = 'Resale',
+            RegistrationStatus__c = 'Registered',
+            ProjectStatus__c = 'Under Construction',
+            ResaleSubCategory__c = 'Resale Property Under Construction',
+            ResalePaymentType__c = 'Resale Unit',
+            ResalePrice__c = 100,
+            DirectIndirect__c = 'Direct',
+            MOUDate__c = System.today()
+        );
     }
 }

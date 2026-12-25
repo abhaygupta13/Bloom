@@ -94,4 +94,34 @@ public inherited sharing class ContentDocumentLinkService {
         return cdlList.isEmpty() ? null : cdlList[0];
     }
 
+    public static ContentVersion getLatestContentVersionByDocId(Id contentDocId) {
+        if (contentDocId == null) {
+            return null;
+        }
+        List<ContentVersion> cvList = [
+            SELECT Id, FileType, Title, ContentDocumentId 
+            FROM ContentVersion 
+            WHERE ContentDocumentId = :contentDocId 
+            ORDER BY CreatedDate DESC 
+            LIMIT 1
+        ];
+        return cvList.isEmpty() ? null : cvList[0];
+    }
+    public List<ContentDocumentLink> getLatestContentDocument(Id recordId){
+          if (recordId == null) {
+       return new List<ContentDocumentLink>();
+    }
+        return [SELECT Id, ContentDocument.Title, ContentDocumentId FROM ContentDocumentLink WHERE LinkedEntityId = :recordId ORDER BY SystemModstamp DESC
+         LIMIT 1];
+    }
+     public List<ContentVersion> getLatestContentVerson(Id recordId){
+          if (recordId == null) {
+       return new List<ContentVersion>();
+    }
+        return [SELECT Id, FileType, Title, ContentDocumentId 
+            FROM ContentVersion 
+            WHERE ContentDocumentId = :recordId 
+            ORDER BY CreatedDate DESC 
+            LIMIT 1];
+    }
 }

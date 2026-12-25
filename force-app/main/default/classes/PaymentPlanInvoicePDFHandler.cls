@@ -25,6 +25,9 @@ public with sharing class PaymentPlanInvoicePDFHandler {
     public String swiftCode {get; set;}
     public String unit {get; set;}
     
+    public Boolean hasError { get; set; }
+    public String errorMessage { get; set; }
+    
     private static final Decimal VAT_PERCENT = 5;
     //private static final Decimal VAT_PERCENT = 5;
     public Decimal vatRate { get; set; }
@@ -32,11 +35,18 @@ public with sharing class PaymentPlanInvoicePDFHandler {
     private static final String DOC_NAME = 'Tax Invoice';
     
     public PaymentPlanInvoicePDFHandler() {
-        
+        hasError = false;
+        errorMessage = '';
         Id ppsId = ApexPages.currentPage().getParameters().get('id');
         if (ppsId == null) return;
         
         PaymentPlanSchedule__c pps = LeasingPaymentScheduleService.getInstance().getpaymentPlanById(ppsId);
+        
+        if (pps == null || String.isBlank(pps.RefDocno__c)) {
+            hasError = true;
+            errorMessage = Label.BL_TaxInvoicePaymentPlanNotSynced;
+            return;
+        }
         
         invoiceNo   = pps.RefDocno__c;
         invoiceDate = formatDate(pps.PaymentStartDate__c);
@@ -48,7 +58,9 @@ public with sharing class PaymentPlanInvoicePDFHandler {
         VATRegNo = pps.LeasingOrder__r.Project__r.Leasing_Company__r.LeasingCompanyVATRegistrationNumber__c;
         customerName = pps.LeasingOrder__r.Account__r.Name;
         customerAccNumber = pps.LeasingOrder__r.SAPBPNumber__c;
-        propertyName = pps.LeasingOrder__r.PropertyName__c;
+        propertyName = String.isNotBlank(pps.LeasingOrder__r.PropertyName__c)
+            ? pps.LeasingOrder__r.PropertyName__c
+            : (pps.LeasingOrder__r.Project__c != null && String.isNotBlank(pps.LeasingOrder__r.Project__r.Name) ? pps.LeasingOrder__r.Project__r.Name : '');
         
         amount      = pps.Amount__c;
         vatRate = (pps.isVATApplied__c && pps.LeasingOrder__r.Project__r.Leasing_Company__r.LeasingVAT__c != null)
@@ -71,6 +83,10 @@ public with sharing class PaymentPlanInvoicePDFHandler {
     
     @AuraEnabled
     public static String generateAndAttachPdf(Id paymentPlanScheduleId) {
+        PaymentPlanSchedule__c pps = LeasingPaymentScheduleService.getInstance().getpaymentPlanById(paymentPlanScheduleId);
+        if (pps == null || String.isBlank(pps.RefDocno__c)) {
+            throw new AuraHandledException(Label.BL_TaxInvoicePaymentPlanNotSynced);
+        }
         
         PageReference pdfPage = Page.PaymentPlanTaxInvoicePDF;
         pdfPage.getParameters().put('id', paymentPlanScheduleId);
@@ -82,19 +98,52 @@ public with sharing class PaymentPlanInvoicePDFHandler {
             pdfBlob = pdfPage.getContent();
         }
         
-        Document__c doc = DocumentService.getInstance().getPaymentPlanDocumentByName(paymentPlanScheduleId,DOC_NAME);
+        Id targetDocumentId = getOrCreateDocument(paymentPlanScheduleId);
         
         ContentVersion cv = new ContentVersion();
         cv.Title = 'Tax Invoice';
         cv.PathOnClient = 'Tax_Invoice.pdf';
         cv.VersionData = pdfBlob;
         
-        if (!Test.isRunningTest()) {
-            cv.FirstPublishLocationId = doc.Id;
+        if (!Test.isRunningTest() && targetDocumentId != null) {
+            cv.FirstPublishLocationId = targetDocumentId;
         }
         
         insert cv;
         return cv.Id;
+    }
+    
+    private static Id getOrCreateDocument(Id paymentPlanScheduleId) {
+        if (paymentPlanScheduleId == null) {
+            return null;
+        }
+        
+        DocumentService docService = DocumentService.getInstance();
+        List<DocumentType__c> docTypes = docService.getActiveDocumentTypesByTypeAndObjectType('PaymentPlanSchedule__c', new List<String>{ DOC_NAME });
+        Id docTypeId = !docTypes.isEmpty() ? docTypes[0].Id : null;
+        
+        List<Document__c> docs = docService.getDocumentsByNameAndParentIds(
+            new List<String>{ DOC_NAME }, 
+            new Set<Id>{ paymentPlanScheduleId }, 
+            PaymentPlanSchedule__c.SObjectType
+        );
+        
+        if (docs != null && !docs.isEmpty()) {
+            Document__c existingDoc = docs[0];
+            if (existingDoc.DocumentType__c == null && docTypeId != null) {
+                existingDoc.DocumentType__c = docTypeId;
+                docService.updateDocument(existingDoc);
+            }
+            return existingDoc.Id;
+        }
+        
+        Document__c newDoc = new Document__c(
+            Document_Name__c = DOC_NAME,
+            DocumentType__c = docTypeId,
+            PaymentPlanSchedule__c = paymentPlanScheduleId
+        );
+        docService.insertDocument(newDoc);
+        return newDoc.Id;
     }
     
     private static String formatDate(Date d) {

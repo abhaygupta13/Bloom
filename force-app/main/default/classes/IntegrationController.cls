@@ -81,6 +81,11 @@ public without sharing class IntegrationController {
                 LeasingReceiptAllocationService service = LeasingReceiptAllocationService.getInstance();
                 service.updateLeasingReceiptAllocation(lra);
             }
+            if(recordId.getSObjectType() == SalesOrder__c.getSObjectType()) {
+                SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
+                objSalesOrderService.updateSalesOrdersWithoutTrigger(new List<SalesOrder__c>{ new SalesOrder__c(Id = recordId, Send_to_SAP__c = false) });
+                objSalesOrderService.updateSalesOrders(new List<SalesOrder__c>{ new SalesOrder__c(Id = recordId, Send_to_SAP__c = true) });
+            }
         } 
         catch(System.exception ex){
             throw new AuraHandledException('Error: '+ ex.getMessage());   

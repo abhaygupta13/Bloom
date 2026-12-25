@@ -46,7 +46,7 @@ public class UnitRegGRTeamEmailBatch implements Database.Batchable<SObject>, Sch
             }
         }
         
-        Map<Id, ContentVersion> contentVersionMap = new Map<Id, ContentVersion>(objDocumentService.getContentVersionsByIds(contentVersionIds));
+        Map<Id, ContentVersion> contentVersionMap = new Map<Id, ContentVersion>(ContentService.getInstance().getContentVersionByIds(contentVersionIds));
         for(SalesOrder__c so : scope) {
             String emailBody = template.HtmlValue;
             String emailSubject = template.Subject;

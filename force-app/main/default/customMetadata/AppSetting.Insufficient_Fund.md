@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">الرصيد غير كافٍ</value>
+        <value xsi:type="xsd:string">عدم كفاية الرصيد</value>
     </values>
 </CustomMetadata>

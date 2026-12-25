@@ -27,10 +27,13 @@ public without sharing class ReceiptAllocationTriggerHelper {
             
             for(AggregateResult aggRes : [SELECT SUM(AmountApplied__c) amount,ReceiptAcknowledgement__c FROM ReceiptAllocation__c WHERE (ReceiptAcknowledgement__c IN:receiptIds AND Unapply__c=false AND Id NOT IN:allocationIds)  GROUP BY ReceiptAcknowledgement__c]){
                 Decimal amount = (Decimal)aggRes.get('amount') ;
+                amount = amount != null ? amount : 0;
                 Id receiptAcknowledgement = (aggRes.get('ReceiptAcknowledgement__c')!=null ? (Id) aggRes.get('ReceiptAcknowledgement__c') : null );
                 Decimal receiptAmount = (receiptAcknowledgementAmountMap.containsKey(receiptAcknowledgement)? receiptAcknowledgementAmountMap.get(receiptAcknowledgement) : 0);
                 System.debug(receiptAmount+'**Receipt Amount Before**'+amount);
-                amount =  amount + (newAmountMap.containsKey(receiptAcknowledgement) ? newAmountMap.get(receiptAcknowledgement) : 0);
+                Decimal newAmount = newAmountMap.get(receiptAcknowledgement);
+                amount += newAmount != null ? newAmount : 0;
+                //amount =  amount + (newAmountMap.containsKey(receiptAcknowledgement) ? newAmountMap.get(receiptAcknowledgement) : 0);
                 System.debug(receiptAmount+'**receiptAmount After**'+amount);
                 if(amount > receiptAmount && amount != receiptAmount){
                     newList[0].addError(allocationAccountMessage.Message__c);

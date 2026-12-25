@@ -439,11 +439,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Account.Granada_Account__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>Account.Holiday_Homes__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1018,7 +1013,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>ApprovalWorkItem.ApprovalSubmissionId</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1555,11 +1550,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Contact.Anniversary_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Contact.AnnualIncome__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -370,7 +370,6 @@
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
-            <restricted>true</restricted>
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
@@ -392,6 +391,26 @@
                     <fullName>JPEG</fullName>
                     <default>false</default>
                     <label>JPEG</label>
+                </value>
+                <value>
+                    <fullName>WORD_X</fullName>
+                    <default>false</default>
+                    <label>WORD_X</label>
+                </value>
+                <value>
+                    <fullName>WORD</fullName>
+                    <default>false</default>
+                    <label>WORD</label>
+                </value>
+                <value>
+                    <fullName>DOCX</fullName>
+                    <default>false</default>
+                    <label>DOCX</label>
+                </value>
+                <value>
+                    <fullName>DOC</fullName>
+                    <default>false</default>
+                    <label>DOC</label>
                 </value>
             </valueSetDefinition>
         </valueSet>

@@ -124,16 +124,6 @@
             <field>CompanyVATRegistrationNumber__c</field>
             <table>LeasingCompany__c</table>
         </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SAPRentfreeConditionType__c</field>
-            <table>LeasingCompany__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SAPRetailContractTypeCode__c</field>
-            <table>LeasingCompany__c</table>
-        </columns>
         <masterLabel>Leasing Companies</masterLabel>
     </sections>
     <sections>
@@ -1269,17 +1259,17 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ModificationAdvanceFeeCondType__c</field>
+            <field>IsCompleted__c</field>
+            <table>LeasingCompany__c.Projects__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsAvailableForCommunity__c</field>
             <table>LeasingCompany__c.Projects__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>ProjectRegistrationNumber__c</field>
-            <table>LeasingCompany__c.Projects__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>BloomPhoneArabic__c</field>
             <table>LeasingCompany__c.Projects__r</table>
         </columns>
         <columns>
@@ -1294,6 +1284,16 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>RegistrationStatus__c</field>
+            <table>LeasingCompany__c.Projects__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>MainDeveloperNumber__c</field>
+            <table>LeasingCompany__c.Projects__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>LPFAnnualPercentage__c</field>
             <table>LeasingCompany__c.Projects__r</table>
         </columns>
@@ -1304,12 +1304,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>SalesorderRebateConditionType__c</field>
-            <table>LeasingCompany__c.Projects__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>StopThirdHandoverAppointmentReminder__c</field>
+            <field>CommunityServiceChargeStartDate__c</field>
             <table>LeasingCompany__c.Projects__r</table>
         </columns>
         <columns>
@@ -1320,6 +1315,21 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>LPFThresholdAmount__c</field>
+            <table>LeasingCompany__c.Projects__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsADHAProject__c</field>
+            <table>LeasingCompany__c.Projects__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SendPHPPPaymentReminder__c</field>
+            <table>LeasingCompany__c.Projects__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SendInstallmentPaymentReminder__c</field>
             <table>LeasingCompany__c.Projects__r</table>
         </columns>
         <masterLabel>Projects</masterLabel>
@@ -2692,12 +2702,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsMortgageReleased__c</field>
+            <field>UnitTypeArabic__c</field>
             <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>DLPExpiryDate__c</field>
+            <field>IsAvailableForCommunity__c</field>
             <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
         </columns>
         <columns>
@@ -2712,7 +2722,37 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsAvailableForBloomApp__c</field>
+            <field>ADHAUnitNumber__c</field>
+            <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>FacadeOption__c</field>
+            <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Typology__c</field>
+            <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AllowedExpansionGFA__c</field>
+            <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BlockSubStatus__c</field>
+            <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsMortgageReleased__c</field>
+            <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Owneremail__c</field>
             <table>LeasingCompany__c.Projects__r.UnitsProject__r</table>
         </columns>
         <masterLabel>Units</masterLabel>

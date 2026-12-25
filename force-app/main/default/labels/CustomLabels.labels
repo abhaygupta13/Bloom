@@ -12,13 +12,14 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>AzureUserEmail</shortDescription>
-        <value>bloomdevb2c.onmicrosoft.com</value>
+        <value>bloomprodb2c.onmicrosoft.com</value>
     </labels>
     <labels>
         <fullName>BAAP_ADMFutureExpiryDateForAbuDhabi</fullName>
+        <categories>ADM Future Expiry Date when emirate is Abu Dhabi</categories>
         <language>en_US</language>
         <protected>false</protected>
-        <shortDescription>ADM Future Expiry Date when emirate is Abu Dhabi</shortDescription>
+        <shortDescription>BAAP_ADMFutureExpiryDateForAbuDhabi</shortDescription>
         <value>ADM Expiry Date must be a future date.</value>
     </labels>
     <labels>
@@ -275,9 +276,10 @@
     </labels>
     <labels>
         <fullName>BAAP_ORNFutureExpiryDateForDubai</fullName>
+        <categories>ORN Future Expiry Date when emirate is Dubai</categories>
         <language>en_US</language>
         <protected>false</protected>
-        <shortDescription>ORN Future Expiry Date when emirate is Dubai</shortDescription>
+        <shortDescription>BAAP_ORNFutureExpiryDateForDubai</shortDescription>
         <value>ORN Expiry Date must be a future date.</value>
     </labels>
     <labels>
@@ -447,7 +449,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>BAPP Bloom Signatory</shortDescription>
-        <value>spatil.info@bloomholding.com</value>
+        <value>mdoei@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>BAPP_BrokerCommissionNotFound</fullName>
@@ -1325,6 +1327,46 @@
         <value>security@yopmail.com</value>
     </labels>
     <labels>
+        <fullName>BL_TaxInvoiceCannotGenerateTitle</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BL_TaxInvoiceCannotGenerateTitle</shortDescription>
+        <value>Cannot Generate Tax Invoice</value>
+    </labels>
+    <labels>
+        <fullName>BL_TaxInvoiceOtherChargeHelpText</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BL_TaxInvoiceOtherChargeHelpText</shortDescription>
+        <value>Please ensure this Other Charge record is synced with SAP before generating Tax Invoice.</value>
+    </labels>
+    <labels>
+        <fullName>BL_TaxInvoiceOtherChargeNotSynced</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BL_TaxInvoiceOtherChargeNotSynced</shortDescription>
+        <value>Tax Invoice cannot be generated or printed because this charge has not been synced with SAP.</value>
+    </labels>
+    <labels>
+        <fullName>BL_TaxInvoicePaymentPlanHelpText</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BL_TaxInvoicePaymentPlanHelpText</shortDescription>
+        <value>Please ensure this Payment Plan installment is synced with SAP before generating Tax Invoice.</value>
+    </labels>
+    <labels>
+        <fullName>BL_TaxInvoicePaymentPlanNotSynced</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>BL_TaxInvoicePaymentPlanNotSynced</shortDescription>
+        <value>Tax Invoice cannot be generated or printed because this payment plan installment has not been synced with SAP.</value>
+    </labels>
+    <labels>
         <fullName>BillInstallmentReminder</fullName>
         <language>en_US</language>
         <protected>false</protected>
@@ -1392,14 +1434,29 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>ChequeBounceCC</shortDescription>
-        <value>email1@Invalid.com</value>
+        <value>falissa@bloomholding.com</value>
+    </labels>
+    <labels>
+        <fullName>ChequeBounceFailureNotificationCC</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>CC recipients for Cheque Bounce Failure Notification Alerts</shortDescription>
+        <value>mkandy@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>ChequeBounceRecipient</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>ChequeBounceRecipient</shortDescription>
-        <value>O</value>
+        <value>R</value>
+    </labels>
+    <labels>
+        <fullName>CommercialLeaseCCAddress</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>CommercialLeaseCCAddress</shortDescription>
+        <value>acaringal@bloomholding.com,drehman@bloomholding.com,clopez@bloomholding.com,mkandy@bloomholding.com,mfraij@bloomholding.com,mmousa@bloomholding.com,dishanka@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>Community_Template_for_Owner</fullName>
@@ -1479,46 +1536,32 @@
         <value>Day5 Call- Follow Up</value>
     </labels>
     <labels>
-        <fullName>DocuSignSPAStamperGroupId</fullName>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>DocuSignSPAStamperGroupId</shortDescription>
-        <value>1497924</value>
-    </labels>
-    <labels>
-        <fullName>DocuSignSPAStamperGroupName</fullName>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>DocuSignSPAStamperGroupName</shortDescription>
-        <value>test group</value>
-    </labels>
-    <labels>
         <fullName>DocusignApproverEmail</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignApproverEmail</shortDescription>
-        <value>bsamal@bloomholding.com</value>
+        <value>jpereira@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>DocusignApproverName</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignApproverName</shortDescription>
-        <value>Bloom Approver</value>
+        <value>Joel Pereira</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSMgrEmail</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSMgrEmail</shortDescription>
-        <value>halbakritestbloom@yopmail.com</value>
+        <value>halbakri@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSMgrName</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSMgrName</shortDescription>
-        <value>Bloom Sales Manager</value>
+        <value>Hani Zaki Al Bakri</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSOpsEmail</fullName>
@@ -1532,14 +1575,14 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSOpsName</shortDescription>
-        <value>Bloom Sales OPS</value>
+        <value>Maaz Khan SOps</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSigner0Email</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSigner0Email -- NOT IN USE</shortDescription>
-        <value>halbakritestbloom@yopmail.com</value>
+        <value>halbakri@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSigner0Name</fullName>
@@ -1553,28 +1596,28 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSigner1Email</shortDescription>
-        <value>bsamal@yopmail.com</value>
+        <value>mdoei@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSigner1Name</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSigner1Name</shortDescription>
-        <value>Bloom Signer ONE</value>
+        <value>Maram Abdulsalam Obaid Doei</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSigner2Email</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSigner2Email</shortDescription>
-        <value>kalmullatestbloom@yopmail.com</value>
+        <value>kalmulla@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>DocusignBloomSigner2Name</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusignBloomSigner2Name</shortDescription>
-        <value>Bloom Signer TWO</value>
+        <value>Khalid Mohammed Ali Saadi Almulla</value>
     </labels>
     <labels>
         <fullName>DocusignInitialsReqd</fullName>
@@ -1602,14 +1645,14 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusigneStamperEmail</shortDescription>
-        <value>tawadhtestbloom@yopmail.com</value>
+        <value>amdiaz@bloomholding.com</value>
     </labels>
     <labels>
         <fullName>DocusigneStamperName</fullName>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>DocusigneStamperName</shortDescription>
-        <value>Twariq Sadiq Matran Awadh</value>
+        <value>Amy Diaz</value>
     </labels>
     <labels>
         <fullName>EmirateReaderUpdateFields</fullName>
@@ -1762,6 +1805,14 @@
         <protected>false</protected>
         <shortDescription>Lead_SubSource_OCR</shortDescription>
         <value>Billboards</value>
+    </labels>
+    <labels>
+        <fullName>LeasingReceiptSAPRetryDays</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>LeasingReceiptSAPRetryDays</shortDescription>
+        <value>7</value>
     </labels>
     <labels>
         <fullName>LocationName</fullName>
@@ -2003,6 +2054,13 @@
         <value>renewed successfully</value>
     </labels>
     <labels>
+        <fullName>ResidentialTaxInvoiceCC</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>ResidentialTaxInvoiceCC</shortDescription>
+        <value>mkandy@bloomholding.com,mfraij@bloomholding.com,mmousa@bloomholding.com,dishanka@bloomholding.com</value>
+    </labels>
+    <labels>
         <fullName>SalesClosureDays</fullName>
         <language>en_US</language>
         <protected>false</protected>
@@ -2045,6 +2103,35 @@
         <value>CRM Operations</value>
     </labels>
     <labels>
+        <fullName>TaxInvoiceContactEmail</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TaxInvoiceContactEmail</shortDescription>
+        <value>mkandy@bloomholding.com</value>
+    </labels>
+    <labels>
+        <fullName>TaxInvoiceCutoffDate</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TaxInvoiceCutoffDate</shortDescription>
+        <value>2026-09-01</value>
+    </labels>
+    <labels>
+        <fullName>TaxInvoiceFailureNotificationCC</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TaxInvoiceFailureNotificationCC</shortDescription>
+        <value>mkandy@bloomholding.com</value>
+    </labels>
+    <labels>
+        <fullName>TaxInvoiceNotificationRecipients</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>TaxInvoiceNotificationRecipients</shortDescription>
+        <value>mkandy@bloomholding.com,acaringal@bloomholding.com</value>
+    </labels>
+    <labels>
         <fullName>TenantEnquiryEmail</fullName>
         <language>en_US</language>
         <protected>false</protected>
@@ -2057,6 +2144,13 @@
         <protected>true</protected>
         <shortDescription>Test Label</shortDescription>
         <value>test</value>
+    </labels>
+    <labels>
+        <fullName>ThirdPartyContractTypeCode</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>ThirdPartyContractTypeCode</shortDescription>
+        <value>L001</value>
     </labels>
     <labels>
         <fullName>TradelicenseexpiryTemplate</fullName>
@@ -2183,7 +2277,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>opportunityUpdateApiFields</shortDescription>
-        <value>LeadSource,LeadSubSource__c,AgentType__c,BrokerAgencyAccount__c,BrokerAgentContact__c,Broker_Company_Agent_Name__c,Sale_Type__c,PurposeOfUse__c</value>
+        <value>LeadSource,LeadSubSource__c,AgentType__c,BrokerAgencyAccount__c,BrokerAgentContact__c,Broker_Company_Agent_Name__c,Sale_Type__c,SaleSubType__c,PurposeOfUse__c,ADHAApplicationNumber__c,LoanAmount__c,TopUpAmountPaymentMethod__c</value>
     </labels>
     <labels>
         <fullName>paymentReminderSchedule_Days</fullName>

@@ -224,22 +224,12 @@ public class BAWebServiceHandler {
         String reason = (String)data.get('reason');
         String appointmentSlotId = (String)data.get('appointment_slot_id');
         String eventId = (String)data.get('event_id');
+        String mode = (String)data.get('mode');
 
-        response = BAWebServiceHelper.getInstance().manageAppointment(customerId, appointmentSlotId, actionType, reason, eventId);
+        response = BAWebServiceHelper.getInstance().manageAppointment(customerId, appointmentSlotId, actionType, reason, eventId, mode);
         String message = '';
         getSuccessResponse(response, message);
     }
-
-    public void sendDocumentForSignature(Map<String, Object> data) {
-        Map<String, Object> response = new Map<String, Object>();
-        String docType = (String)data.get('doc_type');
-        Id parentId = (Id)data.get('parent_id');
-        Id customerId = (Id)data.get('customer_id');
-        response = BAWebServiceHelper.getInstance().sendDocumentForSignature(docType, parentId, customerId);
-        String message = '';
-        getSuccessResponse(response, message);
-    }
-
     
     public void getSuccessResponse(Map<String, Object> response) {
         Map<String, Object> result = new Map<String, Object>();
@@ -259,12 +249,14 @@ public class BAWebServiceHandler {
     public void getSuccessResponse(Map<String, Object> response, string message) {
         Map<String, Object> result = new Map<String, Object>();
         RestResponse res = RestContext.response;
-        res.statusCode = 200; // HTTP 200 OK
-        res.headers.put('Content-Type', 'application/json');
-        result.put('data', response);
-        result.put('message', message);
-        result.put('status', 'success');
-        res.responseBody = Blob.valueOf(JSON.serialize(result));
+        if(res != null) {
+            res.statusCode = 200; // HTTP 200 OK
+            res.headers.put('Content-Type', 'application/json');
+            result.put('data', response);
+            result.put('message', message);
+            result.put('status', 'success');
+            res.responseBody = Blob.valueOf(JSON.serialize(result));
+        }
     }
     
     public void getServerErrorResponse(Map<String, Object> response) {

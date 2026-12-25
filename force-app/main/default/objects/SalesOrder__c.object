@@ -156,8 +156,6 @@
         <fields>NetAmount__c</fields>
         <fields>SubStatus__c</fields>
         <fields>SalesManager__c</fields>
-        <fields>Amount_Verified_Receipt__c</fields>
-        <fields>Count_Verified_Receipts__c</fields>
         <label>Sales Order Compact</label>
     </compactLayouts>
     <deploymentStatus>Deployed</deploymentStatus>
@@ -177,7 +175,7 @@
         <label>ADDC Comments</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -187,7 +185,7 @@
         <label>ADDC</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -233,7 +231,7 @@
         <label>ADHA Cancellation Reason</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -267,7 +265,7 @@
         <label>ADHA Cancellation Remarks</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -277,7 +275,7 @@
         <label>ADHA Integration Message</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -287,7 +285,7 @@
         <label>ADHA Integration Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -317,23 +315,11 @@
         </valueSet>
     </fields>
     <fields>
-        <fullName>ADHAPaymentPlanType__c</fullName>
-        <externalId>false</externalId>
-        <formula>TEXT(Opportunity__r.ADHAType__c)</formula>
-        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>ADHA Payment Plan Type</label>
-        <required>false</required>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Text</type>
-        <unique>false</unique>
-    </fields>
-    <fields>
         <fullName>ADHASalesOrderLastIntegrateddate__c</fullName>
         <label>ADHA Sales Order Last Integrated date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -405,7 +391,7 @@
         <label>ADM/DLD Pre-Registered Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -414,7 +400,7 @@
         <label>ADM/DLD Pre-Registered</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -457,7 +443,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -515,6 +501,27 @@
         <type>Checkbox</type>
     </fields>
     <fields>
+        <fullName>AbuDhabiMunicipalityFees__c</fullName>
+        <externalId>false</externalId>
+        <formula>IF(
+    ISBLANK(Offer__c),
+     NetAmount__c  * Unit__r.Project__r.ADM_Fee_Charged_Percentage__c * 100,
+    IF(
+        Discount_Percent__c = 0,
+        Sales_Price_Excluding_ADM__c * 2 / 100,
+        Sales_Price_Excluding_ADM__c * Unit__r.Project__r.ADM_Fee_Charged_Percentage__c * 100
+    )
+)</formula>
+        <label>Abu Dhabi Municipality Fees</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
         <fullName>AccountNameArabic__c</fullName>
         <externalId>false</externalId>
         <formula>Account__r.Title_Arabic__c + &apos;&apos; +  Account__r.NameinArabic__c</formula>
@@ -553,7 +560,6 @@
     </fields>
     <fields>
         <fullName>Account_Nationality__c</fullName>
-        <complianceGroup>PII;HIPAA;GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>TEXT(Account__r.Nationality__c)</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -600,7 +606,7 @@
         <relationshipName>Sales_Orders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -648,7 +654,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -675,23 +681,9 @@
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
-        <unique>false</unique>
-    </fields>
-    <fields>
-        <fullName>Amount_Verified_Receipt__c</fullName>
-        <externalId>false</externalId>
-        <formula>Opportunity__r.Amount_Verified_Receipt__c</formula>
-        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>Amount Verified Receipt</label>
-        <precision>18</precision>
-        <required>false</required>
-        <scale>2</scale>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Number</type>
         <unique>false</unique>
     </fields>
     <fields>
@@ -700,7 +692,7 @@
         <label>Approve Pending Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -713,7 +705,7 @@
         <relationshipName>AssignedTo</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -724,17 +716,26 @@
         <length>250</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>BloomSignedReservationFormDate__c</fullName>
+        <label>Bloom Signed Reservation Form Date</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>Bloom_First_Signatory_Signed_Date__c</fullName>
         <label>Bloom 1st Signed Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -743,7 +744,7 @@
         <label>Bloom Signed SPA Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -752,7 +753,7 @@
         <defaultValue>false</defaultValue>
         <label>Bloom Signed SPA</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -771,7 +772,7 @@
         <label>Cheques submitted to Sales Finance</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -822,7 +823,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -921,7 +922,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>ResaleServiceRequests</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -930,7 +931,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Cancellation Request Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -942,7 +943,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders4</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -953,7 +954,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -962,7 +963,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Cheque from Bank</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -975,7 +976,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Cheques submitted to Customer Finance</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -986,7 +987,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -995,7 +996,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Comments</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -1007,7 +1008,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>25</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1021,7 +1022,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>SalesOrders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1030,7 +1031,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Contract Final Delivery Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1039,7 +1040,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Contract Issued Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1048,7 +1049,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Contract Stamp Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1059,30 +1060,16 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
-    </fields>
-    <fields>
-        <fullName>Count_Verified_Receipts__c</fullName>
-        <externalId>false</externalId>
-        <formula>Opportunity__r.Count_Verified_Receipt__c</formula>
-        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>Count Verified Receipts</label>
-        <precision>18</precision>
-        <required>false</required>
-        <scale>2</scale>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Number</type>
-        <unique>false</unique>
     </fields>
     <fields>
         <fullName>CustomerDefaultStatus__c</fullName>
         <label>Customer Default Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1109,6 +1096,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     </fields>
     <fields>
         <fullName>CustomerEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>Account__r.BloomStaffEmail__c</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -1121,6 +1109,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     </fields>
     <fields>
         <fullName>CustomerNumber__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>Account__r.PersonMobilePhone</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -1137,7 +1126,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <description>This field will be set by the Sales manager once the SPA is signed by customer.</description>
         <label>Customer Signed the SPA</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1157,7 +1146,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Customer Sub Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1170,7 +1159,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Customer Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1179,38 +1168,13 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         </valueSet>
     </fields>
     <fields>
-        <fullName>DBRCheckApproval__c</fullName>
-        <label>DBR Check Approval</label>
+        <fullName>Cutoff_Date__c</fullName>
+        <label>Cutoff Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
-        <type>Picklist</type>
-        <valueSet>
-            <restricted>true</restricted>
-            <valueSetDefinition>
-                <sorted>false</sorted>
-                <value>
-                    <fullName>Approved</fullName>
-                    <default>false</default>
-                    <label>Approved</label>
-                </value>
-                <value>
-                    <fullName>Rejected</fullName>
-                    <default>false</default>
-                    <label>Rejected</label>
-                </value>
-            </valueSetDefinition>
-        </valueSet>
-    </fields>
-    <fields>
-        <fullName>DBRCheckRemarks__c</fullName>
-        <label>DBR Check Remarks</label>
-        <required>false</required>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>TextArea</type>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>DP_ADM_Not_Cleared_amt__c</fullName>
@@ -1243,7 +1207,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Default Customer Last Reminder Sent Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1252,7 +1216,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Default Notice Courier Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1261,7 +1225,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Default Notice Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1270,7 +1234,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Default/Termination Comments</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -1280,7 +1244,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Default/Termination Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1332,7 +1296,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -1366,7 +1330,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Document Uploaded Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1387,7 +1351,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>Downpayment Cleared</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1398,7 +1362,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1417,11 +1381,12 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     </fields>
     <fields>
         <fullName>Email__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Email</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -1455,7 +1420,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Expected End Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1467,7 +1432,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1535,7 +1500,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1544,7 +1509,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Fund Moved to GR Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1553,7 +1518,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Fund Moved to GR</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1583,7 +1548,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Fund Release Remarks</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>TextArea</type>
     </fields>
@@ -1595,7 +1560,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders2</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1604,7 +1569,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Fund Release Requested Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -1613,7 +1578,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>Fund Release Requested</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1622,7 +1587,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>HOC Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1631,7 +1596,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>HOC Notice Sent Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1640,7 +1605,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Handover Comments</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -1650,7 +1615,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Handover Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1661,7 +1626,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1671,7 +1636,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Handover Notice Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1680,7 +1645,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Handover Notification Courier Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1689,7 +1654,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Handover_Notification_Date__c</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1698,7 +1663,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Handover Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1763,7 +1728,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1866,6 +1831,46 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <type>Checkbox</type>
     </fields>
     <fields>
+        <fullName>IntegrationStatus__c</fullName>
+        <label>Integration Status</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Not Integrated</fullName>
+                    <default>false</default>
+                    <label>Not Integrated</label>
+                </value>
+                <value>
+                    <fullName>In Progress</fullName>
+                    <default>false</default>
+                    <label>In Progress</label>
+                </value>
+                <value>
+                    <fullName>Success</fullName>
+                    <default>false</default>
+                    <label>Success</label>
+                </value>
+                <value>
+                    <fullName>Failed</fullName>
+                    <default>false</default>
+                    <label>Failed</label>
+                </value>
+                <value>
+                    <fullName>Failure</fullName>
+                    <default>false</default>
+                    <label>Failure</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
         <fullName>Integration_Booking_Date__c</fullName>
         <formula>IF(ISBLANK(Last_Transfer_Date__c ) , BookingDate__c  , Last_Transfer_Date__c )</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -1880,7 +1885,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Integration Message</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -1893,7 +1898,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1904,7 +1909,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Inventory Launch</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1917,7 +1922,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>Cancelled in SAP</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1927,16 +1932,16 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <description>Used to track whether a sales order unit is defaulted or not.</description>
         <label>Defaulted</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>IsDraftOrder__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>Is Draft Order?</label>
+        <label>Draft</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1956,7 +1961,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders3</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1965,7 +1970,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>LPF Calculation Stopped Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -1974,7 +1979,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>LPF Calculation Stopped Remarks</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>TextArea</type>
     </fields>
@@ -1983,7 +1988,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>LPF Calculation Stopped</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2001,7 +2006,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Late Payment Start Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2036,7 +2041,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2049,17 +2054,18 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
     </fields>
     <fields>
         <fullName>MobileNumber__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <label>Mobile Number</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Phone</type>
     </fields>
@@ -2071,7 +2077,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2080,7 +2086,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Applicable</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2105,7 +2111,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Bank</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2118,7 +2124,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Deed Issued date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2127,7 +2133,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Deed Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2153,7 +2159,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Release Request Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2162,7 +2168,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Release Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2188,7 +2194,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Mortgage Released Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2199,7 +2205,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2236,7 +2242,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>254</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2248,7 +2254,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2260,7 +2266,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2274,7 +2280,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders_NewCustomer</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2287,7 +2293,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>New_Sales_Orders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2309,7 +2315,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2321,7 +2327,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2356,7 +2362,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Operation Comment</label>
         <length>130768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -2394,7 +2400,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>OpportunityUnitsOpportunity</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2405,7 +2411,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2417,7 +2423,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Opportunity_UnitsOwnerManger</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2429,7 +2435,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2438,7 +2444,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>PDC Collected</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2475,7 +2481,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2485,7 +2491,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <description>Post handover Payment Plan update flag</description>
         <label>PHPP</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2497,7 +2503,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2618,7 +2624,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2642,7 +2648,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Mode</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2655,7 +2661,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Plan Type Migrated</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2697,7 +2703,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Remarks</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -2707,7 +2713,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Reminder 1 Courier Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2716,7 +2722,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Reminder 1 Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2725,7 +2731,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Reminder 2 Courier Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2734,7 +2740,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Reminder 2 Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2743,7 +2749,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Status Pending Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2752,7 +2758,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Status Settled Bank Name</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2765,7 +2771,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Status Settled Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2774,7 +2780,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Payment Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2815,7 +2821,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Post Due Date Reminder Sent Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2824,7 +2830,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Pre-Title Deed Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2851,7 +2857,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2877,7 +2883,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Previous_Sales_Orders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2886,7 +2892,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Prior ADHA Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2963,7 +2969,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Property Registered Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2974,7 +2980,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2983,7 +2989,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>ROI Unit</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3010,7 +3016,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -3150,7 +3156,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Referral Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3188,11 +3194,12 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     </fields>
     <fields>
         <fullName>ReferrersEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Referrer’s Email</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -3216,7 +3223,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -3225,7 +3232,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>Refund Applicable</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -3234,7 +3241,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Refund Reason</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3260,7 +3267,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Remarks</label>
         <length>131072</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>5</visibleLines>
@@ -3270,7 +3277,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Rent Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3299,7 +3306,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders2</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -3312,16 +3319,25 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>ResaleCutoffDate__c</fullName>
+        <label>Resale Cutoff Date</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>ResaleFinalizedCRMDate__c</fullName>
         <label>Resale Finalized (CRM) Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3332,7 +3348,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -3341,7 +3357,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>Resale</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -3351,7 +3367,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Reservation Amount Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3382,17 +3398,26 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>ReservationFormCustomerSignedDate__c</fullName>
+        <label>Reservation Form Customer Signed Date</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>ReservationStartDate__c</fullName>
         <label>Reservation Start Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3401,7 +3426,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Reservation End Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3419,7 +3444,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Resold Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3432,7 +3457,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders1</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -3450,7 +3475,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>ROI End Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3459,7 +3484,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>ROI Start Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3504,7 +3529,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -3528,7 +3553,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>100</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3540,7 +3565,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3553,7 +3578,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -3565,7 +3590,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3577,7 +3602,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3623,7 +3648,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>Sales_Orders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -3633,7 +3658,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <description>SPASignedbyCustomer</description>
         <label>SPA Signed by Customer</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -3644,7 +3669,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>250</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3654,7 +3679,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Coll Date Collected</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3665,7 +3690,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>250</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3677,7 +3702,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>250</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -3687,7 +3712,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Coll Email Sent Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3696,7 +3721,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Collection Pending Reason</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3716,7 +3741,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Collection Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3751,7 +3776,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Courier Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3760,7 +3785,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Registration Comments</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -3770,7 +3795,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Registration Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3815,7 +3840,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>SPA Registration date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3851,7 +3876,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <relationshipName>SalesOrders</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -3861,7 +3886,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Sales Approved Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3896,7 +3921,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Sales Order Cancelled Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -4300,7 +4325,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -4361,11 +4386,20 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <type>Checkbox</type>
     </fields>
     <fields>
+        <fullName>SentToTreasury__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Sent To Treasury</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
         <fullName>ServiceChargeStartDate__c</fullName>
         <label>Service Charge Start Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -4377,22 +4411,9 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
-    </fields>
-    <fields>
-        <fullName>ServiceChargeWaivedDays__c</fullName>
-        <externalId>false</externalId>
-        <label>Service Charge Waived Days</label>
-        <precision>18</precision>
-        <required>false</required>
-        <scale>0</scale>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Number</type>
-        <unique>false</unique>
     </fields>
     <fields>
         <fullName>ServiceChargeWaivedDuration__c</fullName>
@@ -4409,7 +4430,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     <fields>
         <fullName>ServiceChargeWaivedYears__c</fullName>
         <externalId>false</externalId>
-        <label>Service Charge Waived Years</label>
+        <label>Service Charge Waived Years - NOT IN USE</label>
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
@@ -4418,15 +4439,6 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
-    </fields>
-    <fields>
-        <fullName>ServiceChargeWaiver__c</fullName>
-        <defaultValue>false</defaultValue>
-        <label>Service Charge Waiver</label>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>ServiceChargeYearlyAmount__c</fullName>
@@ -4445,7 +4457,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Service Charges Waiver End Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -4454,19 +4466,20 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Service Charges Waiver Start Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
     <fields>
         <fullName>Service_Charges_Waiver_No_of_Years__c</fullName>
+        <description>NOT IN USE</description>
         <externalId>false</externalId>
         <label>Service Charges Waiver No of Years</label>
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -4580,7 +4593,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Sub Status Remarks</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -4713,6 +4726,26 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
                     <default>false</default>
                     <label>Customer Signed SPA</label>
                 </value>
+                <value>
+                    <fullName>Reservation Form Under Customer Signature</fullName>
+                    <default>false</default>
+                    <label>Reservation Form Under Customer Signature</label>
+                </value>
+                <value>
+                    <fullName>Reservation Form Customer Signed</fullName>
+                    <default>false</default>
+                    <label>Reservation Form Customer Signed</label>
+                </value>
+                <value>
+                    <fullName>Bloom Signed Reservation Form</fullName>
+                    <default>false</default>
+                    <label>Bloom Signed Reservation Form</label>
+                </value>
+                <value>
+                    <fullName>Bloom Signed SPA</fullName>
+                    <default>false</default>
+                    <label>Bloom Signed SPA</label>
+                </value>
             </valueSetDefinition>
             <valueSettings>
                 <controllingFieldValue>Booked</controllingFieldValue>
@@ -4725,6 +4758,10 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
             <valueSettings>
                 <controllingFieldValue>Booked</controllingFieldValue>
                 <valueName>SPA Under Customer Signature</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Booked</controllingFieldValue>
+                <valueName>Reservation Form Under Customer Signature</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Book Cancelled</controllingFieldValue>
@@ -4766,6 +4803,10 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
                 <valueName>Rejected by AD Sales</valueName>
             </valueSettings>
             <valueSettings>
+                <controllingFieldValue>Reserved</controllingFieldValue>
+                <valueName>Bloom Signed Reservation Form</valueName>
+            </valueSettings>
+            <valueSettings>
                 <controllingFieldValue>Validation In Progress</controllingFieldValue>
                 <valueName>Rejected By Legal</valueName>
             </valueSettings>
@@ -4790,6 +4831,10 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
                 <controllingFieldValue>Sold</controllingFieldValue>
                 <valueName>SPA Counter Signed</valueName>
             </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Sold</controllingFieldValue>
+                <valueName>Bloom Signed SPA</valueName>
+            </valueSettings>
         </valueSet>
     </fields>
     <fields>
@@ -4797,7 +4842,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <defaultValue>false</defaultValue>
         <label>Submitted for Cancellation Approval</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -4808,7 +4853,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -4846,7 +4891,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -4855,7 +4900,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Termination Notice Courier Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -4864,7 +4909,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Termination Notice Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -4873,7 +4918,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Title Deed Comments</label>
         <length>32768</length>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -4883,7 +4928,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Title Deed Issued date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -4892,7 +4937,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Title Deed Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -4923,13 +4968,39 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         </valueSet>
     </fields>
     <fields>
+        <fullName>TopUpAmount__c</fullName>
+        <formula>IF(
+    NOT(ISBLANK(Opportunity__r.ADHAApplicationNumber__c)),
+    SellingPrice__c - Opportunity__r.LoanAmount__c,
+    0
+)</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <label>Top-Up Amount</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Currency</type>
+    </fields>
+    <fields>
+        <fullName>TotalInstallmentPercentage__c</fullName>
+        <label>Total Installment Percentage</label>
+        <summarizedField>InstallmentLines__c.InstallmentPercentage__c</summarizedField>
+        <summaryForeignKey>InstallmentLines__c.SalesOrder__c</summaryForeignKey>
+        <summaryOperation>sum</summaryOperation>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Summary</type>
+    </fields>
+    <fields>
         <fullName>Total_Updated_Commission_Percent__c</fullName>
         <label>Total Updated Commission Percent</label>
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -4955,13 +5026,13 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
     <fields>
         <fullName>TypeOfResale__c</fullName>
-        <label>Type of Resale</label>
+        <label>Type Of Resale</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
         <trackHistory>true</trackHistory>
@@ -4977,24 +5048,52 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
                     <label>Gifting</label>
                 </value>
                 <value>
-                    <fullName>Addition/ deletion of Name</fullName>
-                    <default>false</default>
-                    <label>Addition/ deletion of Name</label>
-                </value>
-                <value>
                     <fullName>Resale</fullName>
                     <default>false</default>
                     <label>Resale</label>
                 </value>
                 <value>
-                    <fullName>Addition/Deletion</fullName>
+                    <fullName>Swap</fullName>
                     <default>false</default>
-                    <label>Addition/Deletion</label>
+                    <label>Swap</label>
+                </value>
+                <value>
+                    <fullName>Deletion of Name</fullName>
+                    <default>false</default>
+                    <label>Deletion of Name</label>
+                </value>
+                <value>
+                    <fullName>Deletion of Kin</fullName>
+                    <default>false</default>
+                    <label>Deletion of Kin</label>
+                </value>
+                <value>
+                    <fullName>Addition  of Name</fullName>
+                    <default>false</default>
+                    <label>Addition  of Name</label>
+                </value>
+                <value>
+                    <fullName>Addition of Kin</fullName>
+                    <default>false</default>
+                    <label>Addition of Kin</label>
                 </value>
                 <value>
                     <fullName>Add/Del of Kin</fullName>
                     <default>false</default>
+                    <isActive>false</isActive>
                     <label>Add/Del of Kin</label>
+                </value>
+                <value>
+                    <fullName>Addition/ deletion of Name</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Addition/ deletion of Name</label>
+                </value>
+                <value>
+                    <fullName>Addition/Deletion</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Addition/Deletion</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -5004,7 +5103,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <label>Under RERA Termination</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -5067,7 +5166,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -5165,6 +5264,35 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     </fields>
     <label>Sales Order</label>
     <listViews>
+        <fullName>Al_Metlaa_Sales_Orders</fullName>
+        <columns>NAME</columns>
+        <columns>Account__c</columns>
+        <columns>Status__c</columns>
+        <columns>SubStatus__c</columns>
+        <columns>BookingDate__c</columns>
+        <columns>PaymentPlan__c</columns>
+        <columns>SellingPrice__c</columns>
+        <columns>TopUpAmount__c</columns>
+        <columns>First_Installment_Amount__c</columns>
+        <columns>CREATED_DATE</columns>
+        <columns>SalesManager__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Status__c</field>
+            <operation>notEqual</operation>
+            <value>Book Cancelled,Cancelled</value>
+        </filters>
+        <filters>
+            <field>ProjectName__c</field>
+            <operation>contains</operation>
+            <value>Al Metlaa</value>
+        </filters>
+        <label>Al Metlaa Sales Orders (FAB Team)</label>
+        <sharedTo>
+            <group>FAB_Team_Group</group>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>All</fullName>
         <columns>NAME</columns>
         <columns>Account__c</columns>
@@ -5186,6 +5314,11 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
             <operation>notEqual</operation>
             <value>Book Cancelled,Cancelled</value>
         </filters>
+        <filters>
+            <field>ProjectName__c</field>
+            <operation>contains</operation>
+            <value>Marbella</value>
+        </filters>
         <label>All Sales Orders</label>
         <sharedTo>
             <group>Assistant_Director_Sales</group>
@@ -5193,6 +5326,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
             <group>Crm_Operations_Users</group>
             <group>Operations_Team</group>
             <group>System_Administrator</group>
+            <role>Senior_Manager_Tax</role>
         </sharedTo>
     </listViews>
     <listViews>
@@ -5382,7 +5516,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <filters>
             <field>Sale_Type__c</field>
             <operation>equals</operation>
-            <value>New Sale</value>
+            <value>New Sale,Bulk Sale</value>
         </filters>
         <label>All - New booked Sales order Operation</label>
         <sharedTo>
@@ -5502,6 +5636,35 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         </sharedTo>
     </listViews>
     <listViews>
+        <fullName>Copy_of_All_Pending_with_Operations</fullName>
+        <columns>NAME</columns>
+        <columns>AccountName__c</columns>
+        <columns>NetAmount__c</columns>
+        <columns>DP_ADM_Not_Cleared_amt__c</columns>
+        <columns>Sale_Type__c</columns>
+        <columns>Status__c</columns>
+        <columns>SubStatus__c</columns>
+        <columns>ADM_Fee_Cleared_Amount__c</columns>
+        <columns>ADMFeeAmount__c</columns>
+        <columns>First_Installment_Cleared_Amount__c</columns>
+        <columns>First_Installment_Amount__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Status__c</field>
+            <operation>equals</operation>
+            <value>Reserved,Validation In Progress,Approve Pending</value>
+        </filters>
+        <filters>
+            <field>Sale_Type__c</field>
+            <operation>equals</operation>
+            <value>New Sale,Bulk sale</value>
+        </filters>
+        <label>All - Pending with Operations New sale</label>
+        <sharedTo>
+            <group>Operations_Team</group>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>Granada_Sales_Orders</fullName>
         <columns>NAME</columns>
         <columns>Account__c</columns>
@@ -5548,6 +5711,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         <filterScope>Mine</filterScope>
         <label>My All Sales Orders</label>
         <sharedTo>
+            <group>ADHA_Sales_Manager_Group</group>
             <group>Sales_Manager</group>
         </sharedTo>
     </listViews>
@@ -5568,6 +5732,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
         </filters>
         <label>My Sold Sales Orders</label>
         <sharedTo>
+            <group>ADHA_Sales_Manager_Group</group>
             <group>Sales_Manager</group>
         </sharedTo>
     </listViews>
@@ -5886,7 +6051,7 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     <nameField>
         <label>Order Number</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <type>Text</type>
     </nameField>
     <pluralLabel>Sales Orders</pluralLabel>
@@ -5914,6 +6079,25 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     <sharingModel>Private</sharingModel>
     <startsWith>Vowel</startsWith>
     <validationRules>
+        <fullName>Adha_Installment_Amount_Max_SellingPrice</fullName>
+        <active>true</active>
+        <errorConditionFormula>AND(
+Unit__r.Project__r.IsADHAProject__c = TRUE,
+NOT(ISBLANK(Unit__r.SellingPrice__c)),
+Sales_Order_Installment_Total__c &gt; Unit__r.SellingPrice__c
+)</errorConditionFormula>
+        <errorMessage>The total installment amount cannot exceed the unit selling price.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>Adha_Installment_Percentage_Max_100</fullName>
+        <active>false</active>
+        <errorConditionFormula>AND(
+Unit__r.Project__r.IsADHAProject__c = TRUE,
+TotalInstallmentPercentage__c &gt; 1
+)</errorConditionFormula>
+        <errorMessage>For Adha project units, the total installment percentage cannot exceed 100%.</errorMessage>
+    </validationRules>
+    <validationRules>
         <fullName>Approved_SPA_Validation_Sub_Status</fullName>
         <active>true</active>
         <errorConditionFormula>ISPICKVAL( SubStatus__c , &apos;Approved SPA Validation&apos;) &amp;&amp; (( ADMFeeAmount__c  &gt;=   ADM_Fee_Cleared_Amount__c + 10 ) || (!ADM_Fee_Included__c &amp;&amp; First_Installment_Amount__c  &gt;=   First_Installment_Cleared_Amount__c + 100 ))</errorConditionFormula>
@@ -5931,18 +6115,6 @@ BLANKVALUE(Opportunity__r.BrokerAgentContact__r.LastName, &quot;&quot;)
     )
 )</errorConditionFormula>
         <errorMessage>Cheques are not yet received</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>Sales_Validation_Records_Check</fullName>
-        <active>false</active>
-        <errorConditionFormula>ISPICKVAL( SubStatus__c ,&quot;Approved SPA Validation&quot;) &amp;&amp;  Show_Validation__c = FALSE</errorConditionFormula>
-        <errorMessage>Please Validate SPA Validations</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>Validation_For_Bloom_Signed_SPA</fullName>
-        <active>false</active>
-        <errorConditionFormula>ISPICKVAL(SubStatus__c ,&apos;SPA Counter Signed&apos;) &amp;&amp; (ISBLANK( Bloom_Signed_SPA_Date__c ) || NOT( Bloom_Signed_SPA__c ))</errorConditionFormula>
-        <errorMessage>Bloom Signed SPA  and Bloom Signed SPA Date are required.</errorMessage>
     </validationRules>
     <visibility>Public</visibility>
     <webLinks>

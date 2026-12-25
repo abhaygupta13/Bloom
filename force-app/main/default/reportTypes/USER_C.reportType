@@ -13,6 +13,11 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>AppType__c</field>
+            <table>User__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>Owner</field>
             <table>User__c</table>
         </columns>
@@ -194,11 +199,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>LastPasswordChangedDate__c</field>
-            <table>User__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UUID__c</field>
             <table>User__c</table>
         </columns>
         <masterLabel>Users</masterLabel>

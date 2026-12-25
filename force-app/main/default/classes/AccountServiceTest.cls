@@ -21,10 +21,12 @@ public class AccountServiceTest {
             recordTypeId= personAccountRecordTypeId,
             PersonMobilePhone  = '12345678',
             PersonEmail = 'test@gmail.com',
+            Phone__c = '12345678',
             Owner__c = true,
             Tenant__c = true,
             SAP_BP_No__c = 'BP001',
-            SAP_Company_Code__c = '1234'
+            SAP_Company_Code__c = '1234',
+            TaxRegistrationNumber__c = '123456789123456'
         );
         
         insert tempAcc;
@@ -62,8 +64,11 @@ public class AccountServiceTest {
         AccSer.updateAccountsWithoutDuplicateRule(new List<Account>{tempAcc});
         AccSer.updateAccountWithoutDuplicateRule(tempAcc);
         
-        Account fullPerson = AccSer.getAccountById(tempAcc.Id);
-        AccSer.getIntegrationRecord(fullPerson);
+        Account fullPerson = AccSer.getAccountsWithPrimrayContact(
+    new Set<Id>{tempAcc.Id}
+)[0];
+
+AccSer.getIntegrationRecord(fullPerson);
         
         Account tempAccOrg=new Account(
             Name= 'test2',
@@ -108,11 +113,14 @@ public class AccountServiceTest {
             Name= 'BrokerAcc',
             recordTypeId= brokerRecordTypeId,
             Phone = '7777777',
+            Phone__c = '7777777', 
             CompanyEmail__c = 'broker@test.com'
         );
         insert brokerAcc;
-
-        Account fullBroker = AccSer.getAccountById(brokerAcc.Id);
+        
+         Account fullBroker = AccSer.getAccountsWithPrimrayContact(
+    new Set<Id>{brokerAcc.Id}
+)[0];
         AccSer.getIntegrationRecord(fullBroker);
         
         Account tempAccOrg2=new Account(

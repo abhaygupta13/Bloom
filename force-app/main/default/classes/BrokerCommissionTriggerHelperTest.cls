@@ -16,11 +16,50 @@ public class BrokerCommissionTriggerHelperTest {
         
         List<BrokerCommission__c> bcList = new List<BrokerCommission__c>();
         for(Integer i = 0; i<20; i++){
-            BrokerCommission__c bc = TestDataFactory.createBrokerCommission(25000, 5, null, null, null, project.Id, null,account.id , null, null);
+            BrokerCommission__c bc = TestDataFactory.createBrokerCommission(25000, 5, null, null, null, project.Id, null, account.id, con.Id, null);
             bc.FirstApprovalStatus__c = 'Not Approved'; bc.IntegrationStatus__c = 'In Progress';bc.InvoiceDate__c = date.today();
             bcList.add(bc);
         }
         insert bcList;
+
+        List<PushNotificationTemplate__c> pushTemplates = new List<PushNotificationTemplate__c>{
+            new PushNotificationTemplate__c(
+                Name = 'Commission Invoice',
+                Title__c = 'Commission Invoice {0}',
+                Body__c = 'Commission Invoice {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Signature Awaiting Approval',
+                Title__c = 'Signature Awaiting Approval {0}',
+                Body__c = 'Signature Awaiting Approval {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Signature Required',
+                Title__c = 'Signature Required {0} {1} {2} {3}',
+                Body__c = 'Signature Required {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Payment Is Being Processed',
+                Title__c = 'Payment Is Being Processed {0} {1} {2}',
+                Body__c = 'Payment Is Being Processed {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Commission Successfully Credited',
+                Title__c = 'Commission Successfully Credited {0} {1} {2}',
+                Body__c = 'Commission Successfully Credited {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            )
+        };
+        insert pushTemplates;
         
         
         Project__c testProject=new Project__c(

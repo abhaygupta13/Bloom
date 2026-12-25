@@ -7,16 +7,12 @@
     </allowedSubmitters>
     <approvalPageFields>
         <field>Name</field>
-        <field>InitiateOfferSignature__c</field>
         <field>Owner</field>
+        <field>InitiateOfferSignature__c</field>
     </approvalPageFields>
     <approvalStep>
         <allowDelegate>false</allowDelegate>
         <assignedApprover>
-            <approver>
-                <name>alopez@bloomholding.com</name>
-                <type>user</type>
-            </approver>
             <approver>
                 <name>falissa@bloomholding.com</name>
                 <type>user</type>

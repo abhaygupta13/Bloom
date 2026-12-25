@@ -5,13 +5,25 @@
     <name>Handover Leasing Team Queue</name>
     <queueMembers>
         <users>
-            <user>ahabash@bloomholding.com</user>
             <user>alopez@bloomholding.com</user>
             <user>falissa@bloomholding.com</user>
-            <user>khussein@bloomholding.com</user>
+            <user>ialjabri@bloomholding.com</user>
+            <user>nwazir123@bloomholding.com</user>
         </users>
     </queueMembers>
     <queueSobject>
+        <sobjectType>DocumentType__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>HandoverPhase__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
         <sobjectType>Handover__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceAction__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Task</sobjectType>
     </queueSobject>
 </Queue>

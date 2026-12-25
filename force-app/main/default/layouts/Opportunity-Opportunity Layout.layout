@@ -63,14 +63,6 @@
                 <field>Payment_Plan__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>Count_Verified_Receipt__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>Amount_Verified_Receipt__c</field>
-            </layoutItems>
-            <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Broker_Company_Agent_Name__c</field>
             </layoutItems>
@@ -93,10 +85,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>OpportunityType__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>ADHAType__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>

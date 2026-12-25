@@ -139,6 +139,27 @@
         <relatedList>OfferLines__c.OfferName__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <relatedList>RelatedEntityHistoryList</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <relatedList>RelatedFileList</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
+        <fields>NAME</fields>
+        <fields>Account__c</fields>
+        <fields>Unit__c</fields>
+        <fields>Status__c</fields>
+        <fields>SubStatus__c</fields>
+        <fields>NetAmount__c</fields>
+        <fields>OWNER.LAST_NAME</fields>
+        <relatedList>SalesOrder__c.Offer__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <relatedList>RelatedNoteList</relatedList>
+    </relatedLists>
+    <relatedLists>
         <fields>NAME</fields>
         <fields>Project__c</fields>
         <fields>InventoryLaunchCategory__c</fields>

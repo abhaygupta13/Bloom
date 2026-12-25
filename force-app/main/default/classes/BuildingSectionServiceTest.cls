@@ -25,7 +25,7 @@ public class BuildingSectionServiceTest {
 
         Test.startTest();
         List<BuildingSection__c> enabledOnly = service.getBuildingsByProject(project.Id);
-        List<BuildingSection__c> leasingResults = service.getBuildingsForLeasing(project.Id);
+        List<BuildingSection__c> leasingResults = service.getBuildingSectionsByProjectId(project.Id);
         List<BuildingSection__c> filteredEnabled = service.getBuildingsByProject(project.Id, true);
         List<BuildingSection__c> allBuildings = service.getBuildingsByProject(project.Id, false);
         Test.stopTest();

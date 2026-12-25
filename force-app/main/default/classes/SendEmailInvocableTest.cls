@@ -81,7 +81,7 @@ private class SendEmailInvocableTest {
                 Account__c = accountRecord.Id,
                 Handover_Phase__c = phaseRecord.Id,
                 Project__c = projectRecord.Id,
-                Sub_Status__c = 'Home Orientation Sent',
+                Sub_Status__c = 'Book Appointment With Customer',
                 Customer_Email__c = 'sendemailcustomer@example.com',
                 Customer_Availability_for_CHO__c = 'Customer Available',
                 HO_Agent_Assigned_User__c = testUser.Id,

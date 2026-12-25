@@ -4,6 +4,10 @@ Author      : Vikas Baliyan
 Description : Commission Controller
 Test Class  : 
 Created Date: 15 Dec 2024 
+------------------------------------------------------------------------------------------
+-- History --
+------------------------------------------------------------------------------------------
+Sr.No.  version              Date                Details
 *****************************************************************************************/
 public without sharing class CommissionController {
     private static final string INVOICE_ATTACHMENT_EMAIL_TEMPLATE_ID { get { return 'CommissionInvoiceAttachmentTempId'; } }
@@ -45,7 +49,7 @@ public without sharing class CommissionController {
                 }
                 
                 //Fetch Document record
-                List<Document__c> docList = docService.getBrokerCommissionDocuments(recordId, Constants.GENERATED_INVOICE);
+                List<Document__c> docList = docService.getDocumentsByNameAndParentIds(new List<String>{ Constants.GENERATED_INVOICE }, new Set<Id>{ recordId }, BrokerCommission__c.SObjectType);
                 // Fetch content document link
                 List<ContentDocumentLink> cdLinkList = contentService.getContentDocumentLinkByEntityId(docList[0].Id);
                 // Fetch content version
@@ -93,13 +97,13 @@ public without sharing class CommissionController {
             BrokerCommissionService objBrokerCommissionServ = BrokerCommissionService.getInstance();
             List<ContentVersionWrapper> wrappers = new List<ContentVersionWrapper>();
             // fetch broker commission documents
-            List<Document__c> documentList = DocumentService.getDocuments(recordId);
+            List<Document__c> documentList = DocumentService.getInstance().getDocumentsByParentIds(new Set<Id>{ (Id) recordId }, BrokerCommission__c.SObjectType);
             
             Map<Id, String> mapOfContentDocIdAndDocName = new Map<Id, String>();
             BrokerCommission__c bc = objBrokerCommissionServ.getBrokerCommissionById(recordId);
             //fetch broker agency documents
             if(bc.Agency__c != null){
-                documentList.addAll(DocumentService.getDocuments(bc.Agency__c));
+                documentList.addAll(DocumentService.getInstance().getDocumentsByParentIds(new Set<Id>{ bc.Agency__c }, Account.SObjectType));
             }
             for(Document__c document : documentList) {
                 if(document.ContentDocumentId__c != null && document.Document_Name__c != 'Broker Shared Invoice' && document.Document_Name__c != 'Broker Invoice Combined Document') {
@@ -174,12 +178,13 @@ public without sharing class CommissionController {
             Map<String, String> brokerIDToDocId = new Map<String, String>();
             sp = Database.setSavePoint();
             if(bcList != null){
-                for(Document__c doc : objDocumentService.getBrokerCommissionDocuments(bcList, docType)){
+                for(Document__c doc : objDocumentService.getDocumentsByParentIdsAndDocumentType(new Map<Id, BrokerCommission__c>(bcList).keySet(), new List<String>{ docType }, BrokerCommission__c.SObjectType)){
                     brokerIDToDocId.put(doc.BrokerCommission__c , doc.Id);
                 }
             }
             else{
-                for(Document__c doc : objDocumentService.getBrokerCommissionDocuments(recordId, docType)){
+
+                for(Document__c doc : objDocumentService.getDocumentsByNameAndParentIds(new List<String>{ docType }, new Set<Id>{ (Id) recordId }, BrokerCommission__c.SObjectType)){
                     brokerIDToDocId.put(doc.BrokerCommission__c , doc.Id);
                 }
             }
@@ -211,7 +216,7 @@ public without sharing class CommissionController {
         DocumentService objDocumentService = DocumentService.getInstance();
         Document__c objDocument = objDocumentService.getDocumentById(documentId);
         if(String.isNotBlank(objDocument.ContentDocumentId__c)){
-            objDocumentService.deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
+            ContentService.getInstance().deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
         }
         objDocument.ContentDocumentId__c = contentDocId;
         return objDocument;

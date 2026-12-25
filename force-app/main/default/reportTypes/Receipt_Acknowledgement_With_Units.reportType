@@ -228,11 +228,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Unit_Number__c</field>
-            <table>ReceiptAcknowledgement__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Unit__c</field>
             <table>ReceiptAcknowledgement__c</table>
         </columns>
@@ -603,12 +598,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TotalAppliedAmount__c</field>
-            <table>ReceiptAcknowledgement__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SalesorderId__c</field>
+            <field>UnitNumber__c</field>
             <table>ReceiptAcknowledgement__c</table>
         </columns>
         <masterLabel>Receipt Acknowledgements</masterLabel>
@@ -786,11 +776,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>SalesOrder__c.Amount_Verified_Receipt__c</field>
-            <table>ReceiptAcknowledgement__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>SalesOrder__c.ApprovePendingDate__c</field>
             <table>ReceiptAcknowledgement__c</table>
         </columns>
@@ -937,11 +922,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>SalesOrder__c.CorporateDiscount__c</field>
-            <table>ReceiptAcknowledgement__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SalesOrder__c.Count_Verified_Receipts__c</field>
             <table>ReceiptAcknowledgement__c</table>
         </columns>
         <columns>

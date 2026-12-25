@@ -13,11 +13,12 @@ public without sharing class HandoverEmailHelper {
     
     public static String meetingDate = '';
     public static String meetingTime = '';
-    public static List<ContentVersion> fileData = new List<ContentVersion>();
+    public static List<ContentVersion> fileData;
     private static final string MDT_HANDOVER_ORG_WIDE_EMAIL_ADDRESS_ID { get { return 'OrgWideEmailAddress'; } }
-   
+    
     // this method is used for single mail
     public static String sendEmailProcess(Id templateId, Id handoverId, List<String> toAddress, List<String> ccAddress, List<String> documentsListToAttach){
+         fileData = new List<ContentVersion>();
         try{
             MetadataService HandoverMetadataService = MetadataService.getInstance();
             String noreply = HandoverMetadataService.getAppSettingTextValue(HandoverConstants.NoReplyEmailAddress);
@@ -213,6 +214,7 @@ public without sharing class HandoverEmailHelper {
     
     
     
+    
     public static String getDynamicSubject(String subject, Handover__c handover){
         subject = subject.replace('{{{Handover__c.Unit_Code__c}}}',String.isNotBlank(handover.Unit_Code__c) ? handover.Unit_Code__c :'N/A');
         subject = subject.replace('{{{Handover__c.Name}}}', String.isNotBlank(handover.Name)?handover.Name : 'N/A');
@@ -225,13 +227,7 @@ public without sharing class HandoverEmailHelper {
     
 
     public static String getDynamicBody(String body, Handover__c handover){
-       
-
- 
-
-       body = body.replace('{{{Handover__c.Date__c}}}', handover.Date__c != null ? String.valueOf(handover.Date__c) : 'N/A');
-      
-       System.debug('body'+body.replace('{{{Handover__c.Englishformatteddate__c}}}', handover.Englishformatteddate__c != null ?handover.Englishformatteddate__c : 'N/A'));
+   
         body = body.replace('{{{Handover__c.Name}}}', String.isNotBlank(handover.Name)?handover.Name : 'N/A');//Done
         body = body.replace('{{{Handover__c.Customer_Name__c}}}',String.isNotBlank(handover.Customer_Name__c) ? handover.Customer_Name__c : 'N/A');// Done
         body = body.replace('{!Handover__c.Sub_Status__c}', String.isNotBlank(handover.Sub_Status__c) ? handover.Sub_Status__c : 'N/A');// done
@@ -243,16 +239,15 @@ public without sharing class HandoverEmailHelper {
         body = body.replace('[DD-MM-YYYY]',String.isNotBlank(meetingDate) ? meetingDate : 'N/A');
         body = body.replace('{{{Handover__c.HO_DD_MM_YYYY__c}}}', handover.HO_DD_MM_YYYY__c != null ? String.valueOf(handover.HO_DD_MM_YYYY__c) : 'N/A');
         body = body.replace('[TIME_SLOT_FROM_TO]',String.isNotBlank(meetingTime) ? meetingTime : 'N/A');
-        body = body.replace('{{{Handover__c.Location__c}}}',String.isNotBlank(handover.Location__c) ? handover.Location__c : 'N/A');
-        body = body.replace('{{{Handover__c.Location_Name__c}}}', String.isNotBlank(handover.Location_Name__c) ? handover.Location_Name__c : 'N/A'); 
-        body = body.replace('{{{Handover__c.Date__c}}}', handover.Date__c != null ? String.valueOf(handover.Date__c) : 'N/A');
+         body = body.replace('{{{Handover__c.Location__c}}}',String.isNotBlank(handover.Location__c) ? handover.Location__c : 'N/A');
+        body = body.replace('{{{Handover__c.Location_Name__c}}}', String.isNotBlank(handover.Location_Name__c) ? handover.Location_Name__c : 'N/A');  body = body.replace('{{{Handover__c.Date__c}}}', handover.Date__c != null ? String.valueOf(handover.Date__c) : 'N/A');
         body = body.replace('{{{Handover__c.Customer_Email__c}}}', String.isNotBlank(handover.CustomerEmail__c)? handover.CustomerEmail__c : 'N/A');// done
         body = body.replace('{{{Handover__c.Promise_to_Pay_Date__c}}}',handover.Promise_to_Pay_Date__c != null ? String.valueOf(handover.Promise_to_Pay_Date__c) : 'N/A');
         body = body.replace('{{{Handover__c.Customer_Number__c}}}',handover.Customer_Number__c  != null ? String.valueOf(handover.Customer_Number__c) : 'N/A');
         body = body.replace('{{{Handover__c.Address__c}}}',handover.Address__c != null ? String.valueOf(handover.Address__c) : 'N/A');
         body = body.replace('{{{Handover__c.Project__r.Handover_Community_Guidelines_English__c}}}',handover.Project__r.Handover_Community_Guidelines_English__c != null ? String.valueOf(handover.Project__r.Handover_Community_Guidelines_English__c) : 'N/A');
         body = body.replace('{{{Handover__c.Project__r.Handover_Community_Guidelines_Arabic__c}}}',handover.Project__r.Handover_Community_Guidelines_Arabic__c != null ? String.valueOf(handover.Project__r.Handover_Community_Guidelines_Arabic__c) : 'N/A');
-         body = body.replace('{{{Handover__c.Unit__r.DoorNumber__c}}}',handover.Unit__r.DoorNumber__c != null ? String.valueOf(handover.Unit__r.DoorNumber__c) : 'N/A');
+        body = body.replace('{{{Handover__c.Unit__r.DoorNumber__c}}}',handover.Unit__r.DoorNumber__c != null ? String.valueOf(handover.Unit__r.DoorNumber__c) : 'N/A');
         body = body.replace('{{{Handover__c.Unit_Plot_Number__c}}}',handover.Unit_Plot_Number__c != null ? String.valueOf(handover.Unit_Plot_Number__c) : 'N/A');
        
         body = body.replace('{{{Handover__c.NOC_Expiry_Date__c}}}',handover.NOC_Expiry_Date__c != null ? String.valueOf(handover.NOC_Expiry_Date__c) : 'N/A');
@@ -281,9 +276,10 @@ public without sharing class HandoverEmailHelper {
         body = body.replace('[TIME_SLOT_FROM_TO_Arabic]',String.isNotBlank(meetingTime) ? meetingTime : 'N/A');
         body = body.replace('{{{Handover__c.Location__c}}}',String.isNotBlank(handover.LocationName__c) ? handover.LocationName__c : 'N/A');// done
         body = body.replace('{{{Handover__c.Bloom_Phone__c}}}', String.isNotBlank(handover.BloomPhone__c) ? handover.BloomPhone__c : 'N/A');
-       body = body.replace('{{{Handover__c.Project__r.BloomPhoneArabic__c}}}', String.isNotBlank(handover.Project__r.BloomPhoneArabic__c) ? handover.Project__r.BloomPhoneArabic__c : 'N/A');
+        body = body.replace('{{{Handover__c.Project__r.BloomPhoneArabic__c}}}', String.isNotBlank(handover.Project__r.BloomPhoneArabic__c) ? handover.Project__r.BloomPhoneArabic__c : 'N/A');
         body = body.replace('{{{Handover__c.Bloom_Email__c}}}', String.isNotBlank(handover.BloomEmail__c) ? handover.BloomEmail__c : 'N/A');
         
+     
         return body;
     }
 }

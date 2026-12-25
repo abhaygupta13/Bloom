@@ -28,6 +28,7 @@ public without sharing class LeasingReceiptAllocationTriggerHandler implements I
        LeasingReceiptAllocationTriggerHelper.leasingRAAmountUpsert((Map<Id,LeasingReceiptAllocation__c>)newMap, null); 
        LeasingReceiptAllocationTriggerHelper.afterInsertSAPIntegration((List<LeasingReceiptAllocation__c>)newList);
        LeasingReceiptAllocationTriggerHelper.updateCreditBalanceOnLO((List<LeasingReceiptAllocation__c>)newList,null);
+       LeasingTaxInvoiceNotificationService.processAllocations((List<LeasingReceiptAllocation__c>)newList);
 
     }
     

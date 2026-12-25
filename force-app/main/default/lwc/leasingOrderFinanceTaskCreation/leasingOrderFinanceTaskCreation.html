@@ -4,6 +4,12 @@
             <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
         </template>
         <lightning-quick-action-panel header="Update Details">
+            <template lwc:if={remittanceError}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">error</span>
+                    <h2>{remittanceError}</h2>
+                </div>
+            </template>
             <lightning-layout multiple-rows>
                 <lightning-layout-item size="6" class="slds-p-horizontal_small" lwc:if={isSyncTaskRequired}>
                     <lightning-input 

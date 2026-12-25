@@ -44,9 +44,6 @@ public with sharing class NTCPdfController {
         );
     }
     
-    /**
-* Loads Leasing Order with all required fields
-*/
     private void loadLeasingOrder(Id leasingOrderId) {
         
         leasingOrder = [
@@ -56,7 +53,7 @@ public with sharing class NTCPdfController {
             Id,
             Name,
             LeasingOrderNumber__c,
-            
+            CurrentCondition__c,
             Category__c,
             SubCategory__c,
             PermittedUse__c,
@@ -85,7 +82,7 @@ public with sharing class NTCPdfController {
             Account__r.PersonMailingCountry,
             
             Project__r.Name,
-            Project__r.LeasingCompany__r.Name,
+            Project__r.Leasing_Company__r.Name,
             
             Unit__r.UnitNumber__c,
             Unit__r.UnitType__c,
@@ -100,12 +97,6 @@ public with sharing class NTCPdfController {
         ];
     }
     
-    /**
-* Loads Primary Contact for the Leasing Account
-*/
-    /**
-* Loads Primary Contact for the Leasing Account
-*/
     private void loadPrimaryContact() {
         
         primaryContact = null;
@@ -130,9 +121,7 @@ public with sharing class NTCPdfController {
         }
     }
     
-    /**
-* Loads Fitout Deposit Amount
-*/
+    
     private void loadFitoutDeposit() {
         
         fitoutDeposit = 0;
@@ -150,9 +139,6 @@ public with sharing class NTCPdfController {
         }
     }
     
-    /**
-* Returns Customer Address
-*/
     public String getAddress() {
         
         if (leasingOrder.Account__r.IsPersonAccount) {
@@ -175,9 +161,6 @@ public with sharing class NTCPdfController {
         );
     }
     
-    /**
-* Joins Address Fields
-*/
     private String joinAddress(
         String street,
         String city,
@@ -206,13 +189,7 @@ public with sharing class NTCPdfController {
         return String.join(address, ', ');
     }
     
-    /**
-* Returns Lease Term in Years and Months
-* Example:
-* 5 Years
-* 5 Years 2 Months
-* 8 Months
-*/
+    
     public static String calculateLeaseTerm(Date startDate, Date endDate) {
         
         if (startDate == null || endDate == null) {
@@ -255,42 +232,31 @@ public with sharing class NTCPdfController {
         return String.join(parts, ' ');
     }
     
-    /**
-* Check mark / Cross for Lease Agreement
-*/
+    
     public String getLeaseAgreementSymbol() {
         
         return isPreliminary ? '✔' : '✘';
     }
     
-    /**
-* Check mark / Cross for Pending Signature
-*/
+    
     public String getPendingSignatureSymbol() {
         
         return isPreliminary ? '✘' : '✔';
     }
     
-    /**
-* Hardcoded for now.
-* Replace later with actual field.
-*/
+    
     public String getUnitCondition() {
-        
-        return 'Shell and Core';
+        return leasingOrder != null && 
+            String.isNotBlank(leasingOrder.CurrentCondition__c)
+            ? leasingOrder.CurrentCondition__c
+            : '';
     }
     
-    /**
-* Static value as per requirement
-*/
     public Decimal getLateOpeningFee() {
         
         return 5000;
     }
     
-    /**
-* Level is blank as per requirement
-*/
     public String getLevel() {
         
         return '';

@@ -129,16 +129,16 @@
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Receipt_Allocation_Record_Page1</content>
-        <formFactor>Small</formFactor>
+        <content>Receipt_Allocation_Record_Page</content>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Receipt_Allocation_Record_Page1</content>
-        <formFactor>Large</formFactor>
+        <content>Receipt_Allocation_Record_Page</content>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -154,10 +154,8 @@
         <fields>Account__c</fields>
         <fields>SalesOrder__c</fields>
         <fields>ReceiptAcknowledgement__c</fields>
-        <fields>SAP_Condition_Type__c</fields>
-        <fields>SAP_Document_No__c</fields>
-        <fields>SAP_Posted_Flag__c</fields>
-        <fields>TypeOfInvoice__c</fields>
+        <fields>InstallmentLine__c</fields>
+        <fields>SalesOrderOtherCharges__c</fields>
         <label>Receipt Allocation Compact Layout</label>
     </compactLayouts>
     <deploymentStatus>Deployed</deploymentStatus>
@@ -628,7 +626,7 @@
         <fullName>Status__c</fullName>
         <label>Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>

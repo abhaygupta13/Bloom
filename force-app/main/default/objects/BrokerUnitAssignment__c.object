@@ -262,6 +262,12 @@
         <unique>false</unique>
     </fields>
     <label>Broker Unit Assignment</label>
+    <listViews>
+        <fullName>All</fullName>
+        <columns>NAME</columns>
+        <filterScope>Everything</filterScope>
+        <label>All</label>
+    </listViews>
     <nameField>
         <displayFormat>BUA-{0000}</displayFormat>
         <label>Broker Unit Assignment Name</label>

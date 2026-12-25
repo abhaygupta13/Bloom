@@ -36,11 +36,6 @@
         <label>Anguillan</label>
     </customValue>
     <customValue>
-        <fullName>Citizen of Antigua and Barbuda</fullName>
-        <default>false</default>
-        <label>Citizen of Antigua and Barbuda</label>
-    </customValue>
-    <customValue>
         <fullName>Argentine</fullName>
         <default>false</default>
         <label>Argentine</label>
@@ -121,11 +116,6 @@
         <label>Bolivian</label>
     </customValue>
     <customValue>
-        <fullName>Citizen of Bosnia and Herzegovina</fullName>
-        <default>false</default>
-        <label>Citizen of Bosnia and Herzegovina</label>
-    </customValue>
-    <customValue>
         <fullName>Botswanan</fullName>
         <default>false</default>
         <label>Botswanan</label>
@@ -156,9 +146,9 @@
         <label>Bulgarian</label>
     </customValue>
     <customValue>
-        <fullName>Burkinan</fullName>
+        <fullName>Burkinabé</fullName>
         <default>false</default>
-        <label>Burkinan</label>
+        <label>Burkinabé</label>
     </customValue>
     <customValue>
         <fullName>Burmese</fullName>
@@ -214,6 +204,36 @@
         <fullName>Chinese</fullName>
         <default>false</default>
         <label>Chinese</label>
+    </customValue>
+    <customValue>
+        <fullName>Citizen of Antigua and Barbuda</fullName>
+        <default>false</default>
+        <label>Citizen of Antigua and Barbuda</label>
+    </customValue>
+    <customValue>
+        <fullName>Citizen of Bosnia and Herzegovina</fullName>
+        <default>false</default>
+        <label>Citizen of Bosnia and Herzegovina</label>
+    </customValue>
+    <customValue>
+        <fullName>Citizen of Guinea-Bissau</fullName>
+        <default>false</default>
+        <label>Citizen of Guinea-Bissau</label>
+    </customValue>
+    <customValue>
+        <fullName>Citizen of Kiribati</fullName>
+        <default>false</default>
+        <label>Citizen of Kiribati</label>
+    </customValue>
+    <customValue>
+        <fullName>Citizen of Seychelles</fullName>
+        <default>false</default>
+        <label>Citizen of Seychelles</label>
+    </customValue>
+    <customValue>
+        <fullName>Citizen of Vanuatu</fullName>
+        <default>false</default>
+        <label>Citizen of Vanuatu</label>
     </customValue>
     <customValue>
         <fullName>Colombian</fullName>
@@ -289,11 +309,6 @@
         <fullName>Dominican</fullName>
         <default>false</default>
         <label>Dominican</label>
-    </customValue>
-    <customValue>
-        <fullName>Citizen of the Dominican Republic</fullName>
-        <default>false</default>
-        <label>Citizen of the Dominican Republic</label>
     </customValue>
     <customValue>
         <fullName>Dutch</fullName>
@@ -421,11 +436,6 @@
         <label>Guatemalan</label>
     </customValue>
     <customValue>
-        <fullName>Citizen of Guinea-Bissau</fullName>
-        <default>false</default>
-        <label>Citizen of Guinea-Bissau</label>
-    </customValue>
-    <customValue>
         <fullName>Guinean</fullName>
         <default>false</default>
         <label>Guinean</label>
@@ -531,11 +541,6 @@
         <label>Kittitian</label>
     </customValue>
     <customValue>
-        <fullName>Citizen of Kiribati</fullName>
-        <default>false</default>
-        <label>Citizen of Kiribati</label>
-    </customValue>
-    <customValue>
         <fullName>Kosovan</fullName>
         <default>false</default>
         <label>Kosovan</label>
@@ -576,9 +581,9 @@
         <label>Libyan</label>
     </customValue>
     <customValue>
-        <fullName>Liechtenstein citizen</fullName>
+        <fullName>Liechtensteiner</fullName>
         <default>false</default>
-        <label>Liechtenstein citizen</label>
+        <label>Liechtensteiner</label>
     </customValue>
     <customValue>
         <fullName>Lithuanian</fullName>
@@ -591,6 +596,11 @@
         <label>Luxembourger</label>
     </customValue>
     <customValue>
+        <fullName>Luxembourgian</fullName>
+        <default>false</default>
+        <label>Luxembourgian</label>
+    </customValue>
+    <customValue>
         <fullName>Macanese</fullName>
         <default>false</default>
         <label>Macanese</label>
@@ -599,6 +609,11 @@
         <fullName>Macedonian</fullName>
         <default>false</default>
         <label>Macedonian</label>
+    </customValue>
+    <customValue>
+        <fullName>Madagascan</fullName>
+        <default>false</default>
+        <label>Madagascan</label>
     </customValue>
     <customValue>
         <fullName>Malagasy</fullName>
@@ -741,14 +756,14 @@
         <label>Niuean</label>
     </customValue>
     <customValue>
-        <fullName>North Korean</fullName>
-        <default>false</default>
-        <label>North Korean</label>
-    </customValue>
-    <customValue>
         <fullName>Northern Irish</fullName>
         <default>false</default>
         <label>Northern Irish</label>
+    </customValue>
+    <customValue>
+        <fullName>North Korean</fullName>
+        <default>false</default>
+        <label>North Korean</label>
     </customValue>
     <customValue>
         <fullName>Norwegian</fullName>
@@ -841,9 +856,19 @@
         <label>Rwandan</label>
     </customValue>
     <customValue>
-        <fullName>Salvadorean</fullName>
+        <fullName>Kittitian and Nevisian</fullName>
         <default>false</default>
-        <label>Salvadorean</label>
+        <label>Kittitian and Nevisian</label>
+    </customValue>
+    <customValue>
+        <fullName>Saint Lucian</fullName>
+        <default>false</default>
+        <label>Saint Lucian</label>
+    </customValue>
+    <customValue>
+        <fullName>Salvadoran</fullName>
+        <default>false</default>
+        <label>Salvadoran</label>
     </customValue>
     <customValue>
         <fullName>Sammarinese</fullName>
@@ -879,11 +904,6 @@
         <fullName>Serbian</fullName>
         <default>false</default>
         <label>Serbian</label>
-    </customValue>
-    <customValue>
-        <fullName>Citizen of Seychelles</fullName>
-        <default>false</default>
-        <label>Citizen of Seychelles</label>
     </customValue>
     <customValue>
         <fullName>Sierra Leonean</fullName>
@@ -941,6 +961,11 @@
         <label>Sri Lankan</label>
     </customValue>
     <customValue>
+        <fullName>Stateless</fullName>
+        <default>false</default>
+        <label>Stateless</label>
+    </customValue>
+    <customValue>
         <fullName>St Helenian</fullName>
         <default>false</default>
         <label>St Helenian</label>
@@ -949,11 +974,6 @@
         <fullName>St Lucian</fullName>
         <default>false</default>
         <label>St Lucian</label>
-    </customValue>
-    <customValue>
-        <fullName>Stateless</fullName>
-        <default>false</default>
-        <label>Stateless</label>
     </customValue>
     <customValue>
         <fullName>Sudanese</fullName>
@@ -1066,14 +1086,14 @@
         <label>Uruguayan</label>
     </customValue>
     <customValue>
+        <fullName>Uzbek</fullName>
+        <default>false</default>
+        <label>Uzbek</label>
+    </customValue>
+    <customValue>
         <fullName>Vatican citizen</fullName>
         <default>false</default>
         <label>Vatican citizen</label>
-    </customValue>
-    <customValue>
-        <fullName>Citizen of Vanuatu</fullName>
-        <default>false</default>
-        <label>Citizen of Vanuatu</label>
     </customValue>
     <customValue>
         <fullName>Venezuelan</fullName>
@@ -1114,56 +1134,6 @@
         <fullName>Zimbabwean</fullName>
         <default>false</default>
         <label>Zimbabwean</label>
-    </customValue>
-    <customValue>
-        <fullName>Saint Kitts and Nevis</fullName>
-        <default>false</default>
-        <label>Saint Kitts and Nevis</label>
-    </customValue>
-    <customValue>
-        <fullName>Luxembourgian</fullName>
-        <default>false</default>
-        <label>Luxembourgian</label>
-    </customValue>
-    <customValue>
-        <fullName>Madagascan</fullName>
-        <default>false</default>
-        <label>Madagascan</label>
-    </customValue>
-    <customValue>
-        <fullName>Saint Lucian</fullName>
-        <default>false</default>
-        <label>Saint Lucian</label>
-    </customValue>
-    <customValue>
-        <fullName>Uzbekistani</fullName>
-        <default>false</default>
-        <label>Uzbekistani</label>
-    </customValue>
-    <customValue>
-        <fullName>India</fullName>
-        <default>false</default>
-        <label>India</label>
-    </customValue>
-    <customValue>
-        <fullName>Egypt</fullName>
-        <default>false</default>
-        <label>Egypt</label>
-    </customValue>
-    <customValue>
-        <fullName>Jordan</fullName>
-        <default>false</default>
-        <label>Jordan</label>
-    </customValue>
-    <customValue>
-        <fullName>Somalia</fullName>
-        <default>false</default>
-        <label>Somalia</label>
-    </customValue>
-    <customValue>
-        <fullName>Syria</fullName>
-        <default>false</default>
-        <label>Syria</label>
     </customValue>
     <customValue>
         <fullName>English</fullName>

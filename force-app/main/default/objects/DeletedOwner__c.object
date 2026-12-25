@@ -170,7 +170,7 @@
         <label>Case</label>
         <referenceTo>Case</referenceTo>
         <relationshipLabel>Deleted Owners</relationshipLabel>
-        <relationshipName>Deleted_Owners</relationshipName>
+        <relationshipName>DeletedOwners</relationshipName>
         <required>false</required>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>

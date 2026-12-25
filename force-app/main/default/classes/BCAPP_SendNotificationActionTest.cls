@@ -38,7 +38,6 @@ private class BCAPP_SendNotificationActionTest {
         insert s.acc;
 
         s.appUser = BCAPP_TestDataFactory.createUser('az-notif');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.Email__c = 'user@test.com';
         s.appUser.deviceRegistrationId__c = 'reg-xyz';

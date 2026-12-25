@@ -2,21 +2,32 @@
 Class       : LeasingRATriggerHelper 
 Author      : 
 Description : Helper class for receipt acknowledgment trigger
-TestClass   : 
+TestClass   : LeasingRATriggerHandlerTest
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
 1        1.0                14-10-2025             Initial draft
+2        1.1                11-12-2026             Posting period check on VerifyDate__c runs only on insert or when
+                                                   VerifyDate__c changes (other fields on closed-period receipts were
+                                                   blocked). Users with Custom Permission BypassPostingPeriodCheck skip it.
 ****************************************************************************************************************/
 public class LeasingRATriggerHelper {
     private static final string INTEGRATION_TYPE_LEASINGRECPT_SAP_INTEGRATION { get { return 'LEASINGRECEIPT_SAP_INTEGRATION'; } }
     private static final string LEASING_RECEIPT_ACKNOWLEDGEMENT { get { return 'LeasingReceiptAcknowledgment__c'; } } 
     private static final string PAYMENT_REVERSE_STATUS{ get { return 'Un Paid'; } } 
+    private static final string BYPASS_POSTING_PERIOD_CHECK { get { return 'BypassPostingPeriodCheck'; } }
+
+    // Posting period check applies on insert, or on update only when VerifyDate__c itself changed.
+    private static Boolean isVerifyDateToCheck(LeasingReceiptAcknowledgment__c lca, Map<Id, LeasingReceiptAcknowledgment__c> oldMap){
+        if (lca.VerifyDate__c == null) return false;
+        return oldMap == null || lca.VerifyDate__c != oldMap.get(lca.Id).VerifyDate__c;
+    }
 
     public static void updateOwnFields(List<LeasingReceiptAcknowledgment__c> newList, Map<Id, LeasingReceiptAcknowledgment__c> newMap, Map<Id, LeasingReceiptAcknowledgment__c> oldMap){
 
         Set<Id> leasingOrderIds = new Set<Id>();
+        Boolean bypassPostingPeriodCheck = FeatureManagement.checkPermission(BYPASS_POSTING_PERIOD_CHECK);
         for (LeasingReceiptAcknowledgment__c lca : newList) {
-            if ((oldMap != null && lca.VerifyDate__c != null /* && lca.VerifyDate__c  != oldMap.get(lca.Id).VerifyDate__c*/) || (oldMap == null && lca.VerifyDate__c != null))
+            if (!bypassPostingPeriodCheck && isVerifyDateToCheck(lca, oldMap))
                 leasingOrderIds.add(lca.LeasingOrder__c);
         }
 
@@ -33,7 +44,7 @@ public class LeasingRATriggerHelper {
             }
             for (LeasingReceiptAcknowledgment__c lca : newList) {
 
-                if ((oldMap != null && lca.VerifyDate__c != null /*&& lca.VerifyDate__c  != oldMap.get(lca.Id).VerifyDate__c*/) || (oldMap == null && lca.VerifyDate__c != null)) {
+                if (isVerifyDateToCheck(lca, oldMap)) {
                     Date postingClosureDate = loToPCDateMap.get(lca.LeasingOrder__c);
 
                     if (postingClosureDate != null) {
@@ -56,7 +67,7 @@ public class LeasingRATriggerHelper {
                 //  {
                 //      lca.IsAdvancePayment__c = true;
                 //  }
-                 if(lca.IsAdvancePayment__c && lca.HoldDate__c == Null)
+                 if(lca.IsAdvancePayment__c && lca.HoldDate__c == Null && (!lca.IsThirdParty__c ||(lca.IsThirdParty__c && lca.CollectionMethod__c == 'Collected under Bloom Name')))
                  {
                      lca.SendtoSAP__c = true;
                  }
@@ -79,7 +90,7 @@ public class LeasingRATriggerHelper {
             For(LeasingReceiptAcknowledgment__c lca : newMap.values()){
                 if(lca.HoldDate__c == Null && !lca.OnHold__c && !lca.Withdrawal__c && !lca.Replacement__c && String.isNotBlank(lca.SAPDocumentNumber__c) &&
                 ((lca.MarkDeleteReverse__c != oldMap.get(lca.Id).MarkDeleteReverse__c && lca.MarkDeleteReverse__c)
-                || (lca.ChequeBounced__c != oldMap.get(lca.Id).ChequeBounced__c && lca.ChequeBounced__c))){
+                || (lca.ChequeBounced__c != oldMap.get(lca.Id).ChequeBounced__c && lca.ChequeBounced__c)) && (!lca.IsThirdParty__c ||(lca.IsThirdParty__c && lca.CollectionMethod__c == 'Collected under Bloom Name'))){
                     lca.SendtoSAP__c = true;
                 }
                 if(lca.OnHold__c || lca.Withdrawal__c || lca.Replacement__c){
@@ -90,6 +101,16 @@ public class LeasingRATriggerHelper {
                 }
                 if(String.isBlank(lca.Note__c))
                 lca.Note__c = lca.BeingTowards__c;
+            }
+        }
+
+        for(LeasingReceiptAcknowledgment__c lca : newList){
+            if(oldMap == null || (oldMap.containsKey(lca.Id) && lca.Amount__c != oldMap.get(lca.Id).Amount__c)){
+                if(lca.Amount__c != null){
+                    lca.AmountToWordsEnglish__c = Utilities.amountInWords(lca.Amount__c, 'Dirham', 'Fils');
+                }else{
+                    lca.AmountToWordsEnglish__c = null;
+                }
             }
         }
     }

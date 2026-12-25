@@ -59,11 +59,11 @@ global class BAPPWebService {
             when 'submitAgencyCase' {
                 BAPPAgencyInfoUpdateHandler.handleAgencyInfoUpdate(requestBodyString);
             }
-            when 'verifyDocument' {
-                BAPPVerifyDocumentHandler.handleVerifyDocument(requestBodyString);
-            }
             when 'openHouseRequest' {
                 BAPPOpenHouseRequestHandler.createOpenHouseRequest(requestBodyString);
+            }
+            when 'verifyDocument' {
+                BAPPVerifyDocumentHandler.handleVerifyDocument(requestBodyString);
             }
         }
     }

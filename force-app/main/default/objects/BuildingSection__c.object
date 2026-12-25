@@ -129,7 +129,7 @@
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Building_Section_Record_Page</content>
+        <content>Phase_Record_Page</content>
         <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
@@ -137,7 +137,7 @@
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Building_Section_Record_Page</content>
+        <content>Phase_Record_Page</content>
         <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
@@ -200,7 +200,6 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Other Charges Account</label>
         <referenceTo>BankAccount__c</referenceTo>
-        <relationshipLabel>Buildings/Phases (Bounce Cheque Account)</relationshipLabel>
         <relationshipName>Buildings_Phases4</relationshipName>
         <required>false</required>
         <trackHistory>true</trackHistory>
@@ -346,7 +345,6 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Handover Account Installment</label>
         <referenceTo>BankAccount__c</referenceTo>
-        <relationshipLabel>Buildings/Phases (Handover Account Installment)</relationshipLabel>
         <relationshipName>Buildings_Phases3</relationshipName>
         <required>false</required>
         <trackHistory>true</trackHistory>
@@ -379,7 +377,6 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>PHPP Account Installment</label>
         <referenceTo>BankAccount__c</referenceTo>
-        <relationshipLabel>Buildings/Phases (PHPP Account Installment)</relationshipLabel>
         <relationshipName>Buildings_Phases2</relationshipName>
         <required>false</required>
         <trackHistory>true</trackHistory>
@@ -391,7 +388,6 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Primary Account ADM/Charges</label>
         <referenceTo>BankAccount__c</referenceTo>
-        <relationshipLabel>Buildings/Phases (Primary Account ADM/Charges)</relationshipLabel>
         <relationshipName>Buildings_Phases1</relationshipName>
         <required>false</required>
         <trackHistory>true</trackHistory>
@@ -403,7 +399,6 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Primary Account Installment</label>
         <referenceTo>BankAccount__c</referenceTo>
-        <relationshipLabel>Buildings/Phases</relationshipLabel>
         <relationshipName>Buildings_Phases</relationshipName>
         <required>false</required>
         <trackHistory>true</trackHistory>
@@ -516,7 +511,7 @@ IF ( INCLUDES ( Project__r.Amenities__c , &quot;Children Play Area&quot; ), &quo
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
-    <label>Building/Phase</label>
+    <label>Phase</label>
     <listViews>
         <fullName>All</fullName>
         <columns>NAME</columns>
@@ -531,7 +526,7 @@ IF ( INCLUDES ( Project__r.Amenities__c , &quot;Children Play Area&quot; ), &quo
         <trackHistory>true</trackHistory>
         <type>Text</type>
     </nameField>
-    <pluralLabel>Buildings/Phases</pluralLabel>
+    <pluralLabel>Phases</pluralLabel>
     <searchLayouts>
         <excludedStandardButtons>OpenListInQuip</excludedStandardButtons>
         <excludedStandardButtons>NewFromDocument</excludedStandardButtons>

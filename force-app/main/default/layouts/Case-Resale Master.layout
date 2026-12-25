@@ -121,7 +121,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Passport_Expiry_Date__c</field>
+                <field>PassportExpiryDate__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -333,7 +333,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>isDocumentAvailable__c</field>
+                <field>IsDocumentAvailable__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -341,19 +341,15 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>FloorPlan__c</field>
+                <field>RelevantDate__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>Created_By_Profile_Name__c</field>
+                <field>test_formula__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>CancellationReason__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>CancellationRemarks__c</field>
+                <field>Total_Number_of_Scanned_Documents__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -365,11 +361,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>DocumentUploaded__c</field>
+                <field>StopEmailsToCustomer__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>StopEmailsToCustomer__c</field>
+                <field>OutstandingAmount__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -611,6 +607,10 @@
     </relatedLists>
     <relatedLists>
         <fields>NAME</fields>
+        <relatedList>DeletedOwner__c.Case__c</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>NAME</fields>
         <fields>First_Name__c</fields>
         <fields>Last_Name__c</fields>
         <relatedList>JointOwner__c.Case__c</relatedList>
@@ -627,13 +627,6 @@
         <fields>CREATEDBY_USER</fields>
         <fields>CREATED_DATE</fields>
         <relatedList>FollowUp__c.Case__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>NAME</fields>
-        <fields>Account__c</fields>
-        <fields>CREATEDBY_USER</fields>
-        <fields>UPDATEDBY_USER</fields>
-        <relatedList>DeletedOwner__c.Case__c</relatedList>
     </relatedLists>
     <relatedObjects>ContactId</relatedObjects>
     <relatedObjects>AccountId</relatedObjects>

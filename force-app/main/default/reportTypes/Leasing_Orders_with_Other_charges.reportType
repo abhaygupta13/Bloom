@@ -622,32 +622,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LOSyncUser__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsLOSyncUser__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RentForPeriod__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>RenewalFee__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalInstallment__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RentPerArea__c</field>
             <table>LeasingOrder__c</table>
         </columns>
         <columns>
@@ -657,97 +632,22 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
+            <field>RentForPeriod__c</field>
             <table>LeasingOrder__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RenewalResponse__c</field>
+            <field>OccupantName__c</field>
             <table>LeasingOrder__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TORType__c</field>
+            <field>Trade_License__c</field>
             <table>LeasingOrder__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TOR__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Account_Name__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>InitiateOfferSignature__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Lease_Expiry_Date_c__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsCompanyEntity__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>CompanyEntityName__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalRentForPeriod__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriod__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalRentForPeriodWithVAT__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriodEN__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriodAR__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Category__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SubCategory__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PermittedUse__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>FitOutdays__c</field>
-            <table>LeasingOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UnitHandOverDate__c</field>
+            <field>Trade_License_Expiry_Date__c</field>
             <table>LeasingOrder__c</table>
         </columns>
         <masterLabel>Leasing Orders</masterLabel>
@@ -955,27 +855,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Paymentdocumentnumber__c</field>
-            <table>LeasingOrder__c.Leasing_Orders_Other_Charges__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Overdue_days__c</field>
-            <table>LeasingOrder__c.Leasing_Orders_Other_Charges__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IntegrationTriggeredDate__c</field>
-            <table>LeasingOrder__c.Leasing_Orders_Other_Charges__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
-            <table>LeasingOrder__c.Leasing_Orders_Other_Charges__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsPosting__c</field>
+            <field>PostedToSAP__c</field>
             <table>LeasingOrder__c.Leasing_Orders_Other_Charges__r</table>
         </columns>
         <masterLabel>Leasing Orders Other Charges</masterLabel>

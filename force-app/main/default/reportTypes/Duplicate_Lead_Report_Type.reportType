@@ -1037,47 +1037,52 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADHAType__c</field>
+            <field>AdditionalInformation__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BusinessHour__c</field>
+            <field>ADHASubStatus__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Unit__c</field>
+            <field>ADHABatchNo__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BPType__c</field>
+            <field>DBRStatus__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ReshuffleCount__c</field>
+            <field>TopUpEligibility__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LastDBRAssessmentDate__c</field>
+            <field>IsBlockedForThisLead__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LoanAmount__c</field>
-            <table>Lead</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ProjectLookup__c</field>
+            <field>Change_from_5BR_to_4BR__c</field>
             <table>Lead</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Drawloop_Next_1__c</field>
+            <table>Lead</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>InformationRequested__c</field>
+            <table>Lead</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PreferredCallbackTime__c</field>
             <table>Lead</table>
         </columns>
         <masterLabel>Leads</masterLabel>

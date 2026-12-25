@@ -128,16 +128,22 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
-        <type>Default</type>
-    </actionOverrides>
-    <actionOverrides>
-        <actionName>View</actionName>
-        <formFactor>Large</formFactor>
-        <type>Default</type>
-    </actionOverrides>
-    <actionOverrides>
-        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>Appointment_Slot_Record_Page</content>
         <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>Appointment_Slot_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
         <type>Default</type>
     </actionOverrides>
     <allowInChatterGroups>false</allowInChatterGroups>
@@ -146,7 +152,7 @@
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>
-    <enableHistory>false</enableHistory>
+    <enableHistory>true</enableHistory>
     <enableLicensing>false</enableLicensing>
     <enableReports>false</enableReports>
     <enableSearch>false</enableSearch>
@@ -155,15 +161,25 @@
     <externalSharingModel>Private</externalSharingModel>
     <fields>
         <fullName>EndDateTime__c</fullName>
-        <label>End Date &amp; Time</label>
+        <label>End Date Time</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
+    </fields>
+    <fields>
+        <fullName>IsActive__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Active</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>Location__c</fullName>
         <label>Location</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -181,9 +197,9 @@
                     <label>Bloom Central</label>
                 </value>
                 <value>
-                    <fullName>Al Heel</fullName>
+                    <fullName>Almetlaa Sales Office, Airport Street, Al Nabbagh 3, Al Ain, Abu Dhabi, United Arab Emirates</fullName>
                     <default>false</default>
-                    <label>Al Heel</label>
+                    <label>Almetlaa Sales Office, Airport Street, Al Nabbagh 3, Al Ain, Abu Dhabi, United Arab Emirates</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -192,6 +208,7 @@
         <fullName>Mode__c</fullName>
         <label>Mode</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>MultiselectPicklist</type>
         <valueSet>
@@ -214,8 +231,9 @@
     </fields>
     <fields>
         <fullName>StartDateTime__c</fullName>
-        <label>Start Date &amp; Time</label>
+        <label>Start Date Time</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -223,6 +241,7 @@
         <fullName>Status__c</fullName>
         <label>Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -256,6 +275,7 @@
         <fullName>Type__c</fullName>
         <label>Type</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -277,6 +297,7 @@
         <referenceTo>User</referenceTo>
         <relationshipName>Appointment_Slots</relationshipName>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -297,6 +318,7 @@
     <nameField>
         <displayFormat>AS-{00000}</displayFormat>
         <label>Appointment Slot Name</label>
+        <trackHistory>false</trackHistory>
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Appointment Slots</pluralLabel>

@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Vehicle_Parking_Details_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Vehicle_Parking_Details_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -200,29 +200,14 @@
                     <label>Abu Dhabi</label>
                 </value>
                 <value>
-                    <fullName>Dubai</fullName>
-                    <default>false</default>
-                    <label>Dubai</label>
-                </value>
-                <value>
-                    <fullName>Sharjah</fullName>
-                    <default>false</default>
-                    <label>Sharjah</label>
-                </value>
-                <value>
                     <fullName>Ajman</fullName>
                     <default>false</default>
                     <label>Ajman</label>
                 </value>
                 <value>
-                    <fullName>Umm Al Quwain</fullName>
+                    <fullName>Dubai</fullName>
                     <default>false</default>
-                    <label>Umm Al Quwain</label>
-                </value>
-                <value>
-                    <fullName>Ras Al Khaimah</fullName>
-                    <default>false</default>
-                    <label>Ras Al Khaimah</label>
+                    <label>Dubai</label>
                 </value>
                 <value>
                     <fullName>Fujairah</fullName>
@@ -230,15 +215,24 @@
                     <label>Fujairah</label>
                 </value>
                 <value>
+                    <fullName>Ras Al Khaimah</fullName>
+                    <default>false</default>
+                    <label>Ras Al Khaimah</label>
+                </value>
+                <value>
+                    <fullName>Sharjah</fullName>
+                    <default>false</default>
+                    <label>Sharjah</label>
+                </value>
+                <value>
+                    <fullName>Umm Al Quwain</fullName>
+                    <default>false</default>
+                    <label>Umm Al Quwain</label>
+                </value>
+                <value>
                     <fullName>Other</fullName>
                     <default>false</default>
                     <label>Other</label>
-                </value>
-                <value>
-                    <fullName>AUH</fullName>
-                    <default>false</default>
-                    <isActive>false</isActive>
-                    <label>AUH</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -258,30 +252,6 @@
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
-    </fields>
-    <fields>
-        <fullName>Group__c</fullName>
-        <label>Group</label>
-        <required>false</required>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Picklist</type>
-        <valueSet>
-            <restricted>true</restricted>
-            <valueSetDefinition>
-                <sorted>false</sorted>
-                <value>
-                    <fullName>0</fullName>
-                    <default>false</default>
-                    <label>0</label>
-                </value>
-                <value>
-                    <fullName>1</fullName>
-                    <default>false</default>
-                    <label>1</label>
-                </value>
-            </valueSetDefinition>
-        </valueSet>
     </fields>
     <fields>
         <fullName>Unit__c</fullName>

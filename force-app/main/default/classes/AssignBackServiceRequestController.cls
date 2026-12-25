@@ -1,4 +1,11 @@
 public without sharing class AssignBackServiceRequestController {
+    private static final String OPEN_HOUSE_REQUEST_RT = 'OpenHouseRequest';
+    private static final String TEAM_SALES_HEAD = 'Sales Head Team';
+    private static final String TEAM_BROKER_MANAGEMENT = 'Broker Management';
+    private static final String STEP_5 = '5';
+    private static final String STEP_FINAL = 'Final';
+    
+    
     @AuraEnabled(cacheable=true)
     public static List<String> getAssignBackReasons() {
         List<String> picklistValues = new List<String>();
@@ -17,6 +24,11 @@ public without sharing class AssignBackServiceRequestController {
     public static void handleAssignBack(Id caseId, String commentBody,String reason,Id userId,String team,Boolean isEscalation) {
         Case caseRec = CaseService.getInstance().getCaseById(caseId);
         Id complaintRT = Utility.getRecordTypeIdByDevName(Case.SObjectType,'ComplaintRequest');
+        Id openHouseRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, OPEN_HOUSE_REQUEST_RT);
+        if (caseRec != null && caseRec.RecordTypeId == openHouseRTId && (caseRec.Step__c == STEP_5 || caseRec.Step__c == STEP_FINAL) && team == TEAM_BROKER_MANAGEMENT) {
+            assignBackToStep1ForBBM(caseRec, commentBody, reason, userId);
+            return;
+        }
         if(caseRec.RecordTypeId == complaintRT){
             if (caseRec.SubStatus__c == 'Completed') {
                 ActivityService activityService = ActivityService.getInstance();
@@ -39,7 +51,13 @@ public without sharing class AssignBackServiceRequestController {
         }
         else{
             ServiceRequestTaskHandler objTaskHandler = ServiceRequestTaskHandler.getInstance();
-            if (objTaskHandler.isSameDepartment(caseId, team)) {
+            if (caseRec != null && caseRec.RecordTypeId == openHouseRTId && (team == TEAM_SALES_HEAD || team == TEAM_BROKER_MANAGEMENT)) {
+                List<Task> currentOpenTasks = ActivityService.getInstance().getOpenTasksBywhatIds(new Set<Id>{caseId});
+                objTaskHandler.openOldAndCloseCurrentTask(caseId, commentBody, reason, userId);
+                if (!currentOpenTasks.isEmpty()) {
+                    ActivityService.getInstance().closeTasks(currentOpenTasks);
+                }
+            } else if (objTaskHandler.isSameDepartment(caseId, team)) {
                 objTaskHandler.reassignCurrentTask(caseId, commentBody, reason, userId);
             } else {
                 objTaskHandler.openOldAndCloseCurrentTask(caseId, commentBody, reason, userId);
@@ -74,10 +92,10 @@ public without sharing class AssignBackServiceRequestController {
         if (caseRec.RecordTypeId == complaintRT) {
             
             Set<String> allowedDepartments = new Set<String>{
-        'Leasing','CRM','Finance','Operation',
+        'Leasing','CRM','Finance','Operations',
         'BFM',
         'Community Management',
-            'Renovation'
+                    'Renovation', 'Sales Head Team', 'Broker Management'
     };
             
             requiredDepts.addAll(allowedDepartments);
@@ -142,7 +160,7 @@ public without sharing class AssignBackServiceRequestController {
         task.Type = 'Other';
         task.Department__c = team;
         task.OwnerId = userId;  
-        //  task.ActivityDate = System.today().addDays(Integer.valueOf(selectedAction.Due_in_days__c));
+        task.ActivityDate = System.today().addDays(2);
         
         activityService.insertTasks(new List<Task>{task});
         CRMComplaintRequestHandler.getInstance().sendComplaintAssignmentEmails(new List<Task>{task});
@@ -157,5 +175,20 @@ public without sharing class AssignBackServiceRequestController {
         );
         
         CaseService.getInstance().updateCases(new List<Case>{caseToUpdate});
+    }
+    private static void assignBackToStep1ForBBM(Case caseRec, String commentBody, String reason, Id userId) {
+        if (caseRec == null || caseRec.ServiceCatalog__c == null) return;
+        List<ServiceAction__c> step1Actions = ServiceCatalogService.getInstance().getServActionsByCatalogIdAndOrder(new List<String>{caseRec.ServiceCatalog__c},new List<Integer>{1});
+        
+        if (!step1Actions.isEmpty()) {
+            Map<Id, ServiceAction__c> actionMap = new Map<Id, ServiceAction__c>{caseRec.ServiceCatalog__c => step1Actions[0]};
+                ServiceRequestTaskHandler.getInstance().processCasesAndHandlePrevActions(new List<Case>{caseRec}, actionMap, commentBody, reason, userId);
+            
+            List<ServiceAction__c> step5Actions = ServiceCatalogService.getInstance().getServActionsByCatalogIdAndOrder(new List<String>{caseRec.ServiceCatalog__c},new List<Integer>{5});
+            if (!step5Actions.isEmpty()) {
+                List<Task> openMarketingTasks = ActivityService.getInstance().fetchOpenTaskFromServiceAction(step5Actions[0], caseRec.Id);
+                ActivityService.getInstance().closeTasks(openMarketingTasks);
+            }
+        }
     }
 }

@@ -453,7 +453,7 @@ public with sharing class RenewalOfferService {
             
             else if (
                 charge.Type__c ==
-                'Chilled Water'
+                'Chilled Water Charge'
             ) {
                 
                 chilledWaterAmount += amount;

@@ -150,7 +150,7 @@ public class LeasingDocumentsPDFHandler {
         
         Map<Id, Document__c> docMap = new Map<Id, Document__c>();
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> leasingOfferDocs = docService.getDocumentsByLeasingOrderId(leasingOrderId);
+        List<Document__c> leasingOfferDocs = docService.getNamedDocumentsByParentIds(new Set<Id>{ leasingOrderId }, LeasingOrder__c.SObjectType);
         Id docId;
         for(Document__c doc : leasingOfferDocs){
             if(doc.Document_Name__c == 'Statement of Account'){

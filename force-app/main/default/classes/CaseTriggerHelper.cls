@@ -1,7 +1,7 @@
 /*
 * @Author : Jayprakash Bharti
 * @CreatedDate : 26th AUG 2024
-* @Description : Case object trigger helper 
+* @Description : Case object trigger helper
 */
 /*****************************************************************************************************
 * Version       Author          Date             Comment
@@ -17,12 +17,13 @@ public without sharing class CaseTriggerHelper {
     private static final string DEFAULT_UNIT_RT_DEV_NAME { get { return 'DefaultUnit'; } }
     private static final string RESALE_PROPERTY_UNDER_CONSTRUCTION_RT { get { return 'Resale_Property_Under_Construction'; } }
     private static final string RESALE_MASTER_RT_DEV_NAME { get {return 'Resale_Master' ; } }
-    private static final string MTD_COMPLAINT_CLOSURE_EMAIL_TEMPLATE_ID {get { return 'ComplaintClosureId';}}
+    
     private static final string ACKNOWLEDGEMENT_RECEIPT_RT { get { return 'Acknowledgment_Receipt'; } }//Pranav
     private static final string PAYMENT_DUE_DATE_UPDATE_RT { get { return 'Payment_Due_Date_Update'; } }//Pranav
     private static final string THIRD_PARTY_FORM_RT { get { return 'ThirdPartyForm'; } }//Pranav
     private static final string PAYMENT_SR_RT { get { return 'Payment_SR'; } }//Pranav
     private static final string LPF_WAIVER_REQUEST_RT { get { return 'LPFWaiverRequest'; } }//Pranav
+    private static final string BROKER_REGISTRATION_RT_DEV_NAME { get { return 'Broker_Registration'; } }
     private static final string BROKER_RT_NAME { get { return 'Broker'; } }
     
     
@@ -35,23 +36,15 @@ public without sharing class CaseTriggerHelper {
     private static final string BANK_ACC_DTAIL_SR_RT { get { return 'BankAccountDetailsInquiry'; } }//Pranav
     private static final string COMMUNITY_GSR_RT { get { return 'Community General Service Request'; } }//eagles
     private static final string MOVEIN_RT { get { return 'Move In'; } }//eagles
+    private static final String BROKER_REGISTRATION_RT {get { return 'Broker_Registration'; }}//BAPP
+    private static final String INCORRECT_COMMISSION_AMOUNT_RT {get { return 'IncorrectCommissionAmount'; }}//BAPP
+    private static final String DELAYED_COMMISSION_PAYMENT_RT {get { return 'DelayedCommissionPayment'; }}//BAPP
     private static final String Broker_COMMISSION_Issue_RT {get { return 'BrokerCommissionIssue'; }}//BAPP
     private static final String OTHER_SERVICE_REQUEST_RT {get { return 'BrokerGeneralServiceRequest'; }}//BAPP
     private static final String BROKER_AGENCY_DETAILS_UPDATE_RT {get { return 'BrokerAgencyDetailsUpdate'; }}//BAPP
     private static final String BROKER_AGENT_DETAILS_UPDATE_RT {get { return 'BrokerAgentRegistrationAndUpdate'; }}//BAPP
-    private static final string GENERAL_ENQUIRY_RT { get { return 'GeneralEnquiry'; } } //samiksha
-    private static final string SALES_OPERATION_RT { get { return 'SalesOperationService'; } }
     private static final Set<String> RESTRICTED_ROLES = new Set<String>{'CEO','SuperAdmin','FinancialAdmin','Agent'};
     private static final Set<String> ALLOWED_PASSPORT_ROLES = new Set<String>{'Owner','Partner','AuthorizedSignatoryOfficer','Admin'};
-    private static final string COMMON_AREA_REQUEST_RT { get { return 'Common_Area_Request'; } }
-    private static final string COMPLAINT_REQUEST_RT { get { return 'ComplaintRequest'; } }
-    private static final string CANCELLATION_REQUEST_RT { get { return 'CancellationRequest'; } }
-    private static final string MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
-    private static final string MTD_CRM_TEAM_NOTIFICATION_TEMPLATE_ID { get { return 'DefaultServiceRequestClosedNotification'; } }
-    private static final string TAWTHEEQ_ENROLLMENT_RT { get { return 'TawtheeqEnrollment'; } }
-    private static final string CLOSED_STR { get { return 'Closed'; } }
-    private static final string CANCELLED_STR { get { return 'Cancelled'; } }
-    private static final string KYC_UPDATE_REQUEST_RT { get { return 'KYCUpdateRequest'; } }
     private static final String BROKER_MANGEMENT_TEAM { get { return MetadataService.getInstance().getAppSettingTextValue('BROKER_MANGEMENT_TEAM'); } }
     private static final String REGULAR { get { return 'Regular'; } }
     private static final String BANK_DETAILS_UPDATE { get { return 'Bank Details Update'; } }
@@ -73,37 +66,33 @@ public without sharing class CaseTriggerHelper {
     private static final String LEGAL_DOCUMENTS_UPDATE { get { return 'Legal Documents Update'; } }
     private static final String AGENCY_ADDRESS_UPDATE { get { return 'Agency Address Update'; } }
     private static final string OPEN_HOUSE_REQUEST_RT { get { return 'OpenHouseRequest'; } }
-
-    
-    /* public static void caseandJointOwnerSharePercentage(List<Case> trgNewList) {
-for (Case c : trgNewList) {
-Decimal mainBuyerPercentage = c.Main_Buyer_Share_Percentage__c;
-
-Decimal jointOwnersPercentage = 0;
-for (JointOwner__c jointOwner : [
-SELECT SharePercentage__c
-FROM JointOwner__c
-WHERE Case__c = :c.Id
-]) {
-jointOwnersPercentage += jointOwner.SharePercentage__c;
-}
-
-if (mainBuyerPercentage != null && jointOwnersPercentage != null) {
-if (mainBuyerPercentage + jointOwnersPercentage > 100) {
-c.addError(
-'Total Share Percentage of Main Buyer and Joint Owner should not exceed 100%.'
-);
-}
-}
-}
-    } */
+    private static final string GENERAL_ENQUIRY_RT { get { return 'GeneralEnquiry'; } } //samiksha
+    private static final string SALES_OPERATION_RT { get { return 'SalesOperationService'; } }
+    private static final string COMMON_AREA_REQUEST_RT { get { return 'Common_Area_Request'; } }
+    private static final string MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
+    private static final string MTD_CRM_TEAM_NOTIFICATION_TEMPLATE_ID { get { return 'DefaultServiceRequestClosedNotification'; } }
+    private static final string TAWTHEEQ_ENROLLMENT_RT { get { return 'TawtheeqEnrollment'; } }
+    private static final string CLOSED_STR { get { return 'Closed'; } }
+    private static final string CANCELLED_STR { get { return 'Cancelled'; } }
+      private static final string COMPLAINT_REQUEST_RT { get { return 'ComplaintRequest'; } }
+     private static final string BROKER_GENERAL_REQUEST_RT { get { return 'Broker_General_Services'; } }
+    private static final string SALES_FINANCE_REQUEST_RT { get { return 'Sales_Finance_Request'; } }
     
     public static void handleBeforeUpdate(List<Case> newCases, Map<Id,Case> oldCaseMap){
         MetadataService objMetadataService = MetadataService.getInstance();
-        AccountService accService = AccountService.getInstance(); 
-        
         Map<Id,ServiceCatalog__c> serviceCatalogMap = new Map<Id,ServiceCatalog__c>(ServiceCatalogService.getInstance().getServiceCatalogByIds());
         Map<String, String> priorityMap = BFMServiceRequestHandler.getInstance().getPriorityBySubCategory();
+        AccountService accService = AccountService.getInstance();
+        Id brokerAgencyDetailsRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE);
+        Id brokerOpenHouseRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, OPEN_HOUSE_REQUEST_RT);//US-915
+        
+        Set<Id> bappAccountIds = new Set<Id>();
+        for (Case c : newCases) {
+            if (c.AccountId != null) {
+                bappAccountIds.add(c.AccountId);
+            }
+        }
+        Map<Id, Account> bappAccountMap = new Map<Id, Account>(accService.getAccountByIds(bappAccountIds));
         
         Id postSalePaymentDeferralRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,POST_SALE_PAYMENT_DEFERRAL_RT_DEV_NAME);
         Id resaleUnderConstructionRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,RESALE_PROPERTY_UNDER_CONSTRUCTION_RT);
@@ -122,21 +111,9 @@ c.addError(
         Id bnkAccDtlRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,BANK_ACC_DTAIL_SR_RT);
         Id generalEnquiryRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,GENERAL_ENQUIRY_RT);
         Id salesOperationRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_OPERATION_RT);
-        Id brokerAgencyDetailsRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE);
-        Id brokerOpenHouseRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType,OPEN_HOUSE_REQUEST_RT);//US-915
-         
-        
-        Set<Id> accountIds = new Set<Id>();
-        for (Case c : newCases) {
-            if (c.AccountId != null) {
-                accountIds.add(c.AccountId);
-            }
-        }
-        
-        Map<Id, Account> accountMap = new Map<Id, Account>(accService.getAccountByIds(accountIds));   
         
         for (Case caseRecord : newCases) {
-            Case oldCase = (Case) oldCaseMap.get(caseRecord.Id);
+            Case oldCase = (oldCaseMap != null) ? (Case) oldCaseMap.get(caseRecord.Id) : null;
             if (
                 !String.isEmpty(caseRecord.SubStatus__c) 
                 && (caseRecord.RecordTypeId == postSalePaymentDeferralRecordTypeId
@@ -183,20 +160,19 @@ c.addError(
                 caseRecord.Priority = priorityMap.get(caseRecord.SubCategory__c);
             }
             if (caseRecord.RecordTypeId == brokerAgencyDetailsRTId && caseRecord.Type == 'Broker Service Request' && caseRecord.ApprovalStatus__c == 'Approved' &&
-                oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null && (caseRecord.Step__c == '1' || caseRecord.Step__c == 'Final') &&
-                (caseRecord.SubType__c == 'Bank Details Update' ||caseRecord.SubType__c == 'VAT Details Update' || caseRecord.SubType__c == 'Legal Documents Update')) {
-                  caseRecord.addError(System.Label.BAPP_Validation_Post_Approval);
-                }
+                oldCase != null && oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null && (caseRecord.Step__c == '1' || caseRecord.Step__c == 'Final') &&
+                (caseRecord.SubType__c == 'Bank Details Update' || caseRecord.SubType__c == 'VAT Details Update' || caseRecord.SubType__c == 'Legal Documents Update' || caseRecord.SubType__c == 'Trade License Expiry Update')) {
+                caseRecord.addError(System.Label.BAPP_Validation_Post_Approval);
+            }
             if (caseRecord.RecordTypeId == brokerAgencyDetailsRTId && caseRecord.Type == 'Broker Service Request' && caseRecord.ApprovalStatus__c == 'Approved' &&
-                oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null && 
+                oldCase != null && oldCase.ApprovalStatus__c != caseRecord.ApprovalStatus__c && caseRecord.PostApprovalAction__c == null && 
                 caseRecord.SubType__c == 'Trade License Expiry Update'){
-                    Account acc = accountMap.get(caseRecord.AccountId);
-                    if(acc.AgreementExpiryDate__c < Date.today()){
-                        caseRecord.addError(System.Label.BAPP_Validation_Agency_Agreement);
-                    }
+                Account acc = bappAccountMap.get(caseRecord.AccountId);
+                if(acc != null && acc.AgreementExpiryDate__c < Date.today()){
+                    caseRecord.addError(System.Label.BAPP_Validation_Agency_Agreement);
                 }
-            if (caseRecord.RecordTypeId == brokerOpenHouseRequestRTId && caseRecord.SalesManager__c != null && caseRecord.SalesManager__c != oldCase.SalesManager__c) {
-                // Change Case Owner to Sales Head
+            }
+            if (caseRecord.RecordTypeId == brokerOpenHouseRequestRTId && caseRecord.SalesManager__c != null && oldCase != null && caseRecord.SalesManager__c != oldCase.SalesManager__c) {
                 caseRecord.AgentEventInviteStatus__c = 'Pending';
             }
         }
@@ -361,21 +337,20 @@ c.addError(
         Id popShareSRRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,POP_SHARE_SR_RT);//Pranav
         Id bnkAccDtlRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,BANK_ACC_DTAIL_SR_RT);//Pranav
         Id salesOperationRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_OPERATION_RT);
-        Id complaintRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
-        Id cancellationRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,CANCELLATION_REQUEST_RT);
         Id tawtheeqEnrollmentRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,TAWTHEEQ_ENROLLMENT_RT); 
-        Id commonAreaRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMMON_AREA_REQUEST_RT); 
-    //     Id vehicleParkingRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, VEHICLE_PARKING_REQUEST_RT_DEV_NAME);
+         Id complaintRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
+        Id brokergeneralRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,BROKER_GENERAL_REQUEST_RT);
+           Id salesFinanceSRID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_FINANCE_REQUEST_RT);
         
-        List<Case> vehicleRegistrationServiceCaseList = new List<Case>();
         List<Case> postSalePaymentDeferralCaseList = new List<Case>();
         List<Case> defaultUnitCaseList = new List<Case>();
         List<Case> resaleCaseList = new List<Case>();
         List<Case> serviceRequestAcknowledgementList = new List<Case>();
         List<Case> generalEnquiryList = new List<Case>();
-        List<Case> complaintRequestList = new List<Case>();
-         List<Case> cancellationRequestList = new List<Case>();
-         List<Case> vehicleParkingRequestList = new List<Case>();
+         List<Case> complaintRequestList = new List<Case>();
+         List<Case> brokerGeneralRequestList = new List<Case>();
+            List<Case> salesFinanceRequestList = new List<Case>();
+        
         
         for(Case objCase :newList){
             if(objCase.RecordTypeId == postSalePaymentDeferralRecordTypeId){
@@ -387,23 +362,20 @@ c.addError(
             else if(objCase.RecordTypeId == resaleMasterRecordTypeId){
                 resaleCaseList.add(objCase);
             }
-            else if(objCase.RecordTypeId == vehicleRegistrationServiceRecordTypeId){
-                vehicleRegistrationServiceCaseList.add(objCase);
-            }
             else if(objCase.RecordTypeId == generalEnquiryRTID){
                 generalEnquiryList.add(objCase);
             }
-            else if(objCase.RecordTypeId == complaintRequestID){
+                else if(objCase.RecordTypeId == complaintRequestID){
                 complaintRequestList.add(objCase);
             }
-               else if(objCase.RecordTypeId == cancellationRequestID){
-                cancellationRequestList.add(objCase);
+               else if(objCase.RecordTypeId == brokergeneralRequestID){
+                brokerGeneralRequestList.add(objCase);
             }
-        /*       else if(objCase.RecordTypeId == vehicleRegistrationServiceRecordTypeId){
-                vehicleParkingRequestList.add(objCase);
-            }*/
+             else if(objCase.RecordTypeId == salesFinanceSRID){
+                salesFinanceRequestList.add(objCase);
+            }
             
-            if(objCase.RecordTypeId == postSalePaymentDeferralRecordTypeId 
+            /*if(objCase.RecordTypeId == postSalePaymentDeferralRecordTypeId 
                 || objCase.RecordTypeId == resaleMasterRecordTypeId
                 || objCase.RecordTypeId == lpfWaiverRTID
                 || objCase.RecordTypeId == acnowledgementReceiptRTID
@@ -413,19 +385,21 @@ c.addError(
                 || objCase.RecordTypeId == ptmntSrRTID
                 || objCase.RecordTypeId == popShareSRRTID
                 || objCase.RecordTypeId == bnkAccDtlRTID
-                || objCase.RecordTypeId == salesOperationRTID
                 || objCase.RecordTypeId == tawtheeqEnrollmentRTID
-                || objCase.RecordTypeId == commonAreaRequestRTId
-                || objCase.RecordTypeId == vehicleRegistrationServiceRecordTypeId
+              || objCase.RecordTypeId == complaintRequestID
                 ){
                    serviceRequestAcknowledgementList.add(objCase);
-               }
+               }*/
             
         } 
         
-        objServiceRequestHandler.serviceRequestAcknowledgementEmailNotification(serviceRequestAcknowledgementList);
-        
-        //Payment deferral SR
+        //objServiceRequestHandler.serviceRequestAcknowledgementEmailNotification(serviceRequestAcknowledgementList);
+            if(!salesFinanceRequestList.isEmpty()){
+            SalesFinanceSRHandler obj1 = SalesFinanceSRHandler.getInstance();
+           // obj.createDocuments(postSalePaymentDeferralCaseList); 
+            obj1.createCaseInstallments(salesFinanceRequestList);
+        }
+        //Payment deferral SRsalesorder
         if(!postSalePaymentDeferralCaseList.isEmpty()){
             PostSalePaymentDeferalCaseHandler obj = PostSalePaymentDeferalCaseHandler.getInstance();
             obj.createDocuments(postSalePaymentDeferralCaseList); 
@@ -436,71 +410,40 @@ c.addError(
         }
         if(!defaultUnitCaseList.isEmpty()){
             DefaultUnitCaseHandler.getInstance().createDocuments(defaultUnitCaseList);
-        }
-        if(!vehicleRegistrationServiceCaseList.isEmpty()){
-          //   ANPRHandler.getInstance().createFirstTask(vehicleRegistrationServiceCaseList);
-        //    ANPRHandler objANPRHandler = ANPRHandler.getInstance();
-            ANPRHandler.getInstance().invokeANPRApprovaProcess(vehicleRegistrationServiceCaseList);
-           
-        }     
+        }    
          if(!generalEnquiryList.isEmpty()){
-             GeneralEnquirySRHandler.getInstance().createFirstTask(generalEnquiryList);
+            //GeneralEnquirySRHandler.getInstance().createFirstTask(generalEnquiryList);
             GeneralEnquirySRHandler.getInstance().createDocumentPlaceholder(generalEnquiryList);
         } 
-         if(!complaintRequestList.isEmpty()){
-             CRMComplaintRequestHandler.getInstance().createFirstTask(complaintRequestList);
-           
+         if(!brokerGeneralRequestList.isEmpty()){
+            BrokerGeneralSRHandler.getInstance().createFirstTask(brokerGeneralRequestList);
+            
         } 
-          if(!cancellationRequestList.isEmpty()){
-             CancellationRequestSRHandler.getInstance().createFirstTask(cancellationRequestList);
-           
-        } 
-        /*  if(!vehicleParkingRequestList.isEmpty()){
-             ANPRHandler.getInstance().createFirstTask(vehicleParkingRequestList);
-           
-        }*/
+        
     }
 
     public static void handleAfterUpdate(List<Case> newList, Map<Id,Case> oldMap){
-           List<Case> complaintCases = new List<Case>();
-          List<Case> cancellationRequestCases = new List<Case>();
 
         List<Case> serviceRequestList = new List<Case>();
+          List<Case> complaintCases = new List<Case>();
         Set<String> eligibleStatusSet = new Set<String>{CLOSED_STR, CANCELLED_STR};
 
         Id commonAreaRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMMON_AREA_REQUEST_RT);
-        Id complaintRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
-        Id KYCUpdateRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, KYC_UPDATE_REQUEST_RT);
-         Id cancellationRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
-
+          Id complaintRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
         
         for(Case objCase :newList){
             if(objCase.RecordTypeId == commonAreaRequestRTId && objCase.RequesterEmail__c != null && objCase.Status != oldMap.get(objCase.Id).Status && eligibleStatusSet.contains(objCase.Status)){
                 serviceRequestList.add(objCase);
             }
-            if((objCase.RecordTypeId == complaintRequestID ||  objCase.RecordTypeId == KYCUpdateRequestRTId) && objCase.Status  == 'Closed'){
-                complaintCases.add(objCase);
-                 ActivityService activityService = ActivityService.getInstance();
-                List<Task> tasksToClose = activityService.fetchOpenTaskForCase(objCase);               
-                  activityService.closeTasks(tasksToClose);
-                
-            }
-          /*   if(objCase.RecordTypeId == cancellationRequestID && objCase.PendingWith__c  == 'CRM'){
-                objCase.Refund_Type__c = 'No Refund';
-                 cancellationRequestCases.add(objCase);
-                
-            }*/
         }
          
-        if(!complaintCases.isEmpty()){
-    CRMComplaintRequestHandler.getInstance().sendComplaintClosureEmails(complaintCases);
-}
-                    if(!cancellationRequestCases.isEmpty()){
-    CaseService.getInstance().updateCases(cancellationRequestCases);
-}
         if(!serviceRequestList.isEmpty()){
             ServiceRequestHandler.getInstance().serviceRequestClosureEmailNotification(serviceRequestList);
         } 
+              
+        if(!complaintCases.isEmpty()){
+    CRMComplaintRequestHandler.getInstance().sendComplaintClosureEmails(complaintCases);
+}
     }
     
     
@@ -530,10 +473,7 @@ c.addError(
                 if(c.VehicleParkingDetails__r.isEmpty()){
                     continue;
                 }
-            
                 for(VehicleParkingDetails__c vpd : c.VehicleParkingDetails__r){
-                  
-                 //   vehicleParkingList.add(new VehicleParking__c(VehicleMakeModel__c = vpd.VehicleMakeModel__c, VehiclePlateNumber__c = vpd.VehiclePlateNumber__c, Status__c = 'Active', Unit__c = vpd.Unit__c, StartDate__c = Date.today()));
                     vehicleParkingList.add(new VehicleParking__c( VehicleMakeModel__c = vpd.VehicleMakeModel__c, VehiclePlateNumber__c = vpd.VehiclePlateNumber__c, CountryRegion__c = vpd.CountryRegion__c, Category__c = vpd.Category__c, Status__c = 'Active', Unit__c = vpd.Unit__c, StartDate__c = vpd.EffectiveStartDate__c, EndDate__c = vpd.EffectiveEndDate__c ));
                     
                     unitIdSet.add(vpd.Unit__c);
@@ -561,7 +501,6 @@ c.addError(
     public static void handleBeforeInsert(List<Case> listOfCases){
         Id bfmServiceRequestRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,BFM_SERVICE_REQUEST_RT);
         Id bfmcommonAreaSRRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMMON_AREA_REQUEST_RT);
-        
         Id brokerCommissionIssueRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_COMMISSION_Issue_RT);//BAPP
         Id otherServiceRequestRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, OTHER_SERVICE_REQUEST_RT);//BAPP
         Id brokerAgencyDetailsUpdateRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE_RT);//BAPP
@@ -666,7 +605,7 @@ c.addError(
         // Fetch existing Case documents
         Map<Id, List<Document__c>> existingDocsMap = new Map<Id, List<Document__c>>();
         if (!caseIds.isEmpty()) {
-            List<Document__c> existingDocs = objDocumentService.getCaseDocuments(caseIds);
+            List<Document__c> existingDocs = objDocumentService.getDocumentsByParentIds(caseIds, Case.SObjectType);
             for (Document__c doc : existingDocs) {
                 if (doc.Case__c != null) {
                     if (!existingDocsMap.containsKey(doc.Case__c)) {
@@ -1088,8 +1027,8 @@ c.addError(
             
             // Agency Name or Type
             if (cs.SubType__c == AGENCY_NAME_OR_TYPE_UPDATE || isAgreementRenewal) {
-                acc.Name = cs.AgencyName__c;
-                acc.Type__c = cs.AgencyType__c;
+                acc.Name = cs.AgencyName__c; //US-912
+                acc.Type__c = cs.AgencyType__c; //US-912
                 accountsForDocuments.add(acc);
             }
             
@@ -1190,16 +1129,15 @@ c.addError(
         
         Set<Id> catalogIds = new Set<Id>();
         List<Case> caseWithSendEmailActions = new List<Case>();
-        Set<String> validRTIds = new Set<String>{
-                                            Utilities.getRecordTypeId('Case', COMMUNITY_GSR_RT),
-                                            Utilities.getRecordTypeId('Case', MOVEIN_RT)
-                                        };
         for(sObject sObj:newCases){
             Case rec = (Case)sobj;
-            
-            if (rec.Service_Catalog__c != null && validRTIds.contains(rec.RecordTypeId)){
-                caseWithSendEmailActions.add(rec);
-            }  
+            Set<String> validRTIds = new Set<String>{
+                Utilities.getRecordTypeId('Case', COMMUNITY_GSR_RT),
+                    Utilities.getRecordTypeId('Case', MOVEIN_RT)
+                    };
+                        if (rec.Service_Catalog__c != null && validRTIds.contains(rec.RecordTypeId)){
+                            caseWithSendEmailActions.add(rec);
+                        }  
         }
         if (!caseWithSendEmailActions.isEmpty()) {
             BCAPP_SendNotificationAction notifyHandler = new BCAPP_SendNotificationAction(caseWithSendEmailActions,oldMap);
@@ -1207,39 +1145,6 @@ c.addError(
             notifyHandler.handlePushNotificationActionItems();
         }        
         
-    }
-    // BAPP: Close open tasks when a broker case is Closed, Cancelled, or Rejected
-    public static void completeRelatedTasks(List<Case> brokerCases, Map<Id, Case> oldMap) {
-        if (brokerCases == null || brokerCases.isEmpty()) return;
-        
-        Set<Id> caseIdsToClose = new Set<Id>();
-        
-        Set<String> brokerRecordTypes = new Set<String>{
-            BROKER_COMMISSION_ISSUE,
-            BROKER_GENERAL_SERVICE_REQUEST,
-            BROKER_AGENCY_DETAILS_UPDATE,
-            BROKER_AGENT_REGISTRATION_AND_UPDATE
-        };
-        
-        for (Case cs : brokerCases) {
-            String rtDevName = cs.RecordTypeId != null ? Schema.SObjectType.Case.getRecordTypeInfosById().get(cs.RecordTypeId).getDeveloperName() : '';
-            if (!brokerRecordTypes.contains(rtDevName)) continue;
-            
-            Case oldCase = oldMap.get(cs.Id);
-            if (oldCase == null) continue;
-            
-            Boolean statusChanged = cs.Status != oldCase.Status;
-            Boolean approvalChanged = cs.ApprovalStatus__c != oldCase.ApprovalStatus__c;
-            
-            if ((statusChanged && (cs.Status == CLOSED_STR || cs.Status == CANCELLED_STR)) ||
-                (approvalChanged && cs.ApprovalStatus__c == REJECTED)) {
-                caseIdsToClose.add(cs.Id);
-            }
-        }
-        
-        if (!caseIdsToClose.isEmpty()) {
-            ServiceRequestTaskHandler.getInstance().closeAllOpenTasksOnCancel(caseIdsToClose);
-        }
     }
     
     public static void sendBBMQueueEmails(List<Case> casesToSend) {

@@ -1,5 +1,4 @@
 import { LightningElement, api } from 'lwc';
-import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import generateDocument from '@salesforce/apex/LeasingDocGenController.generateDocument';
 import getDocgenSetupRecords from '@salesforce/apex/LeasingDocGenController.getDocgenSetupRecords';
@@ -50,10 +49,6 @@ export default class LeasingExitLetterAction extends LightningElement {
 
             // Close Quick Action
          this.dispatchEvent(new CustomEvent('closequickaction'));
-          // Reload the record page after toast is displayed
-        setTimeout(() => {
-            window.location.reload();
-        }, 1000);
 
         } catch (error) {
 

@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Handover_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Handover_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -150,7 +150,6 @@
     <compactLayoutAssignment>Handover_Compact_Layout</compactLayoutAssignment>
     <compactLayouts>
         <fullName>Handover_Compact_Layout</fullName>
-        <fields>Unit__c</fields>
         <fields>Account__c</fields>
         <fields>Sales_Order__c</fields>
         <fields>Sub_Status__c</fields>
@@ -173,7 +172,7 @@
         <defaultValue>false</defaultValue>
         <label>ADDC</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -197,24 +196,26 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
     <fields>
         <fullName>AccountManagerEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>AccountManagerEmail</label>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
     </fields>
     <fields>
         <fullName>Account_Manager_Email__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>CRM_Team_Assigned_User__r.Email</formula>
         <label>Account Manager Email</label>
@@ -250,6 +251,7 @@
     </fields>
     <fields>
         <fullName>Account_Manager_Phone__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>CRM_Team_Assigned_User__r.MobilePhone</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -269,7 +271,7 @@
         <relationshipName>Handovers</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -292,18 +294,9 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
-    </fields>
-    <fields>
-        <fullName>BCCAnnouncementSentTime__c</fullName>
-        <label>BCC Announcement Sent Time</label>
-        <required>false</required>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>DateTime</type>
     </fields>
     <fields>
         <fullName>BankName__c</fullName>
@@ -346,7 +339,7 @@
         <label>Bank Name</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -443,11 +436,12 @@
     </fields>
     <fields>
         <fullName>Bank_Rep_Email__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Bank Rep. Email</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -459,17 +453,18 @@
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
     </fields>
     <fields>
         <fullName>Bank_Rep_Phone__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <label>Bank Rep. Phone</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Phone</type>
     </fields>
@@ -487,6 +482,7 @@
     </fields>
     <fields>
         <fullName>BloomEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>Unit__r.Project__r.BloomEmail__c</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -499,6 +495,7 @@
     </fields>
     <fields>
         <fullName>BloomPhone__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>Unit__r.Project__r.BloomPhone__c</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -511,24 +508,26 @@
     </fields>
     <fields>
         <fullName>Bloom_Email__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Bloom Email</label>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
     </fields>
     <fields>
         <fullName>Bloom_Phone__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Bloom Phone</label>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -540,7 +539,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -565,7 +564,7 @@
         <relationshipName>Handovers</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -586,7 +585,7 @@
         <defaultValue>false</defaultValue>
         <label>Clearing of Handover Payments</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -597,13 +596,13 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
     <fields>
         <fullName>Collection_Percentage__c</fullName>
-        <formula>TotalCollectionIncludingHandoverAmount__c/Collection_on_H_O_Amount__c</formula>
+        <formula>UnitCollectionTillClearanceDate__c/Collection_on_H_O_Amount__c</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Collection Percentage</label>
         <precision>18</precision>
@@ -620,7 +619,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -629,7 +628,7 @@
         <defaultValue>false</defaultValue>
         <label>Collection Till Handover</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -640,7 +639,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -649,7 +648,7 @@
         <defaultValue>false</defaultValue>
         <label>Collection of PDC&apos;s</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -660,7 +659,7 @@
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -669,7 +668,7 @@
         <defaultValue>false</defaultValue>
         <label>Collection on H.O</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -678,16 +677,26 @@
         <label>Comments</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>TextArea</type>
+    </fields>
+    <fields>
+        <fullName>CommunityServiceChargeStartDate__c</fullName>
+        <formula>Project__r.CommunityServiceChargeStartDate__c</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <label>Community Service Charge Start Date</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>CongratulationOnHandoverEmailsent__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Congratulation On Handover Email sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -700,7 +709,7 @@
         <relationshipName>Handovers</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -718,6 +727,7 @@
     </fields>
     <fields>
         <fullName>CustomerEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>IF(
 Sales_Order__r.Account__r.IsPersonAccount,
@@ -764,11 +774,12 @@ Sales_Order__r.Account__r.CompanyEmail__c
     </fields>
     <fields>
         <fullName>Customer_Email__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Customer Email</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -801,10 +812,11 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
     </fields>
     <fields>
         <fullName>Customer_Number__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>Sales_Order__r.Account__r.PersonMobilePhone</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>Customer Number</label>
+        <label>Customer Mobile Number</label>
         <required>false</required>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
@@ -812,11 +824,38 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>Cut_Off_Date_Confirm__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>CutOff Date Confirm</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>CutoffDateChangeReason__c</fullName>
+        <label>Cutoff Date Change Reason</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>TextArea</type>
+    </fields>
+    <fields>
+        <fullName>Cutoff_Date__c</fullName>
+        <label>Cutoff Date</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
+    </fields>
+    <fields>
         <fullName>DARI_Fee__c</fullName>
         <defaultValue>false</defaultValue>
         <label>DARI Fee</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -828,16 +867,17 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
     <fields>
         <fullName>DLPExpiryEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <defaultValue>false</defaultValue>
         <label>DLP Expiry Email</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -868,7 +908,7 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <label>Date of Customer Contacted</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -877,7 +917,7 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <label>Defaulter Remarks</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>TextArea</type>
     </fields>
@@ -886,7 +926,7 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <label>DARI Title Deed Fee Paid By</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -913,7 +953,7 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -923,7 +963,7 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
         <label>Early Settlement</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -946,8 +986,8 @@ TEXT(Account__r.Salutation) + &apos; &apos; + Account__r.FirstName + &apos; &apo
     <fields>
         <fullName>Englishformatteddate__c</fullName>
         <externalId>false</externalId>
-        <formula>LPAD(TEXT(DAY(TODAY())), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp; 
-LPAD(TEXT(MONTH(TODAY())), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp; 
+        <formula>LPAD(TEXT(DAY(TODAY())), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp;
+LPAD(TEXT(MONTH(TODAY())), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp;
 TEXT(YEAR(TODAY()))</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>English formatted date</label>
@@ -962,7 +1002,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Escrow Letter</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -973,7 +1013,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -982,9 +1022,21 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Expected Receive Date Mortgage</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>FinanceTeamAssingedUser__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <label>Finance Team Assinged User</label>
+        <referenceTo>User</referenceTo>
+        <relationshipName>Handovers2</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Lookup</type>
     </fields>
     <fields>
         <fullName>Finance_Verify_to_Title_Deed__c</fullName>
@@ -994,7 +1046,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1004,14 +1056,14 @@ TEXT(YEAR(TODAY()))</formula>
         <label>First Payment Reminder Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
     <fields>
         <fullName>HO_Agent_Assigned_User__c</fullName>
         <deleteConstraint>SetNull</deleteConstraint>
-        <label>HO Agent</label>
+        <label>Handover Agent</label>
         <referenceTo>User</referenceTo>
         <relationshipName>Handovers3</relationshipName>
         <required>false</required>
@@ -1050,7 +1102,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1063,7 +1115,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1076,7 +1128,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1086,7 +1138,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Handover Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1111,7 +1163,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Handover Guidelines Brief</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1124,7 +1176,7 @@ TEXT(YEAR(TODAY()))</formula>
         <relationshipName>Handovers</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1133,7 +1185,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Has CHO Desnagging email sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1142,7 +1194,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Has DLP Expiry Email Sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1151,9 +1203,18 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Has Door Number Email Sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>HassantukStartDate__c</fullName>
+        <label>Hassantuk Start Date</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>Hassantuk_Fees__c</fullName>
@@ -1163,16 +1224,50 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
+    </fields>
+    <fields>
+        <fullName>Hassantuk_end_date__c</fullName>
+        <formula>HassantukStartDate__c+365</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <label>Hassantuk end date</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>Hassantukrenewalfeespaid__c</fullName>
+        <label>Hassantuk renewal fees paid</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Yes</fullName>
+                    <default>false</default>
+                    <label>Yes</label>
+                </value>
+                <value>
+                    <fullName>No</fullName>
+                    <default>false</default>
+                    <label>No</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
     </fields>
     <fields>
         <fullName>HomeOrientationInvitationDate__c</fullName>
         <label>HomeOrientationInvitationDate</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1181,25 +1276,16 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Home Orientation Invitation Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
-    </fields>
-    <fields>
-        <fullName>IsADRECApproved__c</fullName>
-        <defaultValue>false</defaultValue>
-        <label>Is ADREC Approved?</label>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>IsAdminFeeCollected__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Admin Fee Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1208,7 +1294,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Bounce Cheque Fee Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1226,7 +1312,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Handover Signing Invitation Sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1235,7 +1321,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Hassantuk Fees Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1244,7 +1330,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Late Payment Fee Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1253,7 +1339,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Mortgage Fee Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1262,7 +1348,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Oustanding Payment confirmed sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1271,7 +1357,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>DARI Title Deed Fee Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1280,7 +1366,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Access Cards given?</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1307,7 +1393,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is KHO Completed</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1316,7 +1402,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Is Manual Created</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1359,7 +1445,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Orientation Mail Sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1369,7 +1455,7 @@ TEXT(YEAR(TODAY()))</formula>
         <description>To check the pre checklist completed at the time of CHO snagging selection</description>
         <label>Is Pre-checklist Completed</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1378,7 +1464,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Property keys given?</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1387,7 +1473,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>CHO Snagging Required</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1412,7 +1498,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Statement of Account given?</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1421,7 +1507,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Title Deed Issued?</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1430,7 +1516,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Is Title Deed Registration</label>
         <trackFeedHistory>true</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1441,7 +1527,7 @@ TEXT(YEAR(TODAY()))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1453,7 +1539,7 @@ TEXT(YEAR(TODAY()))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1463,7 +1549,7 @@ TEXT(YEAR(TODAY()))</formula>
         <defaultValue>false</defaultValue>
         <label>Key Handover Invitation Sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1483,7 +1569,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1494,7 +1580,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1503,7 +1589,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Lease End Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1512,7 +1598,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Lease Start Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1521,7 +1607,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Lease Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1554,7 +1640,7 @@ TEXT(YEAR(TODAY()))</formula>
         <relationshipName>Handovers4</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1577,7 +1663,7 @@ TEXT(YEAR(TODAY()))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1593,6 +1679,15 @@ TEXT(YEAR(TODAY()))</formula>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>MortgageContractReceivedDate__c</fullName>
+        <label>Mortgage Contract Received Date</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
     </fields>
     <fields>
         <fullName>MortgageFee__c</fullName>
@@ -1617,7 +1712,7 @@ TEXT(YEAR(TODAY()))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1627,7 +1722,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Mortgage Fee Paid by</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1656,7 +1751,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1668,7 +1763,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1679,7 +1774,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1688,7 +1783,7 @@ TEXT(YEAR(TODAY()))</formula>
         <label>Mortgage Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1732,7 +1827,7 @@ TEXT(YEAR(TODAY()))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1740,8 +1835,8 @@ TEXT(YEAR(TODAY()))</formula>
     <fields>
         <fullName>NOCDateFormatted__c</fullName>
         <externalId>false</externalId>
-        <formula>LPAD(TEXT(DAY(NOC_Date__c)), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp; 
-LPAD(TEXT(MONTH(NOC_Date__c)), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp; 
+        <formula>LPAD(TEXT(DAY(NOC_Date__c)), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp;
+LPAD(TEXT(MONTH(NOC_Date__c)), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp;
 TEXT(YEAR(NOC_Date__c))</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>NOC Date Formatted</label>
@@ -1756,7 +1851,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>NOC Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1785,7 +1880,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
    IF(ISPICKVAL(Payment_Type__c, &quot;PHPP&quot;),
 	   CASE(
 		   Sub_Status__c,
-                   &quot;New&quot;, &quot;QA Snagging&quot;,
+           &quot;New&quot;, &quot;QA Snagging&quot;,
 		   &quot;QA Snagging&quot;, &quot;QA De-Snagging&quot;,
 		   &quot;QA De-Snagging&quot;, &quot;Upload SOA&quot;,
 		   &quot;Upload SOA&quot;, &quot;Upload SPA&quot;,
@@ -1822,13 +1917,38 @@ TEXT(YEAR(NOC_Date__c))</formula>
 	   )
 	)
 )</formula>
-        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Next Step</label>
         <required>false</required>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>No_Days_for_Installment_Revise_Date__c</fullName>
+        <externalId>false</externalId>
+        <formula>Handover_Phase__r.HandoverInstallmentRevisedDateBuffer__c</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <label>No Days for Installment Revise Date</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Number</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>Notice_Send_Assigned_User__c</fullName>
+        <deleteConstraint>SetNull</deleteConstraint>
+        <label>HO Notice Send Assigned User</label>
+        <referenceTo>User</referenceTo>
+        <relationshipName>Handovers5</relationshipName>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Lookup</type>
     </fields>
     <fields>
         <fullName>Notice_of_Compl_to_Payment_Settlement__c</fullName>
@@ -1838,7 +1958,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1848,7 +1968,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Notice of Completion Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1872,7 +1992,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1882,7 +2002,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Orientation Appointment Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1912,7 +2032,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Orientation Letter Sent Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1923,7 +2043,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1935,7 +2055,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1948,7 +2068,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1957,7 +2077,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Other Charges Checkbox</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1997,11 +2117,12 @@ TEXT(YEAR(NOC_Date__c))</formula>
     </fields>
     <fields>
         <fullName>Owner_Rep_Email__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Owner Rep.Email</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -2013,7 +2134,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2023,13 +2144,13 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Owner Rep.Number</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Phone</type>
     </fields>
     <fields>
         <fullName>PHPPAmount__c</fullName>
-        <formula>Collection_on_H_O_Amount__c -  TotalCollectionIncludingHandoverAmount__c</formula>
+        <formula>Collection_on_H_O_Amount__c -  UnitCollectionTillClearanceDate__c</formula>
         <label>PHPP Amount</label>
         <precision>18</precision>
         <required>false</required>
@@ -2043,7 +2164,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>POP of Tawtheeq Unit Registration</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2052,7 +2173,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Payment Cleared</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2070,7 +2191,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Payment Settled</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2082,7 +2203,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -2092,7 +2213,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Payment Type</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2122,7 +2243,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Pending With Department</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2189,7 +2310,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2202,7 +2323,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -2214,7 +2335,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2250,7 +2371,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2262,7 +2383,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2276,7 +2397,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <relationshipName>Handovers</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2297,7 +2418,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Promise to Pay Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2306,7 +2427,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Property Home Orientation By Bloom</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2315,7 +2436,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Property Home Orientation Report Sent</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2324,19 +2445,19 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Property Home Orientation W/O Customer</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>Property_Enrollment_Under_Tawtheeq_Accou__c</fullName>
         <defaultValue>908</defaultValue>
-        <label>Property Enrollment Under Tawtheeq Amt</label>
+        <label>Property Enrollment Under Tawtheeq Acc</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2345,7 +2466,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Property Enrollment Under Tawtheeq</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2356,7 +2477,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <length>255</length>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2382,7 +2503,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>0</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -2396,7 +2517,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <relationshipName>Handovers</relationshipName>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2405,7 +2526,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Second Payment Reminder Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2441,7 +2562,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2459,7 +2580,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Service Charges Confirmed</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2470,7 +2591,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2489,7 +2610,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Settlement Follow Up Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2508,10 +2629,10 @@ TEXT(YEAR(NOC_Date__c))</formula>
     </fields>
     <fields>
         <fullName>Status__c</fullName>
-        <label>Master Status</label>
+        <label>Status</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2520,7 +2641,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
                 <sorted>false</sorted>
                 <value>
                     <fullName>New</fullName>
-                    <default>false</default>
+                    <default>true</default>
                     <label>New</label>
                 </value>
                 <value>
@@ -2549,156 +2670,11 @@ TEXT(YEAR(NOC_Date__c))</formula>
         </valueSet>
     </fields>
     <fields>
-        <fullName>Step__c</fullName>
-        <label>Step</label>
-        <required>false</required>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Picklist</type>
-        <valueSet>
-            <restricted>true</restricted>
-            <valueSetDefinition>
-                <sorted>false</sorted>
-                <value>
-                    <fullName>0</fullName>
-                    <default>false</default>
-                    <label>0</label>
-                </value>
-                <value>
-                    <fullName>1</fullName>
-                    <default>false</default>
-                    <label>1</label>
-                </value>
-                <value>
-                    <fullName>2</fullName>
-                    <default>false</default>
-                    <label>2</label>
-                </value>
-                <value>
-                    <fullName>3</fullName>
-                    <default>false</default>
-                    <label>3</label>
-                </value>
-                <value>
-                    <fullName>4</fullName>
-                    <default>false</default>
-                    <label>4</label>
-                </value>
-                <value>
-                    <fullName>5</fullName>
-                    <default>false</default>
-                    <label>5</label>
-                </value>
-                <value>
-                    <fullName>6</fullName>
-                    <default>false</default>
-                    <label>6</label>
-                </value>
-                <value>
-                    <fullName>7</fullName>
-                    <default>false</default>
-                    <label>7</label>
-                </value>
-                <value>
-                    <fullName>8</fullName>
-                    <default>false</default>
-                    <label>8</label>
-                </value>
-                <value>
-                    <fullName>9</fullName>
-                    <default>false</default>
-                    <label>9</label>
-                </value>
-                <value>
-                    <fullName>10</fullName>
-                    <default>false</default>
-                    <label>10</label>
-                </value>
-                <value>
-                    <fullName>11</fullName>
-                    <default>false</default>
-                    <label>11</label>
-                </value>
-                <value>
-                    <fullName>12</fullName>
-                    <default>false</default>
-                    <label>12</label>
-                </value>
-                <value>
-                    <fullName>13</fullName>
-                    <default>false</default>
-                    <label>13</label>
-                </value>
-                <value>
-                    <fullName>14</fullName>
-                    <default>false</default>
-                    <label>14</label>
-                </value>
-                <value>
-                    <fullName>15</fullName>
-                    <default>false</default>
-                    <label>15</label>
-                </value>
-                <value>
-                    <fullName>16</fullName>
-                    <default>false</default>
-                    <label>16</label>
-                </value>
-                <value>
-                    <fullName>17</fullName>
-                    <default>false</default>
-                    <label>17</label>
-                </value>
-                <value>
-                    <fullName>18</fullName>
-                    <default>false</default>
-                    <label>18</label>
-                </value>
-                <value>
-                    <fullName>19</fullName>
-                    <default>false</default>
-                    <label>19</label>
-                </value>
-                <value>
-                    <fullName>20</fullName>
-                    <default>false</default>
-                    <label>20</label>
-                </value>
-                <value>
-                    <fullName>21</fullName>
-                    <default>false</default>
-                    <label>21</label>
-                </value>
-                <value>
-                    <fullName>22</fullName>
-                    <default>false</default>
-                    <label>22</label>
-                </value>
-                <value>
-                    <fullName>23</fullName>
-                    <default>false</default>
-                    <label>23</label>
-                </value>
-                <value>
-                    <fullName>24</fullName>
-                    <default>false</default>
-                    <label>24</label>
-                </value>
-                <value>
-                    <fullName>Final</fullName>
-                    <default>false</default>
-                    <label>Final</label>
-                </value>
-            </valueSetDefinition>
-        </valueSet>
-    </fields>
-    <fields>
         <fullName>StopAllEmailCommunication__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Stop All Email Communication</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2716,7 +2692,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
                 <sorted>false</sorted>
                 <value>
                     <fullName>New</fullName>
-                    <default>true</default>
+                    <default>false</default>
                     <label>New</label>
                 </value>
                 <value>
@@ -2730,24 +2706,19 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>QA De-Snagging</label>
                 </value>
                 <value>
-                    <fullName>Upload SOA</fullName>
+                    <fullName>Review SOA</fullName>
                     <default>false</default>
-                    <label>Upload SOA</label>
+                    <label>Review SOA</label>
                 </value>
                 <value>
-                    <fullName>Upload SPA</fullName>
+                    <fullName>Review SPA</fullName>
                     <default>false</default>
-                    <label>Upload SPA</label>
+                    <label>Review SPA</label>
                 </value>
                 <value>
                     <fullName>Handover Keys to BAM</fullName>
                     <default>false</default>
                     <label>Handover Keys to BAM</label>
-                </value>
-                <value>
-                    <fullName>Keys Handedover to BAM</fullName>
-                    <default>false</default>
-                    <label>Keys Handedover to BAM</label>
                 </value>
                 <value>
                     <fullName>Send Handover Notice</fullName>
@@ -2760,44 +2731,19 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>Book Appointment with Customer</label>
                 </value>
                 <value>
-                    <fullName>Pre CHO Check</fullName>
-                    <default>false</default>
-                    <label>Pre CHO Check</label>
-                </value>
-                <value>
-                    <fullName>CHO Snagging</fullName>
-                    <default>false</default>
-                    <label>CHO Snagging</label>
-                </value>
-                <value>
-                    <fullName>CHO De-Snagging</fullName>
-                    <default>false</default>
-                    <label>CHO De-Snagging</label>
-                </value>
-                <value>
-                    <fullName>Home Orientation Sent</fullName>
-                    <default>false</default>
-                    <label>Home Orientation Sent</label>
-                </value>
-                <value>
-                    <fullName>Notice of Completion sent</fullName>
-                    <default>false</default>
-                    <label>Notice of Completion sent</label>
-                </value>
-                <value>
                     <fullName>Settlement Follow up</fullName>
                     <default>false</default>
                     <label>Settlement Follow up</label>
                 </value>
                 <value>
-                    <fullName>Generate Bank NOC</fullName>
-                    <default>false</default>
-                    <label>Generate Bank NOC</label>
-                </value>
-                <value>
                     <fullName>Settlement Confirmation</fullName>
                     <default>false</default>
                     <label>Settlement Confirmation</label>
+                </value>
+                <value>
+                    <fullName>Generate Bank NOC</fullName>
+                    <default>false</default>
+                    <label>Generate Bank NOC</label>
                 </value>
                 <value>
                     <fullName>Tawtheeq Enrollment</fullName>
@@ -2810,26 +2756,6 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>Lease Agreement</label>
                 </value>
                 <value>
-                    <fullName>PHPP Handover Keys</fullName>
-                    <default>false</default>
-                    <label>PHPP Handover Keys</label>
-                </value>
-                <value>
-                    <fullName>Await PHPP Completion</fullName>
-                    <default>false</default>
-                    <label>Await PHPP Completion</label>
-                </value>
-                <value>
-                    <fullName>Clear PHPP Finances</fullName>
-                    <default>false</default>
-                    <label>Clear PHPP Finances</label>
-                </value>
-                <value>
-                    <fullName>Initiate Mortgage Release</fullName>
-                    <default>false</default>
-                    <label>Initiate Mortgage Release</label>
-                </value>
-                <value>
                     <fullName>Upload Mortgage Release Documents</fullName>
                     <default>false</default>
                     <label>Upload Mortgage Release Documents</label>
@@ -2840,14 +2766,24 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>ADREC Approval and Mortgage Release</label>
                 </value>
                 <value>
-                    <fullName>Generate Escrow Letter</fullName>
+                    <fullName>Generate Developer NOC</fullName>
                     <default>false</default>
-                    <label>Generate Escrow Letter</label>
+                    <label>Generate Developer NOC</label>
+                </value>
+                <value>
+                    <fullName>Developer NOC Internal Follow Up</fullName>
+                    <default>false</default>
+                    <label>Developer NOC Internal Follow Up</label>
                 </value>
                 <value>
                     <fullName>Register Title Deed</fullName>
                     <default>false</default>
                     <label>Register Title Deed</label>
+                </value>
+                <value>
+                    <fullName>PHPP Handover Keys</fullName>
+                    <default>false</default>
+                    <label>PHPP Handover Keys</label>
                 </value>
                 <value>
                     <fullName>Transfer Utilities</fullName>
@@ -2890,39 +2826,39 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>Cancelled</label>
                 </value>
                 <value>
-                    <fullName>Initiate Cancellation</fullName>
-                    <default>false</default>
-                    <label>Initiate Cancellation</label>
-                </value>
-                <value>
                     <fullName>Under Resale</fullName>
                     <default>false</default>
                     <label>Under Resale</label>
                 </value>
                 <value>
-                    <fullName>Appointment Booked with Customer</fullName>
+                    <fullName>Initiate Cancellation</fullName>
                     <default>false</default>
-                    <label>Appointment Booked with Customer</label>
+                    <label>Initiate Cancellation</label>
                 </value>
                 <value>
-                    <fullName>KHO Appointment Scheduled</fullName>
+                    <fullName>Keys Handedover to BAM</fullName>
                     <default>false</default>
-                    <label>KHO Appointment Scheduled</label>
+                    <label>Keys Handedover to BAM</label>
                 </value>
                 <value>
-                    <fullName>PHPP - KHO Appointment Scheduled</fullName>
+                    <fullName>Await PHPP Completion</fullName>
                     <default>false</default>
-                    <label>PHPP - KHO Appointment Scheduled</label>
+                    <label>Await PHPP Completion</label>
                 </value>
                 <value>
-                    <fullName>Generate Developer NOC</fullName>
+                    <fullName>Clear PHPP Finances</fullName>
                     <default>false</default>
-                    <label>Generate Developer NOC</label>
+                    <label>Clear PHPP Finances</label>
                 </value>
                 <value>
-                    <fullName>Developer NOC Internal Follow Up</fullName>
+                    <fullName>Initiate Mortgage Release</fullName>
                     <default>false</default>
-                    <label>Developer NOC Internal Follow Up</label>
+                    <label>Initiate Mortgage Release</label>
+                </value>
+                <value>
+                    <fullName>Generate Escrow Letter</fullName>
+                    <default>false</default>
+                    <label>Generate Escrow Letter</label>
                 </value>
                 <value>
                     <fullName>HO Undertaking Letter</fullName>
@@ -2930,10 +2866,52 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>HO Undertaking Letter</label>
                 </value>
                 <value>
+                    <fullName>Appointment Booked with Customer</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Appointment Booked with Customer</label>
+                </value>
+                <value>
                     <fullName>Bcc Sent To Customer</fullName>
                     <default>false</default>
                     <isActive>false</isActive>
                     <label>Bcc Sent To Customer</label>
+                </value>
+                <value>
+                    <fullName>CHO De-Snagging</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>CHO De-Snagging</label>
+                </value>
+                <value>
+                    <fullName>CHO De-Snagging Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>CHO De-Snagging Completed</label>
+                </value>
+                <value>
+                    <fullName>CHO Snagging</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>CHO Snagging</label>
+                </value>
+                <value>
+                    <fullName>CHO Snagging Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>CHO Snagging Completed</label>
+                </value>
+                <value>
+                    <fullName>Escrow Letter Generated</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Escrow Letter Generated</label>
+                </value>
+                <value>
+                    <fullName>Finance Verified</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Finance Verified</label>
                 </value>
                 <value>
                     <fullName>First De-Snagging Completed</fullName>
@@ -2948,10 +2926,76 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <label>First Snagging Completed</label>
                 </value>
                 <value>
+                    <fullName>Home Orientation Sent</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Home Orientation Sent</label>
+                </value>
+                <value>
+                    <fullName>KHO Appointment Scheduled</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>KHO Appointment Scheduled</label>
+                </value>
+                <value>
+                    <fullName>Key Handed Over PHPP</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Key Handed Over PHPP</label>
+                </value>
+                <value>
+                    <fullName>Key Handover To BAM</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Key Handover To BAM</label>
+                </value>
+                <value>
                     <fullName>Mortgage Release</fullName>
                     <default>false</default>
                     <isActive>false</isActive>
                     <label>Mortgage Release</label>
+                </value>
+                <value>
+                    <fullName>Mortgage Release Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Mortgage Release Completed</label>
+                </value>
+                <value>
+                    <fullName>Mortgage Release Document Uploaded</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Mortgage Release Document Uploaded</label>
+                </value>
+                <value>
+                    <fullName>Mortgage Release Initiated</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Mortgage Release Initiated</label>
+                </value>
+                <value>
+                    <fullName>Notice of Completion sent</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Notice of Completion sent</label>
+                </value>
+                <value>
+                    <fullName>PHPP - KHO Appointment Scheduled</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>PHPP - KHO Appointment Scheduled</label>
+                </value>
+                <value>
+                    <fullName>PHPP Completion Pending</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>PHPP Completion Pending</label>
+                </value>
+                <value>
+                    <fullName>PHPP Finance Clearance</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>PHPP Finance Clearance</label>
                 </value>
                 <value>
                     <fullName>Pending for CHO Snagging</fullName>
@@ -2965,8 +3009,65 @@ TEXT(YEAR(NOC_Date__c))</formula>
                     <isActive>false</isActive>
                     <label>Pending for Re-Snagging</label>
                 </value>
+                <value>
+                    <fullName>Pre CHO Check</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Pre CHO Check</label>
+                </value>
+                <value>
+                    <fullName>Pre-Checklist Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Pre CHO Check Completed</label>
+                </value>
+                <value>
+                    <fullName>Property Registration Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Property Registration Completed</label>
+                </value>
+                <value>
+                    <fullName>QA De-Snagging Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>QA De-Snagging Completed</label>
+                </value>
+                <value>
+                    <fullName>QA Snagging Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>QA Snagging Completed</label>
+                </value>
+                <value>
+                    <fullName>Payment Settled</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Settlement Follow up</label>
+                </value>
+                <value>
+                    <fullName>Title Deed Registration Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Title Deed Registration Completed</label>
+                </value>
+                <value>
+                    <fullName>Utilities Transfer Completed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Utilities Transfer Completed</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
+    </fields>
+    <fields>
+        <fullName>SurveyLink__c</fullName>
+        <label>Survey Link</label>
+        <required>false</required>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Url</type>
     </fields>
     <fields>
         <fullName>Swift_Code__c</fullName>
@@ -2981,11 +3082,22 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>Tammfeesamount__c</fullName>
+        <label>Tamm Fees Amount</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Currency</type>
+    </fields>
+    <fields>
         <fullName>ThirdPaymentReminderEmail_Date__c</fullName>
         <label>Third Payment Reminder Email Date</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -3023,24 +3135,13 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <unique>false</unique>
     </fields>
     <fields>
-        <fullName>TotalCollectionIncludingHandoverAmount__c</fullName>
-        <label>Total Collection Incl Handover Amount</label>
-        <precision>18</precision>
-        <required>false</required>
-        <scale>2</scale>
-        <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Currency</type>
-    </fields>
-    <fields>
         <fullName>Total_collection_before_HO__c</fullName>
         <label>Total collection before HO</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -3049,7 +3150,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Unit Category</label>
         <required>false</required>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -3091,12 +3192,12 @@ TEXT(YEAR(NOC_Date__c))</formula>
     </fields>
     <fields>
         <fullName>UnitCollectionTillClearanceDate__c</fullName>
-        <label>Unit Collection Till Clearance Date</label>
+        <label>Total Collection Incl Handover Amount</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -3177,15 +3278,25 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <defaultValue>false</defaultValue>
         <label>Utilities Security Cheque Collected</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>isCurrentUserHOAgent__c</fullName>
         <formula>$User.Id == HO_Agent_Assigned_User__r.Id</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>is Current User HO Agent</label>
         <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>is_Tamm_Fees_Collected__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Tamm Fees Collected</label>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -3198,6 +3309,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <columns>Is_BCC_Announcement_Sent__c</columns>
         <columns>Unit_is_Ready__c</columns>
         <columns>Is_Notice_of_Completion_Sent__c</columns>
+        <columns>Is_Property_keys_given__c</columns>
         <columns>Owner_Name__c</columns>
         <columns>HO_Agent_Assigned_User__c</columns>
         <columns>CRM_Team_Assigned_User__c</columns>
@@ -3212,9 +3324,13 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <columns>NAME</columns>
         <columns>Unit__c</columns>
         <columns>Sub_Status__c</columns>
+        <columns>Is_Property_keys_given__c</columns>
         <columns>Unit_is_Ready__c</columns>
         <columns>Unit_Plot_Number__c</columns>
+        <columns>Early_Settlement__c</columns>
+        <columns>Notice_of_Completion_Date__c</columns>
         <columns>HO_Agent_Assigned_User__c</columns>
+        <columns>Is_Appointment_Booked__c</columns>
         <columns>CRM_Team_Assigned_User__c</columns>
         <columns>LAST_UPDATE</columns>
         <columns>UPDATEDBY_USER</columns>
@@ -3227,16 +3343,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Assigned to Me</label>
     </listViews>
     <listViews>
-        <fullName>CRM_Queue_Handover</fullName>
-        <filterScope>Queue</filterScope>
-        <label>CRM Queue</label>
-        <queue>CRM_Queue</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Casaras_Handovers</fullName>
+        <fullName>Bloom_Arjaan_Handovers</fullName>
         <columns>NAME</columns>
         <columns>Unit__c</columns>
         <columns>Sub_Status__c</columns>
@@ -3253,18 +3360,40 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <filters>
             <field>Project__c</field>
             <operation>equals</operation>
-            <value>Casaras</value>
+            <value>Bloom Arjaan</value>
         </filters>
-        <label>Casaras Handovers</label>
+        <label>Bloom Arjaan Handovers</label>
     </listViews>
     <listViews>
-        <fullName>Collection_Team_Queue_Handover</fullName>
+        <fullName>CRM_Queue_Handover</fullName>
         <filterScope>Queue</filterScope>
-        <label>Collection Team</label>
-        <queue>Collection_Team_Queue</queue>
+        <label>CRM Queue</label>
+        <queue>CRM_Queue</queue>
         <sharedTo>
             <allInternalUsers></allInternalUsers>
         </sharedTo>
+    </listViews>
+    <listViews>
+        <fullName>Casares_Handovers</fullName>
+        <columns>NAME</columns>
+        <columns>Unit__c</columns>
+        <columns>Sub_Status__c</columns>
+        <columns>Is_BCC_Announcement_Sent__c</columns>
+        <columns>Unit_is_Ready__c</columns>
+        <columns>Notice_of_Completion_Date__c</columns>
+        <columns>Owner_Name__c</columns>
+        <columns>HO_Agent_Assigned_User__c</columns>
+        <columns>CRM_Team_Assigned_User__c</columns>
+        <columns>UPDATEDBY_USER</columns>
+        <columns>LAST_UPDATE</columns>
+        <columns>CREATED_DATE</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Casares</value>
+        </filters>
+        <label>Casares Handovers</label>
     </listViews>
     <listViews>
         <fullName>Cordoba_Handovers</fullName>
@@ -3289,24 +3418,6 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <label>Cordoba Handovers</label>
     </listViews>
     <listViews>
-        <fullName>Finance_Team_Queue_Handover</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Finance Team Queue</label>
-        <queue>Finance_Team_Queue</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Government_Relation_Team_Handover</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Government Relation Team</label>
-        <queue>Government_Relation_Team</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
         <fullName>Handover_Collection_Team_Queue_Handover</fullName>
         <columns>NAME</columns>
         <columns>Unit__c</columns>
@@ -3326,6 +3437,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <columns>Unit__c</columns>
         <columns>Sub_Status__c</columns>
         <columns>Sales_Order__c</columns>
+        <columns>Owner_Name__c</columns>
         <filterScope>Queue</filterScope>
         <label>Handover Finance Queue</label>
         <queue>Handover_Finance_Queue</queue>
@@ -3397,6 +3509,9 @@ TEXT(YEAR(NOC_Date__c))</formula>
         <filterScope>Queue</filterScope>
         <label>Handover Treasury Queue</label>
         <queue>Handover_Treasury_Queue</queue>
+        <sharedTo>
+            <group>Treasury_Group</group>
+        </sharedTo>
     </listViews>
     <listViews>
         <fullName>Handovers</fullName>
@@ -3417,25 +3532,7 @@ TEXT(YEAR(NOC_Date__c))</formula>
         </filters>
         <label>Handovers</label>
         <sharedTo>
-            <role>Manager_Handover_DLP</role>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Leasing_Queue_Handover</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Leasing Queue</label>
-        <queue>Leasing_Queue</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Operation_Team_Queue_Handover</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Operation Team Queue</label>
-        <queue>Operation_Team_Queue</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
+            <role>Senior_Manager_Handover_DLP</role>
         </sharedTo>
     </listViews>
     <listViews>
@@ -3463,12 +3560,12 @@ TEXT(YEAR(NOC_Date__c))</formula>
     <nameField>
         <label>Handover Name</label>
         <trackFeedHistory>false</trackFeedHistory>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <type>Text</type>
     </nameField>
     <pluralLabel>Handovers</pluralLabel>
     <recordTypeTrackFeedHistory>false</recordTypeTrackFeedHistory>
-    <recordTypeTrackHistory>false</recordTypeTrackHistory>
+    <recordTypeTrackHistory>true</recordTypeTrackHistory>
     <recordTypes>
         <fullName>Handover</fullName>
         <active>true</active>
@@ -3593,562 +3690,13 @@ TEXT(YEAR(NOC_Date__c))</formula>
             </values>
         </picklistValues>
         <picklistValues>
-            <picklist>Is_Manual__c</picklist>
+            <picklist>Hassantukrenewalfeespaid__c</picklist>
             <values>
                 <fullName>No</fullName>
                 <default>false</default>
             </values>
             <values>
                 <fullName>Yes</fullName>
-                <default>true</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Is_Re_Snag_Needed__c</picklist>
-            <values>
-                <fullName>No</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Yes</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Lease_Type__c</picklist>
-            <values>
-                <fullName>3rd Party Property Management Agreement</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>No Yet Decided</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Owner Occupied</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Mortgage_Fee_Rate_Paid_by__c</picklist>
-            <values>
-                <fullName>Customer</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Developer</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Mortgage_Status__c</picklist>
-            <values>
-                <fullName>Checking Mortgage Offers</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Mortgage Contract %26 Cheque Copy Received %28Attach documents%29</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Pending Evaluation</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Pending Mortgage Contract %26 Cheque Copy</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Pre-approval Received</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Orientation_Appointment_Status__c</picklist>
-            <values>
-                <fullName>Cancelled</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>ReScheduled</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Scheduled</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Payment_Type__c</picklist>
-            <values>
-                <fullName>Cash</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Mortgage</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>PHPP</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>PendingWithDepartment__c</picklist>
-            <values>
-                <fullName>CRM</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Collection</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Contact Centre</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Finance</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Government Relation</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Handover Team</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Legal</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Operations</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Treasury Team</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Status__c</picklist>
-            <values>
-                <fullName>Completed</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>In Progress</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>New</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Step__c</picklist>
-            <values>
-                <fullName>0</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>1</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>10</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>11</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>12</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>13</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>14</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>15</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>16</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>17</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>18</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>19</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>2</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>20</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>21</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>22</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>23</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>24</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>3</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>4</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>5</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>6</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>7</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>8</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>9</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Final</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Sub_Status__c</picklist>
-            <values>
-                <fullName>ADREC Approval and Mortgage Release</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Appointment Booked with Customer</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Book Appointment with Customer</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>CHO De-Snagging</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>CHO Snagging</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Cancelled</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Default -Under Discussion</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Developer NOC Internal Follow Up</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Generate Bank NOC</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Generate Developer NOC</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Generate Escrow Letter</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Handover Completed</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Handover Keys to BAM</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Handover Signing Document</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Handover Signing Document %28KHO%29 Appointment</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Home Orientation Sent</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Initiate Cancellation</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Initiate Mortgage Release</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>KHO Appointment Scheduled</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Keys Handedover to BAM</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Mortgage Cheque Clearance</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>New</fullName>
-                <default>true</default>
-            </values>
-            <values>
-                <fullName>Notice of Completion sent</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Potential Defaulter</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Pre CHO Check</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>QA De-Snagging</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>QA Snagging</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Register Title Deed</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Send Handover Notice</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Settlement Confirmation</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Settlement Follow up</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Transfer Utilities</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Under Resale</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Upload Mortgage Release Documents</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Upload SOA</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Upload SPA</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>UnitCategory__c</picklist>
-            <values>
-                <fullName>New Sale</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>New Sale with Mortgage</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Registered Unit</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Registered Unit with Mortgage</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Resale Unit</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Resale with Mortgage</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-    </recordTypes>
-    <recordTypes>
-        <fullName>Handover_PHPP</fullName>
-        <active>true</active>
-        <label>Handover-PHPP</label>
-        <picklistValues>
-            <picklist>Bank_Name__c</picklist>
-            <values>
-                <fullName>ADCB</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>ADIB</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Abu Dhabi Finance</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Al Hilal Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Arab Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>CBI</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Commercial Bank of Dubai</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>DIB</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>EDB</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Emirates Islamic Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Emirates NBD</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>FAB</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Mashreq Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Noor Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>RAK Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Sharjah Islamic Bank</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Standard Chartered</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Customer_Availability_for_CHO__c</picklist>
-            <values>
-                <fullName>Customer Available</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Customer Delegate to BLoom</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Customer Not available</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Doc__c</picklist>
-            <values>
-                <fullName>Customer</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Developer</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>Early_Settlement__c</picklist>
-            <values>
-                <fullName>Resale</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Settlement</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
-            <picklist>HandoverType__c</picklist>
-            <values>
-                <fullName>Non PHPP</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>PHPP</fullName>
                 <default>false</default>
             </values>
         </picklistValues>
@@ -4312,120 +3860,9 @@ TEXT(YEAR(NOC_Date__c))</formula>
             </values>
         </picklistValues>
         <picklistValues>
-            <picklist>Step__c</picklist>
-            <values>
-                <fullName>0</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>1</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>10</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>11</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>12</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>13</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>14</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>15</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>16</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>17</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>18</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>19</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>2</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>20</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>21</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>22</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>23</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>24</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>3</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>4</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>5</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>6</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>7</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>8</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>9</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Final</fullName>
-                <default>false</default>
-            </values>
-        </picklistValues>
-        <picklistValues>
             <picklist>Sub_Status__c</picklist>
             <values>
                 <fullName>ADREC Approval and Mortgage Release</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Appointment Booked with Customer</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4434,14 +3871,6 @@ TEXT(YEAR(NOC_Date__c))</formula>
             </values>
             <values>
                 <fullName>Book Appointment with Customer</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>CHO De-Snagging</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>CHO Snagging</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4457,7 +3886,19 @@ TEXT(YEAR(NOC_Date__c))</formula>
                 <default>false</default>
             </values>
             <values>
+                <fullName>Developer NOC Internal Follow Up</fullName>
+                <default>false</default>
+            </values>
+            <values>
                 <fullName>Generate Bank NOC</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Generate Developer NOC</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Generate Escrow Letter</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4473,11 +3914,11 @@ TEXT(YEAR(NOC_Date__c))</formula>
                 <default>false</default>
             </values>
             <values>
-                <fullName>Handover Signing Document %28KHO%29 Appointment</fullName>
+                <fullName>Handover Signing Document</fullName>
                 <default>false</default>
             </values>
             <values>
-                <fullName>Home Orientation Sent</fullName>
+                <fullName>Handover Signing Document %28KHO%29 Appointment</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4497,15 +3938,11 @@ TEXT(YEAR(NOC_Date__c))</formula>
                 <default>false</default>
             </values>
             <values>
-                <fullName>New</fullName>
-                <default>true</default>
-            </values>
-            <values>
-                <fullName>Notice of Completion sent</fullName>
+                <fullName>Mortgage Cheque Clearance</fullName>
                 <default>false</default>
             </values>
             <values>
-                <fullName>PHPP - KHO Appointment Scheduled</fullName>
+                <fullName>New</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4514,10 +3951,6 @@ TEXT(YEAR(NOC_Date__c))</formula>
             </values>
             <values>
                 <fullName>Potential Defaulter</fullName>
-                <default>false</default>
-            </values>
-            <values>
-                <fullName>Pre CHO Check</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4530,6 +3963,14 @@ TEXT(YEAR(NOC_Date__c))</formula>
             </values>
             <values>
                 <fullName>Register Title Deed</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Review SOA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Review SPA</fullName>
                 <default>false</default>
             </values>
             <values>
@@ -4560,12 +4001,452 @@ TEXT(YEAR(NOC_Date__c))</formula>
                 <fullName>Upload Mortgage Release Documents</fullName>
                 <default>false</default>
             </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>UnitCategory__c</picklist>
             <values>
-                <fullName>Upload SOA</fullName>
+                <fullName>New Sale</fullName>
                 <default>false</default>
             </values>
             <values>
-                <fullName>Upload SPA</fullName>
+                <fullName>New Sale with Mortgage</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Registered Unit</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Registered Unit with Mortgage</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Resale Unit</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Resale with Mortgage</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+    </recordTypes>
+    <recordTypes>
+        <fullName>Handover_PHPP</fullName>
+        <active>true</active>
+        <label>Handover-PHPP</label>
+        <picklistValues>
+            <picklist>Bank_Name__c</picklist>
+            <values>
+                <fullName>ADCB</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>ADIB</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Abu Dhabi Finance</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Al Hilal Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Arab Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>CBI</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Commercial Bank of Dubai</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>DIB</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>EDB</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Emirates Islamic Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Emirates NBD</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>FAB</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mashreq Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Noor Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>RAK Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Sharjah Islamic Bank</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Standard Chartered</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Customer_Availability_for_CHO__c</picklist>
+            <values>
+                <fullName>Customer Available</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Customer Delegate to BLoom</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Customer Not available</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Doc__c</picklist>
+            <values>
+                <fullName>Customer</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Developer</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Early_Settlement__c</picklist>
+            <values>
+                <fullName>Resale</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Settlement</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>HandoverType__c</picklist>
+            <values>
+                <fullName>Non PHPP</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PHPP</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Hassantukrenewalfeespaid__c</picklist>
+            <values>
+                <fullName>No</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Yes</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Is_Manual__c</picklist>
+            <values>
+                <fullName>No</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Yes</fullName>
+                <default>true</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Is_Re_Snag_Needed__c</picklist>
+            <values>
+                <fullName>No</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Yes</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Lease_Type__c</picklist>
+            <values>
+                <fullName>3rd Party Property Management Agreement</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>No Yet Decided</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Owner Occupied</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Mortgage_Fee_Rate_Paid_by__c</picklist>
+            <values>
+                <fullName>Customer</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Developer</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Mortgage_Status__c</picklist>
+            <values>
+                <fullName>Checking Mortgage Offers</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mortgage Contract %26 Cheque Copy Received %28Attach documents%29</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pending Evaluation</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pending Mortgage Contract %26 Cheque Copy</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Pre-approval Received</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Orientation_Appointment_Status__c</picklist>
+            <values>
+                <fullName>Cancelled</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>ReScheduled</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Scheduled</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Payment_Type__c</picklist>
+            <values>
+                <fullName>Cash</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mortgage</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PHPP</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>PendingWithDepartment__c</picklist>
+            <values>
+                <fullName>CRM</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Collection</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Contact Centre</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Finance</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Government Relation</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Handover Team</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Leasing</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Legal</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Operations</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Treasury Team</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Status__c</picklist>
+            <values>
+                <fullName>Completed</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>In Progress</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>New</fullName>
+                <default>false</default>
+            </values>
+        </picklistValues>
+        <picklistValues>
+            <picklist>Sub_Status__c</picklist>
+            <values>
+                <fullName>ADREC Approval and Mortgage Release</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Await PHPP Completion</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Book Appointment with Customer</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Cancelled</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Clear PHPP Finances</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Default -Under Discussion</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Generate Bank NOC</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Generate Escrow Letter</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>HO Undertaking Letter</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Handover Completed</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Handover Keys to BAM</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Handover Signing Document %28KHO%29 Appointment</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Initiate Cancellation</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Initiate Mortgage Release</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Keys Handedover to BAM</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Lease Agreement</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Mortgage Cheque Clearance</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>PHPP Handover Keys</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Potential Defaulter</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>QA De-Snagging</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>QA Snagging</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Register Title Deed</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Review SOA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Review SPA</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Send Handover Notice</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Settlement Confirmation</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Settlement Follow up</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Tawtheeq Enrollment</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Transfer Utilities</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Under Resale</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Upload Mortgage Release Documents</fullName>
                 <default>false</default>
             </values>
         </picklistValues>
@@ -4611,8 +4492,28 @@ TEXT(YEAR(NOC_Date__c))</formula>
     </searchLayouts>
     <sharingModel>Read</sharingModel>
     <validationRules>
-        <fullName>Escrow_Letter_available_confirmation</fullName>
+        <fullName>Cutoff_Date_Confirmation_required</fullName>
         <active>true</active>
+        <errorConditionFormula>AND(
+  ISCHANGED(Sub_Status__c),
+  ISPICKVAL(Sub_Status__c, &quot;Handover Completed&quot;),
+  NOT(Cut_Off_Date_Confirm__c)
+)</errorConditionFormula>
+        <errorMessage>Please confirm the Cut Off Date first before make handover completed.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>Cutoff_Date_update_reason_Required</fullName>
+        <active>false</active>
+        <errorConditionFormula>AND(
+  ISCHANGED(Cutoff_Date__c),
+  NOT(ISBLANK(PRIORVALUE(Cutoff_Date__c))),
+  NOT(ISCHANGED(CutoffDateChangeReason__c))
+)</errorConditionFormula>
+        <errorMessage>Please updateCut Off Date reason before change Cut Off Date.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>Escrow_Letter_available_confirmation</fullName>
+        <active>false</active>
         <errorConditionFormula>AND(
 NOT(Project__r.IsByPassHOStatus__c),
 ISPICKVAL(Payment_Type__c, &quot;Mortgage&quot;),
@@ -4624,44 +4525,51 @@ NOT(Escrow_Letter__c)
         <errorMessage>Please confirm the Escrow letter before moving to forward status</errorMessage>
     </validationRules>
     <validationRules>
-        <fullName>Leasing_Fields_Validation</fullName>
+        <fullName>Hassantuk_renewal_fees_paid_confirmation</fullName>
         <active>false</active>
         <errorConditionFormula>AND(
-ISPICKVAL(Sub_Status__c, &apos;Lease Agreement&apos;),
-ISCHANGED(Sub_Status__c),
-OR(
-ISBLANK(Lease_End_Date__c ),
-ISBLANK(Lease_Start_Date__c )
-)
+    ISPICKVAL(Sub_Status__c, &quot;Handover Completed&quot;),
+    ISBLANK(TEXT(Hassantukrenewalfeespaid__c))
 )</errorConditionFormula>
-        <errorMessage>Please add the Leasing Start Date, and End Date.</errorMessage>
+        <errorMessage>Hassantuk renewal fees paid confirmation required before to make handover complete.</errorMessage>
     </validationRules>
     <validationRules>
         <fullName>Mortgage_Fee_Validation</fullName>
         <active>true</active>
-        <errorConditionFormula>AND( ISPICKVAL( Payment_Type__c , &apos;Mortgage&apos;) ,ISPICKVAL(  Sub_Status__c  , &apos;Finance Verified&apos;), ISBLANK(  Mortgage_Value__c ) )</errorConditionFormula>
+        <errorConditionFormula>AND( ISPICKVAL( Payment_Type__c , &apos;Mortgage&apos;) ,OR(ISPICKVAL(  Sub_Status__c  , &apos;Upload Mortgage Release Documents&apos;),ISPICKVAL(  Sub_Status__c  , &apos;Tawtheeq Enrollment&apos;)), ISBLANK(  Mortgage_Value__c ) )</errorConditionFormula>
         <errorDisplayField>Mortgage_Value__c</errorDisplayField>
         <errorMessage>Mortgage Value is required when Payment Type is Mortgage.</errorMessage>
     </validationRules>
     <validationRules>
-        <fullName>Mortgage_value_Validation</fullName>
-        <active>false</active>
+        <fullName>NON_PHPP_Before_Handovercompleted</fullName>
+        <active>true</active>
         <errorConditionFormula>AND(
-ISPICKVAL(Sub_Status__c, &apos;Mortgage Release&apos;),
-ISCHANGED(Sub_Status__c),
-OR(
-ISBLANK(Mortgage_Value__c)
-)
+    ISPICKVAL(Sub_Status__c, &apos;Handover Completed&apos;),
+    OR(
+        ISPICKVAL(Payment_Type__c, &apos;Cash&apos;),
+        ISPICKVAL(Payment_Type__c, &apos;Mortgage&apos;)
+    ),
+    OR(
+        
+        NOT(Is_Notice_of_Completion_Sent__c),
+        NOT(Is_Access_Cards_given__c),
+        NOT(Is_Property_keys_given__c),
+        NOT(ADDC__c),
+        NOT(Is_Title_Deed_Issued__c),
+        NOT(Is_Statement_of_Account_given__c),
+        NOT(Handover_Guidelines_Brief__c)
+    ),
+    $Profile.Name &lt;&gt; &quot;System Administrator&quot;,
+    $Profile.Name &lt;&gt; &quot;Handover Manager&quot;
 )</errorConditionFormula>
-        <errorDisplayField>Mortgage_Value__c</errorDisplayField>
-        <errorMessage>Please add the Mortgage Value.</errorMessage>
+        <errorMessage>All  KHO checklist should be checked before Handover Completed</errorMessage>
     </validationRules>
     <validationRules>
         <fullName>Need_to_update_BAM_handover_fields</fullName>
         <active>true</active>
         <errorConditionFormula>AND(
 ISCHANGED(Sub_Status__c),
-ISPICKVAL(Sub_Status__c, &quot;Key Handover To BAM&quot;),
+ISPICKVAL(Sub_Status__c, &quot;Handover Keys to BAM&quot;),
 ISBLANK(Sales_Order__c),
 OR(
 
@@ -4675,20 +4583,71 @@ ISBLANK(Key_Handed_Over_Date__c)
         <errorMessage>Please Update Key Handover Checklist fields Before Updating Key Handover To BAM</errorMessage>
     </validationRules>
     <validationRules>
+        <fullName>Non_PHPP_Finance_Status_Validation</fullName>
+        <active>true</active>
+        <errorConditionFormula>AND(
+    ISPICKVAL(Sub_Status__c, &apos;Generate Bank NOC&apos;),
+    ISCHANGED(Sub_Status__c),
+    OR(
+        NOT(Collection_Till_Handover__c),
+        ISBLANK(Collection_Till_Handover_Amount__c),
+        NOT(Collection_on_H_O__c),
+        ISBLANK(CollectionOnHandoverAmount__c),
+        NOT(Collection_of_PDC_s__c),
+        ISBLANK(Collection_of_PDC_s_Amount__c),
+        ISBLANK(Hassantuk_Fees__c),
+        ISBLANK(Title_Deed_Fee__c),
+        ISBLANK(Service_Charge_Collection_Amount__c),
+        NOT(Service_Charge_Collection__c),
+        ISPICKVAL(Payment_Type__c, &apos;&apos;),
+        ISBLANK(Bounced_chqs_fees__c),
+        ISBLANK(Late_payment_fees__c),
+        ISBLANK(Admin_fees__c),
+        ISBLANK(Post_HO_PDCs_Collection__c),
+        ISBLANK(Service_charge_clearance__c),
+        IF(
+           ISPICKVAL(Payment_Type__c, &apos;Mortgage&apos;),
+            FALSE,ISBLANK(Payment_Date__c))
+        
+
+    )
+)</errorConditionFormula>
+        <errorDisplayField>Account__c</errorDisplayField>
+        <errorMessage>Payment Collection fields are mandatory before moving to NOC Internal Followup status</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>PHPP_Before_Handovercompleted</fullName>
+        <active>true</active>
+        <errorConditionFormula>AND(
+    ISPICKVAL(Sub_Status__c, &apos;Handover Completed&apos;),
+    ISPICKVAL(Payment_Type__c, &apos;PHPP&apos;),
+    OR(
+        NOT(Is_BCC_Announcement_Sent__c),
+        NOT(Is_Notice_of_Completion_Sent__c),
+        NOT(Is_Orientation_Letter_Sent__c),
+        NOT(Is_Access_Cards_given__c),
+        NOT(Is_Property_keys_given__c),
+        NOT(Is_Statement_of_Account_given__c),
+        NOT(Handover_Guidelines_Brief__c)
+    ),
+    $Profile.Name &lt;&gt; &quot;System Administrator&quot;,
+    $Profile.Name &lt;&gt; &quot;Handover Manager&quot;
+)</errorConditionFormula>
+        <errorMessage>All  KHO checklist should be checked before Handover Completed</errorMessage>
+    </validationRules>
+    <validationRules>
         <fullName>PHPP_Finance_Clearance_Status_Validation</fullName>
         <active>true</active>
         <errorConditionFormula>AND(
-ISPICKVAL(Sub_Status__c, &apos;PHPP Finance Clearance&apos;),
+ISPICKVAL(Sub_Status__c, &apos;HO Undertaking Letter&apos;),
 ISPICKVAL(Payment_Type__c, &apos;PHPP&apos;),
 ISCHANGED(Sub_Status__c),
 OR(
-ISBLANK(UnitCollectionTillClearanceDate__c),
 ISBLANK(Collection_on_H_O_Amount__c),
-ISPICKVAL(Doc__c, &apos;&apos;),
+ISBLANK(UnitCollectionTillClearanceDate__c),
 ISBLANK(Hassantuk_Fees__c),
 NOT(IsHassantukFeesCollected__c),
-NOT(IsTitleDeedFeeCollected__c),
-
+NOT(UtilitiesSecurityChequeCollected__c),
 ISBLANK(Service_Charge_Collection_Amount__c),
 NOT(Service_Charge_Collection__c),
 NOT(Payment_Settled__c),
@@ -4698,10 +4657,44 @@ ISBLANK(Payment_Date__c)
         <errorMessage>PHPP Finance Clearance fields are mandatory before moving to PHPP Finance Clearance status</errorMessage>
     </validationRules>
     <validationRules>
-        <fullName>Payment_settlement_Validation</fullName>
-        <active>false</active>
+        <fullName>PHPP_Finance_Status_Validation</fullName>
+        <active>true</active>
         <errorConditionFormula>AND(
-    ISPICKVAL(Sub_Status__c, &quot;Mortgage Cheque Clearance&quot;),
+    ISPICKVAL(Sub_Status__c, &apos;HO Undertaking Letter&apos;),
+    ISCHANGED(Sub_Status__c),
+    OR(
+        NOT(Collection_Till_Handover__c),
+        ISBLANK(Collection_Till_Handover_Amount__c),
+        NOT(UtilitiesSecurityChequeCollected__c),
+        NOT(Collection_on_H_O__c),
+        ISBLANK(CollectionOnHandoverAmount__c),
+        NOT(Collection_of_PDC_s__c),
+        ISBLANK(Collection_of_PDC_s_Amount__c),
+        ISBLANK(Hassantuk_Fees__c),
+        ISBLANK(Title_Deed_Fee__c),
+        ISBLANK(Service_Charge_Collection_Amount__c),
+        NOT(Service_Charge_Collection__c),
+        ISPICKVAL(Payment_Type__c, &apos;&apos;),
+        ISBLANK(Bounced_chqs_fees__c),
+        ISBLANK(Late_payment_fees__c),
+        ISBLANK(Admin_fees__c),
+        ISBLANK(Post_HO_PDCs_Collection__c),
+        ISBLANK(Service_charge_clearance__c),
+        IF(
+           ISPICKVAL(Payment_Type__c, &apos;Mortgage&apos;),
+            FALSE,ISBLANK(Payment_Date__c))
+        
+
+    )
+)</errorConditionFormula>
+        <errorDisplayField>Account__c</errorDisplayField>
+        <errorMessage>Payment Collection fields are mandatory before moving to HO Undertaking Letter status</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>Payment_settlement_Validation</fullName>
+        <active>true</active>
+        <errorConditionFormula>AND(
+    ISPICKVAL(Sub_Status__c, &quot;Schedule KHO Appointment&quot;),
     ISCHANGED(Sub_Status__c),
     OR(
         ISNULL(Payment_Date__c),
@@ -4925,10 +4918,10 @@ $Profile.Name = &quot;CRM Operations&quot;
     </validationRules>
     <validationRules>
         <fullName>Property_Registration_Number</fullName>
-        <active>true</active>
-        <errorConditionFormula>AND( ISPICKVAL(Sub_Status__c , &apos;Property Registration Completed&apos;) , ISBLANK( Property_Registration_Number__c) )</errorConditionFormula>
+        <active>false</active>
+        <errorConditionFormula>AND( ISPICKVAL(Sub_Status__c , &apos;Lease Agreement&apos;) , ISBLANK( Property_Registration_Number__c) )</errorConditionFormula>
         <errorDisplayField>Property_Registration_Number__c</errorDisplayField>
-        <errorMessage>Please add the Property Registration Number before Property Registration Completed</errorMessage>
+        <errorMessage>Please add the Property Registration Number before Lease Agreement</errorMessage>
     </validationRules>
     <validationRules>
         <fullName>Restrict_Owner_Change</fullName>
@@ -4945,7 +4938,6 @@ NOT(
 OR(
 $Profile.Name = &quot;HO Manager&quot;,
 $Profile.Name = &quot;CRM Operations&quot;,
-$Profile.Name = &quot;Finance Team&quot;,
 $Profile.Name = &quot;System Administrator&quot;,
 $Permission.BypassValidationRule,
 ISPICKVAL($User.UserType, &apos;AutomatedProcess&apos;)
@@ -4961,11 +4953,10 @@ ISBLANK(Sales_Order__c),
 ISCHANGED(Sub_Status__c),
 NOT(
 OR(
-ISPICKVAL(Sub_Status__c, &quot;QA Snagging Completed&quot;),
-ISPICKVAL(Sub_Status__c, &quot;QA De-Snagging Completed&quot;),
-ISPICKVAL(Sub_Status__c, &quot;Key Handover To BAM&quot;),
-ISPICKVAL(Sub_Status__c, &quot;Created&quot;),
-ISPICKVAL(Sub_Status__c, &quot;Potential Defaulter&quot;)
+ISPICKVAL(Sub_Status__c, &quot;QA Snagging&quot;),
+ISPICKVAL(Sub_Status__c, &quot;QA De-Snagging&quot;),
+ISPICKVAL(Sub_Status__c, &quot;Handover Keys to BAM&quot;),
+ISPICKVAL(Sub_Status__c, &quot;New&quot;)
 )
 )
 )</errorConditionFormula>
@@ -4975,7 +4966,7 @@ ISPICKVAL(Sub_Status__c, &quot;Potential Defaulter&quot;)
         <fullName>Sending_of_Noc_Validation</fullName>
         <active>false</active>
         <errorConditionFormula>AND(
-    ISPICKVAL(Sub_Status__c, &quot;Notice of Completion sent&quot;),
+    ISPICKVAL(Sub_Status__c, &quot;Send Handover Notice&quot;),
     ISCHANGED(Sub_Status__c),
     OR(
         
@@ -5043,71 +5034,13 @@ ISPICKVAL(Sub_Status__c, &quot;Default -Under Discussion&quot;)
         <errorMessage>After handover is complete, you cannot move to the forward status.</errorMessage>
     </validationRules>
     <validationRules>
-        <fullName>Status_Validation</fullName>
-        <active>false</active>
-        <errorConditionFormula>AND(
-    ISPICKVAL(Sub_Status__c, &apos;Lease Agreement&apos;),
-    ISCHANGED(Sub_Status__c),
-    OR(
-        NOT(Collection_Till_Handover__c),
-        ISBLANK(Collection_Till_Handover_Amount__c),
-        NOT(Collection_on_H_O__c),
-        ISBLANK(Collection_on_H_O_Amount__c),
-        NOT(Collection_of_PDC_s__c),
-        ISBLANK(Collection_of_PDC_s_Amount__c),
-        ISBLANK(Hassantuk_Fees__c),
-        ISBLANK(Title_Deed_Fee__c),
-        ISBLANK(Service_Charge_Collection_Amount__c),
-        NOT(Service_Charge_Collection__c),
-        ISPICKVAL(Payment_Type__c, &apos;&apos;),
-        ISBLANK(Bounced_chqs_fees__c),
-        ISBLANK(Late_payment_fees__c),
-        ISBLANK(Admin_fees__c),
-        ISBLANK(Post_HO_PDCs_Collection__c),
-        ISBLANK(Service_charge_clearance__c),
-        IF(
-           ISPICKVAL(Payment_Type__c, &apos;Mortgage&apos;),
-            FALSE,ISBLANK(Payment_Date__c))
-        
-
-    )
-)</errorConditionFormula>
-        <errorMessage>Payment Collection fields are mandatory before moving to Finance Verified status</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>Status_cannot_be_Completed</fullName>
-        <active>true</active>
-        <errorConditionFormula>AND(
-	AND( ISPICKVAL( Sub_Status__c ,&apos;Handover Completed&apos;),
-		OR(
-		   NOT(Is_BCC_Announcement_Sent__c),
-		   NOT(Is_Notice_of_Completion_Sent__c),
-		   NOT(Is_Orientation_Letter_Sent__c),
-		   NOT(Is_Access_Cards_given__c),
-		   NOT(Is_Property_keys_given__c),
-		   NOT(Is_Statement_of_Account_given__c),
-		   NOT(Is_Title_Deed_Issued__c),
-		   NOT(Handover_Guidelines_Brief__c),
-		   NOT(ADDC__c)
-		)
-	),
-	NOT(
-		OR(
-		  $Profile.Name = &quot;System Administrator&quot;,
-		  $Profile.Name = &quot;Handover Manager&quot;
-		)
-	)
-)</errorConditionFormula>
-        <errorMessage>All checklist should be checked before Handover Completed</errorMessage>
-    </validationRules>
-    <validationRules>
         <fullName>Sub_Status_Handover_Completed_Validation</fullName>
-        <active>true</active>
+        <active>false</active>
         <errorConditionFormula>AND(
         ISCHANGED(Sub_Status__c),
         OR(
             	ISPICKVAL( Sub_Status__c ,&apos;Handover Completed&apos;),
-                ISPICKVAL( Sub_Status__c ,&apos;PHPP Handover Keys&apos;)
+                ISPICKVAL( Sub_Status__c ,&apos;PHPP Hand Over Keys&apos;)
         ),
 	OR(
                 NOT(Is_BCC_Announcement_Sent__c),
@@ -5131,20 +5064,41 @@ ISPICKVAL(Sub_Status__c, &quot;Default -Under Discussion&quot;)
     </validationRules>
     <validationRules>
         <fullName>Unit_Category_Validation</fullName>
-        <active>true</active>
+        <active>false</active>
         <errorConditionFormula>AND(
     NOT(
         OR(
-            $Profile.Name = &quot;System Administrator&quot;,
+            $Profile.Name = &apos;System Administrator&apos;,
             $Permission.BypassValidationRule
         )
     ),
-    ISPICKVAL(PRIORVALUE(Sub_Status__c), &apos;Home Orientation Sent&apos;),
-    NOT(ISPICKVAL(Sub_Status__c, &apos;Home Orientation Sent&apos;)),
+    OR(
+        ISPICKVAL(Sub_Status__c, &apos;Settlement Follow up&apos;),
+        ISPICKVAL(Sub_Status__c, &apos;Settlement Confirmation&apos;)
+    ),
     ISBLANK(TEXT(UnitCategory__c))
 )</errorConditionFormula>
         <errorDisplayField>UnitCategory__c</errorDisplayField>
         <errorMessage>Please select Unit Category</errorMessage>
     </validationRules>
     <visibility>Public</visibility>
+    <webLinks>
+        <fullName>Survey_Link</fullName>
+        <availability>online</availability>
+        <displayType>button</displayType>
+        <encodingKey>UTF-8</encodingKey>
+        <hasMenubar>false</hasMenubar>
+        <hasScrollbars>true</hasScrollbars>
+        <hasToolbar>false</hasToolbar>
+        <height>600</height>
+        <isResizable>true</isResizable>
+        <linkType>url</linkType>
+        <masterLabel>Survey Link</masterLabel>
+        <openType>newWindow</openType>
+        <position>none</position>
+        <protected>false</protected>
+        <showsLocation>false</showsLocation>
+        <showsStatus>false</showsStatus>
+        <url>{!Handover__c.SurveyLink__c}</url>
+    </webLinks>
 </CustomObject>

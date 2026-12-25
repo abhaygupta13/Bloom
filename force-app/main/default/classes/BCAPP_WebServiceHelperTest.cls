@@ -75,7 +75,6 @@ public class BCAPP_WebServiceHelperTest {
         BCAPP_WebServiceHelper.getLastNameFromRequest('{"projectId":"projectId"}');
             User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecord.Is_Azure_Active__c = true;
         userRecord.User_Account__c=accountRecord.id;
 
@@ -137,7 +136,6 @@ public class BCAPP_WebServiceHelperTest {
         update customers;
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         
         userRecord.User_Account__c=accountRecord.id;
 
@@ -196,7 +194,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         
         userRecord.User_Account__c=accountRecord.id;
 
@@ -299,7 +296,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         
         userRecord.User_Account__c=accountRecord.id;
 
@@ -386,7 +382,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         
         userRecord.User_Account__c=accountRecord.id;
 
@@ -455,7 +450,6 @@ public class BCAPP_WebServiceHelperTest {
 
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecord.Forget_Password_Request_OTP__c = '23232';
         userRecord.User_Account__c=accountRecord.id;
 
@@ -534,7 +528,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         //userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
 
@@ -607,7 +600,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         
@@ -671,7 +663,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c='Security';
         userRecord.User_Account__c=accountRecord.id;
         
@@ -737,7 +728,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         
@@ -829,7 +819,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         
@@ -917,7 +906,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         
@@ -1010,7 +998,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         
@@ -1124,7 +1111,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         userRecord.Forget_Password_Request_OTP__c='22222';
@@ -1235,7 +1221,6 @@ public class BCAPP_WebServiceHelperTest {
 
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c='Holiday Homes';
         userRecord.User_Account__c=accountRecord.id;
         userRecord.Forget_Password_Request_OTP__c='22222';
@@ -1399,7 +1384,6 @@ public class BCAPP_WebServiceHelperTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         userRecord.Forget_Password_Request_OTP__c='22222';

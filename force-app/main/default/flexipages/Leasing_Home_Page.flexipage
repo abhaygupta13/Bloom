@@ -37,12 +37,6 @@
                 <identifier>runtime_approval_process_pendingApprovalCard</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>otherChargesPosting</componentName>
-                <identifier>c_otherChargesPosting</identifier>
-            </componentInstance>
-        </itemInstances>
         <mode>Replace</mode>
         <name>top</name>
         <type>Region</type>

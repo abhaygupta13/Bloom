@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Customer_Communication_Preferences_Edit_Access</name>
+    </customPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Customer Communication Preferences - Edit Access</label>
+</PermissionSet>

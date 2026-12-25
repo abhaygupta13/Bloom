@@ -23,6 +23,7 @@
                 <stringValue>PaymentReminderAfter10Days</stringValue>
             </value>
         </inputParameters>
+        <offset>0</offset>
     </actionCalls>
     <actionCalls>
         <name>PaymentReminderAfter20Days</name>
@@ -47,6 +48,7 @@
                 <stringValue>PaymentReminderAfter20Days</stringValue>
             </value>
         </inputParameters>
+        <offset>0</offset>
     </actionCalls>
     <actionCalls>
         <name>PaymentReminderAfter30Days</name>
@@ -71,6 +73,7 @@
                 <stringValue>PaymentReminderAfter30Days</stringValue>
             </value>
         </inputParameters>
+        <offset>0</offset>
     </actionCalls>
     <apiVersion>61.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
@@ -79,13 +82,6 @@
         <label>Set Defaulter</label>
         <locationX>792</locationX>
         <locationY>684</locationY>
-        <assignmentItems>
-            <assignToReference>Handover_record.Status__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Default</stringValue>
-            </value>
-        </assignmentItems>
         <assignmentItems>
             <assignToReference>Handover_record.Sub_Status__c</assignToReference>
             <operator>Assign</operator>
@@ -243,13 +239,15 @@
             <targetReference>Get_Handover_Records</targetReference>
         </connector>
         <schedule>
+            <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Daily</frequency>
+            <frequencyNumber>0</frequencyNumber>
             <startDate>2024-07-08</startDate>
             <startTime>17:04:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Active</status>
+    <status>Obsolete</status>
     <variables>
         <name>RecordtobeUpdated</name>
         <dataType>SObject</dataType>

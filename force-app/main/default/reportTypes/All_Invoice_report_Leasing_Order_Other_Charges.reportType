@@ -38,14 +38,34 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>PostedToSAP__c</field>
+            <table>LeasingOrdersOtherCharges__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Invoice Date</displayNameOverride>
             <field>DueDate__c</field>
             <table>LeasingOrdersOtherCharges__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>Overdue_days__c</field>
+            <table>LeasingOrdersOtherCharges__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Paid/unpaid Status</displayNameOverride>
             <field>PaymentStatus__c</field>
+            <table>LeasingOrdersOtherCharges__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>LeasingOtherChargesUniqueId__c</field>
+            <table>LeasingOrdersOtherCharges__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>CreatedDate</field>
             <table>LeasingOrdersOtherCharges__c</table>
         </columns>
         <masterLabel>Leasing Order Other Charges</masterLabel>
@@ -94,28 +114,5 @@
             <table>LeasingOrdersOtherCharges__c</table>
         </columns>
         <masterLabel>Leasing Order</masterLabel>
-    </sections>
-    <sections>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Overdue_days__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IntegrationTriggeredDate__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsPosting__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <masterLabel>Leasing Orders Other Charges</masterLabel>
     </sections>
 </ReportType>

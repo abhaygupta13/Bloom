@@ -9,9 +9,11 @@ Test Apex: EmailServiceTest
 * 1.0           Biswajeet   07AUG2024        Initial draft 
 * 1.1           Dhanraj     28JAN2025        New methods for Quaterly Payment Notification
 * 1.2           Dhanraj     13FEB2025        New method for Handover Notice Notification to include CC and BCC Address
+* 1.3           Abhay       22SEP2026        Added methods for DLP EMails
 *****************************************************************************************************/
 public inherited sharing class EmailService {
-    
+    private static final String TEXT_TEMPLATE_TYPE = 'text';
+    private static final String CONTENT_TYPE_APPLICATION_PDF = 'application/pdf';
     private static final String BASE_URL = URL.getOrgDomainUrl().toExternalForm(); 
     
     private static EmailService instance;
@@ -92,10 +94,11 @@ public inherited sharing class EmailService {
     
     public Messaging.SingleEmailMessage getSingleEmailMessage(List<String> emailAddresses, String subject, String body, Id orgWideEmailAddressId) {
         Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-        mail.setToAddresses(emailAddresses);
-        mail.setSubject(subject);
-        mail.setHtmlBody(body);
-        mail.setOrgWideEmailAddressId(orgWideEmailAddressId);
+        if(emailAddresses != NULL && !emailAddresses.isEmpty() ){ mail.setToAddresses(emailAddresses); }
+        if(String.isNotBlank(orgWideEmailAddressId)){  mail.setOrgWideEmailAddressId(orgWideEmailAddressId); }
+        if(String.isNotBlank(orgWideEmailAddressId)){  mail.setOrgWideEmailAddressId(orgWideEmailAddressId); }
+        if(String.isNotBlank(subject)){  mail.setSubject(subject); }
+        if(String.isNotBlank(body)){  mail.setHtmlBody(body); }
         return mail;
     }
     
@@ -181,7 +184,6 @@ public inherited sharing class EmailService {
         return mail;
     }
     public Messaging.SingleEmailMessage getSingleEmailMessageWithTargetObjectAsRecipient(Id emailTemplateId, Id orgWideEmailAddressId, Id whatId, Id targetObjectId, List<String> toEmailAddresses, List<String> ccEmailAddresses, List<String> bccEmailAddresses) {
-       
         Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
         if(String.isNotBlank(emailTemplateId)){ mail.setTemplateId(emailTemplateId); }
         if(String.isNotBlank(orgWideEmailAddressId)){  mail.setOrgWideEmailAddressId(orgWideEmailAddressId); }
@@ -203,7 +205,6 @@ public inherited sharing class EmailService {
         if(bccEmailAddresses != NULL && !bccEmailAddresses.isEmpty() ){ mail.setBCCAddresses(bccEmailAddresses); }
         mail.setSaveAsActivity(true);
         mail.setTreatTargetObjectAsRecipient(false);
-        System.debug('mail'+mail);
         return mail;
     }
     
@@ -392,7 +393,7 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
     public String makeTable(SalesOrder__c so){
         String unitLink = '<a href="'+BASE_URL+ '/' + so.Unit__c + '">' + so.Unit__r.Name + '</a>';
         String soLink = '<a href="'+BASE_URL+ '/' + so.Id + '">' + so.Name + '</a>';
-        String regDate = so.ADM_DLD_Pre_Registered_Date__c.format();
+        String regDate = so.UnitRegistrationDate__c.format();
         String htmlBody = '<tr>'; 
         htmlBody += ('<td style="border: 1px solid black; text-align: center; padding: 8px;">' + soLink + '</td>');
         htmlBody += ('<td style="border: 1px solid black; text-align: center; padding: 8px;">' + unitLink+ '</td>');
@@ -476,54 +477,22 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
     }
     
     public String customSalesOrderTableHeader() {
-
-    String tableStyle =
-        'width:100%;' +
-        'border-collapse:collapse;' +
-        'font-family:Arial,Helvetica,sans-serif;' +
-        'font-size:10px;' +
-        'line-height:140%;';
-
-    String headerStyle =
-        'border:1px solid #777;' +
-        'background-color:#eeeeee;' +
-        'padding:6px 5px;' +
-        'text-align:center;' +
-        'vertical-align:middle;' +
-        'font-weight:bold;' +
-        'word-break:normal;' +
-        'overflow-wrap:normal;';
-
-    String htmlBody =
-        '<table cellpadding="0" cellspacing="0" border="0" ' +
-        'style="' + tableStyle + '">';
-
-    htmlBody += '<tr>';
-
-    htmlBody += '<th width="6%" style="' + headerStyle + '">Serial Number</th>';
-
-    htmlBody += '<th width="10%" style="' + headerStyle + '">Unit Number</th>';
-
-    htmlBody += '<th width="8%" style="' + headerStyle + '">Plot Number</th>';
-
-    htmlBody += '<th width="18%" style="' + headerStyle + '">Buyer Name</th>';
-
-    htmlBody += '<th width="12%" style="' + headerStyle + '">Ownership Percentage (%)</th>';
-
-    htmlBody += '<th width="18%" style="' + headerStyle + '">Joint Buyer(s)</th>';
-
-    htmlBody += '<th width="10%" style="' + headerStyle + '">Total Fees (2%)</th>';
-
-    htmlBody += '<th width="10%" style="' + headerStyle + '">Selling Price</th>';
-
-    htmlBody += '<th width="8%" style="' + headerStyle + '">DARI Application Number</th>';
-
-    htmlBody += '</tr>';
-
-    return htmlBody;
-}
-
-    
+        String tableStyle = 'width:100%;'+'border-collapse:collapse;'+'font-family:Arial,Helvetica,sans-serif;'+'font-size:10px;'+'line-height:140%;';
+        String headerStyle = 'border:1px solid #777;'+'background-color:#eeeeee;'+'padding:6px 5px;'+'text-align:center;'+'vertical-align:middle;'+'font-weight:bold;'+'word-break:normal;'+'overflow-wrap:normal;';
+        String htmlBody = '<table cellpadding="0" cellspacing="0" border="0" '+'style="' + tableStyle + '">';
+        htmlBody += '<tr>';
+        htmlBody += '<th width="6%" style="' + headerStyle + '">Serial Number</th>';
+        htmlBody += '<th width="10%" style="' + headerStyle + '">Unit Number</th>';
+        htmlBody += '<th width="8%" style="' + headerStyle + '">Plot Number</th>';
+        htmlBody += '<th width="18%" style="' + headerStyle + '">Buyer Name</th>';
+        htmlBody += '<th width="12%" style="' + headerStyle + '">Ownership Percentage (%)</th>';
+        htmlBody += '<th width="18%" style="' + headerStyle + '">Joint Buyer(s)</th>';
+        htmlBody += '<th width="10%" style="' + headerStyle + '">Total Fees (2%)</th>';
+        htmlBody += '<th width="10%" style="' + headerStyle + '">Selling Price</th>';
+        htmlBody += '<th width="8%" style="' + headerStyle + '">DARI Application Number</th>';
+        htmlBody += '</tr>';
+        return htmlBody;
+    }
     
     public String makeTable(InstallmentLines__c il, Boolean isQuarterlyReminder){
         String projectName = (il.SalesOrder__r.Unit__r.Project__r.Name != null ? il.SalesOrder__r.Unit__r.Project__r.Name : '');
@@ -533,7 +502,7 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
         String installmentDescription = (il.Description__c != null ? il.Description__c : '');
         String installmentType = (il.Type__c != null ? il.Type__c : '');
         String amount = (il.PendingAmount__c > 0 ? String.valueOf(il.get('pendingamount')) : 'AED 0');
-        String dueDate = DateTime.newInstance(il.Due_Date__c.year(),il.Due_Date__c.month(),il.Due_Date__c.day()).format('d-MM-YYYY');
+        String dueDate = il.Due_Date__c.day() + '-' + String.valueOf(il.Due_Date__c.month()).leftPad(2, '0') + '-' + String.valueOf(il.Due_Date__c.year());
         String htmlBody = '<tr>'; 
         htmlBody += ('<td style="border: 1px solid black; text-align: center; padding: 8px;">' + projectName + '</td>');
         htmlBody += ('<td style="border: 1px solid black; text-align: center; padding: 8px;">' + unitNumber+ '</td>');
@@ -608,7 +577,7 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
         return htmlBody;
     }
     
-    public String makeTable(Integer serialNo,SalesOrder__c so,String jointOwners) {
+        public String makeTable(Integer serialNo,SalesOrder__c so,String jointOwners) {
         String unitNumber = so.Unit__r != null ? so.Unit__r.Name : '';
         String plotNumber = so.Unit__r != null ? String.valueOf(so.Unit__r.ADMPlotNumber__c) : '';
         String buyerName = so.Account__r != null ? so.Account__r.Name : '';
@@ -616,18 +585,10 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
         String totalFees = so.SellingPrice__c != null ? formatCurrency(so.SellingPrice__c) : '';
         String sellingPrice = so.SellingPrice__c != null ? formatCurrency(so.SellingPrice__c) : '';
         String dariApplicationNumber = '';//so.DARIApplicationNumber__c != null ? so.DARIApplicationNumber__c : '';
-        String cellStyle = 'border:1px solid #777;' +
-    'padding:5px 4px;' +
-    'vertical-align:top;' +
-    'font-family:Arial,Helvetica,sans-serif;' +
-    'font-size:10px;' +
-    'line-height:140%;';
-        String textCellStyle = cellStyle + 'text-align:left;' +
-    'word-break:normal;' +
-    'overflow-wrap:break-word;';
-        String centerCellStyle = cellStyle + 'text-align:center;' + 'white-space:nowrap;';
-        String numberCellStyle = cellStyle + 'text-align:right;' +
-    'white-space:nowrap;';
+        String cellStyle = 'border:1px solid #777;'+'padding:5px 4px;'+'vertical-align:top;'+'font-family:Arial,Helvetica,sans-serif;'+'font-size:10px;'+'line-height:140%;';
+        String textCellStyle = cellStyle + 'text-align:left;'+'word-break:normal;'+'overflow-wrap:break-word;';
+        String centerCellStyle = cellStyle + 'text-align:center;'+'white-space:nowrap;';
+        String numberCellStyle = cellStyle + 'text-align:right;'+'white-space:nowrap;';
         String htmlBody = '<tr>';
         htmlBody += '<td style="' + centerCellStyle + '">' + serialNo + '</td>';
         htmlBody += '<td style="' + centerCellStyle + '">' + unitNumber + '</td>';
@@ -639,9 +600,7 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
         htmlBody += '<td style="' + numberCellStyle + '">' + sellingPrice + '</td>';
         htmlBody += '<td style="' + centerCellStyle + '">' + dariApplicationNumber + '</td>';
         htmlBody += '</tr>';
-        
         return htmlBody;
-        
     }
     
     public String generateCSV(List<InstallmentLines__c> ilList, Boolean isQuarterlyReminder) {
@@ -810,6 +769,206 @@ sendEmail(new Messaging.SingleEmailMessage[] { mail });
             formatted = '-' + formatted;
         }
         return formatted + '.' + decimalPart;
+    }
+    
+    public Map<String, EmailTemplate> getEmailTemplatesByName(Set<String> templateNames) {
+        Map<String, EmailTemplate> templateNameVsEmailTemplateMap = new Map<String, EmailTemplate>();
+        for (EmailTemplate mailTemplate : [SELECT Id, Name, DeveloperName, OwnerId, IsActive, Subject, FolderId, FolderName,
+                                                    Description, Body, HTMLValue, TemplateType
+                                            FROM EmailTemplate
+                                            WHERE Name IN :templateNames
+        ]) {
+            templateNameVsEmailTemplateMap.put(mailTemplate.Name, mailTemplate);
+        }
+
+        return templateNameVsEmailTemplateMap;
+    }
+
+    public Messaging.SingleEmailMessage buildSingleEmailMessage(EmailWrapper wrapper) {
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        if(wrapper.shouldSetToAddress) {
+            mail.setToAddresses(wrapper.toAddressList);
+        }
+        if(wrapper.shouldSetCcAddress) {
+            mail.setCcAddresses(wrapper.ccAddressList);
+        }
+        if(wrapper.shouldSetBccAddress) {
+            mail.setBccAddresses(wrapper.bccAddressList);
+        }
+        if(wrapper.shouldSetSubject) {
+            mail.setSubject(wrapper.subject);
+        }
+        if(wrapper.shouldSetPlainTextBody) {
+            mail.setPlainTextBody(wrapper.plainTextBody);
+        }
+        if(wrapper.shouldSetHtmlBody) {
+            mail.setHtmlBody(wrapper.htmlBody);
+        }
+        if(wrapper.shouldSetwhatId) {
+            mail.setWhatId(wrapper.whatId);
+        }
+        if(wrapper.shouldSetTargetObjectId) {
+            mail.setTargetObjectId(wrapper.targetObjectId);
+        }
+        if(wrapper.shouldSetSaveAsActivity) {
+            mail.setSaveAsActivity(wrapper.shoudlSaveAsActivity);
+        }
+        if(wrapper.shouldSetOrgWideEmailAddressId) {
+            mail.setOrgWideEmailAddressId(wrapper.orgWideEmailAddressId);
+        }
+        if(wrapper.shouldSetUseSignature) {
+            mail.setUseSignature(wrapper.shouldUseSignature);
+        }
+        if(wrapper.shouldSetTreatTargetObjectAsRecipient) {
+            mail.setTreatTargetObjectAsRecipient(wrapper.shouldTreatTargetObjectAsRecipient);
+        }
+        return mail;
+    }
+
+    public String replaceResaleServiceEmailFields(String emailBody, Case caseRec) {
+        emailBody = emailBody.replace('{{Case.Unit__r.Name}}', caseRec.Unit__r.Name);
+        emailBody = emailBody.replace('{{Case.Project__r.Name}}', caseRec.Project__r.name);
+        emailBody = emailBody.replace('{{Case.CaseNumber}}', caseRec.CaseNumber);
+        emailBody = emailBody.replace('{{Case.Account.Name}}', caseRec.Account.Name);
+        emailBody = emailBody.replace('{{Case.Sales_Order__r.Name}}', caseRec.Sales_Order__r.Name);
+        emailBody = emailBody.replace('{{Case.NewCustomerAccount__r.Name}}', caseRec.NewCustomerAccount__r.Name);
+        emailBody = emailBody.replace('{{Case.NewSalesOrder__r.Name}}', caseRec.NewSalesOrder__r.Name);
+        emailBody = emailBody.replace('{{Case.TypeOfResale__c}}', caseRec.TypeOfResale__c);
+        return emailBody;
+    }
+    
+    public Messaging.SingleEmailMessage sendDLPEmail(EmailTemplate mailTemplate, WorkOrder workOrder, ServiceAppointment ServiceAppointmentObj, List<String> toAddress, ContentVersion contentVersionObj, OrgWideEmailAddress orgWideEmail) {
+        String meetingDate = '';
+        String meetingTime = '';
+
+        Boolean isTextTemplate = mailTemplate.TemplateType == TEXT_TEMPLATE_TYPE;
+        EmailWrapper wrapper = new EmailWrapper(true, false, false, true, true, true, true, true, isTextTemplate, !isTextTemplate, false );
+        wrapper.toAddressList = toAddress != null && !toAddress.isEmpty() ? toAddress : new List<String>{workOrder.Customer_Email__c};
+        wrapper.orgWideEmailAddressId = orgWideEmail.Id;
+        wrapper.subject = getDynamicSubject(mailTemplate.Subject, workOrder);
+        if(isTextTemplate) {
+            wrapper.plainTextBody = String.valueOf(mailTemplate.Body);
+        } else {
+            wrapper.htmlBody = getDynamicBody(mailTemplate.HtmlValue, workOrder, ServiceAppointmentObj);
+        }
+        wrapper.whatId = workOrder.Id;
+        wrapper.shoudlSaveAsActivity = true;
+        wrapper.shouldUseSignature = true;
+
+        Messaging.SingleEmailMessage mail = buildSingleEmailMessage(wrapper);
+        setAttachment(mail, contentVersionObj);
+        return mail;
+    }
+
+    public void setAttachment(Messaging.SingleEmailMessage mail, ContentVersion contentVersionRecord) {
+        if (contentVersionRecord != null && contentVersionRecord.Title != null && contentVersionRecord.VersionData != null) {
+            Messaging.EmailFileAttachment attachment = new Messaging.EmailFileAttachment();
+            attachment.setFileName(contentVersionRecord.Title);
+            attachment.setBody(contentVersionRecord.VersionData);
+            attachment.setContentType(CONTENT_TYPE_APPLICATION_PDF);
+            mail.setFileAttachments(new List<Messaging.EmailFileAttachment>{attachment});
+        }
+    }
+
+    private String getDynamicSubject(String subject, WorkOrder workOrder) {
+        subject = subject.replace('[Unit_Number]',String.isNotBlank(workOrder.Unit__r.Name) ? workOrder.Unit__r.Name :'N/A');
+        subject = subject.replace('[WorkOrder_Number]', String.isNotBlank(workOrder.WorkOrderNumber) ? workOrder.WorkOrderNumber : 'N/A');
+        subject = subject.replace('[Unit_Code_Arabic]',String.isNotBlank(workOrder.Unit__r.Name) ? workOrder.Unit__r.Name :'N/A');
+        subject = subject.replace('[Project_Name_Arabic]',String.isNotBlank(workOrder.Project__r.ProjectNameArabic__c) ? workOrder.Project__r.ProjectNameArabic__c : String.isNotBlank(workOrder.Project__r.Name) ? workOrder.Project__r.Name : 'N/A');
+        subject = subject.replace('[Project_Name]',String.isNotBlank(workOrder.Project__r.Name) ? workOrder.Project__r.Name : 'N/A');
+        return subject;
+    }
+    
+    private String getDynamicBody(String body, WorkOrder workOrder, ServiceAppointment ServiceAppointmentObj) {
+        body = body.replace('[WorkOrder_Number]', String.isNotBlank(workOrder.WorkOrderNumber) ? workOrder.WorkOrderNumber : 'N/A');
+        body = body.replace('[Unit_Number]', String.isNotBlank(workOrder.Unit__r.Name) ? workOrder?.Unit__r.Name : 'N/A');
+        body = body.replace('[Date_and_Time]', ServiceAppointmentObj?.SchedStartTime != null ? ServiceAppointmentObj.SchedStartTime.format('yyyy-MM-dd HH:mm:ss') : 'N/A');
+        body = body.replace('[Closed_Date]', ServiceAppointmentObj?.SchedEndTime != null ? ServiceAppointmentObj.SchedEndTime.format('yyyy-MM-dd HH:mm:ss') : 'N/A');
+        body = body.replace('[DLP_Agent_Name]', String.isNotBlank(workOrder.Owner.Name) ? workOrder.Owner.Name : 'N/A');
+        body = body.replace('[Project_Name]', String.isNotBlank(workOrder.Project__r.Name) ? workOrder.Project__r.Name : 'N/A');
+        body = body.replace('[Contractor_Name]',String.isNotBlank(workOrder.Contractor_Name__c) ? workOrder.Contractor_Name__c : 'N/A');
+        body = body.replace('[Customer_Name]',String.isNotBlank(workOrder.New_Requester_Name__c) ? workOrder.New_Requester_Name__c : 'N/A');
+        //body = body.replace('[DD-MM-YYYY]',String.isNotBlank(meetingDate) ? meetingDate : 'N/A');
+        //body = body.replace('[TIME_SLOT_FROM_TO]',String.isNotBlank(meetingTime) ? meetingTime : 'N/A');
+        body = body.replace('[Location]',String.isNotBlank(workOrder.Project__r.Office_Location__c) ? workOrder.Project__r.Office_Location__c : 'N/A');
+        
+        // arabic
+        body = body.replace('[Customer_Name_Arabic]',String.isNotBlank(workOrder.New_Requester_Name__c) ? workOrder.New_Requester_Name__c :  String.isNotBlank(workOrder.New_Requester_Name__c) ? workOrder.New_Requester_Name__c : 'N/A');
+        body = body.replace('[Project_Name_Arabic]',String.isNotBlank(workOrder.Project__r.ProjectNameArabic__c) ? workOrder.Project__r.ProjectNameArabic__c : String.isNotBlank(workOrder.Project__r.Name)? workOrder.Project__r.Name : 'N/A');
+        body = body.replace('[Unit_Code_Arabic]',String.isNotBlank(workOrder.Unit__r.Name) ? workOrder.Unit__r.Name :'N/A');//workOrder.Unit__r.SAP_Unit_Number__c
+        //body = body.replace('[DD-MM-YYYY_Arabic]',String.isNotBlank(meetingDate) ? meetingDate : 'N/A');
+        //body = body.replace('[TIME_SLOT_FROM_TO_Arabic]',String.isNotBlank(meetingTime) ? meetingTime : 'N/A');
+        body = body.replace('[Location_Arabic]',String.isNotBlank(workOrder.Project__r.Office_Location__c) ? workOrder.Project__r.Office_Location__c : 'N/A');
+        body = body.replace('[BloomPhone]', System.Label.HandoverBloomPhone);
+        body = body.replace('[BloomEmail]', System.Label.HandoverBloomEmail); 
+        return body;
+    }
+    
+    public Messaging.SingleEmailMessage replaceTokens(Messaging.SingleEmailMessage email, Map<String, String> replacements) {
+        if (email != null && replacements != null && !replacements.isEmpty()) {
+            String body = email.getHtmlBody();
+            String subject = email.getSubject();
+
+            for(String token : replacements.keySet()) {
+                String val = replacements.get(token);
+                if (body != null) {
+                    body = body.replace(token, val);
+                }
+                if (subject != null) {
+                    subject = subject.replace(token, val);
+                }
+            }
+
+            if (body != null) {
+                email.setHtmlBody(body);
+            }
+            if (subject != null) {
+                email.setSubject(subject);
+            }
+        }
+        return email;
+    }
+
+    public class EmailWrapper {
+        public Boolean shouldSetToAddress = false;
+        public Boolean shouldSetCcAddress = false;
+        public Boolean shouldSetBccAddress = false;
+        public Boolean shouldSetOrgWideEmailAddressId = false;
+        public Boolean shouldSetSubject = false;
+        public Boolean shouldSetUseSignature = false;
+        public Boolean shouldSetwhatId = false;
+        public Boolean shouldSetSaveAsActivity = false;
+        public Boolean shouldSetPlainTextBody = false;
+        public Boolean shouldSetHtmlBody = false;
+        public Boolean shouldSetTargetObjectId = false;
+        public Boolean shouldSetTreatTargetObjectAsRecipient = false;
+
+        public Boolean shoudlSaveAsActivity = false;
+        public Boolean shouldUseSignature = false;
+        public Boolean shouldTreatTargetObjectAsRecipient = false;
+        public List<String> toAddressList;
+        public List<String> ccAddressList;
+        public List<String> bccAddressList;
+        public String subject;
+        public String plainTextBody;
+        public String htmlBody;
+        public Id orgWideEmailAddressId;
+        public Id whatId;
+        public Id targetObjectId;
+
+        public EmailWrapper(Boolean shouldSetToAddress, Boolean shouldSetCcAddress, Boolean shouldSetBccAddress, Boolean shouldSetOrgWideEmailAddressId, Boolean shouldSetSubject, Boolean shouldSetUseSignature, Boolean shouldSetWhatId, Boolean shouldSetSaveAsActivity, Boolean shouldSetPlainTextBody, Boolean shouldSetHtmlBody, Boolean shouldSetTargetObjectId) {
+            this.shouldSetToAddress = shouldSetToAddress;
+            this.shouldSetCcAddress = shouldSetCcAddress;
+            this.shouldSetBccAddress = shouldSetBccAddress;
+            this.shouldSetOrgWideEmailAddressId = shouldSetOrgWideEmailAddressId;
+            this.shouldSetSubject = shouldSetSubject;
+            this.shouldSetUseSignature = shouldSetUseSignature;
+            this.shouldSetWhatId = shouldSetWhatId;
+            this.shouldSetSaveAsActivity = shouldSetSaveAsActivity;
+            this.shouldSetPlainTextBody = shouldSetPlainTextBody;
+            this.shouldSetHtmlBody = shouldSetHtmlBody;
+            this.shouldSetTargetObjectId = shouldSetTargetObjectId;
+        }
     }
 
 }

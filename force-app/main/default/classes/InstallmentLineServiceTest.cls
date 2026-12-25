@@ -39,6 +39,7 @@ private class InstallmentLineServiceTest {
                 //PendingAmount__c = 5000,
                 InstallmentAmount__c = 10000,
                 ClearedAmount__c = 5000,
+                RevisedDate__c = Date.today().addDays(5),
                 //Due_Date__c = Date.today().addDays(5),
                 InstallmentDate__c = Date.today().addDays(3),
                 InstallmentPercentage__c = 40,
@@ -93,8 +94,11 @@ private class InstallmentLineServiceTest {
         Date today = Date.today();
         Date endDate = today.addDays(30);
         Set<Id> projectIds = new Set<Id>{[SELECT Id FROM Project__c LIMIT 1].Id};
+        Id projectId = [SELECT Id FROM Project__c LIMIT 1].Id;
         List<InstallmentLines__c> result = InstallmentLineService.getInstance()
             .getInstallmentLinesByProjectIds(projectIds, excludedStatuses, today, endDate);
+        InstallmentLineService.getInstance()
+            .getInstallmentLinesByProjectAndDueDate(projectId, today);
         System.assert(result.size() > 0);
     }
 
@@ -125,6 +129,7 @@ private class InstallmentLineServiceTest {
         InstallmentLines__c installment = [SELECT Id, PendingAmount__c FROM InstallmentLines__c LIMIT 1];
         //installment.PendingAmount__c = 0;
         List<InstallmentLines__c> updated = InstallmentLineService.getInstance().updateInstallmentLines(new List<InstallmentLines__c>{installment});
+        InstallmentLineService.getInstance().getInstallmentLinesWithSalesOrderDetails(installment.Id);
         //System.assertEquals(0, updated[0].PendingAmount__c);
     }
 
@@ -177,5 +182,19 @@ private class InstallmentLineServiceTest {
         List<InstallmentLines__c> result = InstallmentLineService.getInstance().getPastDueDatedInstallmentLinesBySalesOrderId(salesOrderIds);
         System.assert(result.size() > 0);
         
+    }
+    
+    @isTest
+    static void testgetOldInstallmentLinesBySalesOrderandRevisedDate() {
+        Set<Id> salesOrderIds = new Set<Id>{[SELECT Id FROM SalesOrder__c LIMIT 1].Id};
+        List<InstallmentLines__c> result = InstallmentLineService.getInstance().getOldInstallmentLinesBySalesOrderandRevisedDate(salesOrderIds);
+        System.assert(result.size() > 0);
+    }
+    
+    @isTest
+    static void testgetOldInstallmentLinesBySalesOrderandSAPConditionType() {
+        Set<Id> salesOrderIds = new Set<Id>{[SELECT Id FROM SalesOrder__c LIMIT 1].Id};
+        List<InstallmentLines__c> result = InstallmentLineService.getInstance().getOldInstallmentLinesBySalesOrderandSAPConditionType(salesOrderIds);
+        System.assert(result.size() > 0);
     }
 }

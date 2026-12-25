@@ -54,8 +54,19 @@ public class LeasingSOAPDFHandler {
     public Decimal totalInvoice {get; set;}
     public Decimal totalReceipt {get; set;}
     public Decimal totalBalance {get; set;}
+    public String tenantIdNo {get; set;}
     private static final string INTEGRATION_TYPE_SOA_PDF_SAP { get { return 'LEASING_SOA_SAP_INTEGRATION'; } }  
     private static final string LEASINGORDER_OBJECT_API_NAME { get { return 'LeasingOrder__c'; } }  
+    private static final Set<String> PENALTY_TYPES = new Set<String>{
+        'Penalty Charge',
+        'Break Lease fees',
+        'Brk Lease pnlt (2M C',
+        'Brk Leas ptly (2M Rs',
+        'Notice penalty - Com',
+        'Notice penalty - Re',
+        'Notice penalty - Res',
+        'Penalties'
+    };
 
     public class PaymentPlanWrapper{
         public String installmentDueDate {get; set;}
@@ -64,7 +75,7 @@ public class LeasingSOAPDFHandler {
         public Decimal formattedCollectedAmount {get; set;}
         public Decimal formattedOustandingAmount {get; set;}
         public String installmentDocNumber {get; set;}
-        public String SAPDocNumbers {get; set;}
+        public String paymentDocNo {get; set;}
         public String refDocNumber {get; set;}
     }
 
@@ -75,12 +86,13 @@ public class LeasingSOAPDFHandler {
         public Decimal formattedCollectedAmount {get; set;} 
         public Decimal formattedPendingAmount {get; set;}
         public String ocDocNumber {get; set;}
-        public String SAPDocNumbers {get; set;}
+        public String typeOfoc {get; set;}
+        public String paymentDocNo {get; set;}
         public String refDocNumber {get; set;}
     }
 
     public class acknowledgementWrapper{
-        public String acknowledgementName {get; set;}
+        public String chequeNo {get; set;}
         public String acknowledgementDueDate {get; set;}
         public Decimal formattedAmount {get; set;}
         public String doqSeqNumber {get; set;} 
@@ -91,6 +103,7 @@ public class LeasingSOAPDFHandler {
 
     public LeasingSOAPDFHandler() {
         LeasingOrderService leasingService = LeasingOrderService.getInstance();
+        ContactService contactService =  ContactService.getInstance();
         statementDate = DateTime.newInstance(Date.today(), Time.newInstance(0, 0, 0, 0)).format('dd/MM/yyyy');
         String leasingOrderId = ApexPages.currentPage().getParameters().get('id');
     	
@@ -136,77 +149,92 @@ public class LeasingSOAPDFHandler {
         projectName = leasingOrder.project__r.name;
         unitNumber = leasingOrder.Unit__r.UnitNumber__c;
         tenantName = leasingOrder.Account__r.Name;
-        tenantAddress = leasingOrder.Account__r.PersonMailingStreet +', '+ leasingOrder.Account__r.PersonMailingCity+', '+leasingOrder.Account__r.PersonMailingState+', '+leasingOrder.Account__r.PersonMailingCountry;
-        tenantEmail = leasingOrder.Account__r.PersonEmail;
+        tenantAddress = formatAddress(leasingOrder.Account__r.BillingAddress);
         unitType = leasingOrder.Unit__r.PropertyUsage__c;
         leaseStartDate = DateTime.newInstance(leasingOrder.LeasingStartDate__c, Time.newInstance(0, 0, 0, 0)).format('dd/MM/yyyy');
         leaseEndDate = DateTime.newInstance(leasingOrder.LeasingEndDate__c, Time.newInstance(0, 0, 0, 0)).format('dd/MM/yyyy');
+        tenantIdNo = leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c + '/' + leasingOrder.LeasingSAPContractId__c + '/' + leasingOrder.Account__r.SAP_BP_No__c;
         
+        List<Contact> cntList = contactService.getPrimaryContactByAccountId(leasingOrder.Account__c, True);
+
+        if(cntList.size() > 0){
+            tenantEmail = cntList[0].Email;
+        }
          
         for(PaymentPlanSchedule__c pps : leasingOrder.Payment_Plan_Schedules__r){
             PaymentPlanWrapper pp = new PaymentPlanWrapper();
+            if(pps.TotalInstallmentAmount__c == null){
+                continue;
+            }
             pp.installmentDueDate = formatDate(pps.DueDate__c);
             pp.installmentName = pps.Name;
             pp.installmentDocNumber = pps.RefDocno__c;
             pp.formattedAmount = pps.TotalInstallmentAmount__c;
-            pp.formattedCollectedAmount = pps.ClearedAmount__c != Null ? pps.ClearedAmount__c : 0;
-            pp.formattedOustandingAmount = pps.DueAmount__c;
-            totalInstallmentCollection += pps.ClearedAmount__c != Null ? pps.ClearedAmount__c : 0;
-            totalInstallmentOutStanding += pps.DueAmount__c;
-            installmentTotal += pps.TotalInstallmentAmount__c;
-            for(LeasingReceiptAllocation__c lra : pps.Leasing_Receipt_Allocations__r){
-                if(pp.SAPDocNumbers == null){
-                    pp.SAPDocNumbers = lra.SAPDocumentNo__c;
-                }else{
-                    pp.SAPDocNumbers += ', ' + lra.SAPDocumentNo__c;
-                }
+
+            if(String.isNotBlank(pps.Paymentdocumentnumber__c)){
+                pp.formattedCollectedAmount = pps.ClearedAmount__c != null ? pps.ClearedAmount__c : 0;
+                pp.paymentDocNo = pps.Paymentdocumentnumber__c;
+                pp.formattedOustandingAmount = pps.TotalInstallmentAmount__c - pp.formattedCollectedAmount;
+            }else{
+                pp.formattedCollectedAmount = 0;
+                pp.formattedOustandingAmount = pps.TotalInstallmentAmount__c;
             }
-            pp.refDocNumber = pps.RefDocno__c;
-            paymentPlans.add(pp);
+
+            if(pps.TotalInstallmentAmount__c > pp.formattedCollectedAmount){
+                pp.refDocNumber = pps.RefDocno__c;
+                totalInstallmentOutStanding += pp.formattedOustandingAmount;
+                totalInstallmentCollection += pp.formattedCollectedAmount;
+                installmentTotal += pps.TotalInstallmentAmount__c;
+                paymentPlans.add(pp);
+            }
         }
 
         for(LeasingOrdersOtherCharges__c loc : leasingOrder.Leasing_Orders_Other_Charges__r){
             OtherChargeWrapper oc = new OtherChargeWrapper();
+            if(loc.TotalAmount__c == null){
+                continue;
+            }
             oc.otherChargeName = loc.Name;
             oc.ocDocNumber = loc.RefDocno__c;
+            oc.typeOfoc = loc.type__c;
             oc.otherChargeDueDate = formatDate(loc.DueDate__c);
             oc.formattedAmount = loc.TotalAmount__c;
-            oc.formattedCollectedAmount = loc.ClearedAmount__c;
-            oc.formattedPendingAmount = loc.DueAmount__c;
-            totalOCCollection += loc.ClearedAmount__c != Null ? loc.ClearedAmount__c : 0;
-            totalOCOutStanding += loc.DueAmount__c;
-            ocTotal += loc.TotalAmount__c;
-            for(LeasingReceiptAllocation__c lra : loc.Leasing_Receipt_Allocations__r){
-                if(oc.SAPDocNumbers == null){
-                    oc.SAPDocNumbers = lra.SAPDocumentNo__c;
-                }else{
-                    oc.SAPDocNumbers += ', ' + lra.SAPDocumentNo__c;
-                }
 
+            if(String.isNotBlank(loc.Paymentdocumentnumber__c)){
+                oc.formattedCollectedAmount = loc.ClearedAmount__c != null ? loc.ClearedAmount__c : 0;
+                oc.paymentDocNo = loc.Paymentdocumentnumber__c;
+                oc.formattedPendingAmount = loc.TotalAmount__c - oc.formattedCollectedAmount;
+            }else{
+                oc.formattedCollectedAmount = 0;
+                oc.formattedPendingAmount = loc.TotalAmount__c;
             }
+            
             oc.refDocNumber = loc.RefDocno__c;
-            otherCharges.add(oc);
-            if(loc.Type__c == 'Penalty Charge'){
-                ocPenalties.add(oc);
-                penaltyTotal += loc.TotalAmount__c;
-                penaltyDue += loc.DueAmount__c;
-                penaltyCollected += loc.ClearedAmount__c;
-            }
+            
+            if(loc.TotalAmount__c > oc.formattedCollectedAmount){
+                if(loc.Type__c != null && PENALTY_TYPES.contains(loc.Type__c)){
+                        penaltyCollected += oc.formattedCollectedAmount;
+                        penaltyDue += oc.formattedPendingAmount;
+                        penaltyTotal += loc.TotalAmount__c;
+                        ocPenalties.add(oc);
+                } else {
+                        totalOCCollection += oc.formattedCollectedAmount;
+                        totalOCOutStanding += oc.formattedPendingAmount;
+                        ocTotal += loc.TotalAmount__c;
+                        otherCharges.add(oc);  
+                }    
+            }    
         }
-
-        totalCollection = totalInstallmentCollection +  totalOCCollection;
-        totalOutStanding = totalInstallmentOutStanding + totalOCOutStanding;
-        totalCharges = totalCollection+totalOutStanding;
         
         for(LeasingReceiptAcknowledgment__c lra : leasingOrder.LeasingReceiptAcknowledgment_s__r){
             acknowledgementWrapper acw = new acknowledgementWrapper();
-            acw.acknowledgementName = lra.Name;
+            acw.chequeNo = String.isNotBlank(lra?.ChequeNumber__c) ? lra.ChequeNumber__c : lra?.ReferenceNumber__c;
             acw.doqSeqNumber = lra.SAPDocumentNumber__c;
             acw.acknowledgementDueDate = lra.ChequeDate__c != Null ? formatDate(lra.ChequeDate__c) : '';
             acw.formattedAmount = lra.Amount__c;
             acw.doqSeqNumber = lra.SAPDocumentNumber__c != Null ? lra.SAPDocumentNumber__c : '';
 
-            if(lra.Amount__c == lra.UnappliedAmount__c){
+            if(lra.Amount__c != null && lra.Amount__c == lra.UnappliedAmount__c){
                 prePayments.add(acw);
                 totalPrePayment += acw.formattedAmount;
             }
@@ -215,6 +243,10 @@ public class LeasingSOAPDFHandler {
                 totalPDcs += acw.formattedAmount;
             }
         }
+
+        totalCharges = installmentTotal + ocTotal + penaltyTotal;
+        totalCollection = totalInstallmentCollection +  totalOCCollection + penaltyCollected + totalPrePayment;
+        totalOutStanding = totalCharges - totalCollection;
 
     }
     public static String formatDate(Date inputDate) {
@@ -250,7 +282,7 @@ public class LeasingSOAPDFHandler {
         
         Map<Id, Document__c> docMap = new Map<Id, Document__c>();
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> leasingOfferDocs = docService.getDocumentsByLeasingOrderId(leasingOrderId);
+        List<Document__c> leasingOfferDocs = docService.getNamedDocumentsByParentIds(new Set<Id>{ leasingOrderId }, LeasingOrder__c.SObjectType);
         Id docId;
         for(Document__c doc : leasingOfferDocs){
             if(doc.Document_Name__c == 'Statement of Account - Invoice'){
@@ -304,7 +336,7 @@ public class LeasingSOAPDFHandler {
         
         Map<Id, Document__c> docMap = new Map<Id, Document__c>();
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> leasingOfferDocs = docService.getDocumentsByLeasingOrderId(leasingOrderId);
+        List<Document__c> leasingOfferDocs = docService.getNamedDocumentsByParentIds(new Set<Id>{ leasingOrderId }, LeasingOrder__c.SObjectType);
         Id docId;
         for(Document__c doc : leasingOfferDocs){
             if(doc.Document_Name__c == 'Statement of Account - Full'){
@@ -528,17 +560,16 @@ public class LeasingSOAPDFHandler {
 
         paramsMap.put('Param1','LSOA');
         
-        paramsMap.put('Param2', leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c); //or SAPCompanyCode__c
+        paramsMap.put('Param2', leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c);
 
         paramsMap.put('Param3',leasingOrder.LeasingSAPContractId__c);
 
-        paramsMap.put('Param4', leasingOrder.SAPBPNumber__c); // or OwnerSAPBPNumber__c
+        paramsMap.put('Param4', leasingOrder.SAPBPNumber__c);
 
         paramsMap.put('Param5', String.valueOf(leasingOrder.Unit__r.SAP_Business_Entity_No__c));
 
-        paramsMap.put('Param6', leasingOrder.Unit__r.LeasingUnitNumber__c ); // or leasingOrder.Unit__r.UnitNumber__c or SAP_Unit_Number__c
+        paramsMap.put('Param6', leasingOrder.Unit__r.LeasingUnitNumber__c );
 
-        //paramsMap.put('Param7', String.valueOf(Utility.formatDateToYYYYMMDD(System.Today()))); //format will be 20260724
         Date selectedDate = statementDate != null ? statementDate : System.today();
         paramsMap.put('Param7',String.valueOf(Utility.formatDateToYYYYMMDD(selectedDate)));
         paramsMap.put('Param8', 'X');
@@ -549,7 +580,7 @@ public class LeasingSOAPDFHandler {
         paramsMap.put('Param12', leasingOrder.Opportunity__r.Account.Name + '_SOA.pdf');
 
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> leasingOrderDocs = docService.getDocumentsByLeasingOrderId(leasingOrder.Id);
+        List<Document__c> leasingOrderDocs = docService.getNamedDocumentsByParentIds(new Set<Id>{ leasingOrder.Id }, LeasingOrder__c.SObjectType);
         Id docId;
         for(Document__c doc : leasingOrderDocs){
             if(doc.Document_Name__c == 'Statement of Account - Full SAP'){
@@ -558,7 +589,7 @@ public class LeasingSOAPDFHandler {
         }
         paramsMap.put('Param13',docId);
        
-        return integService.getIntegrationRecord(INTEGRATION_TYPE_SOA_PDF_SAP, '','','', LEASINGORDER_OBJECT_API_NAME, leasingOrder.Id,paramsMap); //what should be the Action type (1st), user type(2nd)?
+        return integService.getIntegrationRecord(INTEGRATION_TYPE_SOA_PDF_SAP, '','','', LEASINGORDER_OBJECT_API_NAME, leasingOrder.Id,paramsMap);
     }
 
     public class StatementRowComparator implements Comparator<StatementRowWrapper> {
@@ -573,6 +604,35 @@ public class LeasingSOAPDFHandler {
 
             return 0;
         }
+    }
+
+    /**
+    * Helper method to format BillingAddress / System.Address compound field
+    **/
+    private String formatAddress(System.Address addr) {
+        if (addr == null) {
+            return '';
+        }
+        
+        List<String> addressParts = new List<String>();
+        
+        if (String.isNotBlank(addr.getStreet())) {
+            addressParts.add(addr.getStreet());
+        }
+        if (String.isNotBlank(addr.getCity())) {
+            addressParts.add(addr.getCity());
+        }
+        if (String.isNotBlank(addr.getState())) {
+            addressParts.add(addr.getState());
+        }
+        if (String.isNotBlank(addr.getPostalCode())) {
+            addressParts.add(addr.getPostalCode());
+        }
+        if (String.isNotBlank(addr.getCountry())) {
+            addressParts.add(addr.getCountry());
+        }
+        
+        return String.join(addressParts, ', ');
     }
 
     public class StatementRowWrapper {

@@ -588,11 +588,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>SalesOrder__c.Amount_Verified_Receipt__c</field>
-            <table>CommissionSchedule__c.Broker_Commissions__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>SalesOrder__c.ApprovePendingDate__c</field>
             <table>CommissionSchedule__c.Broker_Commissions__r</table>
         </columns>
@@ -734,11 +729,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>SalesOrder__c.CorporateDiscount__c</field>
-            <table>CommissionSchedule__c.Broker_Commissions__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SalesOrder__c.Count_Verified_Receipts__c</field>
             <table>CommissionSchedule__c.Broker_Commissions__r</table>
         </columns>
         <columns>

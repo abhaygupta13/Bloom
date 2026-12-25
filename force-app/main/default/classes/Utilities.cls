@@ -41,7 +41,7 @@ public with sharing class Utilities {
        3 => 'Billion '
    };    
 
-   public static String NumberToTextconvert(Integer value) 
+   public static String NumberToTextconvert(Long value) 
    {
     // zero is a special case
     if (value == 0)
@@ -513,10 +513,10 @@ private static String generateTextForTwoDigits(Integer value) {
             
             if(totalAmountString.contains('.')){
                 beforeDecimal = totalAmountString.substringBefore('.');
-                beforeDecimal = NumberToTextconvert(Integer.valueOf(beforeDecimal));
+                beforeDecimal = NumberToTextconvert(Long.valueOf(beforeDecimal));
                 
                 afterDecimal = totalAmountString.substringAfter('.');
-                afterDecimal = NumberToTextconvert(Integer.valueOf(afterDecimal));
+                afterDecimal = NumberToTextconvert(Long.valueOf(afterDecimal));
                 
             }else{
                 beforeDecimal = NumberToTextconvert(Integer.valueOf(totalAmount));

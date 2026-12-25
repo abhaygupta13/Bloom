@@ -370,9 +370,9 @@ public class DocumentGenerationPDFHandler {
         PageReference pdfPage;
         System.debug('identifier'+identifier);
         if(identifier=='generateReceipt'){
-            pdfPage = Page.ReceiptAcknowledgementPDF; // Replace with your VF page name
+            pdfPage = Page.SalesReceiptPDFPage; // Replace with your VF page name
         }else if(identifier=='generateStatement'){
-            pdfPage = Page.StatementOfAccountPDF; // Replace with your VF page name
+            pdfPage = Page.SalesSOAPDF; // Replace with your VF page name
         }
         
         pdfPage.getParameters().put('id', salesOrderId);
@@ -415,7 +415,7 @@ public class DocumentGenerationPDFHandler {
         if(documentType == 'SALES_RECEIPT'){
             pdfPage = Page.SalesReceiptPDFPage;
         }else if(documentType == 'SALES_SOA'){
-            pdfPage = Page.StatementOfAccountPage;
+            pdfPage = Page.SalesSOAPDF;
         }else if(documentType == 'SALES_INVOICE'){
             pdfPage = Page.SalesInvoicePDF;
         }else if(documentType == 'SALES_PORFORMA_INVOICE'){

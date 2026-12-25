@@ -30,7 +30,6 @@ global class BCAPP_CreateOwnerUsersBatch implements Database.Batchable<SObject>,
             
             
             User__c userRecord=new User__c();
-            userRecord.Account__c=acRecord.id;
             
             string name='';
             if(acRecord.FirstName!=null){
@@ -46,12 +45,9 @@ global class BCAPP_CreateOwnerUsersBatch implements Database.Batchable<SObject>,
             userRecord.Email__c=acRecord.PersonEmail;
             userRecord.User_Account__c=acRecord.id;
             userRecord.Is_Azure_Active__c=true;
-            userRecord.Username__c=userPrincipalName;
             userRecord.Is_Azure_Active__c = true;
             userRecord.isActive__c = true;
-            userRecord.name__c = name;
             userRecord.Temporary_Password__c = utiRef.generateRandomPassword();
-            userRecord.Username__c = userRecord.Email__c;
             
             if(acRecord.Owner__c){
                 userRecord.User_Type__c='Owner';
@@ -72,9 +68,7 @@ global class BCAPP_CreateOwnerUsersBatch implements Database.Batchable<SObject>,
             
             List<Account> updateAccounts = new List<Account>();
             for(User__c u:lstUsers){
-                MicrosoftAzureB2CUtility.createUser(u);
-                Account acc = accountMap.get(u.Account__c);
-                acc.user__c = u.Id;
+                Account acc = accountMap.get(u.User_Account__c);
                 acc.Create_User__c=false;
                 updateAccounts.add(acc);
             }

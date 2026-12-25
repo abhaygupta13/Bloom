@@ -19,7 +19,13 @@ private class LeasingOrderTaskReminderBatchTest {
            
             SecondaryMobilePhone__pc = '9876543210',
             
-            TertiaryMobilePhone__pc = '1122334455'
+            TertiaryMobilePhone__pc = '1122334455',
+            // Required by validation rule Person_Account_Mailing_Address_Required
+            PersonMailingStreet = 'Street 1',
+            PersonMailingCity = 'Abu Dhabi',
+            PersonMailingState = 'Abu Dhabi',
+            PersonMailingPostalCode = '00000',
+            PersonMailingCountry = 'United Arab Emirates'
         );
         insert acc;
         
@@ -108,10 +114,69 @@ private class LeasingOrderTaskReminderBatchTest {
             LeaseTerminationRefundType__c = 'Normal Termination without Refund - N',
             AdminFee__c = 100,
             FitOutSecurityDeposit__c  = 300,
-            EjariTawtheeqFee__c = 200
+            EjariTawtheeqFee__c = 200,
+            Status__c = 'Pending',
+            LeaseType__c = 'New',
+            isLeasingContractSigned__c = true,
+            LeasingContractSignedDate__c = Date.today().addDays(-3)
             
         );
         insert lo;
+    }
+
+    // Orders the batch would send a reminder for
+    private static Set<Id> getReminderOrderIds() {
+        List<LeasingOrder__c> scope = new List<LeasingOrder__c>();
+        Database.QueryLocatorIterator orders = new LeasingOrderTaskReminderBatch().start(null).iterator();
+        while (orders.hasNext()) {
+            scope.add((LeasingOrder__c) orders.next());
+        }
+        return new Map<Id, LeasingOrder__c>(LeasingOrderTaskReminderBatch.getOrdersWithoutSyncTask(scope)).keySet();
+    }
+
+    private static void setIntegrationStatus(Id orderId, String status) {
+        LeasingOrderTriggerHandler.isTriggerDisabled = true;
+        update new LeasingOrder__c(Id = orderId, IntegrationStatus__c = status);
+        LeasingOrderTriggerHandler.isTriggerDisabled = false;
+    }
+
+    @IsTest
+    static void onlyOrderNeverSentToSapGetsReminderTest() {
+        Id orderId = [SELECT Id FROM LeasingOrder__c LIMIT 1].Id;
+
+        Test.startTest();
+        setIntegrationStatus(orderId, 'Success');
+        Set<Id> afterSuccess = getReminderOrderIds();
+        setIntegrationStatus(orderId, 'Failed');
+        Set<Id> afterFailed = getReminderOrderIds();
+        setIntegrationStatus(orderId, 'In Progress');
+        Set<Id> afterInProgress = getReminderOrderIds();
+        setIntegrationStatus(orderId, null);
+        Set<Id> afterBlank = getReminderOrderIds();
+        Test.stopTest();
+
+        System.assert(!afterSuccess.contains(orderId), 'Order already synced to SAP should not get a reminder');
+        System.assert(!afterFailed.contains(orderId), 'Order already sent to SAP (failed) should not get a reminder');
+        System.assert(!afterInProgress.contains(orderId), 'Order being sent to SAP should not get a reminder');
+        System.assert(afterBlank.contains(orderId), 'Order never sent to SAP should get a reminder');
+    }
+
+    @IsTest
+    static void onlySyncTaskStopsReminderTest() {
+        LeasingOrder__c lo = [SELECT Id, Name FROM LeasingOrder__c LIMIT 1];
+        setIntegrationStatus(lo.Id, null);
+
+        Test.startTest();
+        Set<Id> withoutTask = getReminderOrderIds();
+        insert new Task(Subject = 'SMS Sent', WhatId = lo.Id);
+        Set<Id> withOtherTask = getReminderOrderIds();
+        insert new Task(Subject = 'Sync leasing order :' + lo.Name, WhatId = lo.Id);
+        Set<Id> withSyncTask = getReminderOrderIds();
+        Test.stopTest();
+
+        System.assert(withoutTask.contains(lo.Id), 'Order without any task should get a reminder');
+        System.assert(withOtherTask.contains(lo.Id), 'Unrelated task should not stop the reminder');
+        System.assert(!withSyncTask.contains(lo.Id), 'Order with the sync task should not get a reminder');
     }
 
     @IsTest

@@ -11,24 +11,25 @@
 
 public without sharing class ContentDocumentLinkTriggerHelper {
     private static final List<String> leasingDocumentList = new List<String>{'Leasing Offer - Signed','Leasing Contract - Signed'};
-        private static final List<String> caseDocumentList = new List<String>{'Broker Agreement - Signed','Signed KYC'};
-            
-            public static void handleFileBeforeInsert(List<ContentDocumentLink> newList) {
-                Set<Id> documentIds = new Set<Id>();
-                
-                // Collect LinkedEntityId values for Document__c
-                for (ContentDocumentLink link : newList) {
-                    if ( link.LinkedEntityId != null && link.LinkedEntityId.getSObjectType() == Document__c.SObjectType && link.ShareType == 'V') {
-                        documentIds.add(link.LinkedEntityId);
-                    }
-                }
-                
-                if (!documentIds.isEmpty()) {
-                    ContentDocumentLinkService objContentDocumentLinkService = ContentDocumentLinkService.getInstance();
-                    List<ContentDocumentLink> existingCDLinkList = objContentDocumentLinkService.getcontentDocumentLinksByIds(documentIds);
-                    objContentDocumentLinkService.deleteContentDocumentLinks(existingCDLinkList);
-                }
+    private static final List<String> caseDocumentList = new List<String>{'Broker Agreement - Signed','Signed KYC'};
+     private static final String SIGNED_CONSENT_FORM_DOC_NAME = 'Unit Change Consent Form - Signed';
+    
+    public static void handleFileBeforeInsert(List<ContentDocumentLink> newList) {
+        Set<Id> documentIds = new Set<Id>();
+        
+        // Collect LinkedEntityId values for Document__c
+        for (ContentDocumentLink link : newList) {
+            if ( link.LinkedEntityId != null && link.LinkedEntityId.getSObjectType() == Document__c.SObjectType && link.ShareType == 'V') {
+                documentIds.add(link.LinkedEntityId);
             }
+        }
+        
+        if (!documentIds.isEmpty()) {
+            ContentDocumentLinkService objContentDocumentLinkService = ContentDocumentLinkService.getInstance();
+            List<ContentDocumentLink> existingCDLinkList = objContentDocumentLinkService.getcontentDocumentLinksByIds(documentIds);
+            objContentDocumentLinkService.deleteContentDocumentLinks(existingCDLinkList);
+        }
+    }
     
     
     public static void handleAfterFileInsert(List<ContentDocumentLink> newList) {
@@ -69,7 +70,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         // Get Document__c records to fetch related BrokerApplication__c
         
         Map<Id, Document__c> docMap = new Map<Id, Document__c>(
-            DocumentService.getInstance().getDocumentsByIds(docIdToContentDocId.keySet())
+            (docIdToContentDocId != null && !docIdToContentDocId.isEmpty()) ? DocumentService.getInstance().getDocumentsByIds(docIdToContentDocId.keySet()) : new List<Document__c>()
         );
         
         BrokerApplicationService BAService = BrokerApplicationService.getInstance();
@@ -107,7 +108,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
                 }
             }
         }
-        
+    
         DocumentService.getInstance().updateDocuments(documentsToUpdate);
         
         // Update BrokerApplication__c records
@@ -144,7 +145,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         if (!contentDocumentIds.isEmpty()) {
             // Query ContentDocuments to ensure the records exist and have the proper IDs
             Map<Id, ContentDocument> contentDocumentMap = new Map<Id, ContentDocument>(
-                // [
+                 // [
                 //     SELECT Id, Title, LatestPublishedVersionId
                 //     FROM ContentDocument
                 //     WHERE Id IN :contentDocumentIds
@@ -221,7 +222,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         //     WHERE LeasingOrder__c IN :leasingOrderIds
         //     AND Document_Name__c IN ('Leasing Offer - Signed', 'Leasing Contract - Signed')
         // ]) {
-        for (Document__c doc : docService.getLeasingSignDocuments(leasingOrderIds, leasingDocumentList)) {
+        for (Document__c doc : docService.getDocumentsByNameAndParentIds(leasingDocumentList, leasingOrderIds, LeasingOrder__c.SObjectType)) {
             if (doc.Document_Name__c == 'Leasing Offer - Signed') {
                 offerDocMap.put(doc.LeasingOrder__c, doc.Id);
             } else if (doc.Document_Name__c == 'Leasing Contract - Signed') {
@@ -261,7 +262,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         
         // Step 5: Update the links
         if (!newLinksToInsert.isEmpty()) {
-            
+           
             //insert newLinksToInsert;
             ContentService.getInstance().insertContentDocumentLink(newLinksToInsert);
             // Optional: Delete old links (must clone, not delete Trigger.new)
@@ -279,93 +280,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
             }
         }
     }
-    public static void moveBrokerAgreementSignedFilesToDocument(List<ContentDocumentLink> newLinks) {
-        if (newLinks.isEmpty()) return;
-        system.debug('newLinks-->'+newLinks);
-        
-        Set<Id> caseIds = new Set<Id>();
-        Set<Id> contentDocIds = new Set<Id>();
-        DocumentService docService = DocumentService.getInstance();
-        
-        for (ContentDocumentLink link : newLinks) {
-            if (link.LinkedEntityId != null && link.LinkedEntityId.getSObjectType() == Case.SObjectType) { 
-                caseIds.add(link.LinkedEntityId);
-                contentDocIds.add(link.ContentDocumentId);
-            }
-        }
-        
-        if (caseIds.isEmpty() || contentDocIds.isEmpty()) return;
-        
-        // Step 2: Get latest ContentVersion for each ContentDocument
-        Map<Id, ContentVersion> latestVersions = new Map<Id, ContentVersion>();
-        
-        for (ContentVersion ver :ContentService.getInstance().getContentVersionsByCDIds(contentDocIds)){
-            latestVersions.put(ver.ContentDocumentId, ver);
-        }
-        
-        if (latestVersions.isEmpty()) return;
-        
-        // Step 3: Fetch related Document__c records
-        Map<Id, Id> brokerAgreementDocMap = new Map<Id, Id>();
-     
-        
-        for (Document__c doc : docService.getCaseSignDocuments(caseIds, caseDocumentList)) {
-            if (doc.Document_Name__c == 'Broker Agreement - Signed') {
-                brokerAgreementDocMap.put(doc.Case__c, doc.Id);
-            } 
-          
-            
-            
-            if (brokerAgreementDocMap.isEmpty()) return;
-            
-            // Step 4: Prepare list of ContentDocumentLinks to update
-            List<ContentDocumentLink> newLinksToInsert = new List<ContentDocumentLink>();
-            
-            for (ContentDocumentLink link : newLinks) {
-                ContentVersion ver = latestVersions.get(link.ContentDocumentId);
-                if (ver == null || String.isBlank(ver.Title)) continue;
-                
-                String title = ver.Title;
-                Id caseId = link.LinkedEntityId;
-                Id newParentId;
-                
-                // Match based on latest version title keywords
-                if (title.contains('Broker Agreement')) {
-                    newParentId = brokerAgreementDocMap.get(caseId);
-                }         
-             
-                if (newParentId != null) {
-                    newLinksToInsert.add(new ContentDocumentLink(
-                        ContentDocumentId = link.ContentDocumentId,
-                        LinkedEntityId = newParentId,
-                        ShareType = 'V', // Viewer
-                        Visibility = 'AllUsers'
-                    ));
-                }
-            }
-            
-            // Step 5: Update the links
-            if (!newLinksToInsert.isEmpty()) {
-                
-                //insert newLinksToInsert;
-                ContentService.getInstance().insertContentDocumentLink(newLinksToInsert);
-                // Optional: Delete old links (must clone, not delete Trigger.new)
-                List<ContentDocumentLink> linksToDelete = new List<ContentDocumentLink>();
-                for (ContentDocumentLink link : newLinks) {
-                    for (ContentDocumentLink created : newLinksToInsert) {
-                        if (link.ContentDocumentId == created.ContentDocumentId) {
-                            linksToDelete.add(new ContentDocumentLink(Id = link.Id));
-                        }
-                    }
-                }
-                if (!linksToDelete.isEmpty()) {
-                    //delete linksToDelete;
-                    ContentService.getInstance().deleteContentDocumentLink(linksToDelete);
-                }
-            }
-        }
-    }
-    public static void moveSignedKYCFilesToDocument(List<ContentDocumentLink> newLinks) {
+      public static void moveSignedKYCFilesToDocument(List<ContentDocumentLink> newLinks) {
     if (newLinks.isEmpty()) {
         return;
     }
@@ -446,7 +361,7 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         }
 
         // Match the signed Client Information Sheet
-        if (title.startsWith('Client')) {
+        if (title.startsWith('CIS -')) {
 
             Id documentId = signedKycDocMap.get(link.LinkedEntityId);
 
@@ -475,4 +390,336 @@ public without sharing class ContentDocumentLinkTriggerHelper {
         ContentService.getInstance().insertContentDocumentLink(newLinksToInsert);
     }
 } 
+    
+    // Broker Agreement Renewal
+    public static void moveSignedReservationFormToDocument(List<ContentDocumentLink> newLinks) {
+        if (newLinks == null || newLinks.isEmpty()) {
+            return;
+        }
+        
+        Set<Id> salesOrderIds = new Set<Id>();
+        Set<Id> contentDocIds = new Set<Id>();
+        
+        // 1. Identify files linked to Sales Orders
+        for (ContentDocumentLink link : newLinks) {
+            if (link.LinkedEntityId != null &&
+                link.LinkedEntityId.getSObjectType() == SalesOrder__c.SObjectType) {
+                    
+                    salesOrderIds.add(link.LinkedEntityId);
+                    contentDocIds.add(link.ContentDocumentId);
+                }
+        }
+        
+        if (salesOrderIds.isEmpty() || contentDocIds.isEmpty()) {
+            return;
+        }
+        
+        // 2. Get latest file versions
+        Map<Id, ContentVersion> latestVersions = new Map<Id, ContentVersion>();
+        
+        for (ContentVersion ver :
+             ContentService.getInstance().getContentVersionsByCDIds(contentDocIds)) {
+                 
+                 latestVersions.put(ver.ContentDocumentId, ver);
+             }
+        
+        if (latestVersions.isEmpty()) {
+            return;
+        }
+        
+        // 3. Find Reservation Form Signed placeholders
+        Map<Id, Id> reservationDocMap = new Map<Id, Id>();
+        
+        for (Document__c doc : [
+            SELECT Id, SalesOrder__c, Document_Name__c
+            FROM Document__c
+            WHERE SalesOrder__c IN :salesOrderIds
+            AND Document_Name__c = 'Reservation Form Signed'
+        ]) {
+            reservationDocMap.put(doc.SalesOrder__c, doc.Id);
+        }
+        
+        if (reservationDocMap.isEmpty()) {
+            return;
+        }
+        
+        // 4. Find existing file links to placeholders
+        Set<String> existingLinks = new Set<String>();
+        
+        for (ContentDocumentLink cdl : [
+            SELECT LinkedEntityId, ContentDocumentId
+            FROM ContentDocumentLink
+            WHERE LinkedEntityId IN :reservationDocMap.values()
+        ]) {
+            existingLinks.add(
+                cdl.LinkedEntityId + '-' + cdl.ContentDocumentId
+            );
+        }
+        
+        List<ContentDocumentLink> linksToInsert =
+            new List<ContentDocumentLink>();
+        
+        // 5. Match signed Reservation Form files
+        for (ContentDocumentLink link : newLinks) {
+            
+            if (link.LinkedEntityId == null ||
+                link.LinkedEntityId.getSObjectType() != SalesOrder__c.SObjectType) {
+                    continue;
+                }
+            
+            ContentVersion ver = latestVersions.get(link.ContentDocumentId);
+            
+            if (ver == null || String.isBlank(ver.Title)) {
+                continue;
+            }
+            
+            String title = ver.Title;
+            
+            // Adjust this condition if your actual file naming convention differs
+            if (!title.toLowerCase().contains('reservation form')) {
+                continue;
+            }
+            
+            // Ignore Certificate of Completion files
+            if (title.contains('CertificateOfCompletion')) {
+                continue;
+            }
+            
+            Id documentId = reservationDocMap.get(link.LinkedEntityId);
+            
+            if (documentId == null) {
+                continue;
+            }
+            
+            String key = documentId + '-' + link.ContentDocumentId;
+            
+            if (!existingLinks.contains(key)) {
+                linksToInsert.add(
+                    new ContentDocumentLink(
+                        ContentDocumentId = link.ContentDocumentId,
+                        LinkedEntityId = documentId,
+                        ShareType = 'V',
+                        Visibility = 'AllUsers'
+                    )
+                );
+                
+                existingLinks.add(key);
+            }
+        }
+        
+        // 6. Insert links in bulk
+        if (!linksToInsert.isEmpty()) {
+            ContentService.getInstance().insertContentDocumentLink(linksToInsert);
+        }
+    }
+    
+    public static void moveBrokerAgreementSignedFilesToDocument(List<ContentDocumentLink> newLinks) {
+        Set<Id> caseIds = new Set<Id>();
+        Set<Id> contentDocIds = new Set<Id>();
+        DocumentService docService = DocumentService.getInstance();
+        
+        for (ContentDocumentLink link : newLinks) {
+            if (link.LinkedEntityId != null && link.LinkedEntityId.getSObjectType() == Case.SObjectType) { 
+                caseIds.add(link.LinkedEntityId);
+                contentDocIds.add(link.ContentDocumentId);
+            }
+        }
+        
+        if (caseIds.isEmpty() || contentDocIds.isEmpty()) return;
+        
+        // Step 2: Get latest ContentVersion for each ContentDocument
+        Map<Id, ContentVersion> latestVersions = new Map<Id, ContentVersion>();
+        
+        for (ContentVersion ver :ContentService.getInstance().getContentVersionsByCDIds(contentDocIds)){
+            latestVersions.put(ver.ContentDocumentId, ver);
+        }
+        
+        if (latestVersions.isEmpty()) return;
+        
+        // Step 3: Fetch related Document__c records
+        Map<Id, Id> brokerAgreementDocMap = new Map<Id, Id>();
+        
+        
+        for (Document__c doc : docService.getDocumentsByNameAndParentIds(caseDocumentList, caseIds, Case.SObjectType)) {
+            if (doc.Document_Name__c == 'Broker Agreement - Signed') {
+                brokerAgreementDocMap.put(doc.Case__c, doc.Id);
+            }
+            if (brokerAgreementDocMap.isEmpty()) return;
+            
+            // Step 4: Prepare list of ContentDocumentLinks to update
+            List<ContentDocumentLink> newLinksToInsert = new List<ContentDocumentLink>();
+            
+            for (ContentDocumentLink link : newLinks) {
+                ContentVersion ver = latestVersions.get(link.ContentDocumentId);
+                if (ver == null || String.isBlank(ver.Title)) continue;
+                
+                String title = ver.Title;
+                Id caseId = link.LinkedEntityId;
+                Id newParentId;
+                
+                // Match based on latest version title keywords
+                if (title.contains('Broker Agreement')) {
+                    newParentId = brokerAgreementDocMap.get(caseId);
+                }         
+                
+                if (newParentId != null) {
+                    newLinksToInsert.add(new ContentDocumentLink(
+                        ContentDocumentId = link.ContentDocumentId,
+                        LinkedEntityId = newParentId,
+                        ShareType = 'V', // Viewer
+                        Visibility = 'AllUsers'
+                    ));
+                }
+            }
+            
+            // Step 5: Update the links
+            if (!newLinksToInsert.isEmpty()) {
+                ContentService.getInstance().insertContentDocumentLink(newLinksToInsert);
+            }
+        }
+    }
+  public static void moveSignedConsentFormFilesToDocument(List<ContentDocumentLink> newLinks) {
+    if (newLinks.isEmpty()) {
+        return;
+    }
+
+    Set<Id> leadIds = new Set<Id>();
+    Set<Id> contentDocIds = new Set<Id>();
+
+    // Collect Lead IDs and ContentDocument IDs
+    for (ContentDocumentLink link : newLinks) {
+        if (
+            link.LinkedEntityId != null &&
+            link.LinkedEntityId.getSObjectType() == Lead.SObjectType
+        ) {
+            leadIds.add(link.LinkedEntityId);
+            contentDocIds.add(link.ContentDocumentId);
+        }
+    }
+
+    if (leadIds.isEmpty() || contentDocIds.isEmpty()) {
+        return;
+    }
+
+    // Get latest ContentVersions
+    Map<Id, ContentVersion> latestVersions =
+        new Map<Id, ContentVersion>();
+
+    for (
+        ContentVersion ver :
+        ContentService.getInstance().getContentVersionsByCDIds(contentDocIds)
+    ) {
+        latestVersions.put(ver.ContentDocumentId, ver);
+    }
+
+    if (latestVersions.isEmpty()) {
+        return;
+    }
+
+    // Find Unit Change Consent Form - Signed placeholders
+    Map<Id, Id> signedConsentFormDocMap = new Map<Id, Id>();
+
+    for (
+        Document__c doc :
+        DocumentService.getInstance().getDocumentsByNameAndParentIds(
+            new List<String>{ SIGNED_CONSENT_FORM_DOC_NAME },
+            leadIds,
+            Lead.SObjectType
+        )
+    ) {
+        signedConsentFormDocMap.put(doc.Lead__c, doc.Id);
+    }
+
+    if (signedConsentFormDocMap.isEmpty()) {
+        return;
+    }
+
+    // Check existing file links to avoid duplicates
+    Set<String> existingLinks = new Set<String>();
+
+    for (ContentDocumentLink cdl : [
+        SELECT LinkedEntityId, ContentDocumentId
+        FROM ContentDocumentLink
+        WHERE LinkedEntityId IN :signedConsentFormDocMap.values()
+    ]) {
+        existingLinks.add(
+            cdl.LinkedEntityId + '-' + cdl.ContentDocumentId
+        );
+    }
+
+    List<ContentDocumentLink> newLinksToInsert =
+        new List<ContentDocumentLink>();
+
+    Set<Id> movedContentDocIds = new Set<Id>();
+
+    // Match and prepare links
+    for (ContentDocumentLink link : newLinks) {
+
+        if (!leadIds.contains(link.LinkedEntityId)) {
+            continue;
+        }
+
+        ContentVersion ver = latestVersions.get(link.ContentDocumentId);
+
+        if (ver == null || String.isBlank(ver.Title)) {
+            continue;
+        }
+
+        // Match Unit Change Consent Form
+        if (ver.Title.contains('Unit Change Consent Form')) {
+
+            Id documentId =
+                signedConsentFormDocMap.get(link.LinkedEntityId);
+
+            if (documentId != null) {
+
+                String key =
+                    documentId + '-' + link.ContentDocumentId;
+
+                if (!existingLinks.contains(key)) {
+
+                    newLinksToInsert.add(
+                        new ContentDocumentLink(
+                            ContentDocumentId = link.ContentDocumentId,
+                            LinkedEntityId = documentId,
+                            ShareType = 'V',
+                            Visibility = 'AllUsers'
+                        )
+                    );
+
+                    existingLinks.add(key);
+                    movedContentDocIds.add(link.ContentDocumentId);
+                }
+            }
+        }
+    }
+
+    // Insert links to Document__c placeholders
+    if (!newLinksToInsert.isEmpty()) {
+
+        ContentService.getInstance().insertContentDocumentLink(
+            newLinksToInsert
+        );
+
+        // Delete original Lead links for successfully moved files
+        List<ContentDocumentLink> linksToDelete =
+            new List<ContentDocumentLink>();
+
+        for (ContentDocumentLink link : newLinks) {
+            if (movedContentDocIds.contains(link.ContentDocumentId) &&
+                leadIds.contains(link.LinkedEntityId)) {
+
+                linksToDelete.add(
+                    new ContentDocumentLink(Id = link.Id)
+                );
+            }
+        }
+
+        if (!linksToDelete.isEmpty()) {
+            ContentService.getInstance().deleteContentDocumentLink(
+                linksToDelete
+            );
+        }
+    }
+}
 }

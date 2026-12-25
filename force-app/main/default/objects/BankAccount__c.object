@@ -146,10 +146,10 @@
         <actionName>View</actionName>
         <type>Default</type>
     </actionOverrides>
-    <allowInChatterGroups>true</allowInChatterGroups>
+    <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <enableActivities>true</enableActivities>
+    <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>
     <enableHistory>true</enableHistory>
@@ -171,12 +171,19 @@
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>Address__c</fullName>
+        <label>Address</label>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Address</type>
+    </fields>
+    <fields>
         <fullName>BankAddress__c</fullName>
         <externalId>false</externalId>
         <label>Bank Address</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -185,7 +192,7 @@
         <fullName>BankCountry__c</fullName>
         <label>Bank Country</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -234,7 +241,7 @@
         <relationshipLabel>Bank Accounts</relationshipLabel>
         <relationshipName>Bank_Accounts</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -256,7 +263,7 @@
         <label>Company Code</label>
         <length>5</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -275,16 +282,16 @@
     <fields>
         <fullName>IsApplicableforLeasing__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>Is Applicable for Leasing</label>
-        <trackHistory>false</trackHistory>
+        <label>Applicable for Leasing</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>IsApplicableforSales__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>Is Applicable for Sales</label>
-        <trackHistory>false</trackHistory>
+        <label>Applicable for Sales</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -294,7 +301,7 @@
         <label>MMID</label>
         <length>25</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -355,7 +362,7 @@
         <label>Sales MID</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -411,6 +418,11 @@
                     <fullName>Post Handover</fullName>
                     <default>false</default>
                     <label>Post Handover</label>
+                </value>
+                <value>
+                    <fullName>Current Account</fullName>
+                    <default>false</default>
+                    <label>Current Account</label>
                 </value>
             </valueSetDefinition>
         </valueSet>

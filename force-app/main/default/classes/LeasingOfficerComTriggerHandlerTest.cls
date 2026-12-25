@@ -69,7 +69,7 @@ private class LeasingOfficerComTriggerHandlerTest {
         Building__c building = TestDataFactory.createBuilding('Building 1', objProject.Id);
         insert building;
         
-        Unit__c unitRec = new Unit__c(Name='TestU', LeasingAnnualRent__c=10000,
+        Unit__c unitRec = new Unit__c(Name='TestU', LeasingAnnualRent__c=10000,SAP_Unit_Number__c  = '123456',
                                       Project__c= objProject.Id, Building__c = building.Id, LeasingUnitStatus__c = 'Available',
                                       IsAvailableforLeasing__c = true, PropertyUsage__c = 'Commercial' );
         insert unitRec;
@@ -103,7 +103,9 @@ private class LeasingOfficerComTriggerHandlerTest {
             ExtraChequeFee__c  = 200,
             AdminFee__c = 100,
             FitOutSecurityDeposit__c  = 300,
-            EjariTawtheeqFee__c = 200
+            EjariTawtheeqFee__c = 200,
+            IntegrationStatus__c = 'Success',
+            IntegrationMessage__c = 'Test'
             
         );
         insert lo;
@@ -122,5 +124,30 @@ private class LeasingOfficerComTriggerHandlerTest {
         service.insertLOC(loc); 
         loc.SendToSAP__c = true;
         service.updateLOC(loc);   
+    }
+    
+        @isTest
+    static void testLeasingOtherChargesBatch() {
+        
+        LeasingOrder__c contract = [SELECT Id, IntegrationStatus__c, OwnerId FROM LeasingOrder__c LIMIT 1];
+        List<LeasingOfficerCommission__c> todaysCharges = new List<LeasingOfficerCommission__c>{
+            new LeasingOfficerCommission__c(
+              Name = ' Leasing Commission' ,
+        SAPConditionTypeCode__c = 'R057',
+       Commission_Amount__c = 100.00,
+       LeasingOfficer__c = contract.OwnerId,
+                LeasingOrder__c = contract.Id,
+                PaymentStatus__c = 'Not Invoiced',
+                PostingDate__c = System.today(),
+                isVATApplied__c = true,   
+                SendToSAP__c = false           
+            )
+                };
+                    insert todaysCharges;
+        
+        Test.startTest();
+        LeasingOfficerCommissionBatch batch = new LeasingOfficerCommissionBatch();
+        Database.executeBatch(batch, 20);
+        Test.stopTest();
     }
 }

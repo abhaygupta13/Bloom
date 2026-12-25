@@ -30,6 +30,11 @@ public without sharing class LeasingPaymentScheduleBatch implements Database.Bat
     }
     
     public void finish(Database.BatchableContext bc) {
+        try {
+            LeasingTaxInvoiceNotificationService.processDueTaxInvoices();
+        } catch (Exception ex) {
+            ErrorLogHandler.logError('LeasingPaymentScheduleBatch', 'finish:processDueTaxInvoices', ex, '');
+        }
     }
     
     public void execute(SchedulableContext sc) {

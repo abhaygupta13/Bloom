@@ -1,0 +1,124 @@
+<template>
+    <div class="slds-p-around_none slds-box slds-theme_default slds-is-relative">
+        <lightning-spinner lwc:if={showSpinner} alternative-text="Loading" size="small"></lightning-spinner>
+
+        <template lwc:if={account}>
+            <div class="slds-grid slds-wrap">
+
+                <!-- Property summary -->
+                <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                    <div class="slds-box slds-box_small slds-theme_default">
+                        <div class="slds-text-heading_large slds-text-title_bold slds-m-bottom_small">Property Summary</div>
+                        <div class="card-grid">
+
+                            <div class="card-tile">
+                                <div class="slds-text-title slds-text-color_weak slds-m-bottom_xx-small">
+                                    Active Properties
+                                </div>
+                                <div class="tile-value">
+                                    <lightning-icon icon-name="utility:cart" size="small" class="tile-icon">
+                                    </lightning-icon>
+                                    <span class="tile-text">{account.totalActiveProperties}</span>
+                                </div>
+                            </div>
+
+                            <div class="card-tile">
+                                <div class="slds-text-title slds-text-color_weak slds-m-bottom_xx-small">
+                                    Total Property Value
+                                </div>
+                                <div class="tile-value">
+                                    <lightning-icon icon-name="utility:billing" size="small" class="tile-icon">
+                                    </lightning-icon>
+                                    <lightning-formatted-number class="tile-text" format-style="currency"
+                                        currency-code="AED" value={account.totalActivePropertyValue}
+                                        maximum-fraction-digits="2">
+                                    </lightning-formatted-number>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact preferences -->
+                <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                    <div class="slds-box slds-box_small slds-theme_default">
+                        <div class="slds-text-heading_large slds-text-title_bold slds-m-bottom_small">Communication
+                            Opt-Out Preferences</div>
+                        <div class="card-grid">
+
+                            <div class="card-tile">
+                                <div class="pref-row">
+                                    <lightning-icon icon-name="utility:email" alternative-text="email" title="email"
+                                        size="small" class={emailIconClass}>
+                                    </lightning-icon>
+                                    <span class="pref-label slds-text-body_regular">Do Not Email</span>
+                                    <lightning-input class="pref-toggle" type="toggle" variant="label-hidden"
+                                        label="Opted Out of Email" data-field="hasOptedOutOfEmail"
+                                        checked={account.hasOptedOutOfEmail} disabled={isToggleDisabled}
+                                        onchange={handleToggleChange} message-toggle-active=""
+                                        message-toggle-inactive="">
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="card-tile">
+                                <div class="pref-row">
+                                    <lightning-icon icon-name="utility:sms" alternative-text="sms" title="sms"
+                                        size="small" class={smsIconClass}>
+                                    </lightning-icon>
+                                    <span class="pref-label slds-text-body_regular">Do Not SMS</span>
+                                    <lightning-input class="pref-toggle" type="toggle" variant="label-hidden"
+                                        label="Opted Out of SMS" data-field="hasOptedOutOfSMS"
+                                        checked={account.hasOptedOutOfSMS} disabled={isToggleDisabled}
+                                        onchange={handleToggleChange} message-toggle-active=""
+                                        message-toggle-inactive="">
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="card-tile">
+                                <div class="pref-row">
+                                    <lightning-icon icon-name="utility:chat" alternative-text="chat" title="chat"
+                                        size="small" class={whatsAppIconClass}>
+                                    </lightning-icon>
+                                    <span class="pref-label slds-text-body_regular">Do Not WhatsApp</span>
+                                    <lightning-input class="pref-toggle" type="toggle" variant="label-hidden"
+                                        label="Opted Out of WhatsApp" data-field="hasOptedOutOfWhatsApp"
+                                        checked={account.hasOptedOutOfWhatsApp} disabled={isToggleDisabled}
+                                        onchange={handleToggleChange} message-toggle-active=""
+                                        message-toggle-inactive="">
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="card-tile">
+                                <div class="pref-row">
+                                    <lightning-icon icon-name="utility:log_a_call" alternative-text="log_a_call"
+                                        title="log_a_call" size="small" class={callIconClass}>
+                                    </lightning-icon>
+                                    <span class="pref-label slds-text-body_regular">Do Not Call</span>
+                                    <lightning-input class="pref-toggle" type="toggle" variant="label-hidden"
+                                        label="Do Not Call" data-field="hasDoNotCall" checked={account.hasDoNotCall}
+                                        disabled={isToggleDisabled} onchange={handleToggleChange} message-toggle-active=""
+                                        message-toggle-inactive="">
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </template>
+
+        <template lwc:elseif={errorMessage}>
+            <p class="slds-text-color_error">{errorMessage}</p>
+        </template>
+
+        <template lwc:elseif={hasLoaded}>
+            <p class="slds-text-color_error">No account record found.</p>
+        </template>
+    </div>
+</template>

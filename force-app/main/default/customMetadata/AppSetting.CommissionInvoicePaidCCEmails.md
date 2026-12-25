@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">dhanraj.poojary@infobeans.com</value>
+        <value xsi:nil="true"/>
     </values>
 </CustomMetadata>

@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">التعديل على بيانات الشيك</value>
+        <value xsi:type="xsd:string">وجود تعديل على بيانات الشيك دون اعتماده بالتوقيع.</value>
     </values>
 </CustomMetadata>

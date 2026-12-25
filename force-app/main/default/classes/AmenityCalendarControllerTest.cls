@@ -44,7 +44,6 @@ private class AmenityCalendarControllerTest {
         s.acc = BCAPP_TestDataFactory.createAccount('Amenity AC');
         insert s.acc;
         s.appUser = BCAPP_TestDataFactory.createUser('az-amenity');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Owner';
         insert s.appUser;

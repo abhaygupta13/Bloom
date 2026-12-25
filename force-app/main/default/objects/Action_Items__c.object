@@ -306,6 +306,15 @@
         </sharedTo>
     </listViews>
     <listViews>
+        <fullName>Operation_Team_Action_Items</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Operation Team</label>
+        <queue>Operation_Team</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>Operation_Team_Queue_Action_Items</fullName>
         <filterScope>Queue</filterScope>
         <label>Operation Team Queue</label>
@@ -337,15 +346,6 @@
         <filterScope>Queue</filterScope>
         <label>Soho Square Community</label>
         <queue>Soho_Square_Community</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Super_App_KYC_SR_Operation_Team_Assignme_Action_Items</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Super App KYC SR Operation Team</label>
-        <queue>Super_App_KYC_SR_Operation_Team</queue>
         <sharedTo>
             <allInternalUsers></allInternalUsers>
         </sharedTo>

@@ -7,21 +7,39 @@
                 </div>
             </template>
 
-            <lightning-progress-indicator current-step={currentStep} type="base" variant="shade" has-error={hasError}>
-
-                <lightning-progress-step label="Select Unit" value="step1" onclick={handleStepClick}>
-                </lightning-progress-step>
-
-                <lightning-progress-step label="Payment Plan" value="step2" onclick={handleStepClick}>
-                </lightning-progress-step>
-
-                <lightning-progress-step label="Fee Details" value="step3" onclick={handleStepClick}>
-                </lightning-progress-step>
-
-                <lightning-progress-step label="Escalation Schedule" value="step4" onclick={handleStepClick}>
-                </lightning-progress-step>
-
-            </lightning-progress-indicator>
+           <lightning-progress-indicator
+  current-step={currentStep}
+  type="base"
+  variant="shade"
+  has-error={hasError}>
+  <lightning-progress-step
+    label="Select Unit"
+    value="step1"
+    onclick={handleStepClick}>
+  </lightning-progress-step>
+  <lightning-progress-step
+    label="Payment Plan"
+    value="step2"
+    onclick={handleStepClick}>
+  </lightning-progress-step>
+  <lightning-progress-step
+    label="Fee Details"
+    value="step3"
+    onclick={handleStepClick}>
+  </lightning-progress-step>
+  <lightning-progress-step
+    label="Payment Plan Preview"
+    value="step4"
+    onclick={handleStepClick}>
+  </lightning-progress-step>
+<template if:true={showStage5Progress}>
+  <lightning-progress-step
+    label="Escalation Schedule"
+    value="step5"
+    onclick={handleStepClick}>
+  </lightning-progress-step>
+</template>
+</lightning-progress-indicator>
             <!--- Stage 1 Start ---->
             <template if:true={isStage1Selected}>
                 <lightning-card variant="Narrow">
@@ -92,6 +110,7 @@
                                                     <th scope="col">Unit Name</th>
                                                     <th scope="col">Unit Type</th>
                                                     <th scope="col">Unit Category</th>
+                                                    <th scope="col">Managed By</th>
                                                     <th scope="col">Bedrooms</th>
                                                     <th scope="col">Internal Area</th>
                                                     <th scope="col">External Area</th>
@@ -111,6 +130,14 @@
                                                             </td>
                                                             <td>{item.unitDetails.UnitType__c}</td>
                                                             <td>{item.unitDetails.UnitCategory__c}</td>
+                                                            <td>
+                                                                <template if:true={item.unitDetails.IsThirdParty__c}>
+                                                                    <span class="slds-badge slds-theme_warning" style="background-color: #fe9339; color: #ffffff; font-weight: bold;">3rd Party</span>
+                                                                </template>
+                                                                <template if:false={item.unitDetails.IsThirdParty__c}>
+                                                                    <span class="slds-badge" style="background-color: #ab2e1c; color: #ffffff; font-weight: bold;">Bloom Owned</span>
+                                                                </template>
+                                                            </td>
                                                             <td>{item.unitDetails.NumberOfBedrooms__c}</td>
                                                             <td>{item.unitDetails.Internal_Saleable_Area__c}</td>
                                                             <td>{item.unitDetails.External_Saleable_Area__c}</td>
@@ -144,10 +171,39 @@
                     <!-- <div class="slds-p-around_medium"> -->
                     <lightning-accordion>
                         <lightning-accordion-section name="GeneralDetails" label="Payment Plan Details">
+                            <template if:true={isThirdPartyUnit}>
+                                <div class="slds-m-bottom_medium slds-box slds-theme_shade" style="border-left: 4px solid #fe9339;">
+                                    <div class="slds-text-heading_small slds-m-bottom_x-small" style="font-weight: 600; color: #c25900;">
+                                        3rd Party Managed Unit Details
+                                    </div>
+                                    <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
+                                        <lightning-layout-item size="6" padding="horizontal-small">
+                                            <lightning-combobox name="collectionMethod" label="Collection Method"
+                                                placeholder="Select Collection Method"
+                                                options={collectionMethodOptions} value={collectionMethod}
+                                                onchange={handleCollectionMethodChange} required class="validate">
+                                            </lightning-combobox>
+                                        </lightning-layout-item>
+                                        <lightning-layout-item size="6" padding="horizontal-small">
+                                            <lightning-input label="Landlord SAP BP Number" value={selectedUnit.LandlordSAPBPNumber__c} disabled>
+                                            </lightning-input>
+                                        </lightning-layout-item>
+                                    </lightning-layout>
+
+                                    <template if:true={pmaDateErrorMessage}>
+                                        <div class="slds-notify slds-notify_alert slds-alert_error slds-m-top_small" role="alert" style="border-radius: 4px; text-align: left; padding: 10px 12px; border-left: 4px solid #ea001e; background-color: #fef1f1;">
+                                            <lightning-icon icon-name="utility:error" size="x-small" variant="error" class="slds-m-right_x-small"></lightning-icon>
+                                            <h2 style="font-size: 12px; line-height: 1.4; color: #ba0517; display: inline;">
+                                                <strong>Error:</strong> {pmaDateErrorMessage}
+                                            </h2>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
                             <div class="slds-m-bottom_medium">
                                 <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
                                     <lightning-layout-item size="6" padding="horizontal-small">
-                                        <label class="slds-form-element__label">Payment Term</label>
+                                        <label class="slds-form-element__label">Annual Payment Term</label>
                                         <lightning-combobox id="paymentPlan" name="paymentPlan" label-hidden
                                             variant="label-hidden" placeholder="Select a Payment Plan"
                                             options={paymentPlanOptions} value={selectedPaymentPlanId}
@@ -300,19 +356,47 @@
                                 </lightning-layout>
                             </div>
                             <div class="slds-m-bottom_medium">
-    <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
-
-        <lightning-layout-item size="6" padding="horizontal-small">
-            <lightning-input
-                type="checkbox"
-                label="Related Party Bloom Holding"
-                name="relatedPartyBloomHolding"
-                checked={relatedPartyBloomHolding}
-                onchange={handleFieldChange}>
-            </lightning-input>
-        </lightning-layout-item>
-
+  <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
+    <lightning-layout-item size="6" padding="horizontal-small">
+      <lightning-input
+        type="checkbox"
+        label="Related Party Bloom Holding"
+        name="relatedPartyBloomHolding"
+        checked={relatedPartyBloomHolding}
+        onchange={handleFieldChange}>
+      </lightning-input>
+    </lightning-layout-item>
+  </lightning-layout>
+</div>
+<div class="slds-m-bottom_medium">
+  <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
+    <!-- Is Company Entity -->
+    <lightning-layout-item size="6" padding="horizontal-small">
+      <lightning-input
+        type="checkbox"
+        label="Is Government Entity"
+        name="isCompanyEntity"
+        checked={isCompanyEntity}
+        onchange={handleIsCompanyEntityChange}>
+      </lightning-input>
+    </lightning-layout-item>
+  </lightning-layout>
+  <!-- Company Entity Name -->
+  <template if:true={isCompanyEntity}>
+    <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end slds-m-top_medium">
+      <lightning-layout-item size="6" padding="horizontal-small">
+        <lightning-input
+          type="text"
+          label="Government Entity Name"
+          name="companyEntityName"
+          value={companyEntityName}
+          onchange={handleCompanyEntityNameChange}
+          required
+          class="validate">
+        </lightning-input>
+      </lightning-layout-item>
     </lightning-layout>
+  </template>
 </div>
                             <div class="slds-m-bottom_medium">
                                 <template if:true={showCountDetails}>
@@ -377,54 +461,50 @@
                                 </div>
                             </template>
                             <template if:true={showCommercialFields}>
-    <div class="slds-m-bottom_medium">
-        <lightning-layout class="slds-grid slds-gutters">
-
-    <lightning-layout-item size="6" padding="horizontal-small">
-        <lightning-combobox
-            name="category"
-            label="Category"
-            value={category}
-            options={categoryOptions}
-            onchange={handleFieldChange}>
-        </lightning-combobox>
-    </lightning-layout-item>
-
-    <lightning-layout-item size="6" padding="horizontal-small">
-        <lightning-combobox
-            name="subCategory"
-            label="Sub Category"
-            value={subCategory}
-            options={subCategoryOptions}
-            onchange={handleFieldChange}>
-        </lightning-combobox>
-    </lightning-layout-item>
-        </lightning-layout>
-    </div>
+  <div class="slds-m-bottom_medium">
+    <lightning-layout class="slds-grid slds-gutters">
+  <lightning-layout-item size="6" padding="horizontal-small">
+    <lightning-combobox
+      name="category"
+      label="Category"
+      value={category}
+      options={categoryOptions}
+      onchange={handleFieldChange}>
+    </lightning-combobox>
+  </lightning-layout-item>
+  <lightning-layout-item size="6" padding="horizontal-small">
+    <lightning-combobox
+      name="subCategory"
+      label="Sub Category"
+      value={subCategory}
+      options={subCategoryOptions}
+      onchange={handleFieldChange}>
+    </lightning-combobox>
+  </lightning-layout-item>
+    </lightning-layout>
+  </div>
 <div class="slds-m-bottom_medium">
-                                    <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
-            <lightning-layout-item size="6" padding="horizontal-small">
-                <lightning-input
-                    type="number"
-                    label="Fit Out Days"
-                    name="fitOutDays"
-                    value={fitOutDays}
-                    onchange={handleFieldChange}>
-                </lightning-input>
-            </lightning-layout-item>
-
-            <lightning-layout-item size="6" padding="horizontal-small">
-                <lightning-input
-                    type="date"
-                    label="Unit Hand Over Date"
-                    name="unitHandOverDate"
-                    value={unitHandOverDate}
-                    onchange={handleFieldChange}>
-                </lightning-input>
-            </lightning-layout-item>
-
-        </lightning-layout>
-    </div>
+                  <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
+      <lightning-layout-item size="6" padding="horizontal-small">
+        <lightning-input
+          type="number"
+          label="Fit Out Days"
+          name="fitOutDays"
+          value={fitOutDays}
+          onchange={handleFieldChange}>
+        </lightning-input>
+      </lightning-layout-item>
+      <lightning-layout-item size="6" padding="horizontal-small">
+        <lightning-input
+          type="date"
+          label="Unit Hand Over Date"
+          name="unitHandOverDate"
+          value={unitHandOverDate}
+          onchange={handleFieldChange}>
+        </lightning-input>
+      </lightning-layout-item>
+    </lightning-layout>
+  </div>
 </template>
                         </lightning-accordion-section>
                     </lightning-accordion>
@@ -474,6 +554,20 @@
                                 </lightning-layout-item>
 
                             </lightning-layout>
+
+                            <template if:true={isSubmittedToLandlord}>
+                                <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end slds-m-top_small">
+                                    <lightning-layout-item size="6" padding="horizontal-small">
+                                        <lightning-combobox name="securityDepositPayableTo"
+                                            label="Security Deposit Payable To"
+                                            value={securityDepositPayableTo}
+                                            placeholder="Select Payable To"
+                                            options={securityDepositPayableOptions}
+                                            onchange={handleFieldChange}>
+                                        </lightning-combobox>
+                                    </lightning-layout-item>
+                                </lightning-layout>
+                            </template>
 
                             <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
                                 <template if:false={showFamilyStatus}>
@@ -539,20 +633,18 @@
                                 </lightning-layout-item>
                             </lightning-layout>
                         </div>
-
                         <template if:true={showCommercialFields}>
-
-                         <div class="slds-m-bottom_medium">
-                            <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
-                                <lightning-layout-item size="12" padding="horizontal-small">
-                                    <!-- <label class="slds-form-element__label">Remarks</label> -->
-                                    <lightning-textarea label="Permitted Use" name="PermittedUse" value={permittedUse}
-                                        onchange={handleFieldChange}>
-                                    </lightning-textarea>
-                                </lightning-layout-item>
-                            </lightning-layout>
-                        </div>
-                        </template>
+             <div class="slds-m-bottom_medium">
+              <lightning-layout class="slds-grid slds-gutters slds-grid_vertical-align-end">
+                <lightning-layout-item size="12" padding="horizontal-small">
+                  <!-- <label class="slds-form-element__label">Remarks</label> -->
+                  <lightning-textarea label="Permitted Use" name="PermittedUse" value={permittedUse}
+                    onchange={handleFieldChange}>
+                  </lightning-textarea>
+                </lightning-layout-item>
+              </lightning-layout>
+            </div>
+            </template>
                     </lightning-accordion-section>
                 </lightning-accordion>
                 <div class="slds-grid slds-grid_align-end slds-p-around_medium">
@@ -568,7 +660,253 @@
             </template>
             <!--- Stage 3 End ---->
             <!--- Stage 4 Start ---->
-            <template if:true={isStage4Selected}>
+                  <!-- Payment Plan Preview -->
+<template if:true={isStage4Selected}>
+  <lightning-card
+    title="Payment Plan Preview"
+    icon-name="standard:product">
+    <template if:true={previewLoading}>
+      <lightning-spinner
+        alternative-text="Calculating Payment Plan"
+        size="medium">
+      </lightning-spinner>
+    </template>
+    <!-- Header -->
+    <div class="slds-p-around_medium">
+      <div class="slds-grid slds-wrap slds-gutters">
+        <!-- Calculation Method -->
+        <div class="slds-col slds-size_1-of-2">
+          <div class="slds-form-element">
+            <label class="slds-form-element__label">
+              Calculation Method
+            </label>
+            <div class="slds-button-group">
+              <template if:false={is12MonthContract}>
+  <lightning-button
+    label="Daily"
+    variant={dailyButtonVariant}
+    data-method="Daily"
+    onclick={handleCalculationMethodChange}>
+  </lightning-button>
+</template>
+              <lightning-button
+                label="Monthly"
+                variant={monthlyButtonVariant}
+                data-method="Monthly"
+                onclick={handleCalculationMethodChange}>
+              </lightning-button>
+            </div>
+          </div>
+        </div>
+        <!-- Start Date -->
+        <div class="slds-col slds-size_1-of-2">
+         
+          <lightning-input
+  type="date"
+  label="Leasing Start Date"
+  value={previewStartDate}
+  disabled>
+</lightning-input>
+        </div>
+      </div>
+    </div>
+    <!-- DAILY TABLE -->
+    <template if:true={isDailyCalculation}>
+      <div class="slds-p-horizontal_medium">
+        <h2 class="slds-text-heading_medium slds-m-bottom_small">
+          Payment Plan Preview (Daily)
+        </h2>
+        <div class="slds-scrollable_x">
+          <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+            <thead>
+              <tr>
+                <th>Payment Plan Schedule Name</th>
+                <th>Payment Start Date</th>
+                <th>Payment End Date</th>
+                <th>Due Date</th>
+                <th>Installment Amount</th>
+                <th>Days in Payment Plan</th>
+                <th>Per Day Rent</th>
+                <th>Annual Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template
+                for:each={paymentPlanPreview}
+                for:item="row">
+                <tr key={row.name}>
+                  <td>
+                    {row.name}
+                  </td>
+                  <td>
+  <lightning-input
+  type="date"
+  variant="label-hidden"
+  value={row.paymentStartDate}
+  data-name={row.name}
+  onchange={handlePaymentPlanStartDateChange}
+  disabled={row.isFirstRow}>
+</lightning-input>
+</td>
+                  <td>
+                    {row.paymentEndDate}
+                  </td>
+                  <td>
+                    {row.dueDate}
+                  </td>
+                  <td>
+                    {row.formattedInstallmentAmount}
+                  </td>
+                  <td>
+                    {row.daysInPaymentPlan}
+                  </td>
+                  <td>
+                    {row.formattedPerDayRent}
+                  </td>
+                  <td>
+                    {row.formattedAnnualAmount}
+                  </td>
+                </tr>
+              </template>
+<tr>
+  <td colspan="4" style="text-align: right; font-weight: bold;">
+    Total Installment Amount
+  </td>
+  <td style="font-weight: bold;">
+    {formattedTotalInstallmentAmount}
+  </td>
+  <td colspan="3"></td>
+</tr>
+</tbody>
+</table>
+        </div>
+      </div>
+    </template>
+    <!-- MONTHLY TABLE -->
+    <template if:true={isMonthlyCalculation}>
+      <div class="slds-p-horizontal_medium">
+        <h2 class="slds-text-heading_medium slds-m-bottom_small">
+          Payment Plan Preview (Monthly)
+        </h2>
+        <div class="slds-scrollable_x">
+          <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+            <thead>
+              <tr>
+                <th>Payment Plan Schedule Name</th>
+                <th>Payment Start Date</th>
+                <th>Payment End Date</th>
+                <th>Due Date</th>
+                <th>Installment Amount</th>
+                <th>Months in Payment Plan</th>
+                <th>Per Month Rent</th>
+                <th>Annual Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template
+                for:each={paymentPlanPreview}
+                for:item="row">
+                <tr key={row.name}>
+                  <td>
+                    {row.name}
+                  </td>
+                  <td>
+  <lightning-input
+  type="date"
+  variant="label-hidden"
+  value={row.paymentStartDate}
+  data-name={row.name}
+  onchange={handlePaymentPlanStartDateChange}
+  disabled={row.isFirstRow}>
+</lightning-input>
+</td>
+                  <td>
+                    {row.paymentEndDate}
+                  </td>
+                  <td>
+                    {row.dueDate}
+                  </td>
+                  <td>
+                    {row.formattedInstallmentAmount}
+                  </td>
+                  <td>
+                    {row.monthsInPaymentPlan}
+                  </td>
+                  <td>
+                    {row.formattedPerMonthRent}
+                  </td>
+                  <td>
+                    {row.formattedAnnualAmount}
+                  </td>
+                </tr>
+              </template>
+<tr>
+  <td colspan="4" style="text-align: right; font-weight: bold;">
+    Total Installment Amount
+  </td>
+  <td style="font-weight: bold;">
+    {formattedTotalInstallmentAmount}
+  </td>
+  <td colspan="4"></td>
+</tr>
+</tbody>
+</table>
+        </div>
+      </div>
+    </template>
+    <!-- SUMMARY -->
+    <div class="slds-grid slds-wrap slds-p-around_medium slds-m-top_medium">
+      <div class="slds-col slds-size_1-of-3">
+        <div class="slds-text-title">
+          Annual Amount
+        </div>
+        <div class="slds-text-heading_medium">
+          {formattedPreviewAnnualAmount}
+        </div>
+      </div>
+      <div class="slds-col slds-size_1-of-3">
+        <div class="slds-text-title">
+          Per Month Rent
+        </div>
+        <div class="slds-text-heading_medium">
+          {formattedPreviewPerMonthRent}
+        </div>
+      </div>
+      <div class="slds-col slds-size_1-of-3">
+        <div class="slds-text-title">
+          Per Day Rent
+        </div>
+        <div class="slds-text-heading_medium">
+          {formattedPreviewPerDayRent}
+        </div>
+      </div>
+    </div>
+    <div class="slds-p-horizontal_medium slds-m-bottom_medium">
+      <div class="slds-notify slds-notify_alert slds-theme_info">
+        <span>
+          The payment schedule and amounts will be recalculated
+          automatically based on the selected payment start date and
+          calculation method.
+        </span>
+      </div>
+    </div>
+    <!-- Buttons -->
+    <div class="slds-grid slds-grid_align-end slds-p-around_medium">
+      <lightning-button
+        label="Back"
+        variant="neutral"
+        onclick={handleBackStage4}>
+      </lightning-button>
+      <lightning-button
+        class="slds-m-left_small"
+        label="Next"
+        variant="brand"
+        onclick={handleNextStage5}>
+      </lightning-button>
+    </div>
+  </lightning-card>
+</template>
+      <template if:true={isEscalationScreenSelected}>
                 <lightning-card>
                     <lightning-accordion>
                         <lightning-accordion-section name="EscalationScheduleDetails" label="Escalation Details">
@@ -598,7 +936,7 @@
                             </lightning-button>
                         </div>
                         <div class="slds-col slds-m-left_small">
-                            <lightning-button label="Back" variant="neutral" onclick={handleBack}>
+                            <lightning-button label="Back" variant="neutral" onclick={handleBackFromEscalation}>
                             </lightning-button>
                         </div>
                         <div class="slds-col slds-m-left_small">

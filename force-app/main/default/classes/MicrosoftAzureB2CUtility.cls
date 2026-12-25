@@ -100,7 +100,7 @@ public class MicrosoftAzureB2CUtility {
     
      @AuraEnabled
     public static String checkAndCreateAzureB2CUser(Id userId) {
-        User__c userRecord = [SELECT Account__c,Temporary_Password__c,User_Type__c,Email__c, Azure_UserId__c FROM User__c WHERE Id = :userId LIMIT 1];
+        User__c userRecord = [SELECT User_Account__c,Temporary_Password__c,User_Type__c,Email__c, Azure_UserId__c FROM User__c WHERE Id = :userId LIMIT 1];
 
         if (String.isBlank(userRecord.Azure_UserId__c)) {
             BCAPP_Utility utiRef = new BCAPP_Utility();
@@ -127,7 +127,7 @@ public class MicrosoftAzureB2CUtility {
         objEvent.Param4__c = rec.Temporary_Password__c;
         objEvent.Param5__c = 'false';
         objEvent.Param6__c = rec.Email__c;
-        objEvent.Param7__c = rec.Account__c;
+        objEvent.Param7__c = rec.User_Account__c;
         objEvent.userType__c = rec.User_Type__c;
         
         inkEvents.add(objEvent);

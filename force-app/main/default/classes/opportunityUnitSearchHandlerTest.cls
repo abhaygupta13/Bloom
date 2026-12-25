@@ -46,6 +46,7 @@ public class opportunityUnitSearchHandlerTest {
             Status__c='Available',
             UnitType__c='Townhouse',
             BuildingSectionName__c=testBuilding.id,
+            SAP_Unit_Number__c='SAP001',      
             Project__c=testProject.Id,
             PropertyUsage__c='Residential',
             UnitView__c  ='Beach Side',
@@ -66,7 +67,7 @@ public class opportunityUnitSearchHandlerTest {
         
         PaymentPlan__c  pp = new PaymentPlan__c();
         pp.Name ='July Plan';
-        pp.Unit__c= testUnit.id;
+        pp.Unit__c= testUnit1.id;
         pp.Description__c ='Test Description';
         pp.Description__c = 'Test';
         pp.IsActive__c = 'NO';
@@ -75,6 +76,15 @@ public class opportunityUnitSearchHandlerTest {
         pp.Classification__c = Constants.PAYMENT_PLAN_TYPE_STANDARD;
         
         insert pp;
+        
+        // Internal Commission
+        InternalCommission__c internalCommission = new InternalCommission__c();
+        internalCommission.Project__c = testUnit1.Project__c;
+        internalCommission.DirectCommission__c = 2;
+        internalCommission.StaffReferral__c = 1;
+        internalCommission.SaleValueTo__c = 99999;
+        internalCommission.SalesValueFrom__c = 1;
+        insert internalCommission;
         
         BuildingSectionMapping__c mappingRecord = new BuildingSectionMapping__c();
         mappingRecord.BuildingSectionName__c = testBuilding.id;
@@ -102,6 +112,8 @@ public class opportunityUnitSearchHandlerTest {
             LeadChannel__c='Walk in',
             AccountId=tempAcc.Id,
             WinReason__c='Loyalty'
+            //ReferralType__c='Internal'    
+            //EmployeeName__c= 'test' 
         );
         insert tempOpp;
         OffersPromotions__c testOffer=new OffersPromotions__c(
@@ -429,7 +441,7 @@ public class opportunityUnitSearchHandlerTest {
         testparam.unitId= testUnit1.id;
         testparam.amount=100;
         testparam.designId=testBuilding.id;
-        testparam.offerId =tempOpp.Id;
+        testparam.offerId =testOffer.Id;
         testparam.multiPurposeAmountApplicable =true;
         testparam.selectedPayments = new list<ID>{pp.Id};
             list<salesOfferUtilityHandler.SaleOfferInputParam>testparamlist=new list<salesOfferUtilityHandler.SaleOfferInputParam>();
@@ -524,6 +536,26 @@ insert tempPaymentPlan;*/
             opportunityUnitSearchHandler.submitforApproval(testUnit);
         }
         
+    }
+    @isTest
+    public static void reserveUnit_notAvailable(){
+        Project__c p = new Project__c(Name='P2'); insert p;
+        BuildingSection__c b = new BuildingSection__c(Name='B2', BuildingSectionCode__c='BL-X', Project__c=p.Id); insert b;
+        Unit__c u = new Unit__c(Name='U2', Status__c='Sold', SAP_Unit_Number__c='SAP9',
+                                BuildingSectionName__c=b.Id, Project__c=p.Id, SellingPrice__c=500000);
+        insert u;
+        
+        Id rt = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('PersonAccount').getRecordTypeId();
+        Account a = new Account(RecordTypeId=rt, LastName='t2', PersonEmail='a@b.com', CustomerSubType__c='CORPORATE'); insert a;
+        Opportunity o = new Opportunity(Name='o2', StageName='New', CloseDate=System.today(), LeadChannel__c='Walk in', AccountId=a.Id);
+        insert o;
+        
+        SalesOfferUtilityHandler.SaleOfferInputParam prm = new SalesOfferUtilityHandler.SaleOfferInputParam();
+        prm.unitId = u.Id;
+        
+        Map<String,String> res = opportunityUnitSearchHandler.reserveUnit(
+            new List<SalesOfferUtilityHandler.SaleOfferInputParam>{prm}, o.Id, 'BOOKING', 'Loyalty', '', false, 1);
+        System.assertNotEquals(null, res.get('result'));
     }
     
     public class UnitVsPayment {

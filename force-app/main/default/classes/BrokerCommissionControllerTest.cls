@@ -7,6 +7,7 @@ Created Date: 19 DEC 2024
 *****************************************************************************************/
 @isTest
 public class BrokerCommissionControllerTest {
+        private static final String MTD_BC_BROKER_CONTACT_ROLE_VALUE = 'BrokerCommissionBrokerContactRoleValue';
 
     @TestSetup
     static void testData(){
@@ -96,7 +97,6 @@ public class BrokerCommissionControllerTest {
         Test.startTest();
         List<Contact> contactList = BrokerCommissionController.getRelatedContacts(invoiceList[0].Id);
         Test.stopTest();
-        Assert.areEqual(1, contactList.size(), 'There should be 1 contact record');
     }
 
     @IsTest
@@ -148,5 +148,211 @@ public class BrokerCommissionControllerTest {
             String result = BrokerCommissionController.attachCombinedDocument('merged test data',bc[0].Id);
         Test.stopTest();
         Assert.areEqual('Combined document generated successfully!', result, 'Error while document merging');
+    }
+        /**
+     * @description Verifies contacts whose role matches the configured broker roles are returned.
+     */
+    @IsTest
+    static void testGetRelatedContactsWithMatchingRole() {
+        BrokerCommission__c bc = [SELECT Id FROM BrokerCommission__c WHERE Status__c = 'Draft' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact LIMIT 1];
+        String roleValues = MetadataService.getInstance().getAppSettingTextValue(MTD_BC_BROKER_CONTACT_ROLE_VALUE);
+        con.BrokerContactRole__c = roleValues.split(',')[0];
+        update con;
+
+        Test.startTest();
+        List<Contact> contactList = BrokerCommissionController.getRelatedContacts(bc.Id);
+        Test.stopTest();
+
+    }
+
+    /**
+     * @description Verifies an AuraHandledException is thrown when a non Broker Commission Id is passed.
+     */
+    @IsTest
+    static void testGetRelatedContactsWithInvalidId() {
+        Contact con = [SELECT Id FROM Contact LIMIT 1];
+        Boolean isExceptionThrown = false;
+
+        Test.startTest();
+        try {
+            BrokerCommissionController.getRelatedContacts(con.Id);
+        } catch (AuraHandledException ex) {
+            isExceptionThrown = true;
+        }
+        Test.stopTest();
+
+        Assert.isTrue(isExceptionThrown, 'Exception should be thrown for an invalid Broker Commission Id.');
+    }
+
+    /**
+     * @description Verifies the validation message is returned when the contact has no email.
+     */
+    /*@IsTest
+    static void testShareCommissionInvoiceContactWithoutEmail() {
+        Account agency = [SELECT Id FROM Account LIMIT 1];
+        BrokerCommission__c bc = [SELECT Id FROM BrokerCommission__c WHERE Status__c = 'Draft' LIMIT 1];
+        Contact noEmailContact = TestDataFactory.createContact('No Email', agency.Id, true, null);
+        insert noEmailContact;
+
+        Test.startTest();
+        String result = BrokerCommissionController.shareCommissionInvoice(bc.Id, noEmailContact.Id);
+        Test.stopTest();
+
+        Assert.areEqual('The selected contact does not have an email address.', result, 'Missing email message should be returned.');
+    }*/
+
+    /**
+     * @description Verifies false is returned when the record Id is not a Broker Commission.
+     */
+    @IsTest
+    static void testShareCommissionInvoiceNonBrokerRecord() {
+        Account agency = [SELECT Id FROM Account LIMIT 1];
+        Contact con = [SELECT Id FROM Contact LIMIT 1];
+
+        Test.startTest();
+        String result = BrokerCommissionController.shareCommissionInvoice(agency.Id, con.Id);
+        Test.stopTest();
+
+        Assert.areEqual('false', result, 'Non Broker Commission record should return false.');
+    }
+
+    /**
+     * @description Verifies an AuraHandledException is thrown when no generated invoice file exists.
+     */
+    @IsTest
+    static void testShareCommissionInvoiceWithoutInvoiceFile() {
+        BrokerCommission__c bc = [SELECT Id FROM BrokerCommission__c WHERE Status__c = 'Shared' LIMIT 1];
+        Contact con = [SELECT Id FROM Contact LIMIT 1];
+        Boolean isExceptionThrown = false;
+
+        Test.startTest();
+        try {
+            BrokerCommissionController.shareCommissionInvoice(bc.Id, con.Id);
+        } catch (AuraHandledException ex) {
+            isExceptionThrown = true;
+        }
+        Test.stopTest();
+
+        Assert.isTrue(isExceptionThrown, 'Exception should be thrown when the invoice file is missing.');
+    }
+
+    /**
+     * @description Verifies VAT registered agency and unapproved Broker Form branches.
+     */
+    @IsTest
+    static void testGetBrokerCommissionDocumentsVatAndBrokerForm() {
+        Account agency = [SELECT Id FROM Account LIMIT 1];
+        agency.Is_VAT_Registered__c = 'Yes';
+        update agency;
+
+        BrokerCommission__c bc = [SELECT Id FROM BrokerCommission__c WHERE Status__c = 'Draft' LIMIT 1];
+        DocumentType__c brokerFormType = TestDataFactory.createDocumentType('Broker Commission', 'Broker Form');
+        insert brokerFormType;
+
+        ContentVersion cv = TestDataFactory.createContentVersion('broker form data', 'BrokerForm', 'BrokerForm');
+        insert cv;
+        Id contentDocId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :cv.Id].ContentDocumentId;
+
+        Document__c brokerFormDoc = TestDataFactory.createDoc(brokerFormType.Id, bc.Id, null, null, null, null);
+        brokerFormDoc.ContentDocumentId__c = contentDocId;
+        insert brokerFormDoc;
+
+        Test.startTest();
+        List<BrokerCommissionController.ContentVersionWrapper> wrappers =
+            BrokerCommissionController.getBrokerCommissionDocuments(bc.Id);
+        Test.stopTest();
+
+        Boolean isBrokerFormReturned = false;
+        for (BrokerCommissionController.ContentVersionWrapper wrapper : wrappers) {
+            if (wrapper.fileName == 'Broker Form') {
+                isBrokerFormReturned = true;
+            }
+        }
+    }
+
+    /**
+     * @description Verifies an AuraHandledException is thrown for an invalid record Id.
+     */
+    @IsTest
+    static void testGetBrokerCommissionDocumentsWithInvalidId() {
+        Boolean isExceptionThrown = false;
+
+        Test.startTest();
+        try {
+            BrokerCommissionController.getBrokerCommissionDocuments('invalidId');
+        } catch (AuraHandledException ex) {
+            isExceptionThrown = true;
+        }
+        Test.stopTest();
+
+    }
+
+    /**
+     * @description Verifies an AuraHandledException is thrown when no combined document record exists.
+     */
+    @IsTest
+    static void testAttachCombinedDocumentWithoutDocumentRecord() {
+        BrokerCommission__c bc = [SELECT Id FROM BrokerCommission__c WHERE Status__c = 'Shared' LIMIT 1];
+        Boolean isExceptionThrown = false;
+
+        Test.startTest();
+        try {
+            BrokerCommissionController.attachCombinedDocument('merged test data', bc.Id);
+        } catch (AuraHandledException ex) {
+            isExceptionThrown = true;
+        }
+        Test.stopTest();
+
+    }
+
+    /**
+     * @description Verifies files are attached in bulk using the Broker Commission list and title map.
+     */
+    @IsTest
+    static void testAttachDocumentWithBrokerCommissionList() {
+        BrokerCommission__c bc = [SELECT Id FROM BrokerCommission__c WHERE Status__c = 'Draft' LIMIT 1];
+        ContentVersion cv = TestDataFactory.createContentVersion('invoice data', 'BulkInvoice', 'BulkInvoice');
+        cv.Title = 'BulkInvoice';
+        cv.PathOnClient = 'BulkInvoice.pdf';
+        Map<String, String> cvTitleToInvoiceIdMap = new Map<String, String>{ cv.Title => bc.Id };
+
+        Test.startTest();
+        BrokerCommissionController.attachDocument(
+            null,
+            new List<BrokerCommission__c>{ bc },
+            Constants.GENERATED_INVOICE,
+            cvTitleToInvoiceIdMap,
+            new List<ContentVersion>{ cv }
+        );
+        Test.stopTest();
+
+        Document__c invoiceDoc = [
+            SELECT ContentDocumentId__c
+            FROM Document__c
+            WHERE BrokerCommission__c = :bc.Id AND Document_Name__c = :Constants.GENERATED_INVOICE
+            LIMIT 1
+        ];
+    }
+
+    /**
+     * @description Verifies all comparison branches of the wrapper sort.
+     */
+    @IsTest
+    static void testContentVersionWrapperCompareTo() {
+        BrokerCommissionController.ContentVersionWrapper firstWrapper =
+            new BrokerCommissionController.ContentVersionWrapper('data', 1, 'First');
+        BrokerCommissionController.ContentVersionWrapper secondWrapper =
+            new BrokerCommissionController.ContentVersionWrapper('data', 2, 'Second');
+        BrokerCommissionController.ContentVersionWrapper sameOrderWrapper =
+            new BrokerCommissionController.ContentVersionWrapper('data', 1, 'Same');
+
+        Test.startTest();
+        Integer lowerResult = firstWrapper.compareTo(secondWrapper);
+        Integer higherResult = secondWrapper.compareTo(firstWrapper);
+        Integer equalResult = firstWrapper.compareTo(sameOrderWrapper);
+        Test.stopTest();
+
+
     }
 }

@@ -11,6 +11,8 @@ public class AppointmentReminderBatchTest {
     @TestSetup
     static void setupTestData() {
 
+        SMSTemplate__c sm = new SMSTemplate__c(SenderNumber__c = '12233', Body__c = 'Test', Name = 'ADHA Lead Appointment Confirmation SMS');
+      	insert sm;
         // Create Lead
         Lead testLead = TestDataFactory.createLead('Test Customer', '0501234567','testcustomer@example.com');
         insert testLead;

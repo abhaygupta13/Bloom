@@ -10,13 +10,16 @@ public inherited sharing class GeneralEnquirySRHandler {
     private static GeneralEnquirySRHandler instance;
     private static final string GENERAL_ENQUIRY_RT { get { return 'GeneralEnquiry'; } }
     private static final string MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
+    private static final List<String> REQUIRED_SALES_ORDER_DOC_NAMES = new List<String>{
+        'MOU', 'Buyer Passport', 'CIF', 'Undertaking Letter', 'Resale Cancellation',
+        'POA Document', 'Buyer Emirates ID', 'Unit Registration', 'Title Deed', 'Passport'
+    };
     List<String> requiredDocTypesFP = new List<String>{'Floor Plan'};
         List<String> requiredDocTypesSPA = new List<String>{'SPA Pre Registration'};
             List<String> requiredDocTypesCD = new List<String>{'Buyer Emirates ID','Passport'};
                 List<String> requiredDocTypesTD = new List<String>{'Title Deed'};
                     List<String> requiredDocTypesRDR = new List<String>{'Title Deed','IBAN Letter','Buyer Emirates ID','Passport','Debit Advice'};
                         List<String> requiredDocTypesRR = new List<String>{'Title Deed','IBAN Letter','Debit Advice'};
-                                List<String> requiredDocTypesKYC = new List<String>{'Signed KYC'};
                                      List<String> requiredDocTypesSuqur = new List<String>{'Suqur Al Watan Employee Document'};
                             
                             public GeneralEnquirySRHandler() {
@@ -57,6 +60,10 @@ public inherited sharing class GeneralEnquirySRHandler {
         
         Map<String, String> subTypeToSubject = new Map<String, String>{
             'General Payment Enquiry' => 'General Payment Enquiry',
+                 'Handover' => 'Handover',
+                'Upgrade' => 'Upgrade',
+                'Downgrade' => 'Downgrade',
+                'Other' => 'Special Services-Other',
                 'Floor Plan Copy' => 'Floor Plan Copy',
                 'Contact Details' => 'Contact Details',
                 'SPA Pre-Registration' => 'SPA Pre-Registration',
@@ -107,8 +114,8 @@ public inherited sharing class GeneralEnquirySRHandler {
         
         if (caseRecord.Step__c == 'Final' && caseRecord.isNotRegistered__c == false) {
             
-            List<Document__c> allDocs = DocumentService.getInstance().getDocumentsByCaseIds(
-                new Set<Id>{ caseRecord.Id }
+            List<Document__c> allDocs = DocumentService.getInstance().getDocumentsByParentIds(
+                new Set<Id>{ caseRecord.Id }, Case.SObjectType
             );
             
             Map<String, Document__c> docMap = new Map<String, Document__c>();
@@ -169,7 +176,7 @@ public inherited sharing class GeneralEnquirySRHandler {
     
     public void processDocumentRequest(Case caseRec){
         if(caseRec.isNotRegistered__c == false){
-            List<Document__c> allDocs = DocumentService.getInstance().getDocumentsByCaseIds(new Set<Id>{caseRec.Id});   
+            List<Document__c> allDocs = DocumentService.getInstance().getDocumentsByParentIds(new Set<Id>{caseRec.Id}, Case.SObjectType);   
             
             for(Document__c doc : allDocs){
                 if(doc.ContentDocumentId__c == null){
@@ -196,7 +203,6 @@ public inherited sharing class GeneralEnquirySRHandler {
                 'Rent Security Deposit Refund' => requiredDocTypesRDR,
                 'Rent Refund' => requiredDocTypesRR,
                 'Contact Details' => requiredDocTypesCD,
-                'KYC Update Request' => requiredDocTypesKYC,
                 'Customer Type Update' => requiredDocTypesSuqur
                 };
                     
@@ -213,7 +219,7 @@ public inherited sharing class GeneralEnquirySRHandler {
         
         if (allDocNames.isEmpty()) return;
         
-        List<DocumentType__c> docTypes = docService.getDocTypesByTypeNames('Case', new List<String>(allDocNames));
+        List<DocumentType__c> docTypes = docService.getActiveDocumentTypesByTypeAndObjectType('Case', new List<String>(allDocNames));
         
         Map<String, Id> docNameToId = new Map<String, Id>();
         for (DocumentType__c dt : docTypes) {
@@ -260,11 +266,14 @@ public inherited sharing class GeneralEnquirySRHandler {
         
         Map<Id, List<Document__c>> soDocsMap = new Map<Id, List<Document__c>>();
         for (Id soId : soIds) {
-            soDocsMap.put(soId, docService.getSalesOrderDocuments(soId));
+            soDocsMap.put(soId, new List<Document__c>());
+        }
+        for (Document__c doc : docService.getDocumentsByNameAndParentIds(REQUIRED_SALES_ORDER_DOC_NAMES, soIds, SalesOrder__c.SObjectType)) {
+            soDocsMap.get(doc.SalesOrder__c).add(doc);
         }
         
         List<Document__c> caseDocs =
-            docService.getDocumentsByCaseIds(caseToSO.keySet());
+            docService.getDocumentsByParentIds(caseToSO.keySet(), Case.SObjectType);
         
         Map<String, Document__c> caseDocMap = new Map<String, Document__c>();
         
@@ -310,7 +319,7 @@ public inherited sharing class GeneralEnquirySRHandler {
                 
                 if (target == null) continue;
                 
-                docService.insertContentDocumentLink(contentDocId, target.Id);
+                ContentService.getInstance().insertContentDocumentLink(contentDocId, target.Id);
                 
                 target.ContentDocumentId__c = contentDocId;
                 docsToUpdateMap.put(target.Id, target);
@@ -348,7 +357,7 @@ public inherited sharing class GeneralEnquirySRHandler {
         DocumentService docService = DocumentService.getInstance();
         Map<Id, Document__c> caseToDoc = new Map<Id, Document__c>();
         
-        for (Document__c d : docService.getDocumentsByCaseIds(caseIds)) {
+        for (Document__c d : docService.getDocumentsByParentIds(caseIds, Case.SObjectType)) {
             if (d.Document_Name__c == 'Floor Plan') {
                 caseToDoc.put(d.Case__c, d);
             }
@@ -450,9 +459,9 @@ public inherited sharing class GeneralEnquirySRHandler {
         
         
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> caseDocs = docService.getDocumentsByCaseIds(caseIds);
+        List<Document__c> caseDocs = docService.getDocumentsByParentIds(caseIds, Case.SObjectType);
         
-        List<Document__c> accountDocs = docService.getDocumentsByAccountIds(accountIds);
+        List<Document__c> accountDocs = docService.getDocumentsByParentIds(accountIds, Account.SObjectType);
         
         Map<String, Document__c> accountDocMap = new Map<String, Document__c>();
         
@@ -477,7 +486,7 @@ public inherited sharing class GeneralEnquirySRHandler {
             Id accountId = caseToAccount.get(caseDoc.Case__c);
             String key = accountId + '_' + caseDoc.Document_Name__c.toLowerCase().trim();
             Document__c accountDoc = accountDocMap.get(key);
-            docService.insertContentDocumentLink(caseDoc.ContentDocumentId__c,accountDoc.Id);
+            ContentService.getInstance().insertContentDocumentLink(caseDoc.ContentDocumentId__c,accountDoc.Id);
             accountDoc.ContentDocumentId__c =caseDoc.ContentDocumentId__c;
             docsToUpdate.put(accountDoc.Id, accountDoc);
         }

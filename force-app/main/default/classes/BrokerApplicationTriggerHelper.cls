@@ -2,15 +2,35 @@
 * @Author : Raza Chandankeri
 * @CreatedDate : 11th JUN 2025
 * @Description : BrokerApplicationTriggerHelper
+ 02Nov2026 Mayank - DocumentService duplicate methods merged: calls to getDocumentsByAccountIds, getDocumentsByBrokerApplicantIds, getDocumentsByBrokerApplicationIds, getDocumentsByCaseIds, getDocumentsByContactIds commented and replaced with getDocumentsByRecordIds.
 */
 /*****************************************************************************************************
 * Version       Author      Date             Comment                                                                       
 * 1.0           Raza        11JUN2025        Initial draft 
+* 1.1           Mayank      22OCT2026        copyDocuments and copyDocumentsFromApplicantOrCase now use ContentService for insertContentVersions, getInsertedContentVersions and getContentVersionByIds instead of DocumentService.
+* 1.2           Swapnil     23NOV2026        Send approval email to Dubai and Abu Dhabi brokers.
+* 1.3           Swapnil     16DEC2026        Approval email: other emirates use the Abu Dhabi template, International uses the BBM template, blank agency email is skipped, sent from a Queueable.
 *****************************************************************************************************/
 public class BrokerApplicationTriggerHelper {
     
     private static final string ACCOUNT_RT_DEV_NAME_BROKER_AGENCY_ACCOUNT { get { return 'Broker_Agency'; } }
     private static final String BROKER { get { return 'Broker'; } }
+    private static final String CLASS_NAME = 'BrokerApplicationTriggerHelper';
+    // AppSetting Custom Metadata Developer Names
+    private static final String SETTING_BROKER_APPROVAL_DUBAI_TEMPLATE = 'BrokerApprovalDubaiTemplate';
+    private static final String SETTING_BROKER_APPROVAL_ABU_DHABI_TEMPLATE = 'BrokerApprovalAbuDhabiTemplate';
+    private static final String SETTING_BROKER_APPROVAL_INTERNATIONAL_TEMPLATE = 'BrokerApprovalInternationalTemplate';
+    private static final String SETTING_BROKER_APPROVAL_BCC_EMAILS = 'BrokerApprovalBCCEmails';
+    private static final String SETTING_BAPP_ORG_WIDE_EMAIL_ADDRESS = 'BAPPOrgWideEmailAddress';
+    
+    // Fallback Email Template Developer Names
+    private static final String TEMPLATE_BROKER_REGISTRATION_APPROVED_DUBAI = 'Broker_Registration_Approved_Dubai';
+    private static final String TEMPLATE_BROKER_REGISTRATION_APPROVED_ABU_DHABI = 'Broker_Registration_Approved_AbuDhabi';
+    private static final String TEMPLATE_BROKER_REGISTRATION_APPROVED_INTERNATIONAL = 'BBM_Approval_Notification_to_Broker_Agency_1747988311138';
+    
+    // Location / Establishment
+    private static final String EMIRATE_DUBAI = 'Dubai';
+    private static final String ESTABLISHMENT_INTERNATIONAL = 'International';
 
     
     /**
@@ -523,7 +543,9 @@ public class BrokerApplicationTriggerHelper {
         Map<String, Document__c> brokerAppDocMap = new Map<String, Document__c>();
         Set<Id> brokerVersionIds = new Set<Id>();
         
-        for (Document__c doc : DocumentService.getInstance().getDocumentsByBrokerApplicationIds(brokerAppIds)) {
+        // Commented by Mayank 02Nov2026: replaced with the merged DocumentService method below.
+        // for (Document__c doc : DocumentService.getInstance().getDocumentsByBrokerApplicationIds(brokerAppIds)) {
+        for (Document__c doc : DocumentService.getInstance().getDocumentsByParentIds(brokerAppIds, BrokerApplication__c.SObjectType)) {
             if (doc.BrokerApplication__c != null && doc.Document_Name__c != null) {
                 brokerAppDocMap.put(doc.BrokerApplication__c + '##' + doc.Document_Name__c, doc);
                 if (doc.Content_Version_Id__c != null) {
@@ -537,7 +559,7 @@ public class BrokerApplicationTriggerHelper {
         // Step 3: Query the ContentVersions for broker docs
         // Include FileExtension
         Map<Id, ContentVersion> brokerVersionMap = new Map<Id, ContentVersion>(
-            DocumentService.getInstance().getContentVersionsByIds(brokerVersionIds)
+            ContentService.getInstance().getContentVersionByIds(brokerVersionIds)
         );
         
         // Step 4: Prepare new versions for Account documents
@@ -545,7 +567,9 @@ public class BrokerApplicationTriggerHelper {
         Map<Id, Document__c> tempKeyToAccDocMap = new Map<Id, Document__c>();
         List<Document__c> docsToUpdate = new List<Document__c>();
         
-        for (Document__c accDoc : DocumentService.getInstance().getDocumentsByAccountIds(accountIds)) {
+        // Commented by Mayank 02Nov2026: replaced with the merged DocumentService method below.
+        // for (Document__c accDoc : DocumentService.getInstance().getDocumentsByAccountIds(accountIds)) {
+        for (Document__c accDoc : DocumentService.getInstance().getDocumentsByParentIds(accountIds, Account.SObjectType)) {
             Id brokerAppId = accountToBrokerAppMap.get(accDoc.Account__c);
             String key = brokerAppId + '##' + accDoc.Document_Name__c;
             
@@ -583,7 +607,7 @@ public class BrokerApplicationTriggerHelper {
         // Step 5: Insert ContentVersions & update docs
         if (!newVersions.isEmpty()) {
             //insert newVersions;
-            newVersions = DocumentService.getInstance().insertContentVersions(newVersions);
+            newVersions = ContentService.getInstance().insertContentVersions(newVersions);
             
             // Get the IDs explicitly
             Set<Id> newVersionIds = new Map<Id, ContentVersion>(newVersions).keySet();
@@ -680,7 +704,9 @@ public class BrokerApplicationTriggerHelper {
         // Step 2a: Query BrokerApplicant documents
         Map<String, Document__c> brokerAppDocMap = new Map<String, Document__c>();
         Set<Id> brokerVersionIds = new Set<Id>();
-        for (Document__c doc : DocumentService.getInstance().getDocumentsByBrokerApplicantIds(brokerAppIds)) {
+        // Commented by Mayank 02Nov2026: replaced with the merged DocumentService method below.
+        // for (Document__c doc : DocumentService.getInstance().getDocumentsByBrokerApplicantIds(brokerAppIds)) {
+        for (Document__c doc : DocumentService.getInstance().getDocumentsByParentIds(brokerAppIds, BrokerApplicant__c.SObjectType)) {
             if (doc.BrokerApplicant__c != null && doc.Document_Name__c != null) {
                 brokerAppDocMap.put(doc.BrokerApplicant__c + '##' + doc.Document_Name__c, doc);
                 if (doc.Content_Version_Id__c != null) {
@@ -693,7 +719,9 @@ public class BrokerApplicationTriggerHelper {
         Map<String, Document__c> caseDocMap = new Map<String, Document__c>();
         Set<Id> caseVersionIds = new Set<Id>();
         if (!caseIds.isEmpty()) {
-            for (Document__c doc : DocumentService.getInstance().getDocumentsByCaseIds(caseIds)) {
+            // Commented by Mayank 02Nov2026: replaced with the merged DocumentService method below.
+            // for (Document__c doc : DocumentService.getInstance().getDocumentsByCaseIds(caseIds)) {
+            for (Document__c doc : DocumentService.getInstance().getDocumentsByParentIds(caseIds, Case.SObjectType)) {
                 if (doc.Case__c != null && doc.Document_Name__c != null) {
                     caseDocMap.put(doc.Case__c + '##' + doc.Document_Name__c, doc);
                     if (doc.Content_Version_Id__c != null) {
@@ -712,14 +740,16 @@ public class BrokerApplicationTriggerHelper {
         
         // Step 3: Query the ContentVersions for source docs
         // Include FileExtension
-        Map<Id, ContentVersion> sourceVersionMap = new Map<Id, ContentVersion>(DocumentService.getInstance().getContentVersionsByIds(allVersionIds));
+        Map<Id, ContentVersion> sourceVersionMap = new Map<Id, ContentVersion>(ContentService.getInstance().getContentVersionByIds(allVersionIds));
         
         // Step 4: Prepare new versions for Contact documents
         List<ContentVersion> newVersions = new List<ContentVersion>();
         Map<Id, Document__c> tempKeyToConDocMap = new Map<Id, Document__c>();
         List<Document__c> docsToUpdate = new List<Document__c>();
         
-        for (Document__c conDoc : DocumentService.getInstance().getDocumentsByContactIds(contactIds)) {
+        // Commented by Mayank 02Nov2026: replaced with the merged DocumentService method below.
+        // for (Document__c conDoc : DocumentService.getInstance().getDocumentsByContactIds(contactIds)) {
+        for (Document__c conDoc : DocumentService.getInstance().getDocumentsByParentIds(contactIds, Contact.SObjectType)) {
             system.debug('conDoc-->'+conDoc);
             Id brokerAppId = contactToBrokerAppMap.get(conDoc.Contact__c);
             Id caseId      = contactToCaseMap.get(conDoc.Contact__c);
@@ -766,10 +796,10 @@ public class BrokerApplicationTriggerHelper {
         // Step 5: Insert ContentVersions & update docs
         if (!newVersions.isEmpty()) {
             //insert newVersions;
-            newVersions = DocumentService.getInstance().insertContentVersions(newVersions);
+            newVersions = ContentService.getInstance().insertContentVersions(newVersions);
             
             Set<Id> newVersionIds = new Map<Id, ContentVersion>(newVersions).keySet();
-            List<ContentVersion> versionRecords = DocumentService.getInstance().getInsertedContentVersions(newVersionIds);
+            List<ContentVersion> versionRecords = ContentService.getInstance().getInsertedContentVersions(newVersionIds);
             
             for (ContentVersion cv : versionRecords) {
                 String[] parts = cv.PathOnClient.split('##');
@@ -788,6 +818,130 @@ public class BrokerApplicationTriggerHelper {
             system.debug('docsToUpdate-->'+docsToUpdate);
             DocumentService docService = DocumentService.getInstance();
             docService.updateDocuments(docsToUpdate);
+        }
+    }
+    
+    /**
+     * @description Sends the approval email for approved applications. The email goes out from a Queueable, so an email problem
+     *              cannot roll back the approval. Applications without an agency email or a matching template are skipped.
+     * @param approvedList List of approved BrokerApplication__c records
+     */
+    public static void sendApprovalEmails(List<BrokerApplication__c> approvedList) {
+        if (approvedList == null || approvedList.isEmpty()) {
+            return;
+        }
+        List<BrokerApplication__c> applicationsToEmail = new List<BrokerApplication__c>();
+        for (BrokerApplication__c bApp : approvedList) {
+            if (String.isNotBlank(bApp.AgencyEmail__c) && getApprovalTemplateName(bApp) != null) {
+                applicationsToEmail.add(bApp);
+            }
+        }
+        if (applicationsToEmail.isEmpty()) {
+            return;
+        }
+        ApprovalEmailQueueable emailJob = new ApprovalEmailQueueable(applicationsToEmail);
+        // An async caller can enqueue only one job, so send directly when that limit is already used
+        if (Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
+            System.enqueueJob(emailJob);
+        } else {
+            emailJob.sendEmails();
+        }
+    }
+    
+    /**
+     * @description Returns the approval email template for an application: International uses the BBM template, Dubai uses the Dubai
+     *              template, Abu Dhabi and all other emirates use the Abu Dhabi template.
+     * @param bApp BrokerApplication__c record
+     * @return template DeveloperName, or null when a non-International application has no emirate
+     */
+    @TestVisible
+    private static String getApprovalTemplateName(BrokerApplication__c bApp) {
+        if (bApp.TypeofEstablishment__c == ESTABLISHMENT_INTERNATIONAL) {
+            return getTemplateSetting(SETTING_BROKER_APPROVAL_INTERNATIONAL_TEMPLATE, TEMPLATE_BROKER_REGISTRATION_APPROVED_INTERNATIONAL);
+        }
+        String emirate = String.isNotBlank(bApp.RegisteredEmirate__c) ? bApp.RegisteredEmirate__c : bApp.Emirate__c;
+        if (String.isBlank(emirate)) {
+            return null;
+        }
+        if (emirate.trim() == EMIRATE_DUBAI) {
+            return getTemplateSetting(SETTING_BROKER_APPROVAL_DUBAI_TEMPLATE, TEMPLATE_BROKER_REGISTRATION_APPROVED_DUBAI);
+        }
+        return getTemplateSetting(SETTING_BROKER_APPROVAL_ABU_DHABI_TEMPLATE, TEMPLATE_BROKER_REGISTRATION_APPROVED_ABU_DHABI);
+    }
+    
+    // Reads a template name from AppSetting, with a fallback when the setting is missing or blank
+    private static String getTemplateSetting(String settingName, String fallbackTemplateName) {
+        String templateName = MetadataService.getInstance().getAppSettingTextValue(settingName);
+        return String.isNotBlank(templateName) ? templateName : fallbackTemplateName;
+    }
+    
+    /**
+     * @description Builds one approval email per application.
+     * @param applications applications that have an agency email and a template name
+     * @return List of emails ready to send
+     */
+    @TestVisible
+    private static List<Messaging.SingleEmailMessage> buildApprovalEmails(List<BrokerApplication__c> applications) {
+        MetadataService metaService = MetadataService.getInstance();
+        EmailService emailService = EmailService.getInstance();
+        String orgWideEmailId = metaService.getAppSettingTextValue(SETTING_BAPP_ORG_WIDE_EMAIL_ADDRESS);
+        String bccEmails = metaService.getAppSettingTextValue(SETTING_BROKER_APPROVAL_BCC_EMAILS);
+        List<String> bccAddresses = String.isNotBlank(bccEmails) ? bccEmails.trim().split('\\s*,\\s*') : null;
+        
+        Set<String> templateNames = new Set<String>();
+        for (BrokerApplication__c bApp : applications) {
+            templateNames.add(getApprovalTemplateName(bApp));
+        }
+        Map<String, Id> templateIdByName = new Map<String, Id>();
+        for (EmailTemplate template : EmailTemplateService.getInstance().getEmailTemplateByDeveloperNames(templateNames)) {
+            templateIdByName.put(template.DeveloperName, template.Id);
+        }
+        
+        List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
+        for (BrokerApplication__c bApp : applications) {
+            Id templateId = templateIdByName.get(getApprovalTemplateName(bApp));
+            if (templateId != null) {
+                emails.add(emailService.getSingleEmailMessageWithoutTargetObjectId(
+                    templateId, orgWideEmailId, bApp.Id, new List<String>{ bApp.AgencyEmail__c }, null, bccAddresses
+                ));
+            }
+        }
+        return emails;
+    }
+    
+    /**
+     * @description Sends the approval emails outside the approval transaction and logs failures to Error_Log__c.
+     */
+    private without sharing class ApprovalEmailQueueable implements Queueable {
+        private List<BrokerApplication__c> applications;
+        
+        private ApprovalEmailQueueable(List<BrokerApplication__c> applications) {
+            this.applications = applications;
+        }
+        
+        public void execute(QueueableContext context) {
+            sendEmails();
+        }
+        
+        private void sendEmails() {
+            try {
+                List<Messaging.SingleEmailMessage> emails = buildApprovalEmails(applications);
+                if (emails.size() < applications.size()) {
+                    logFailure('Approval email template not found.');
+                }
+                // EmailService catches send exceptions and returns null
+                if (!emails.isEmpty() && EmailService.getInstance().sendEmail(emails) == null && !UserService.getInstance().hasBypassEmail()) {
+                    logFailure('Approval email could not be sent.');
+                }
+            } catch (Exception ex) {
+                ErrorLogHandler.logError(CLASS_NAME, 'sendApprovalEmails', ex, null);
+            }
+        }
+        
+        // Logs record Ids only, no email addresses
+        private void logFailure(String message) {
+            Set<Id> applicationIds = new Map<Id, BrokerApplication__c>(applications).keySet();
+            ErrorLogHandler.logErrorWithoutException(CLASS_NAME, 'sendApprovalEmails', message + ' Applications: ' + String.join(new List<Id>(applicationIds), ', '));
         }
     }
 }

@@ -151,6 +151,10 @@
                     <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>5</value>
                 </componentInstanceProperties>
@@ -230,16 +234,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.TaxRegistrationNumber__c</fieldItem>
-                <identifier>RecordTaxRegistrationNumber_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.BPType__c</fieldItem>
-                <identifier>RecordBPType__cField</identifier>
+                <fieldItem>Record.PreferredCommunicationMethodology__c</fieldItem>
+                <identifier>RecordPreferredCommunicationMethodology_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d9f34ed5-57de-4b1f-adb6-ead6237462ce</name>
@@ -272,6 +270,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.SalesManagerComments__c</fieldItem>
+                <identifier>RecordSalesManagerComments_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
                 <identifier>RecordDescriptionField</identifier>
             </fieldInstance>
@@ -280,10 +288,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.PreferredCommunicationMethodology__c</fieldItem>
-                <identifier>RecordPreferredCommunicationMethodology_cField</identifier>
+                <fieldItem>Record.AdditionalInformation__c</fieldItem>
+                <identifier>RecordAdditionalInformation_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -294,26 +302,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.LeasingDocumentsReceived__c</fieldItem>
                 <identifier>RecordLeasingDocumentsReceived_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LeadTeam__c</fieldItem>
-                <identifier>RecordLeadTeam_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SalesManagerComments__c</fieldItem>
-                <identifier>RecordSalesManagerComments_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-baea70b1-a65a-4590-9da5-1ba3842363e1</name>
@@ -372,6 +360,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.lead_channel__c</fieldItem>
                 <identifier>RecordLead_Channel_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.BPType__c</fieldItem>
+                <identifier>RecordBPType_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-cdfd1b20-20e2-4a96-be3c-36edde8a8085</name>
@@ -629,6 +627,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.NumberOfBedrooms__c</fieldItem>
                 <identifier>RecordNumberOfBedrooms_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.PropertyUsage__c</fieldItem>
+                <identifier>RecordPropertyUsage_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1094,6 +1102,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.CompanyEmirates__c</fieldItem>
+                <identifier>RecordCompanyEmirates_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.CompanyAddress__c</fieldItem>
                 <identifier>RecordCompanyAddress_cField</identifier>
             </fieldInstance>
@@ -1110,6 +1128,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Position__c</fieldItem>
                 <identifier>RecordPosition_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.YearsOfEmployment__c</fieldItem>
+                <identifier>RecordYearsOfEmployment_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

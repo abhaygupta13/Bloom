@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Installment_Line_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Installment_Line_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -175,7 +175,7 @@
         <fullName>ADM_Fee_Included__c</fullName>
         <defaultValue>false</defaultValue>
         <label>ADM Fee Included</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -255,7 +255,7 @@
         <label>Arabic Description</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -277,7 +277,7 @@
         <fullName>BrokerCommissionCreated__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Broker Commission Created</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -322,7 +322,7 @@
         <fullName>CutOffDate__c</fullName>
         <label>Cut Off Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -333,7 +333,7 @@
         <inlineHelpText>Captures the installment description that needs to be printed on the customer documents</inlineHelpText>
         <label>Description</label>
         <length>255</length>
-        <required>true</required>
+        <required>false</required>
         <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
@@ -366,7 +366,7 @@
         <label>ERP ID</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -378,7 +378,7 @@
         <label>External Id</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>true</unique>
@@ -389,7 +389,7 @@
         <label>Finance  Comments</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -398,7 +398,7 @@
         <fullName>First_Reminder_to_Customer_Date__c</fullName>
         <defaultValue>false</defaultValue>
         <label>First Reminder to Customer Date</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -409,7 +409,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -432,7 +432,7 @@
         <label>Inst inc tax in words</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -456,7 +456,7 @@
         <label>Installment Amount in the Words</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -561,7 +561,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -631,7 +631,7 @@ MONTH(InstallmentDate__c ),
         <fullName>Installment_Type__c</fullName>
         <label>Installment Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -655,7 +655,7 @@ MONTH(InstallmentDate__c ),
         <fullName>IntegrationMessage__c</fullName>
         <label>Integration Message</label>
         <length>32768</length>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -664,7 +664,7 @@ MONTH(InstallmentDate__c ),
         <fullName>IntegrationStatus__c</fullName>
         <label>Integration Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -707,12 +707,20 @@ MONTH(InstallmentDate__c ),
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>IsAdhaLoanMilestone__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Adha Loan Milestone</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
         <fullName>LPCAmountGen__c</fullName>
         <label>LPC Amount Created</label>
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -722,7 +730,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -732,7 +740,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -743,7 +751,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -755,7 +763,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -767,7 +775,7 @@ MONTH(InstallmentDate__c ),
         <referenceTo>User</referenceTo>
         <relationshipName>Installment_Lines</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -775,7 +783,7 @@ MONTH(InstallmentDate__c ),
         <fullName>LPFCalculationStoppedDate__c</fullName>
         <label>LPF Calculation Stopped Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -783,7 +791,7 @@ MONTH(InstallmentDate__c ),
         <fullName>LPFCalculationStoppedRemarks__c</fullName>
         <label>LPF Calculation Stopped Remarks</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>TextArea</type>
     </fields>
@@ -791,7 +799,7 @@ MONTH(InstallmentDate__c ),
         <fullName>LPFCalculationStopped__c</fullName>
         <defaultValue>false</defaultValue>
         <label>LPF Calculation Stopped</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -799,7 +807,7 @@ MONTH(InstallmentDate__c ),
         <fullName>LastLPFCreatedDate__c</fullName>
         <label>Last LPF Created Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -822,7 +830,7 @@ MONTH(InstallmentDate__c ),
         <relationshipLabel>Installment Lines</relationshipLabel>
         <relationshipName>Installment_Lines</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -833,7 +841,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -894,7 +902,7 @@ MONTH(InstallmentDate__c ),
         <fullName>PaymentStatus__c</fullName>
         <label>Payment Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -933,7 +941,7 @@ MONTH(InstallmentDate__c ),
         <relationshipLabel>Installment Lines (Payment Reminder 1 Batch)</relationshipLabel>
         <relationshipName>Installment_Lines1</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1005,7 +1013,7 @@ MONTH(InstallmentDate__c ),
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1043,6 +1051,20 @@ MONTH(InstallmentDate__c ),
         <type>Date</type>
     </fields>
     <fields>
+        <fullName>Revisedateformatted__c</fullName>
+        <externalId>false</externalId>
+        <formula>LPAD(TEXT(DAY(RevisedDate__c)), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp;
+LPAD(TEXT(MONTH(RevisedDate__c)), 2, &quot;0&quot;) &amp; &quot;-&quot; &amp;
+TEXT(YEAR(RevisedDate__c))</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <label>Revise date formatted</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
         <fullName>SAP_Condition_Type__c</fullName>
         <externalId>false</externalId>
         <label>SAP Condition Type</label>
@@ -1059,7 +1081,7 @@ MONTH(InstallmentDate__c ),
         <label>SAP Contract No</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1079,7 +1101,7 @@ MONTH(InstallmentDate__c ),
         <fullName>SAP_Posted_Date__c</fullName>
         <label>SAP Posted Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1087,7 +1109,7 @@ MONTH(InstallmentDate__c ),
         <fullName>SAP_Posted_Flag__c</fullName>
         <defaultValue>false</defaultValue>
         <label>SAP Posted Flag</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1110,7 +1132,7 @@ MONTH(InstallmentDate__c ),
         <fullName>Second_Reminder_to_Customer_Date__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Second Reminder  to Customer Date</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1125,8 +1147,37 @@ MONTH(InstallmentDate__c ),
     <fields>
         <fullName>Status__c</fullName>
         <externalId>false</externalId>
-        <formula>IF( InstallmentAmount__c =  ClearedAmount__c ,&quot;Fully Paid&quot;,
-IF(ClearedAmount__c = 0,&quot;Not Paid&quot;,&quot;Partially Paid&quot;)
+        <formula>IF(
+AND(
+InstallmentNumber__c = 1,
+SalesOrder__r.ADM_Fee_Included__c = TRUE,
+NOT(
+OR(
+ISBLANK(Installment_Amount_Excluding_ADM__c),
+Installment_Amount_Excluding_ADM__c = 0
+)
+)
+),
+
+IF(
+Installment_Amount_Excluding_ADM__c = ClearedAmount__c,
+&quot;Fully Paid&quot;,
+IF(
+ClearedAmount__c = 0,
+&quot;Not Paid&quot;,
+&quot;Partially Paid&quot;
+)
+),
+
+IF(
+InstallmentAmount__c = ClearedAmount__c,
+&quot;Fully Paid&quot;,
+IF(
+ClearedAmount__c = 0,
+&quot;Not Paid&quot;,
+&quot;Partially Paid&quot;
+)
+)
 )</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Status</label>
@@ -1164,7 +1215,7 @@ IF(ClearedAmount__c = 0,&quot;Not Paid&quot;,&quot;Partially Paid&quot;)
         <fullName>Type__c</fullName>
         <label>Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1190,6 +1241,11 @@ IF(ClearedAmount__c = 0,&quot;Not Paid&quot;,&quot;Partially Paid&quot;)
                     <fullName>Post Handover Installment</fullName>
                     <default>false</default>
                     <label>Post Handover Installment</label>
+                </value>
+                <value>
+                    <fullName>Tax</fullName>
+                    <default>false</default>
+                    <label>Tax</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -1243,12 +1299,53 @@ IF(ClearedAmount__c = 0,&quot;Not Paid&quot;,&quot;Partially Paid&quot;)
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Installment Lines</pluralLabel>
-    <searchLayouts>
-        <searchResultsAdditionalFields>InstallmentNumber__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>InstallmentPercentage__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>InstallmentAmount__c</searchResultsAdditionalFields>
-    </searchLayouts>
+    <profileSearchLayouts>
+        <fields>InstallmentNumber__c</fields>
+        <fields>NAME</fields>
+        <profileName>Finance Team</profileName>
+    </profileSearchLayouts>
+    <profileSearchLayouts>
+        <fields>InstallmentNumber__c</fields>
+        <fields>NAME</fields>
+        <profileName>Support Administrator</profileName>
+    </profileSearchLayouts>
+    <profileSearchLayouts>
+        <fields>InstallmentNumber__c</fields>
+        <fields>NAME</fields>
+        <profileName>Finance - Tax Team</profileName>
+    </profileSearchLayouts>
+    <profileSearchLayouts>
+        <fields>InstallmentNumber__c</fields>
+        <fields>NAME</fields>
+        <profileName>Finance Executive Director</profileName>
+    </profileSearchLayouts>
+    <profileSearchLayouts>
+        <fields>InstallmentNumber__c</fields>
+        <fields>NAME</fields>
+        <profileName>Finance &amp; Collection Team</profileName>
+    </profileSearchLayouts>
+    <profileSearchLayouts>
+        <fields>InstallmentNumber__c</fields>
+        <fields>NAME</fields>
+        <profileName>System Administrator</profileName>
+    </profileSearchLayouts>
+    <searchLayouts/>
     <sharingModel>ControlledByParent</sharingModel>
     <startsWith>Vowel</startsWith>
+    <validationRules>
+        <fullName>Adha_Installment_Date_Within_8_Months</fullName>
+        <active>true</active>
+        <errorConditionFormula>AND(
+    SalesOrder__r.Unit__r.Project__r.IsADHAProject__c = TRUE,
+    NOT(ISBLANK(SalesOrder__r.BloomSignedReservationFormDate__c)),
+    NOT(ISBLANK(InstallmentDate__c)),
+    InstallmentDate__c &gt; ADDMONTHS(
+        SalesOrder__r.BloomSignedReservationFormDate__c,
+        8
+    )
+)</errorConditionFormula>
+        <errorDisplayField>InstallmentDate__c</errorDisplayField>
+        <errorMessage>For Adha project units, the installment date must be within 8 months of the Bloom Signed Reservation Form Date</errorMessage>
+    </validationRules>
     <visibility>Public</visibility>
 </CustomObject>

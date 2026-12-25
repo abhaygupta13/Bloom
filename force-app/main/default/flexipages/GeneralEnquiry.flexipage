@@ -9,35 +9,68 @@
                         <valueListItems>
                             <value>Case.Mark_as_complete</value>
                             <visibilityRule>
+                                <booleanFilter>(1 AND 2 ) OR 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.isRunningUserMatchesOwner__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>false</rightValue>
+                                </criteria>
                                 <criteria>
                                     <leftValue>{!Record.Status}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Closed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.SubType__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Customer Type Update</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Case.SubmitForApproval</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!Record.SubType__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Customer Type Update</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Case.Assign_Request</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
-                                    <leftValue>{!Record.Status}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Closed</rightValue>
+                                    <leftValue>{!Record.Step__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Final</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.isRunningUserMatchesOwner__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Case.Cancel</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Case.AddComment</value>
                             <visibilityRule>
+                                <booleanFilter>1 OR 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Status}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Closed</rightValue>
                                 </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
                             </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Case.AddComment</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Case.CaseCloseAction</value>
@@ -51,45 +84,9 @@
                         </valueListItems>
                         <valueListItems>
                             <value>Case.FollowUp</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.Status}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Closed</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Case.ChangeOwner</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.Status}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Closed</rightValue>
-                                </criteria>
-                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Case.Reassign_to_Previous_Team</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Clone</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Case.SubmitForApproval</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.SubType__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Customer Type Update</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Case.Sign_Documents</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Case.SignDocuments</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -111,7 +108,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>hideSlackAction</name>
-                    <value>false</value>
+                    <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
@@ -174,6 +171,26 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Type</fieldItem>
+                <identifier>RecordTypeField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Description</fieldItem>
+                <identifier>RecordDescriptionField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.isNotRegistered__c</fieldItem>
@@ -193,14 +210,41 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Description</fieldItem>
-                <identifier>RecordDescriptionField2</identifier>
+                <fieldItem>Record.IsDocumentAvailable__c</fieldItem>
+                <identifier>RecordIsDocumentAvailable_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.SubType__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Customer Type Update</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
+                <identifier>RecordStopEmailsToCustomer_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-e371ccef-08c7-4bff-ae2b-d5f8975f2b68</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Origin</fieldItem>
+                <identifier>RecordOriginField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -233,6 +277,26 @@
                         <rightValue>Customer Type Update</rightValue>
                     </criteria>
                 </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Lead__c</fieldItem>
+                <identifier>RecordLead_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SubType__c</fieldItem>
+                <identifier>RecordSubType_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -332,7 +396,7 @@
                 <identifier>RecordNameofCorporate_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-df147e0b-9df8-4dbe-b491-ccf1e76e9748</name>
+        <name>Facet-ef10316c-9c5e-4025-8094-a9569d706d59</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -346,7 +410,7 @@
                 <identifier>RecordCustomer_Sub_Type_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-27562af5-38f0-4084-8a72-ca2c29c872fe</name>
+        <name>Facet-9cb3becb-f92b-40d5-bcbd-8166deb81397</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -354,23 +418,23 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-df147e0b-9df8-4dbe-b491-ccf1e76e9748</value>
+                    <value>Facet-ef10316c-9c5e-4025-8094-a9569d706d59</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column8</identifier>
+                <identifier>flexipage_column7</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-27562af5-38f0-4084-8a72-ca2c29c872fe</value>
+                    <value>Facet-9cb3becb-f92b-40d5-bcbd-8166deb81397</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column9</identifier>
+                <identifier>flexipage_column8</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-2417ede1-9975-465d-ad0e-c126c2bbd2b1</name>
+        <name>Facet-1cbca712-4b87-4314-acda-62d9a0b1921b</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -384,7 +448,7 @@
                 <identifier>RecordApprovalStatus_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-c0d97606-1f0c-4738-a496-5bc7343aeee7</name>
+        <name>Facet-7652446e-4a11-4a44-8dfc-e1f902fe6937</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -392,13 +456,65 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-c0d97606-1f0c-4738-a496-5bc7343aeee7</value>
+                    <value>Facet-7652446e-4a11-4a44-8dfc-e1f902fe6937</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column7</identifier>
+                <identifier>flexipage_column9</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-c8c05e72-ed21-440f-ad08-1324924779e6</name>
+        <name>Facet-2f642489-f24e-4d94-a973-8ee9b0ae920c</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CancellationReason__c</fieldItem>
+                <identifier>RecordCancellationReason_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-d092350b-dc2b-474b-a80c-300ad3ec3a22</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CancellationRemarks__c</fieldItem>
+                <identifier>RecordCancellationRemarks_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-4fe276bc-0bf1-42e9-a858-7bd2db6140a5</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-d092350b-dc2b-474b-a80c-300ad3ec3a22</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column5</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-4fe276bc-0bf1-42e9-a858-7bd2db6140a5</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column6</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-45f30b3d-f66e-4acc-b9ee-2adeccbd28e0</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -422,7 +538,7 @@
                 <identifier>RecordBankName_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-ac121cfd-7ba8-4607-9eb6-ce7202b6ae81</name>
+        <name>Facet-42e5148b-3af5-459f-9250-94b3f1905c31</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -446,7 +562,7 @@
                 <identifier>RecordAccountNumber_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-18dc0238-5236-4d7f-a949-da3279a39b9e</name>
+        <name>Facet-e20af164-3289-4a58-b706-4ee17922cd43</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -454,7 +570,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-ac121cfd-7ba8-4607-9eb6-ce7202b6ae81</value>
+                    <value>Facet-42e5148b-3af5-459f-9250-94b3f1905c31</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column3</identifier>
@@ -464,65 +580,13 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-18dc0238-5236-4d7f-a949-da3279a39b9e</value>
+                    <value>Facet-e20af164-3289-4a58-b706-4ee17922cd43</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column4</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-4692259a-1148-4806-ba63-752c96bd91c3</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CancellationReason__c</fieldItem>
-                <identifier>RecordCancellationReason_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-cce99afc-cae3-4ad5-b96c-e19343ae253c</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CancellationRemarks__c</fieldItem>
-                <identifier>RecordCancellationRemarks_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-276bc38b-f590-4caf-ac4b-91210bdb404b</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-cce99afc-cae3-4ad5-b96c-e19343ae253c</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column5</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-276bc38b-f590-4caf-ac4b-91210bdb404b</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column6</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-08a02f82-62db-4bd5-8fe1-09c58d700bcf</name>
+        <name>Facet-d6fa9d92-529a-4b5d-b01b-dd66b7aabf4d</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -600,7 +664,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-2417ede1-9975-465d-ad0e-c126c2bbd2b1</value>
+                    <value>Facet-1cbca712-4b87-4314-acda-62d9a0b1921b</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
@@ -609,31 +673,6 @@
                 <componentInstanceProperties>
                     <name>label</name>
                     <value>Customer Type Information</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection5</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.SubType__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Customer Type Update</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-c8c05e72-ed21-440f-ad08-1324924779e6</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Approval Details</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection4</identifier>
@@ -650,23 +689,23 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-4692259a-1148-4806-ba63-752c96bd91c3</value>
+                    <value>Facet-2f642489-f24e-4d94-a973-8ee9b0ae920c</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
-                    <value>true</value>
+                    <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Bank Details</value>
+                    <value>Approval Details</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection2</identifier>
+                <identifier>flexipage_fieldSection5</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.SubType__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>Rent Refund</rightValue>
+                        <rightValue>Customer Type Update</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -675,7 +714,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-08a02f82-62db-4bd5-8fe1-09c58d700bcf</value>
+                    <value>Facet-45f30b3d-f66e-4acc-b9ee-2adeccbd28e0</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
@@ -700,6 +739,31 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
+                    <value>Facet-d6fa9d92-529a-4b5d-b01b-dd66b7aabf4d</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Bank Details</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.SubType__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Rent Refund</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
                     <value>Facet-4389fb45-6bc2-485b-8b7d-f1ae604c7c90</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -714,7 +778,43 @@
                 <identifier>flexipage_fieldSection6</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>force:recordDetailPanelMobile</componentName>
+                <identifier>force_recordDetailPanelMobile</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-e367fbd5-d019-405b-bd84-4021f6d336de</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>Case.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>ProcessSteps</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer6</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-cf820161-2731-448b-8883-35c914ffac42</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -877,46 +977,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>parentFieldApiName</name>
-                    <value>Case.Id</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListApiName</name>
-                    <value>ProcessSteps</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListComponentOverride</name>
-                    <value>NONE</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>rowsToDisplay</name>
-                    <value>10</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>showActionBar</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>force_relatedListSingleContainer6</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-9e778003-0719-4920-835a-0bee405f6d29</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>dfsle:Status</componentName>
-                <identifier>dfsle_Status</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-541bb1d1-4fb8-4556-bf86-fa58d1111f44</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>active</name>
                     <value>true</value>
                 </componentInstanceProperties>
@@ -930,6 +990,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-cf820161-2731-448b-8883-35c914ffac42</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Approval History</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab9</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1000,34 +1074,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-9e778003-0719-4920-835a-0bee405f6d29</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Approval History</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab9</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-541bb1d1-4fb8-4556-bf86-fa58d1111f44</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>DocuSign Status</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab10</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-caecd0f7-85d7-441b-be92-b096c89fd5e0</name>

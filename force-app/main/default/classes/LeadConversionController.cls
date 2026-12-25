@@ -31,43 +31,86 @@ public without sharing class LeadConversionController {
     private static final string BLOOM_NO_REPLY_LEASING_OW_EMAIL_ID { get { return 'BloomNoReplyLeasingOWEmailId'; } }
     private static final string BAPP_BROKER_AGENT_CONVERT_EMAIL_TEMPLATE { get { return 'BAPP_BROKER_AGENT_CONVERT_EMAIL_TEMPLATE'; } }
     private static final string BAPP_ORG_WIDE_EMAIL_ADDRESS { get { return 'BAPPOrgWideEmailAddress'; } }
+
+    private static final string LEAD_BOOKING_STATUS_OPPORTUNITY_CREATED { get { return 'Opportunity Created'; } }
+    
+    private static final string LC_API_INTEGRATION { get { return 'API Integration'; } }
+    private static final string LS_GOVT_ENTITY { get { return 'Government Entity'; } }
+    private static final string LEAD_SUBUSOURCE_ADHA { get { return 'ADHA'; } }
+    private static final string TOPUP_PAYMENT_METHOD_WITHIN_LOAN { get { return 'Within Loan'; } }
+    private static final string TASK_STATUS_COMPLETED { get { return 'Completed'; } }
+    private static final string TASK_DESCRIPTION_COMPLETED { get { return 'Completed Task'; } }
     
     @AuraEnabled
     public static String vaidateLead(Id leadId){
         String jsonData;
         LeadConvertWrapper obj = new LeadConvertWrapper();
-        // try{
-        Id individualLeadRecordTypeId = Utility.getRecordTypeIdByDevName(Lead.SObjectType, LEAD_RT_DEV_NAME_INDIVIDUAL_LEAD);
-        Id organizationLeadRecordTypeId = Utility.getRecordTypeIdByDevName(Lead.SObjectType, LEAD_RT_DEV_NAME_ORGANIZATION_LEAD);
-        LeadService objLeadService = LeadService.getInstance();
-        Lead objLead = objLeadService.getLeadById(leadId);
-        obj.objLead = objLead;
-        obj.isIndividualLead =  (objLead.RecordTypeId == individualLeadRecordTypeId);
-        obj.hasDuplicateAccount = false;
-        obj.isEligibleToConvert = false;
-        List<String> missingFields = validateLeadBeforeConvert(objLead, individualLeadRecordTypeId, organizationLeadRecordTypeId);
-        obj.message = LEAD_MANDATORY_FIELD_MESSAGE;
-        obj.missingFields = missingFields;
-        if(missingFields != NULL && !missingFields.isEmpty()){
-            return JSON.serialize(obj);
+        try{
+            Id individualLeadRecordTypeId = Utility.getRecordTypeIdByDevName(Lead.SObjectType, LEAD_RT_DEV_NAME_INDIVIDUAL_LEAD);
+            Id organizationLeadRecordTypeId = Utility.getRecordTypeIdByDevName(Lead.SObjectType, LEAD_RT_DEV_NAME_ORGANIZATION_LEAD);
+            LeadService objLeadService = LeadService.getInstance();
+            Lead objLead = objLeadService.getLeadById(leadId);
+            obj.objLead = objLead;
+            obj.isIndividualLead =  (objLead.RecordTypeId == individualLeadRecordTypeId);
+            obj.hasDuplicateAccount = false;
+            obj.isEligibleToConvert = false;
+            List<String> missingFields = validateLeadBeforeConvert(objLead, individualLeadRecordTypeId, organizationLeadRecordTypeId);
+            obj.message = LEAD_MANDATORY_FIELD_MESSAGE;
+            obj.missingFields = missingFields;
+            if(missingFields != NULL && !missingFields.isEmpty()){
+                return JSON.serialize(obj);
+            }
+            obj.objAccount = getDuplicateAccount(objLead, individualLeadRecordTypeId, organizationLeadRecordTypeId);
+            if(obj.objAccount != NULL){
+                obj.hasDuplicateAccount = true;
+                obj.message = 'An existing account found with the selected details, do you want to proceed with the existing account?';
+                return JSON.serialize(obj);
+            }
+            obj.isEligibleToConvert = true;
+        }catch(System.exception ex){
+            throw new AuraHandledException('Error: '+ ex.getMessage());   
         }
-        obj.objAccount = getDuplicateAccount(objLead, individualLeadRecordTypeId, organizationLeadRecordTypeId);
-        if(obj.objAccount != NULL){
-            obj.hasDuplicateAccount = true;
-            obj.message = 'An existing account found with the selected details, do you want to proceed with the existing account?';
-            return JSON.serialize(obj);
-        }
-        obj.isEligibleToConvert = true;
-        /*  }catch(System.exception ex){
-throw new AuraHandledException('Error: '+ ex.getMessage());   
-}*/
         jsonData = JSON.serialize(obj);
         return jsonData;
     }
     
     private static List<String> validateLeadBeforeConvert(Lead objLead, Id individualLeadRecordTypeId, Id organizationLeadRecordTypeId){
         List<String> missingFields = new List<String>();
+        Boolean isADHALead = objLead.Lead_Channel__c == LC_API_INTEGRATION && objLead.LeadSource == LS_GOVT_ENTITY && objLead.leadsubsource__c == LEAD_SUBUSOURCE_ADHA && objLead.ApplicationNumber__c != null;
+
         if(objLead.RecordTypeId == individualLeadRecordTypeId){
+            if(!isADHALead) {
+                if(String.isBlank(objLead.SourceOfFunds__c) && objLead.LeadTeam__c == 'Sales'){
+                    missingFields.add('Source of Funds');
+                }
+                if(String.isBlank(objLead.EmploymentStatus__c) && objLead.LeadTeam__c == 'Sales'){
+                    missingFields.add('Employment Status');
+                }
+                if(String.isBlank(objLead.YearsOfEmployment__c) && objLead.LeadTeam__c == 'Sales' && objLead.EmploymentStatus__c != 'Retired'){
+                    missingFields.add('Years of Employment');
+                }
+                if(String.isBlank(objLead.CompanyEmirates__c) && objLead.LeadTeam__c == 'Sales' && objLead.EmploymentStatus__c != 'Retired'){
+                    missingFields.add('Company Emirates');
+                }
+                if(String.isBlank(objLead.CompanyName__c) && objLead.LeadTeam__c == 'Sales' && objLead.EmploymentStatus__c != 'Retired'){
+                    missingFields.add('Company Name');
+                }
+                if(String.isBlank(objLead.Position__c) && objLead.LeadTeam__c == 'Sales' && objLead.EmploymentStatus__c != 'Retired'){
+                    missingFields.add('Position');
+                }
+                if(objLead.AnnualIncome__c == null && objLead.LeadTeam__c == 'Sales'  && objLead.EmploymentStatus__c != 'Retired'){
+                    missingFields.add('Annual Income');
+                }
+                if(String.isBlank(objLead.CompanyIndustry__c) && objLead.LeadTeam__c == 'Sales' && objLead.EmploymentStatus__c != 'Retired'){
+                    missingFields.add('Company Industry');
+                }
+                if(String.isBlank(objLead.Position__c) && objLead.LeadTeam__c == 'Leasing'){
+                    missingFields.add('Position');
+                }
+                if(objLead.AnnualIncome__c == null && objLead.LeadTeam__c == 'Leasing'){
+                    missingFields.add('Annual Income');
+                }
+            }
             if(String.isBlank(objLead.Salutation)){
                 missingFields.add('Salutation');
             }
@@ -83,11 +126,11 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
             if(String.isBlank(objLead.NameArabic__c)){
                 missingFields.add('Arabic Name');
             }
-            if(String.isBlank(objLead.nationality__c)){
-                missingFields.add('Nationality');
-            }
             if(String.isBlank(objLead.MaritalStatus__c)  && objLead.LeadTeam__c == 'Sales'){
                 missingFields.add('Marital Status');
+            }
+            if(String.isBlank(objLead.nationality__c)){
+                missingFields.add('Nationality');
             }
             if(String.isBlank(objLead.ResidentStatus__c)){
                 missingFields.add('Resident Status');
@@ -141,30 +184,6 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
                 missingFields.add('Address - Postal Code');
             }
             //-- added KYC fields
-            if(String.isBlank(objLead.EmploymentStatus__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Employment Status');
-            }
-            if(String.isBlank(objLead.CompanyIndustry__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Company Industry');
-            }
-            if(String.isBlank(objLead.YearsOfEmployment__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Years of Employment');
-            }
-            if(String.isBlank(objLead.CompanyEmirates__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Company Emirates');
-            }
-            if(String.isBlank(objLead.CompanyName__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Company Name');
-            }
-            if(String.isBlank(objLead.Position__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Position');
-            }
-            if(objLead.AnnualIncome__c == null && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Annual Income');
-            }
-            if(String.isBlank(objLead.SourceOfFunds__c) && objLead.LeadTeam__c == 'Sales'){
-                missingFields.add('Source of Funds');
-            }
             if(String.isBlank(objLead.Emirates_Id__c) && (objLead.CustomerType__c == LEAD_CUSTOMER_TYPE_RESIDENT || objLead.CustomerType__c == LEAD_CUSTOMER_TYPE_UAE_NATIONAL)){
                 missingFields.add('Emirates ID');
             }
@@ -180,12 +199,6 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
             if(String.isBlank(objLead.CompanyName__c) && objLead.LeadTeam__c == 'Leasing'){
                 missingFields.add('Company Name');
             }
-            if(String.isBlank(objLead.Position__c) && objLead.LeadTeam__c == 'Leasing'){
-                missingFields.add('Position');
-            }
-            if(objLead.AnnualIncome__c == null && objLead.LeadTeam__c == 'Leasing'){
-                missingFields.add('Annual Income');
-            }
             if(objLead.Project__c == 'Bloom Living'){
                 missingFields.add('Please select correct project name');
             }
@@ -195,23 +208,42 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
             if(String.isBlank(objLead.BPType__c) && objLead.LeadTeam__c == 'Leasing'){
                 missingFields.add('BP Type');
             }
-            if(!String.isBlank(objLead.Emirates_Id__c) && objLead.EmiratesIDExpiryDate__c == NULL ){
+            if(String.isNotBlank(objLead.Emirates_Id__c) && objLead.EmiratesIDExpiryDate__c == NULL ){
                 missingFields.add('Emirates ID Expiry Date');
             }
-            if(!String.isBlank(objLead.Emirates_Id__c) && objLead.EmiratesIDIssueDate__c == NULL ){
+            if(String.isNotBlank(objLead.Emirates_Id__c) && objLead.EmiratesIDIssueDate__c == NULL ){
                 missingFields.add('Emirates ID Issue Date');
             }
-            if(!String.isBlank(objLead.Passport_Number__c ) && objLead.PassportExpiryDate__c == NULL ){
+            if(String.isNotBlank(objLead.Passport_Number__c ) && objLead.PassportExpiryDate__c == NULL ){
                 missingFields.add('Passport Expiry Date');
             }
-            if(!String.isBlank(objLead.Passport_Number__c ) && objLead.PassportIssueDate__c == NULL  ){
+            if(String.isNotBlank(objLead.Passport_Number__c ) && objLead.PassportIssueDate__c == NULL ){
                 missingFields.add('Passport Issue Date');
             }
-            if(!String.isBlank(objLead.ApplicationNumber__c ) && objLead.Unit__c == NULL){
+            if(String.isNotBlank(objLead.ApplicationNumber__c ) && objLead.Unit__c == NULL){
                 missingFields.add('Unit');
             }
-            if(!String.isBlank(objLead.ApplicationNumber__c ) && objLead.BookingFormSignedDate__c == NULL){
-                missingFields.add('Booking Form Signed Date');
+            if(String.isNotBlank(objLead.ApplicationNumber__c) && String.isBlank(objLead.AlternateContactName__c)){
+                missingFields.add('Alternate Contact Name');
+            }
+            if(String.isNotBlank(objLead.ApplicationNumber__c) && String.isBlank(objLead.AlternateContactNumber__c)){
+                missingFields.add('Alternate Contact Number');
+            }
+            if(String.isNotBlank(objLead.ApplicationNumber__c) && String.isBlank(objLead.AlternateContactRelationship__c)){
+                missingFields.add('Alternate Contact Relationship');
+            }
+            if(String.isNotBlank(objLead.ApplicationNumber__c) && String.isBlank(objLead.TopUpType__c)){
+                missingFields.add('Top Up Type');
+            }
+            if(String.isNotBlank(objLead.ApplicationNumber__c) && String.isBlank(objLead.TopUpAmountPaymentMethod__c)){
+                missingFields.add('Top Up Amount Payment Method');
+            }
+            if(isADHALead && objLead.TopUpAmountPaymentMethod__c == TOPUP_PAYMENT_METHOD_WITHIN_LOAN && objLead.Unit__c != null){
+                Decimal sellingPrice = objLead.Unit__r?.SellingPrice__c;
+                Decimal loanAmount = objLead.LoanAmount__c != null ? objLead.LoanAmount__c : 0;
+                if(sellingPrice != null && sellingPrice > loanAmount){
+                missingFields.add('Top-Up Amount Payment Method cannot be "Within Loan" when the Unit Selling Price is greater than the Loan Amount.');
+                }
             }
         }else if(objLead.RecordTypeId == organizationLeadRecordTypeId){
             if(String.isBlank(objLead.FirstName)){
@@ -280,7 +312,7 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
             if(String.isBlank(objLead.TradeLicenseNumber__c)){
                 missingFields.add('TradeLicense Number');
             }
-            if(objLead.TradeLicenseExpiryDate__c  == NULL){
+            if(objLead.TradeLicenseExpiryDate__c == NULL){
                 missingFields.add('Trade License Expiry Date');
             }
             if(objLead.TradeLicenseIssueDate__c == NULL){
@@ -361,6 +393,7 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
             objAccount.Trade_License_No__c = objLead.TradeLicenseNumber__c ;
             objAccount.Trade_License_Expiry_Date__c = objLead.TradeLicenseExpiryDate__c ;
             objAccount.Trade_License_Issue_Date__c = objLead.TradeLicenseIssueDate__c ;
+            objAccount.BillingStreet = objLead.Street;
             objAccountService.updateAccountWithoutDuplicateRule(objAccount);
         }
     }
@@ -430,6 +463,7 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
         opp.Lead__c = objLead.Id;
         opp.StageName = 'Assigned';
         opp.OpportunityType__c = objLead.LeadTeam__c;
+        opp.LoanAmount__c = objLead.LoanAmount__c;
         objOpportunityService.updateOpportunityWithoutTrigger(opp);
         //Send Leasing Email to Customer if the opp type is Leasing 
         if(opp.OpportunityType__c == 'Leasing' && objLead.LeasingDocumentsReceived__c == 'No'){
@@ -437,29 +471,26 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
         } 
     }
     
-    private static void updateTask(Lead objLeadRec){
-        Set<Id> setLeadIds = new Set<Id>();
-        List<Task> taskList = new List<Task>();
-        List<Task> taskUpdateList = new List<Task>();
-        LeadService objLeadService = LeadService.getInstance();
+    @TestVisible
+    private static void completeOpenLeadTasks(Id leadId){
         ActivityService objActivityService = ActivityService.getInstance();
-        
-        List<Lead> leadWithTaskList = objLeadService.getLeadWithOpenActivity(new Set<Id>{objLeadRec.Id});
-        
-        for(Lead objLead : leadWithTaskList){
-            if((objLead.IsConverted && objLead.ConvertedOpportunityId != null)){
-                for(Task objTask : objLead.Tasks){
-                    if(objTask != null){
-                        objTask.Description = 'Completed Task';
-                        objTask.Status = 'Completed';
-                        taskUpdateList.add(objTask);
-                    } 
-                }
-            }
+        List<Task> taskUpdateList = new List<Task>();
+        for(Task objTask : objActivityService.getOpenTasksByWhoIds(new Set<Id>{ leadId })){
+            objTask.Status = TASK_STATUS_COMPLETED;
+            objTask.Description = TASK_DESCRIPTION_COMPLETED;
+            taskUpdateList.add(objTask);
         }
         objActivityService.updateTasks(taskUpdateList);
     }
     
+    private static void updateUnitBlockedForCustomer(Lead objLead, Id accountId){
+        if(objLead.Unit__c != null && accountId != null){
+            UnitService objUnitService = UnitService.getInstance();
+            Unit__c unitToUpdate = new Unit__c(Id = objLead.Unit__c, BlockedForCustomer__c = accountId);
+            objUnitService.updateUnitWithoutTrigger(unitToUpdate);
+        }
+    }
+
     @AuraEnabled
     public static String convertLead(Id leadId, Id accountId){
         String jsonData;
@@ -485,6 +516,7 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
             }else{
                 lc.setOpportunityName(objLead.Company + '-' + System.now().format('dd-MMM-yyyy'));
             }
+            completeOpenLeadTasks(leadId);
             Database.LeadConvertResult lcr = Database.convertLead(lc);
             
             if(lcr.isSuccess()){
@@ -495,7 +527,7 @@ throw new AuraHandledException('Error: '+ ex.getMessage());
                     updatePersonAccount(isExistingAccount, objLead, lcr.getAccountId());
                 }
                 updateOpportunity(objLead, lcr.getContactId(), lcr.getOpportunityId());
-                updateTask(objLead);
+                updateUnitBlockedForCustomer(objLead, lcr.getAccountId());
                 obj.message = 'Lead was converted successfully.';
                 obj.opportunityId = lcr.getOpportunityId();
                 sendEmailToLeadOwner(objLead, obj.opportunityId);

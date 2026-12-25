@@ -123,12 +123,8 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.TotalAppliedAmount__c</fieldItem>
-                <identifier>RecordTotalAppliedAmount__cField</identifier>
+                <fieldItem>Record.UnitNumber__c</fieldItem>
+                <identifier>RecordUnitNumber__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-cd3e1628-fe47-4f6b-9c85-b9ac80195e9b</name>
@@ -213,16 +209,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.UnclearRemarks__c</fieldItem>
                 <identifier>RecordUnclearRemarks__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Opportunity__c</fieldItem>
-                <identifier>RecordOpportunity_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c443315d-edc2-43f3-8f26-e5ab97bc1163</name>
@@ -1062,7 +1048,7 @@
                 <componentName>receiptAllocation</componentName>
                 <identifier>c_receiptAllocation</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 AND (2 OR 3)) OR 4 OR  5 OR 6</booleanFilter>
+                    <booleanFilter>(1 AND (2 OR 3)) OR 4 OR  5 OR 6 OR 7 OR 8</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.Finance_Verified__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -1092,6 +1078,16 @@
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>CRM Finance Operation Team</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.Alias}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>vredd</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.Alias}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>suser</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>

@@ -44,9 +44,23 @@ public without sharing class DocuSignQueueable implements Queueable, Database.Al
         );
         
         // Get Salesforce Doc to use as a replacement     
-        ContentDocumentLink cdl = [select id, ContentDocument.title, ContentDocumentId from ContentDocumentLink where LinkedEntityId = :documentRecId Order by SystemModstamp desc LIMIT 1]; //and ContentDocument.Title like :documentoutputname 
+       List<ContentDocumentLink> cdlList = ContentDocumentLinkService.getInstance().getLatestContentDocument(documentRecId);
+
+    if (cdlList == null || cdlList.isEmpty()) {
+    System.debug(LoggingLevel.ERROR,'No document is attached to the selected record. Record ID: ' + documentRecId);
+    return;
+    }
+        ContentDocumentLink cdl = cdlList[0];
         Id myDocumentId = Id.valueOf(cdl.ContentDocumentId);
-        ContentVersion cv = [SELECT FileType, Title, ContentDocumentId From ContentVersion where ContentDocumentId = :myDocumentId LIMIT 1];
+        
+      List<ContentVersion> cvList = ContentDocumentLinkService.getInstance().getLatestContentVerson(myDocumentId);
+
+     if (cvList == null || cvList.isEmpty()) {
+    System.debug(LoggingLevel.ERROR,'No file version found for ContentDocumentId: ' + myDocumentId);
+    return;
+    }
+
+      ContentVersion cv = cvList[0];
 
         if (!Test.isRunningTest()) {
             // Include DocuSign template & document
@@ -79,17 +93,14 @@ public without sharing class DocuSignQueueable implements Queueable, Database.Al
                 allrecipients = DocuSignService.HandoverGetRecipients(recordId, documentoutputname);
             }
             when 'Case' {
-                if(documentoutputname.Contains('Client Information Sheet (KYC)')) {
+                if(documentoutputname != null && documentoutputname.Contains('Client Information Sheet (KYC)')) {
                     allrecipients = DocuSignService.CaseGetRecipientsforCIS(recordId, documentoutputname);
-                }else{ 
+                } else if (documentoutputname != null && documentoutputname.Contains('Broker Agreement')) {
                     allrecipients = DocuSignService.CaseGetRecipients(recordId);
                 }
             }
             when 'Broker Application' {
                 allrecipients = DocuSignService.BAPPGetRecipients(recordId, documentoutputname);
-            }
-             when 'Lead' {
-                allrecipients = DocuSignService.LeadGetRecipients(recordId, documentoutputname);
             }
             when else {
             }
@@ -102,8 +113,67 @@ public without sharing class DocuSignQueueable implements Queueable, Database.Al
                 myEnvelope,
                 true
             );
-        } else {
-            System.debug('Skipping DocuSign send in test context');
         } 
     }
+@TestVisible
+private static List<dfsle.Recipient> getRecipientsForObject(
+    String objectName,
+    Id recordId,
+    String documentoutputname
+) {
+    List<dfsle.Recipient> allrecipients =
+        new List<dfsle.Recipient>();
+
+    switch on objectName {
+        when 'Sales Order' {
+            if (documentoutputname != null &&
+                documentoutputname.contains('KYC Declaration Form')) {
+
+                allrecipients =
+                    DocuSignService.SalesOrderGetRecipientsForBloomSignerOne(
+                        recordId,
+                        documentoutputname
+                    );
+
+            } else {
+                allrecipients =
+                    DocuSignService.SalesOrderGetRecipients(
+                        recordId,
+                        documentoutputname
+                    );
+            }
+        }
+
+        when 'Handover' {
+            allrecipients =
+                DocuSignService.HandoverGetRecipients(
+                    recordId,
+                    documentoutputname
+                );
+        }
+
+        when 'Case' {
+            if (documentoutputname != null && documentoutputname.contains('Client Information Sheet (KYC)')) {
+                allrecipients =DocuSignService.CaseGetRecipientsforCIS(recordId,documentoutputname);
+            } else if (documentoutputname != null && documentoutputname.contains('Broker Agreement')) {
+                allrecipients = DocuSignService.CaseGetRecipients(recordId);
+            }
+        }
+
+        when 'Broker Application' {
+            allrecipients =
+                DocuSignService.BAPPGetRecipients(
+                    recordId,
+                    documentoutputname
+                );
+        }
+
+        when else {
+            // No recipients for unsupported object names.
+        }
+    }
+
+    return allrecipients;
+}
+
 }

@@ -1,53 +1,82 @@
-import { LightningElement, track, api, wire } from 'lwc';
+import { LightningElement, api } from 'lwc';
+import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { CurrentPageReference } from 'lightning/navigation';
+import StatementOfAccountPreview from 'c/statementOfAccountPreview';
 import generateAndAttachPdf from '@salesforce/apex/SalesOrderController.generateSOAAndAttachPdf';
+
 export default class StatementOfAccount extends LightningElement {
-    @api recordId;
-    fullUrl ='';
-    identifier='generateStatement';
+    _recordId;
+    _modalOpened = false;
 
-    @wire(CurrentPageReference)
-    getStateParameters(currentPageReference) {
+    identifier = 'generateStatement';
 
-        if (currentPageReference) {
-            this.recordId = currentPageReference.state.recordId;
-        }
+    @api
+    get recordId() {
+        return this._recordId;
     }
-    closeTheAction(event) {
 
-       // this.dispatchEvent(new CloseActionScreenEvent());
-
+    set recordId(value) {
+        if (value && value !== this._recordId) {
+            this._recordId = value;
+            this.tryOpenPreview();
+        }
     }
 
     connectedCallback() {
-        this.fullUrl = '/apex/SalesSOAPDF?id=' + this.recordId  + '&docName=StatementOfAccount';
-        this. attachedGeneratedFile();
+        this.tryOpenPreview();
     }
 
-    attachedGeneratedFile(){
-      
-        generateAndAttachPdf({salesOrderId:this.recordId,identifier:this.identifier})
-        .then(result=>{
-            this.result = result;
-         
-          this.dispatchEvent(
-            new ShowToastEvent({
-              title: 'success',
-              message: 'Document Generated Successfully!',
-              variant: 'success'
-            })
-          );
+    tryOpenPreview() {
 
-        }).catch(error=>{
-          this.error = error;
-          this.dispatchEvent(
-            new ShowToastEvent({
-              title: 'error',
-              message: this.error,
-              variant: 'error'
-            })
-          );
+        if (!this._recordId || this._modalOpened) {
+            return;
+        }
+
+        this._modalOpened = true;
+
+        // Generate and attach the PDF
+        this.attachGeneratedFile();
+
+        // Open the full-size preview
+        this.openPreview();
+    }
+
+    async openPreview() {
+        try {
+            await StatementOfAccountPreview.open({
+                size: 'full',
+                description: 'Statement of Account Preview',
+                recordId: this._recordId
+            });
+        } catch (error) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Error',
+                    message: error?.body?.message || error?.message || 'Unable to open Statement of Account preview.',
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.dispatchEvent(
+                new CloseActionScreenEvent()
+            );
+        }
+    }
+
+    attachGeneratedFile() {
+        generateAndAttachPdf({
+            salesOrderId: this._recordId,
+            identifier: this.identifier
         })
+            .catch(error => {
+                this.dispatchEvent(
+                    new ShowToastEvent({
+                        title: 'Error',
+                        message: error?.body?.message ||
+                            'Unable to attach the statement.',
+                        variant: 'error'
+                    })
+                );
+            });
     }
 }

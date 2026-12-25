@@ -170,9 +170,17 @@ public class BAPPSubmitBrokerApplicationHandler {
                 String.isNotBlank(req.typeOfEstablishment) ? req.typeOfEstablishment :
                 (isUpdate ? application.TypeofEstablishment__c : null);
           
-            if (String.isNotBlank(req.registrationStatus) && application.ApprovalStatus__c != 'RFI') {
+            /*if (String.isNotBlank(req.registrationStatus) && application.ApprovalStatus__c != 'RFI') {
                 application.ApprovalStatus__c = req.registrationStatus;
-            }
+            }*/
+                    // Registration Status Validation
+                    if (String.isNotBlank(req.registrationStatus)) {
+                        if (req.registrationStatus != 'Draft' && req.registrationStatus != 'Submitted') {
+                            errors.add(buildError('registrationStatus', 'Invalid registration status provided.'));
+                        } else if (application.ApprovalStatus__c != 'RFI') {
+                            application.ApprovalStatus__c = req.registrationStatus;
+                        }
+                    }
             if (String.isNotBlank(req.currentScreen)) {
                 application.CurrentScreen__c = req.currentScreen;
             }

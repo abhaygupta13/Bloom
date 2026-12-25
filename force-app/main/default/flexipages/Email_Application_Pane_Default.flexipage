@@ -19,6 +19,32 @@
                 <identifier>clients_peopleCardContainerFlex</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>entityApiName</name>
+                    <value>Account</value>
+                </componentInstanceProperties>
+                <componentName>clients:relatedRecordsPageFlex</componentName>
+                <identifier>clients_relatedRecordsPageFlex</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>entityApiName</name>
+                    <value>Case</value>
+                </componentInstanceProperties>
+                <componentName>clients:relatedRecordsPageFlex</componentName>
+                <identifier>clients_relatedRecordsPageFlex3</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>clients:relatedCustomEntity</componentName>
+                <identifier>clients_relatedCustomEntity</identifier>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>relatedTabContent</name>
         <type>Facet</type>

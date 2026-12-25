@@ -9,8 +9,67 @@ TestClass   : OpportunityTriggerHelperTest
 Sr.No.  version_DevInitials     Date                Details
 1.          V1.0              09/08/23           Initial Version 
 ****************************************************************************************************************/
-public class OpportunityTriggerHelper {
-    
+public without sharing class OpportunityTriggerHelper {
+
+    private static final String MTD_OPPORTUNITY_CLOSURE_SLA_DAYS { get { return 'OpportunityAutoCloseDays'; } }
+    private static final String MTD_BUSINESS_HOURS_PER_WORKING_DAY { get { return 'BusinessHoursPerWorkingDay'; } }
+    private static final String MTD_DEFAULT_BUSINESS_HOURS_ID { get { return 'DefaultBusinessHoursId'; } }
+    private static final String TASK_SUBJECT_OPPORTUNITY_CLOSURE { get { return 'SM - Opportunity Closure Follow Up'; } }
+    private static final String TASK_DESCRIPTION_OPPORTUNITY_CLOSURE { get { return 'Follow up with the customer to close this opportunity.'; } }
+    private static final String TASK_COMPLETED_DESCRIPTION { get { return 'Completed Task by automation'; } }
+    private static final String TASK_OPEN_STATUS { get { return 'Open'; } }
+    private static final String TASK_COMPLETED_STATUS { get { return 'Completed'; } }
+    private static final String TASK_TYPE { get { return 'Call'; } }
+    private static final String TASK_PRIORITY { get { return 'Normal'; } }
+    private static final String OPPORTUNITY_TYPE_LEASING { get { return 'Leasing'; } }
+
+    public static void createOpportunityClosureSLATask(List<Opportunity> newList) {
+        ActivityService objActivityService = ActivityService.getInstance();
+        MetadataService objMetadataService = MetadataService.getInstance();
+        Integer slaDays = objMetadataService.getAppSettingNumberValue(MTD_OPPORTUNITY_CLOSURE_SLA_DAYS);
+        String hoursPerWorkingDay = objMetadataService.getAppSettingTextValue(MTD_BUSINESS_HOURS_PER_WORKING_DAY);
+        Id defaultBHId = objMetadataService.getAppSettingTextValue(MTD_DEFAULT_BUSINESS_HOURS_ID);
+        List<Task> taskList = new List<Task>();
+        if(slaDays == null || String.isBlank(hoursPerWorkingDay) || defaultBHId == null) {
+            return;
+        }
+        Datetime assignedDateTime = Datetime.now();
+        Decimal slaHours = slaDays * Decimal.valueOf(hoursPerWorkingDay);
+        Datetime slaDateTime = Utility.calculateSLAEndDate(defaultBHId, assignedDateTime, slaHours);
+        for(Opportunity opp: newList) {
+            if(opp.OpportunityType__c != OPPORTUNITY_TYPE_LEASING && !opp.IsClosed){
+                Task objTask = objActivityService.getActivityWithSLA(TASK_SUBJECT_OPPORTUNITY_CLOSURE, slaDateTime.date(), slaDateTime, TASK_DESCRIPTION_OPPORTUNITY_CLOSURE,
+                                                                     TASK_OPEN_STATUS, TASK_TYPE, TASK_PRIORITY, 1, opp.OwnerId, null, slaDateTime, defaultBHId, slaHours, null);
+                objTask.WhatId = opp.Id;
+                objTask.AssignedDateTime__c = assignedDateTime;
+                taskList.add(objTask);
+            }
+        }
+        ActivityService.getInstance().insertTasks(taskList);
+    }
+
+    public static void completeOpportunityClosureSLATask(List<Opportunity> newList, Map<Id, Opportunity> oldMap){
+        Set<Id> closedOppIds = new Set<Id>();
+        for(Opportunity opp : newList){
+            if(opp.IsClosed && !oldMap.get(opp.Id).IsClosed){
+                closedOppIds.add(opp.Id);
+            }
+        }
+        if(closedOppIds.isEmpty()){
+            return;
+        }
+        ActivityService objActivityService = ActivityService.getInstance();
+        List<Task> taskList = new List<Task>();
+        for(Task objTask : objActivityService.getOpenTasksBywhatIds(closedOppIds)){
+            if(objTask.Subject == TASK_SUBJECT_OPPORTUNITY_CLOSURE){
+                objTask.Description = TASK_COMPLETED_DESCRIPTION;
+                objTask.Status = TASK_COMPLETED_STATUS;
+                taskList.add(objTask);
+            }
+        }
+        objActivityService.updateTasks(taskList);
+    }
+
     public static void createDocuments(List<Opportunity> newList){
         DocumentService objDocumentService = DocumentService.getInstance();
         List<DocumentType__c> accountDocTypeList = objDocumentService.getDocTypes('Opportunity');

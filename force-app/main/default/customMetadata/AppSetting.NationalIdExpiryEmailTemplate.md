@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">00XFV000gY3yZCC2Q2</value>
+        <value xsi:type="xsd:string">00XNM00G7XrTAYy2UO</value>
     </values>
 </CustomMetadata>

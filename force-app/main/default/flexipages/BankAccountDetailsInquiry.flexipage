@@ -25,7 +25,7 @@
                         <valueListItems>
                             <value>Case.Assign_Request</value>
                             <visibilityRule>
-                                <booleanFilter>2 AND (1 OR 3 OR 4)</booleanFilter>
+                                <booleanFilter>2 AND 5 AND 6 AND (1 OR 3 OR 4)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Step__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -46,10 +46,33 @@
                                     <operator>EQUAL</operator>
                                     <rightValue>2</rightValue>
                                 </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Closed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>Case.Cancel</value>
+                            <value>Case.Reassign_to_Previous_Team</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Closed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Case.AddComment</value>
@@ -107,13 +130,39 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>Case.CaseCloseAction</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Case.FollowUp</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Case.ChangeOwner</value>
+                            <value>Case.CaseCloseAction</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Closed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Case.Cancel</value>
+                            <visibilityRule>
+                                <booleanFilter>1 OR 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Closed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Cancelled</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -131,7 +180,11 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>hideChatterActions</name>
-                    <value>false</value>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
@@ -219,8 +272,28 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.FloorPlan__c</fieldItem>
-                <identifier>RecordFloorPlan__cField</identifier>
+                <fieldItem>Record.isNotRegistered__c</fieldItem>
+                <identifier>RecordisNotRegistered__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Sub_Type__c</fieldItem>
+                <identifier>RecordCustomer_Sub_Type__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
+                <identifier>RecordStopEmailsToCustomer_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-e371ccef-08c7-4bff-ae2b-d5f8975f2b68</name>
@@ -435,7 +508,7 @@
                 <identifier>RecordCancellationReason_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-370ea8cc-d54d-4321-a0c6-d32e69662cee</name>
+        <name>Facet-9300e8ae-7715-40bf-b21f-46a5e1dd776e</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -449,7 +522,7 @@
                 <identifier>RecordCancellationRemarks_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-eac3c389-9dc7-42f1-aecd-6b795ff15494</name>
+        <name>Facet-a3504e6c-a8b8-4ab1-9475-53f19e759740</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -457,7 +530,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-370ea8cc-d54d-4321-a0c6-d32e69662cee</value>
+                    <value>Facet-9300e8ae-7715-40bf-b21f-46a5e1dd776e</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column3</identifier>
@@ -467,13 +540,13 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-eac3c389-9dc7-42f1-aecd-6b795ff15494</value>
+                    <value>Facet-a3504e6c-a8b8-4ab1-9475-53f19e759740</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
                 <identifier>flexipage_column4</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-157e5263-e0ba-4516-922f-1f2051668593</name>
+        <name>Facet-50922126-0f87-4e08-83e4-9e697d5d34ce</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -551,7 +624,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-157e5263-e0ba-4516-922f-1f2051668593</value>
+                    <value>Facet-50922126-0f87-4e08-83e4-9e697d5d34ce</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>

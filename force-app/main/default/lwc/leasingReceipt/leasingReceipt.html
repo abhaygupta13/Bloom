@@ -133,6 +133,29 @@
     </lightning-combobox>
 </lightning-layout-item>
 
+<template if:true={isThirdParty}>
+    <lightning-layout-item size="3" padding="around-small">
+        <template if:true={isCollectionMethodDisabled}>
+            <lightning-combobox
+                label="Collection Method"
+                value={collectionMethod}
+                options={collectionMethodOptions}
+                disabled>
+            </lightning-combobox>
+        </template>
+        <template if:false={isCollectionMethodDisabled}>
+            <lightning-combobox
+                class="req-field"
+                label="Collection Method"
+                value={collectionMethod}
+                options={collectionMethodOptions}
+                required
+                onchange={handleCollectionMethod}>
+            </lightning-combobox>
+        </template>
+    </lightning-layout-item>
+</template>
+
 <lightning-layout-item size="3" padding="around-small">
     <lightning-textarea
         label="Note"
@@ -177,6 +200,7 @@
                 type="checkbox"
                 label="Is Leasing Advance"
                 checked={isAdvance}
+                disabled={isThirdParty}
                 onchange={handleAdvance}>
             </lightning-input>
         </div>
@@ -222,6 +246,7 @@
           selected-label="Selected"
           options={beingTowardsOptions}
           value={beingTowardsValues}
+          max={maxBeingTowardsSelections}
           onchange={handleBeingTowards}
           size="2">
         </lightning-dual-listbox>
@@ -270,7 +295,7 @@
                         <th>Total Amount</th>
                         <th>Paid Amount</th>
                         <th>Applied Amount</th>
-                        <!-- <th>Apply</th> -->
+                        <th>Apply</th>
                     </tr>
                 </thead>
 
@@ -294,14 +319,14 @@
                                 </lightning-input>
                             </td>
 
-                            <!-- <td>
+                            <td>
                                 <lightning-input
                                     type="checkbox"
                                     data-index={index}
                                     checked={row.apply}
                                     onchange={handleApply}>
                                 </lightning-input>
-                            </td> -->
+                            </td>
                         </tr>
                     </template>
                 </tbody>

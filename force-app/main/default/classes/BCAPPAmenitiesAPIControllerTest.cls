@@ -73,11 +73,9 @@ private class BCAPPAmenitiesAPIControllerTest {
         
         User__c user = new User__c(
             Name = 'Test User',
-            Account__c = acc.Id,
             User_Type__c = 'Owner',
             User_Account__c = acc.Id,
             Email__c = 'test123@yopmail.com',
-            Username__c = 'test123@yopmail.com',
             deviceRegistrationId__c = '12345-454354-445465465'
         );
         insert user;

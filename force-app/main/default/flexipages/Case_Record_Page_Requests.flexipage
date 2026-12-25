@@ -194,8 +194,8 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
-                <identifier>RecordStopEmailsToCustomer__cField</identifier>
+                <fieldItem>Record.RelevantDate__c</fieldItem>
+                <identifier>RecordRelevantDate__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-900d0277-b201-4a88-a053-147861f76191</name>

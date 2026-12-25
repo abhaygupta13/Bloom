@@ -10,7 +10,7 @@ public without sharing class LeasingRASyncBatch implements Database.Batchable<SO
         Date requiredDate = Date.today().addDays(-1);
         String query = 'SELECT Id, Name, SendToSAP__c ' +
             'FROM LeasingReceiptAcknowledgment__c ' +
-            'WHERE HoldDate__c = :requiredDate AND SAPDocumentNumber__c = Null';
+            'WHERE HoldDate__c = :requiredDate AND SAPDocumentNumber__c = Null AND (IsThirdParty__c = false OR (IsThirdParty__c = true AND CollectionMethod__c  = \'Collected under Bloom Name\'))';
         return Database.getQueryLocator(query);
     }
     

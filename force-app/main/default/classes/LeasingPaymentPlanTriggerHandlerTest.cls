@@ -1,11 +1,26 @@
+/***
+Class       : LeasingPaymentPlanTriggerHandlerTest
+Author      : Bloom Holding
+Description : Test class for LeasingPaymentPlanTriggerHandler, LeasingPaymentScheduleTriggerHelper, LeasingPaymentScheduleService
+----------------------------------------------------------------------------------------------------------------
+-- History --
+----------------------------------------------------------------------------------------------------------------
+Sr.No.  version              Date                Details
+1       1.1                  16-12-2026          Test data: DocumentType__c.Type__c 'Schedule' replaced with 'Tax invoice'
+                                                 (restricted picklist value missing in all orgs, all 3 tests were failing)
+****************************************************************************************************************/
 @isTest
 private class LeasingPaymentPlanTriggerHandlerTest {
     
     @testSetup
     static void setupData() { 
         
-        Unit__c uc =  new Unit__c(Name = 'Unit1');
+        Unit__c uc =  new Unit__c(Name = 'Unit1', SAP_Unit_Number__c = 'TEST-U1', PropertyUsage__c = 'Commercial');
         insert uc;
+        
+        // 'Schedule' is not a value of the restricted picklist DocumentType__c.Type__c; use a payment plan document type that exists
+        DocumentType__c dt = new DocumentType__c(ObjectType__c = 'PaymentPlanSchedule__c', Type__c = 'Tax invoice');
+        insert dt;
         
         // Create a dummy LeasingOrder__c (contract)
         LeasingOrder__c contract = new LeasingOrder__c(
@@ -20,6 +35,7 @@ private class LeasingPaymentPlanTriggerHandlerTest {
         for(Integer i = 0; i < 3; i++){
             schedules.add(new PaymentPlanSchedule__c(
                 Name = 'Schedule ' + i,
+                PostingDate__c = System.Today().addDays(i),
                 LeasingOrder__c = contract.Id,
                  PaymentStartDate__c = Date.today()
             ));
@@ -108,5 +124,39 @@ private class LeasingPaymentPlanTriggerHandlerTest {
         
         System.assertEquals(true, updated.SendToSAP__c,
                             'Batch should update SendToSAP__c = TRUE for today records');
+    }
+    
+    @isTest
+    static void testTriggerHelperCoverage() {
+        LeasingOrder__c contract = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+        PaymentPlanSchedule__c pps = [SELECT Id, PostingDate__c, ClearedAmount__c, PaymentStatus__c, RefDocno__c, Paymentdoc__c FROM PaymentPlanSchedule__c WHERE LeasingOrder__c = :contract.Id LIMIT 1];
+        
+        Test.startTest();
+        // 1. Change PostingDate to cover closure period checks
+        pps.PostingDate__c = Date.today().addMonths(2);
+        pps.ClearedAmount__c = 100;
+        update pps;
+        
+        // 2. Paid status
+        pps.ClearedAmount__c = 1000;
+        pps.PaymentDocumentNumber__c = 'DOC123';
+        update pps;
+        
+        // 3. Update RefDocno to test Un Paid status
+        pps.RefDocno__c = 'REF-12345';
+        pps.PaymentDocumentNumber__c = null;
+        update pps;
+        
+        // 4. Update Paymentdoc to test Reversed status
+        pps.Paymentdoc__c = 'DOC-999';
+        update pps;
+        
+        // 5. Update SendToSAP
+        pps.SendToSAP__c = true;
+        update pps;
+
+        // 6. Direct call to createDocuments
+        LeasingPaymentScheduleTriggerHelper.createDocuments(new List<PaymentPlanSchedule__c>{pps}, new Map<Id, PaymentPlanSchedule__c>{pps.Id => pps});
+        Test.stopTest();
     }
 }

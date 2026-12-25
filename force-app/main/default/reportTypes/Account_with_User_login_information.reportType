@@ -2,7 +2,7 @@
 <ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
     <baseObject>User__c</baseObject>
     <category>cases</category>
-    <deployed>false</deployed>
+    <deployed>true</deployed>
     <description>Account with User login information</description>
     <join>
         <join>
@@ -182,11 +182,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>LastPasswordChangedDate__c</field>
-            <table>User__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UUID__c</field>
             <table>User__c</table>
         </columns>
         <masterLabel>Users</masterLabel>
@@ -874,11 +869,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Granada_Account__c</field>
-            <table>User__c.Accounts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Gender_Calculation__c</field>
             <table>User__c.Accounts__r</table>
         </columns>
@@ -1274,22 +1264,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADMORNExpiryDate__c</field>
+            <field>IsCommunity__c</field>
             <table>User__c.Accounts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BPType__c</field>
-            <table>User__c.Accounts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementRenewalStatus__c</field>
-            <table>User__c.Accounts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementExpiryDate__c</field>
+            <field>IsSegmentationExcluded__c</field>
             <table>User__c.Accounts__r</table>
         </columns>
         <masterLabel>Accounts</masterLabel>

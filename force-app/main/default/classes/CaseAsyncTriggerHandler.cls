@@ -22,7 +22,6 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
     private static final string RESALE_PROPERTY_WITH_PPHP_RT { get { return 'Resale_Property_with_Post_Handover_Payment_Plan'; } }
     private static final string RESALE_PROPERTY_COMPLETED_PROJECT_RT { get { return 'Resale_Property_For_Completed_Project'; } }
     private static final string RESALE_PROPERTY_UNDER_CONSTRUCTION_RT { get { return 'Resale_Property_Under_Construction'; } }
-    
     private static final string ACKNOWLEDGEMENT_RECEIPT_RT { get { return 'Acknowledgment_Receipt'; } }//Pranav
     private static final string PAYMENT_DUE_DATE_UPDATE_RT { get { return 'Payment_Due_Date_Update'; } }//Pranav
     private static final string THIRD_PARTY_FORM_RT { get { return 'ThirdPartyForm'; } }//Pranav
@@ -41,6 +40,15 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
     private static final string POP_SHARE_SR_RT { get { return 'ProofofPaymentShared'; } }//Pranav
     private static final string BANK_ACC_DTAIL_SR_RT { get { return 'BankAccountDetailsInquiry'; } }//Pranav
     private static final string GENERAL_ENQUIRY_RT { get { return 'GeneralEnquiry'; } }
+    private static final string CASE_RT_DEV_NAME_DELAYED_COMMISSION_PAYMENT  { get { return 'DelayedCommissionPayment'; } } //BAPP Broker Generic Case
+    private static final string CASE_RT_DEV_NAME_INCORRECT_COMMISSION_AMOUNT  { get { return 'IncorrectCommissionAmount'; } } //BAPP Broker Generic Case
+    private static final string CASE_RT_DEV_NAME_OTHER_SERVICE_REQUEST  { get { return 'BrokerGeneralServiceRequest'; } }  //BAPP Broker Generic Case
+    private static final string BROKER_AGENT_REGISTRATION_UPDATE_RT { get { return 'BrokerAgentRegistrationAndUpdate'; } } //Bapp 
+    private static final string CASE_RT_DEV_NAME_BROKER_COMMISSION_ISSUE  { get { return 'BrokerCommissionIssue'; } } //BAPP Broker Generic Case
+    private static final string BROKER_AGENCY_DETAILS_UPDATE_RT { get { return 'BrokerAgencyDetailsUpdate'; } } //Bapp
+    private static final string BROKER_AGREEMENT_RENEWAL_RT { get { return 'BrokerAgreementRenewal'; } } //US-912
+    private static final Set<String> BROKER_AGENCY_DETAILS_UPDATE_SUBTYPES = new Set<String>{'Trade License Expiry Update','Commercial License Expiry Update','VAT Details Update','Bank Details Update','Agency Address Update','Legal Documents Update','Agency Name or Type Update','Broker Agreement Renewal Complete Details Update'};
+    private static final string OPEN_HOUSE_REQUEST_RT { get { return 'OpenHouseRequest'; } } //US-915
     private static final string KYC_UPDATE_REQUEST_RT { get { return 'KYCUpdateRequest'; } }
     private static final string GENERAL_SERVICE_REQUEST_RT { get { return 'General_Service_Request'; } }
     private static final string FINANCIAL_SERVICE_REQUEST_RT { get { return 'Financial_Services'; } }
@@ -49,17 +57,12 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
     private static final string COMPLETED_STR { get { return 'COMPLETED'; } }
     private static final string CLOSED_STR { get { return 'CLOSED'; } }
     private static final string SALES_OPERATION_RT { get { return 'SalesOperationService'; } }
-    private static final string BROKER_AGENT_REGISTRATION_UPDATE_RT { get { return 'BrokerAgentRegistrationAndUpdate'; } } //Bapp 
-    private static final string CASE_RT_DEV_NAME_BROKER_COMMISSION_ISSUE  { get { return 'BrokerCommissionIssue'; } } //BAPP Broker Generic Case
-    private static final string CASE_RT_DEV_NAME_OTHER_SERVICE_REQUEST  { get { return 'BrokerGeneralServiceRequest'; } }  //BAPP Broker Generic Case
-    private static final string BROKER_AGENCY_DETAILS_UPDATE_RT { get { return 'BrokerAgencyDetailsUpdate'; } } //Bapp
     private static final String SUPER_APP_STR = 'Super App';
-    private static final string COMPLAINT_REQUEST_RT { get { return 'ComplaintRequest'; } }
-     private static final string CANCELLATION_REQUEST_RT { get { return 'CancellationRequest'; } }
     private static final string TAWTHEEQ_ENROLLMENT_RT { get { return 'TawtheeqEnrollment'; } }
-    private static final string BROKER_AGREEMENT_RENEWAL_RT { get { return 'BrokerAgreementRenewal'; } } //US-912
-    private static final Set<String> BROKER_AGENCY_DETAILS_UPDATE_SUBTYPES = new Set<String>{'Trade License Expiry Update','Commercial License Expiry Update','VAT Details Update','Bank Details Update','Agency Address Update','Legal Documents Update','Agency Name or Type Update','Broker Agreement Renewal Complete Details Update'};
-    private static final string BROKER_MANAGEMENT_REQUEST_RT { get { return 'Broker_Management_Services'; } }
+      private static final string COMPLAINT_REQUEST_RT { get { return 'ComplaintRequest'; } }
+    private static final string BROKER_GENERAL_REQUEST_RT { get { return 'Broker_General_Services'; } }
+     private static final string SALES_FINANCE_REQUEST_RT { get { return 'Sales_Finance_Request'; } }
+    
     
     //Use this variable to disable this trigger from transaction
     public static Boolean isAsyncTriggerDisabled = false;
@@ -84,6 +87,7 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         Id acnowledgementReceiptRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,ACKNOWLEDGEMENT_RECEIPT_RT);//Pranav
         Id pymntDuDtUpdtRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,PAYMENT_DUE_DATE_UPDATE_RT);//Pranav
         Id tpFormRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,THIRD_PARTY_FORM_RT);//Pranav
+        Id pymntRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,PAYMENT_SR_RT);//Pranav
         Id chequeReplacementRequestRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,CHEQUE_REPLACEMENT_REQUEST_RT);
         Id chequeWithdrawalRequestRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType,CHEQUE_WITHDRAWAL_REQUEST_RT);
         Id anprServiceRequestRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, ANPR_CASE_RT);
@@ -103,26 +107,35 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         Id bnkAccDtlRTID = Utility.getRecordTypeIdByDevName(Case.SObjectType,BANK_ACC_DTAIL_SR_RT);//Pranav
         Id generalEnquiryID = Utility.getRecordTypeIdByDevName(Case.SObjectType,GENERAL_ENQUIRY_RT);
         Id KYCUpdateRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, KYC_UPDATE_REQUEST_RT);
-        Id complaintRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
-          Id cancellationRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,CANCELLATION_REQUEST_RT);
+        Id salesFinanceSRID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_FINANCE_REQUEST_RT);
         Id generalServiceRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, GENERAL_SERVICE_REQUEST_RT);
         Id financialServiceRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, FINANCIAL_SERVICE_REQUEST_RT);
         Id handoverServiceRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, HANDOVER_SERVICE_REQUEST_RT);
         Id specialServicesRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, SPECIAL_SERVICES_RT);
-        Id salesOperationID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_OPERATION_RT);
-        Id brokerAgentRegistrationAndUpdateRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENT_REGISTRATION_UPDATE_RT); // BAPP Agent Update
-        Id caseBrokerCommissionIssueRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_BROKER_COMMISSION_ISSUE ); //BAPP Broker Commision Case
+        Id caseDelayedCommissionPaymentRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_DELAYED_COMMISSION_PAYMENT ); //BAPP Broker Generic Case
+        Id caseIncorrectCommissionAmountRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_INCORRECT_COMMISSION_AMOUNT ); //BAPP Broker Generic Case
         Id caseOtherServiceRequestRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_OTHER_SERVICE_REQUEST ); //BAPP Broker Generic Case
-        Id brokerAgencyDetailsUpdateRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE_RT); // BAPP
+        Id salesOperationID = Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_OPERATION_RT);
         Id tawtheeqEnrollmentRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, TAWTHEEQ_ENROLLMENT_RT);
         String digitalCaseCreatedByIds = objMetadataService.getAppSettingTextValue(DIGITAL_CASE_CREATED_BY_IDS);
-     //   String complaintCaseRecordTypeIds =  objMetadataService.getAppSettingTextValue(CASE_RT_IDS);
+        String complaintCaseRecordTypeIds =  objMetadataService.getAppSettingTextValue(CASE_RT_IDS);
+         Id complaintRequestID = Utility.getRecordTypeIdByDevName(Case.SObjectType,COMPLAINT_REQUEST_RT);
+        Id brokerGeneralRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_GENERAL_REQUEST_RT);
+        Id brokerAgentRegistrationAndUpdateRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENT_REGISTRATION_UPDATE_RT); // BAPP Agent Update
+        Id caseBrokerCommissionIssueRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, CASE_RT_DEV_NAME_BROKER_COMMISSION_ISSUE ); //BAPP Broker Commision Case
+        Id brokerAgencyDetailsUpdateRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE_RT); // BAPP
         Id brokerBrokerAgreementRenewalRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGREEMENT_RENEWAL_RT); //US-912
-         Id brokerManagementRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_MANAGEMENT_REQUEST_RT);
+        Id brokerOpenHouseRequestRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, OPEN_HOUSE_REQUEST_RT);//US-915
+        
+        List<Id> toSendAcknowledgementMailForCaseIdList = new List<Id>();
+        Set<Id> acknowledgementRTIds = new Set<Id>{
+                                acnowledgementReceiptRTID, bnkAccDtlRTID, complaintRequestID, generalEnquiryID, LPFRequestRecordTypeId, popShareRTID,
+                                postSalePaymentDeferralRecordTypeId, pymntRTID, pymntDuDtUpdtRTID, resaleRecordTypeId, tawtheeqEnrollmentRTID, tpFormRTID
+               				 };
         
         List<Id> digitalCaseCreatedByUserIdList = digitalCaseCreatedByIds.split(',');
         
-   //     List<Id> complaintCaseRecordTypeIdList = complaintCaseRecordTypeIds.split(',');
+        List<Id> complaintCaseRecordTypeIdList = complaintCaseRecordTypeIds.split(',');
         
         List<CaseChangeEvent> objLeadChangeEventList =  (List<CaseChangeEvent>)newList;
         
@@ -134,6 +147,7 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         List<Id> acknowledgementRcptIds = new List<Id>();//Pranav
         List<Id> pymntDuDtUpdtIds = new List<Id>();//Pranav
         List<Id> tpFormIds = new List<Id>();//Pranav
+        List<Id> pymntIds = new List<Id>();//Pranav
         List<Id> postSalePaymentDeferralIdList = new List<Id>();
         List<Id> defaultUnitIdList = new List<Id>();
         List<Id> chequeReplacementRequestIdList = new List<Id>();
@@ -145,12 +159,15 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         List<Id> popShareIds = new List<Id>();//Pranav
         List<Id> bnkAccDtlIds = new List<Id>();//Pranav
         List<Id> generalEnquiryCaseIds = new List<Id>();
-        List<Id> BAPPGenericCaseIds = new List<Id>(); //BAPP Broker Generic Case
         List<Id> brokerRegistrationCaseIds = new List<Id>(); // BAPP Regist Update
         List<Id> brokerAgentCaseIds = new List<Id>(); // BAPP Agent Update
         List<Id> brokerAgencyUpdateCaseIds = new List<Id>(); //BAPP Agency
         List<Id> brokerCommissionIssueCaseIds = new List<Id>(); //BAPP Agency
         List<Id> brokerGeneralServiceRequestCaseIds = new List<Id>(); //BAPP Other
+        List<Id> brokerAgreementRenewalCaseIds = new List<Id>();//US-912
+        List<Id> brokerOpenHouseRequestCaseIds = new List<Id>();//US-915
+        Set<Id> draftSubmittedCaseIds = new Set<Id>();
+        List<Id> BAPPGenericCaseIds = new List<Id>(); //BAPP Broker Generic Case
         List<Id> kycUpdateRequestIds = new List<Id>();
         List<Id> superAppKYCUpdateRequestIds = new List<Id>();
         List<Id> generalServiceRequestIds = new List<Id>();
@@ -164,14 +181,14 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         List<Id> approvedCaseIds = new List<Id>();
         List<Id> bfmCommonAreaBLCCaseIds = new List<Id>();
         List<Id> bfmCommonAreaDLPCaseIds = new List<Id>();
-        List<Id> complaintRequestCaseIds = new List<Id>();
-         List<Id> cancellationRequestCaseIds = new List<Id>();
+        //List<Id> commonAreaAssignedTeamCaseIds = new List<Id>();
+         List<Id> salesFinanceSRIds = new List<Id>();
         List<Id> tawtheeqEnrollmentCaseIds = new List<Id>();
         List<Id> submittedCaseIds = new List<Id>();
-        Set<Id> draftSubmittedCaseIds = new Set<Id>();
+          List<Id> complaintRequestCaseIds = new List<Id>();
          List<Id> caseClosedIds = new List<Id>();
-        List<Id> brokerAgreementRenewalCaseIds = new List<Id>();//US-912
-         List<Id> brokerManagementSRIds = new List<Id>();
+        List<Id> brokerGeneralSRIds = new List<Id>();
+         List<Id> adhaGeneralEnquiryCaseIds = new List<Id>();
 
         Set<Id> communityCaseRTIds = new Set<Id>{accessPermitServiceRequestRecordTypeId, moveINServiceRequestRecordTypeId, moveINHolidayHomesServiceRequestRecordTypeId,
                                                 moveINOwnerServiceRequestRecordTypeId, moveOUTServiceRequestRecordTypeId, renewalServiceRequestRecordTypeId};
@@ -187,41 +204,54 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                     else if(digitalCaseCreatedByUserIdList.contains(event.CreatedById) && event.RecordTypeId == caseBFMServiceRequestRecordTypeId){
                         bfmEmailToCaseIds.addAll(header.getRecordIds());
                     }
-                  /*  else if(complaintCaseRecordTypeIdList.contains(event.RecordTypeId)){
+                    else if(complaintCaseRecordTypeIdList.contains(event.RecordTypeId)){
                         complaintCaseIds.addAll(header.getRecordIds());
-                    }*/
+                    }
                     else if(event.RecordTypeId == postSalePaymentDeferralRecordTypeId){
                         postSalePaymentDeferralIdList.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
                     else if(event.RecordTypeId == resaleRecordTypeId){
                         resaleCaseIdList.addAll(header.getRecordIds()); 
+                        //crmCaseIdList.addAll(header.getRecordIds());
                     }
                     else if(event.RecordTypeId == defaultUnitRecordTypeId) {
                         defaultUnitIdList.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    //Pranav
+                   
                     else if(event.RecordTypeId == acnowledgementReceiptRTID) {
                         acknowledgementRcptIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    //Pranav
+                    
                     else if(event.RecordTypeId == pymntDuDtUpdtRTID) {
                         pymntDuDtUpdtIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    //Pranav
+                    
                     else if(event.RecordTypeId == tpFormRTID) {
                         tpFormIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    //Pranav
+                   
+                    else if(event.RecordTypeId == pymntRTID) {
+                        pymntIds.addAll(header.getRecordIds());  
+                        //crmCaseIdList.addAll(header.getRecordIds());
+                    }
+                    
                     else if(event.RecordTypeId == popShareRTID) {
                         popShareIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    //Pranav
+                         else if(event.RecordTypeId == complaintRequestID) {                        
+                        complaintRequestCaseIds.addAll(header.getRecordIds()); 
+                      //  crmCaseIdList.addAll(header.getRecordIds());
+                    }
+                   else if (event.RecordTypeId == salesFinanceSRID) {
+                                salesFinanceSRIds.addAll(header.getRecordIds());
+                                crmCaseIdList.addAll(header.getRecordIds());
+                            }
                     else if(event.RecordTypeId == bnkAccDtlRTID) {
                         bnkAccDtlIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
@@ -250,16 +280,40 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                         SOARequestIdList.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
+                     else if(event.RecordTypeId == generalEnquiryID && event.SubType__c == 'General Enquiry') {
+                                //crmCaseIdList.addAll(header.getRecordIds());
+                                 generalEnquiryCaseIds.addAll(header.getRecordIds());
+                            }
                     else if(event.RecordTypeId == generalEnquiryID) {
+                        generalEnquiryCaseIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
                     else if(event.RecordTypeId == salesOperationID) {
                         salesOperationCaseIds.addAll(header.getRecordIds());
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                     else if(event.RecordTypeId == complaintRequestID) {                        
-                        complaintRequestCaseIds.addAll(header.getRecordIds()); 
-                        //crmCaseIdList.addAll(header.getRecordIds());
+                    //BAPP Broker Generic Case
+                    else if (event.RecordTypeId == caseBrokerCommissionIssueRecordTypeId && (event.SubType__c == 'Delayed Commission Payment' || event.SubType__c == 'Incorrect Commission Amount')) {
+                        brokerCommissionIssueCaseIds.addAll(header.getRecordIds());
+                    }
+                    else if (event.RecordTypeId == caseOtherServiceRequestRecordTypeId) {
+                        brokerGeneralServiceRequestCaseIds.addAll(header.getRecordIds());
+                    }
+                    else if (event.Draft__c == false && event.RecordTypeId == brokerAgentRegistrationAndUpdateRTId) {
+                        if (event.SubType__c == 'Broker Agent Details Update') {
+                            brokerAgentCaseIds.addAll(header.getRecordIds());
+                        } else if (event.SubType__c == 'Broker New Agent Registration') {
+                            brokerRegistrationCaseIds.addAll(header.getRecordIds());
+                        }
+                    }
+                    else if (event.Draft__c == false && event.RecordTypeId == brokerAgencyDetailsUpdateRTId) {
+                        brokerAgencyUpdateCaseIds.addAll(header.getRecordIds());
+                    }
+                    else if (event.RecordTypeId == brokerBrokerAgreementRenewalRTId) {
+                        brokerAgreementRenewalCaseIds.addAll(header.getRecordIds());
+                    }
+                    else if (event.RecordTypeId == brokerOpenHouseRequestRTId) {
+                        brokerOpenHouseRequestCaseIds.addAll(header.getRecordIds());
                     }
                     else if (event.RecordTypeId == KYCUpdateRequestRTId && event.Origin == SUPER_APP_STR) {
                         superAppKYCUpdateRequestIds.addAll(header.getRecordIds());  
@@ -283,43 +337,19 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                         specialServicesIds.addAll(header.getRecordIds());  
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    //BAPP Broker Generic Case
-                    else if (event.RecordTypeId == caseBrokerCommissionIssueRecordTypeId && (event.SubType__c == 'Delayed Commission Payment' || event.SubType__c == 'Incorrect Commission Amount')) {
-                        brokerCommissionIssueCaseIds.addAll(header.getRecordIds());
-                        //crmCaseIdList.addAll(header.getRecordIds());
-                        BAPPGenericCaseIds.addAll(header.getRecordIds());
-                    }
-                    else if (event.RecordTypeId == caseOtherServiceRequestRecordTypeId) {
-                        brokerGeneralServiceRequestCaseIds.addAll(header.getRecordIds());
-                        //crmCaseIdList.addAll(header.getRecordIds());
-                        BAPPGenericCaseIds.addAll(header.getRecordIds());
-                    }
-                    else if (event.Draft__c == false && event.RecordTypeId == brokerAgentRegistrationAndUpdateRTId) {
-                        if (event.SubType__c == 'Broker Agent Details Update') {
-                            brokerAgentCaseIds.addAll(header.getRecordIds());
-                        } else if (event.SubType__c == 'Broker New Agent Registration') {
-                            brokerRegistrationCaseIds.addAll(header.getRecordIds());
-                        }
-                    }
-                    else if (event.Draft__c == false && event.RecordTypeId == brokerAgencyDetailsUpdateRTId) {
-                        brokerAgencyUpdateCaseIds.addAll(header.getRecordIds());
-                    }
                     else if (event.RecordTypeId == tawtheeqEnrollmentRTId) {
                         tawtheeqEnrollmentCaseIds.addAll(header.getRecordIds());
                         crmCaseIdList.addAll(header.getRecordIds());
                     }
-                    else if (event.RecordTypeId == brokerBrokerAgreementRenewalRTId) {//US-912
-                        brokerAgreementRenewalCaseIds.addAll(header.getRecordIds());
-                        System.debug('brokerAgreementRenewalCaseIds =======>'+brokerAgreementRenewalCaseIds);
-                    }
-                    else if (event.RecordTypeId == brokerManagementRTId) {
-                        brokerManagementSRIds.addAll(header.getRecordIds());
-                        
-                    }
+                       else if (event.RecordTypeId == brokerGeneralRTId) {
+                        brokerGeneralSRIds.addAll(header.getRecordIds());
+                     }
+                    if(acknowledgementRTIds.contains(event.RecordTypeId)) {
+                        toSendAcknowledgementMailForCaseIdList.addAll(header.getRecordIds());
+                	}
                 }
                 when 'UPDATE'{
-                    if (header.changedFields.contains('Draft__c') && event.Draft__c == false)
-                    {
+                    if (header.changedFields.contains('Draft__c') && event.Draft__c == false) {
                         for(String recordId : header.getRecordIds()){
                             draftSubmittedCaseIds.add((Id) recordId);
                         }
@@ -327,27 +357,31 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                     Boolean isBFMCaseCreation = header.changedFields.contains('BFMServiceRequestId__c') && event.BFMServiceRequestId__c != null;
                     Boolean isBFMCaseClosure = header.changedFields.contains('BFMRequestStatus__c') && event.BFMRequestStatus__c != null && (event.BFMRequestStatus__c == COMPLETED_STR || event.BFMRequestStatus__c == CLOSED_STR);
                     Boolean isCaseCancelled = header.changedFields.contains('Status') && event.Status == 'Cancelled';
-                    Boolean isCaseClosed = header.changedFields.contains('Status') && event.Status == 'Closed';
-                    System.debug('isCaseCancelled'+isCaseCancelled);
-                    
                     Boolean isApprovalApproved = header.changedFields.contains('ApprovalStatus__c') && (event.ApprovalStatus__c == 'Approved' || event.ApprovalStatus__c == 'Rejected');
-                    
+                    Boolean isCaseClosed = header.changedFields.contains('Status') && event.Status == 'Closed';
                     if(isBFMCaseCreation || isBFMCaseClosure){
                         bfmCaseSentEmailIdList.addAll(header.getRecordIds());
                     }
-                    if(isCaseCancelled){
-                        caseCancelledIds.addAll(header.getRecordIds());
-                        if(event.RecordTypeId == resaleRecordTypeId
-                           ||event.RecordTypeId ==resaleUndeConstructionRecordTypeId
-                           ||event.RecordTypeId ==resaleForCompletedProjectRecordTypeId
-                           ||event.RecordTypeId ==resalePHPPRecordTypeId){
-                            resaleCaseCancelledIds.addAll(header.getRecordIds());
-                        }
-                    }
+                   if(isCaseCancelled){
+                                caseCancelledIds.addAll(header.getRecordIds());               
+                            }
+                            if(!caseCancelledIds.isEmpty()){
+                                 List<Case> cancelledCases = CaseService.getInstance().getCaseByIds(new Set<Id>(caseCancelledIds));
+                                for(Case cse : cancelledCases) {
+                                    if(cse.RecordTypeId == resaleRecordTypeId
+                                       ||cse.RecordTypeId ==resaleUndeConstructionRecordTypeId
+                                       ||cse.RecordTypeId ==resaleForCompletedProjectRecordTypeId
+                                       ||cse.RecordTypeId ==resalePHPPRecordTypeId
+                                      ) {
+                                          resaleCaseCancelledIds.add(cse.Id);
+                                     }
+                                }
+                                
+                            }
                     if(isApprovalApproved){
                         approvedCaseIds.addAll(header.getRecordIds());
                     }
-                      if(isCaseClosed){
+                    if(isCaseClosed){
                           caseClosedIds.addAll(header.getRecordIds());}
                     //common area
                     if (header.changedFields.contains('AssignTeam__c')) {
@@ -360,12 +394,15 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                         else if(event.AssignTeam__c == 'DLP Team'){
                             bfmCommonAreaDLPCaseIds.addAll(header.getRecordIds());
                         }
+                        //trigger SR acknowledgement email/SMS only once the case is assigned to a team
+                        if(event.AssignTeam__c == 'BFM Team' || event.AssignTeam__c == 'BLC Team' || event.AssignTeam__c == 'DLP Team'){
+                            toSendAcknowledgementMailForCaseIdList.addAll(header.getRecordIds());
+                        }
                     }
                     //Community Case Assignemnt only when status is submitted
                     if(header.changedFields.contains('Status') && event.Status == 'Submitted'){
                         submittedCaseIds.addAll(header.getRecordIds());
                     }
-                    
                 }
                 when 'DELETE'{
                     
@@ -376,10 +413,30 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
             }
         }
         
+        if(!toSendAcknowledgementMailForCaseIdList.isEmpty()) {
+            List<Case> caseList = CaseService.getInstance().getCaseByIds(new Set<Id>(toSendAcknowledgementMailForCaseIdList));
+            ServiceRequestHandler.getInstance().serviceRequestAcknowledgementEmailNotification(caseList);
+        }
+              if(!generalEnquiryCaseIds.isEmpty()) {
+        
+               List<Case> generalEnquiryCases = CaseService.getInstance().getCaseByIds(new Set<Id>(generalEnquiryCaseIds));
+               for(Case cse : generalEnquiryCases) {
+            if(
+                cse.ServiceCatalog__c != null &&
+                cse.ServiceCatalog__r != null &&
+                cse.ServiceCatalog__r.IsAvailableForADHACustomer__c == true
+            ) {
+                adhaGeneralEnquiryCaseIds.add(cse.Id);
+            }
+        }
+    }
+            if(!adhaGeneralEnquiryCaseIds.isEmpty()) {
+              
+        AssignmentRuleHandler.adhaCaseAssignment(adhaGeneralEnquiryCaseIds);
+    }
         if (!draftSubmittedCaseIds.isEmpty()) {
             Map<Id, Case> caseMap = CaseService.getInstance().getCaseMapByIds(draftSubmittedCaseIds);
             for (Case c : caseMap.values()) {
-                System.debug('BROKER_AGENT_REGISTRATION_UPDATE_RT =======>' + c.RecordType.DeveloperName + 'CSubject >>' + c.Subject);
                 if (c.RecordType.DeveloperName == BROKER_AGENT_REGISTRATION_UPDATE_RT && c.SubType__c == 'Broker Agent Details Update') {
                     brokerAgentCaseIds.add(c.Id);
                 }
@@ -387,12 +444,11 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
                     brokerAgencyUpdateCaseIds.add(c.Id);
                 }
                 else if (c.RecordType.DeveloperName == BROKER_AGENT_REGISTRATION_UPDATE_RT && c.SubType__c == 'Broker New Agent Registration') {
-                    System.debug('BROKER_AGENT_REGISTRATION_UPDATE_RT Inside else if =======>');
                     brokerRegistrationCaseIds.add(c.Id);
                 }
             }
         }
-
+        
         if(!submittedCaseIds.isEmpty()){
             Map<Id, Case> caseMap = CaseService.getInstance().getCaseMapByIds(new Set<Id>(submittedCaseIds));
             for (Case c : caseMap.values()) {
@@ -405,11 +461,15 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         if(!approvedCaseIds.isEmpty()){
             CaseAsyncTriggerHelper.processApprovedCustomerTypeUpdateCases(new Set<Id>(approvedCaseIds));
             CaseAsyncTriggerHelper.handlePushNotifications(new Set<Id>(approvedCaseIds));
+            List<Case> approvedCases = CaseService.getInstance().getCaseByIds(new Set<Id>(approvedCaseIds));
+            CaseTriggerHelper.sendBBMQueueEmails(approvedCases);
         }
         if(!caseCancelledIds.isEmpty()){
             ServiceRequestTaskHandler.getInstance().closeAllOpenTasksOnCancel(new Set<Id>(caseCancelledIds));
         }
-   
+          if(!caseClosedIds.isEmpty()){
+            ServiceRequestTaskHandler.getInstance().closeAllOpenTasks(new Set<Id>(caseClosedIds));
+        }
         if(!resaleCaseCancelledIds.isEmpty()){
             ResaleServiceRequestHandler.getInstance().cancelDraftSalesOrders(new Set<Id>(resaleCaseCancelledIds));    
         }
@@ -431,11 +491,16 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         if(!bfmCommonAreaDLPCaseIds.isEmpty()){
             AssignmentRuleHandler.bfmCommonAreaDLPCaseAssignment(bfmCommonAreaDLPCaseIds);
         }
+        /*if(!commonAreaAssignedTeamCaseIds.isEmpty()){
+            List<Case> commonAreaAssignedTeamCaseList = CaseService.getInstance().getCaseByIds(new Set<Id>(commonAreaAssignedTeamCaseIds));
+            ServiceRequestHandler.getInstance().serviceRequestAcknowledgementEmailNotification(commonAreaAssignedTeamCaseList);
+        }*/
 
         if(!anprCaseIds.isEmpty()){
             AssignmentRuleHandler.anprCaseAssignment(anprCaseIds);
-             List<Case> anprCaseList = CaseService.getInstance().getCaseByIds(new Set<Id>(anprCaseIds)); 
-             ANPRHandler.getInstance().createFirstTask(anprCaseList);
+            List<Case> anprCaseList = CaseService.getInstance().getCaseByIds(new Set<Id>(anprCaseIds));
+            ANPRHandler.getInstance().invokeANPRApprovaProcess(anprCaseList);
+            ANPRHandler.getInstance().createFirstTask(anprCaseList);
             
         }    
         
@@ -445,22 +510,11 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         
         if(!complaintCaseIds.isEmpty()){
             AssignmentRuleHandler.salesComplaintCaseAssignment(complaintCaseIds);
-        }
-         if(!complaintRequestCaseIds.isEmpty()){
-            AssignmentRuleHandler.crmComplaintCaseAssignment(complaintRequestCaseIds);
         }      
+
         //BAPP Broker Generic Case
         if (!BAPPGenericCaseIds.isEmpty()) {
             AssignmentRuleHandler.genericCaseAssignmentBAPP(BAPPGenericCaseIds);
-        }
-        if (!brokerAgentCaseIds.isEmpty()) {
-            AssignmentRuleHandler.genericCaseAssignmentBAPP(brokerAgentCaseIds);
-        }
-        if (!brokerAgencyUpdateCaseIds.isEmpty()) {
-            AssignmentRuleHandler.genericCaseAssignmentBAPP(brokerAgencyUpdateCaseIds);
-        }
-        if (!brokerRegistrationCaseIds.isEmpty()) {
-            AssignmentRuleHandler.genericCaseAssignmentBAPP(brokerRegistrationCaseIds);
         }
         
         CaseService servObj = CaseService.getInstance();
@@ -469,11 +523,23 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
         if(!crmCaseIdList.isEmpty()){
             AssignmentRuleHandler.crmCaseAssignment(crmCaseIdList); 
         }
+        if(!complaintRequestCaseIds.isEmpty()){
+            
+              AssignmentRuleHandler.crmComplaintCaseAssignment(complaintRequestCaseIds);
+                List<Case> complaintCaseList = servObj.getCaseByIds(new Set<Id>(complaintRequestCaseIds)); 
+               //CRMComplaintRequestHandler.getInstance().createFirstTask(complaintCaseList);
+               ServiceRequestTaskHandler.getInstance().createNewAndCloseCurrentTask(complaintCaseList);  
+        }  
         
         if(!postSalePaymentDeferralIdList.isEmpty()){
             List<Case> postSalePaymentDeferralCaseList = servObj.getCaseByIds(new Set<Id>(postSalePaymentDeferralIdList));
             PostSalePaymentDeferalCaseHandler.getInstance().createFirstTask(postSalePaymentDeferralCaseList); 
         }
+          if(!salesFinanceSRIds.isEmpty()){
+             List<Case> salesFinanceSRList = servObj.getCaseByIds(new Set<Id>(salesFinanceSRIds));
+             SalesFinanceSRHandler.getInstance().createFirstTask(salesFinanceSRList); 
+             SalesFinanceSRHandler.getInstance().createApprovalEmailPlaceholder(salesFinanceSRList);
+            }
         if(!resaleCaseIdList.isEmpty()){
             AssignmentRuleHandler.crmResaleCaseAssignment(resaleCaseIdList);
             List<Case> resaleCaseList = servObj.getCaseByIds(new Set<Id>(resaleCaseIdList));
@@ -499,6 +565,14 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
             ThirdPartyFormSRHandler.getInstance().createFirstTask(tpFormList); 
         }
         //Pranav
+        if(!pymntIds.isEmpty()){
+            List<Case> pmntSrList = servObj.getCaseByIds(new Set<Id>(pymntIds));
+            PaymentSRHandler obj = PaymentSRHandler.getInstance();
+            //obj.createFirstTask(pmntSrList); 
+            // obj.autoCreateDocument(listOfCases,listOfCases[0].Sales_Order__c); 
+        }
+        
+        //Pranav
         if(!popShareIds.isEmpty()){
             List<Case> pmntSrList = servObj.getCaseByIds(new Set<Id>(popShareIds));
             if(pmntSrList[0].step__c != '4')
@@ -510,62 +584,36 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
             if(pmntSrList[0].step__c != '4')
                 BankAccDetailInquirySRHandler.getInstance().createFirstTask(pmntSrList); 
         }
-        
         if(!chequeReplacementRequestIdList.isEmpty()){
             List<Case> chequeReplacementRequestList = servObj.getCaseByIds(new Set<Id>(chequeReplacementRequestIdList));
             ChequeReplacementRequestCaseHandler.getInstance().createFirstTask(chequeReplacementRequestList); 
         }
-        
         if(!chequeWithdrawalRequestIdList.isEmpty()){
             List<Case> chequeWithdrawalRequestList = servObj.getCaseByIds(new Set<Id>(chequeWithdrawalRequestIdList));
             ChequeWithdrawalRequestCaseHandler.getInstance().createFirstTask(chequeWithdrawalRequestList); 
         }
-        
+        if(!generalEnquiryCaseIds.isEmpty()){
+            List<Case> generalEnquiryCaseList = servObj.getCaseByIds(new Set<Id>(generalEnquiryCaseIds));
+            GeneralEnquirySRHandler obj = GeneralEnquirySRHandler.getInstance();
+            obj.createFirstTask(generalEnquiryCaseList);                
+            //obj.autoPopulateFloorPlanFromUnitFiles(generalEnquiryCaseList);
+        }
         if(!salesOperationCaseIds.isEmpty()){
             List<Case> salesOperationCaseList = servObj.getCaseByIds(new Set<Id>(salesOperationCaseIds));
             SalesOperationSRHandler.getInstance().createFirstTask(salesOperationCaseList); 
         }
-       /* if(!complaintRequestCaseIds.isEmpty()){
-            List<Case> complaintRequestCaseList = servObj.getCaseByIds(new Set<Id>(complaintRequestCaseIds));
-            ComplaintRequestHandler.getInstance().createFirstTask(complaintRequestCaseList); 
-        }*/
-        
         if(!LPFWaiverRequestIdList.isEmpty()){
             List<Case> lpfWaiverRequestList = servObj.getCaseByIds(new Set<Id>(LPFWaiverRequestIdList));
             LPFWaiverRequestCaseHandler.getInstance().createFirstTask(lpfWaiverRequestList); 
         }
-        
         if(!SOARequestIdList.isEmpty()){
             List<Case> soaRequestList = servObj.getCaseByIds(new Set<Id>(SOARequestIdList));
             SOARequestCaseHandler.getInstance().handleNextSteps(soaRequestList[0]); 
         }
-        
         if(!kycUpdateRequestIds.isEmpty()){
             AssignmentRuleHandler.crmCaseAssignment(kycUpdateRequestIds); 
             List<Case> kycUpdateRequestCaseList = servObj.getCaseByIds(new Set<Id>(kycUpdateRequestIds));
             KYCUpdateRequestSRHandler.getInstance().createFirstTask(kycUpdateRequestCaseList);
-        }
-        
-        if(!brokerCommissionIssueCaseIds.isEmpty()){
-            List<Case> brokerDelayedCommissionList = servObj.getCaseByIds(new Set<Id>(brokerCommissionIssueCaseIds));
-            BrokerCommissionSRHandler.getInstance().handleNextSteps(brokerDelayedCommissionList[0]);
-        }
-        
-        if(!brokerGeneralServiceRequestCaseIds.isEmpty()){
-            List<Case> brokerGeneralServiceRequestList = servObj.getCaseByIds(new Set<Id>(brokerGeneralServiceRequestCaseIds));
-            OtherSRHandler.getInstance().handleNextSteps(brokerGeneralServiceRequestList[0]); 
-        }
-        if(!brokerRegistrationCaseIds.isEmpty()){
-            List<Case> brokerRegistrationList = servObj.getCaseByIds(new Set<Id>(brokerRegistrationCaseIds));
-            BrokerAgentRegiAndUpdateSRHandler.getInstance().handleNextSteps(brokerRegistrationList[0]);
-        }
-        if(!brokerAgentCaseIds.isEmpty()){
-            List<Case> brokerAgentCaseList = servObj.getCaseByIds(new Set<Id>(brokerAgentCaseIds));
-            BrokerAgentRegiAndUpdateSRHandler.getInstance().createFirstTask(brokerAgentCaseList);
-        }
-        if(!brokerAgencyUpdateCaseIds.isEmpty()){
-            List<Case> brokerAgencyUpdateList = servObj.getCaseByIds(new Set<Id>(brokerAgencyUpdateCaseIds));
-            BrokerAgencyDetailsUpdateSRHandler.getInstance().createFirstTask(brokerAgencyUpdateList);
         }
         if(!superAppKYCUpdateRequestIds.isEmpty()){
             AssignmentRuleHandler.superAppCaseAssignment(superAppKYCUpdateRequestIds); 
@@ -577,16 +625,105 @@ public without sharing class CaseAsyncTriggerHandler implements IAsyncTriggerHan
             TawtheeqEnrollmentSRHandler obj = TawtheeqEnrollmentSRHandler.getInstance();
             obj.createFirstTask(tawtheeqEnrollmentCaseList); 
         }
-        if(!brokerAgreementRenewalCaseIds.isEmpty()){
-            List<Case> brokerAgreementRenewalList = servObj.getCaseByIds(new Set<Id>(brokerAgreementRenewalCaseIds));
-            BrokerAgreementRenewalSRHandler obj = BrokerAgreementRenewalSRHandler.getInstance();
-            obj.createFirstTask(brokerAgreementRenewalList); 
-            }
+        // OPTIMIZED: Bulk query all Broker Cases in a single SOQL
+        Set<Id> allBrokerActionCaseIds = new Set<Id>();
+        allBrokerActionCaseIds.addAll(brokerCommissionIssueCaseIds);
+        allBrokerActionCaseIds.addAll(brokerGeneralServiceRequestCaseIds);
+        allBrokerActionCaseIds.addAll(brokerRegistrationCaseIds);
+        allBrokerActionCaseIds.addAll(brokerAgentCaseIds);
+        allBrokerActionCaseIds.addAll(brokerAgencyUpdateCaseIds);
+        allBrokerActionCaseIds.addAll(brokerAgreementRenewalCaseIds);
+        allBrokerActionCaseIds.addAll(brokerGeneralSRIds);
+        allBrokerActionCaseIds.addAll(brokerOpenHouseRequestCaseIds);
         
-        if(!brokerManagementSRIds.isEmpty()){
-            List<Case> brokerManagementSRList = servObj.getCaseByIds(new Set<Id>(brokerManagementSRIds));
-           
-            BrokerMangementSRHandler.getInstance().createFirstTask(brokerManagementSRList); 
+        Map<Id, Case> brokerCasesMap = new Map<Id, Case>();
+        if (!allBrokerActionCaseIds.isEmpty()) {
+            List<Case> queriedCases = servObj.getCaseByIds(allBrokerActionCaseIds);
+            if (queriedCases != null) {
+                brokerCasesMap.putAll(queriedCases);
             }
         }
+        
+        if(!brokerCommissionIssueCaseIds.isEmpty()){
+            BrokerCommissionSRHandler handler = BrokerCommissionSRHandler.getInstance();
+            for (Id cId : brokerCommissionIssueCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    handler.handleNextSteps(brokerCasesMap.get(cId));
+                }
+            }
+        }
+        
+        if(!brokerGeneralServiceRequestCaseIds.isEmpty()){
+            BrokerOtherSRHandler handler = BrokerOtherSRHandler.getInstance();
+            for (Id cId : brokerGeneralServiceRequestCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    handler.handleNextSteps(brokerCasesMap.get(cId));
+                }
+            }
+        }
+        if(!brokerRegistrationCaseIds.isEmpty()){
+            BrokerAgentRegiAndUpdateSRHandler handler = BrokerAgentRegiAndUpdateSRHandler.getInstance();
+            for (Id cId : brokerRegistrationCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    handler.handleNextSteps(brokerCasesMap.get(cId));
+                }
+            }
+        }
+        if(!brokerAgentCaseIds.isEmpty()){
+            List<Case> brokerAgentCaseList = new List<Case>();
+            for (Id cId : brokerAgentCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    brokerAgentCaseList.add(brokerCasesMap.get(cId));
+                }
+            }
+            if (!brokerAgentCaseList.isEmpty()) {
+                BrokerAgentRegiAndUpdateSRHandler.getInstance().createFirstTask(brokerAgentCaseList);
+            }
+        }
+        if(!brokerAgencyUpdateCaseIds.isEmpty()){
+            List<Case> brokerAgencyUpdateList = new List<Case>();
+            for (Id cId : brokerAgencyUpdateCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    brokerAgencyUpdateList.add(brokerCasesMap.get(cId));
+                }
+            }
+            if (!brokerAgencyUpdateList.isEmpty()) {
+                BrokerAgencyDetailsUpdateSRHandler.getInstance().createFirstTask(brokerAgencyUpdateList);
+            }
+        }
+        if(!brokerAgreementRenewalCaseIds.isEmpty()){
+            List<Case> brokerAgreementRenewalList = new List<Case>();
+            for (Id cId : brokerAgreementRenewalCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    brokerAgreementRenewalList.add(brokerCasesMap.get(cId));
+                }
+            }
+            if (!brokerAgreementRenewalList.isEmpty()) {
+                BrokerAgreementRenewalSRHandler.generateBrokerAgreement(brokerAgreementRenewalList);
+                BrokerAgreementRenewalSRHandler.getInstance().createFirstTask(brokerAgreementRenewalList); 
+            }
+        }
+        if(!brokerGeneralSRIds.isEmpty()){
+            List<Case> brokerGeneralSRList = new List<Case>();
+            for (Id cId : brokerGeneralSRIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    brokerGeneralSRList.add(brokerCasesMap.get(cId));
+                }
+            }
+            if (!brokerGeneralSRList.isEmpty()) {
+                BrokerGeneralSRHandler.getInstance().createFirstTask(brokerGeneralSRList); 
+            }
+        }
+        if (!brokerOpenHouseRequestCaseIds.isEmpty()) {
+            List<Case> brokerOpenHouseRequestList = new List<Case>();
+            for (Id cId : brokerOpenHouseRequestCaseIds) {
+                if (brokerCasesMap.containsKey(cId)) {
+                    brokerOpenHouseRequestList.add(brokerCasesMap.get(cId));
+                }
+            }
+            if (!brokerOpenHouseRequestList.isEmpty()) {
+                OpenHouseRequestSRHandler.getInstance().createFirstTask(brokerOpenHouseRequestList);
+            }
+        }
+    }
 }

@@ -17,6 +17,7 @@ public class DocusignStatusTriggerHelperTest {
         
         app.BloomSignatoryEmail__c = 'invalid@invalid.com';
         app.BBMId__c = bbmUser.Id;
+        app.TaxRegistrationNumber__c = '100000000000001';
         update app;
 
         // Create Envelope Status record (initial state)
@@ -80,6 +81,37 @@ public class DocusignStatusTriggerHelperTest {
         Test.startTest();
         update env;
         delete env;
+        Test.stopTest();
+    }
+
+    @isTest
+    static void testCaseAgreementRenewalSentAndCompleted() {
+        Id rtId = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgreementRenewal');
+        
+        Account acc = new Account(Name = 'Renewal Test Acc');
+        insert acc;
+
+        Case c = new Case(
+            AccountId = acc.Id,
+            Subject = 'Broker Renewal Test'
+        );
+        if (rtId != null) {
+            c.RecordTypeId = rtId;
+        }
+        insert c;
+
+        dfsle__EnvelopeStatus__c env = new dfsle__EnvelopeStatus__c(
+            dfsle__SourceId__c = c.Id,
+            dfsle__Status__c = 'Draft'
+        );
+        insert env;
+
+        Test.startTest();
+        env.dfsle__Status__c = 'Sent';
+        update env;
+
+        env.dfsle__Status__c = 'Completed';
+        update env;
         Test.stopTest();
     }
 }

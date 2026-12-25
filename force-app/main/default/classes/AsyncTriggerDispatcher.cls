@@ -2,11 +2,12 @@
 * @Author : Biswajeet Samal
 * @CreatedDate : 7th AUG 2024
 * @Description : Async Trigger framework dispatcher
+---------------------------------------------------------------------------------------------------
+Version       Author        Date             Comment                                                                       
+1.0           Biswajeet     07AUG2024        Initial draft 
+2.0           Abhay Gupta   15OCT2026        Checking ByPass Trigger Permission for the Async Trigger Commit User
+---------------------------------------------------------------------------------------------------
 */
-/*****************************************************************************************************
-* Version       Author      Date             Comment                                                                       
-* 1.0           Biswajeet   07AUG2024        Initial draft 
-*****************************************************************************************************/
 public class AsyncTriggerDispatcher {
     
     //Use this variable to disable all async triggers from transaction
@@ -21,49 +22,59 @@ public class AsyncTriggerDispatcher {
     }
     
     /*                                                  
-* @description: It will invoke the appropriate methods on the handler depending on the trigger context
-* @param: ITriggerHandler handler                                                       
-* @return: void null
-*/
-    public static void run(IAsyncTriggerHandler handler){
-        
+    * @description: It will invoke the appropriate methods on the handler depending on the trigger context
+    * @param: ITriggerHandler handler                                                       
+    * @return: void null
+    */
+    public static void run(IAsyncTriggerHandler handler) {
         //Get the trigger bypass custom permission
         Boolean bypassAsyncTrigger = FeatureManagement.checkPermission('BypassAsyncTrigger');
-        
-        //Check if the trigger is disabled for the current user
-        if (bypassAsyncTrigger){
+        if(bypassAsyncTrigger) {
             return;
         }
         
-        //Check if the trigger is disabled
-        if (handler.IsDisabled()){
+        //Check if the trigger is disabled by user from Apex
+        if(handler.IsDisabled()) {
             return;
         }
         
         //Check if the all triggers are disabled from the transaction
-        if (isAllAsyncTriggersDisabled){
+        if(isAllAsyncTriggersDisabled) {
             return;
         }
-        handler.changeEventCapture(Trigger.new);
         
-        //Check trigger context from trigger operation type
-        /*switch on header.changeType {
-            when 'CREATE' {
-                //Invoke before insert trigger handler
-                handler.changeTypeCreate(header);
+        //Change event triggers run as Automated Process user, so check bypass permission on the commit user (user who submitted the Change Event)
+        List<SObject> eventsToProcess = getEventsWithoutBypassPermission(Trigger.new);
+        if(!eventsToProcess.isEmpty()) {
+            handler.changeEventCapture(eventsToProcess);
+        }
+    }
+    
+    private static List<SObject> getEventsWithoutBypassPermission(List<SObject> changeEvents) {
+        MetadataService objMetadataService = MetadataService.getInstance();
+        List<SObject> eventsToProcess = new List<SObject>();
+        Set<Id> commitUserIds = new Set<Id>();
+        Set<Id> bypassUserIds = new Set<Id>();
+        
+        for (SObject changeEvent : changeEvents){
+            commitUserIds.add(((EventBus.ChangeEventHeader) changeEvent.get('ChangeEventHeader')).commitUser);
+        }
+        
+        if(!commitUserIds.isEmpty()) {
+            Id bypassPermissionId = objMetadataService.getAppSettingTextValue('ByPassAsyncTriggerPermissionId');
+            if(bypassPermissionId != null) {
+                for(PermissionSetAssignment psa : UserService.getInstance().getPSAByAssigneedIdAndEntityId(commitUserIds, bypassPermissionId)) {
+                    bypassUserIds.add(psa.AssigneeId);
+                }
             }
-            when 'UPDATE' {
-                //Invoke after insert trigger handler
-                handler.changeTypeUpdate(header);
+        }
+        
+        for(SObject changeEvent : changeEvents) {
+            Id commitUserId = ((EventBus.ChangeEventHeader) changeEvent.get('ChangeEventHeader')).commitUser;
+            if(!bypassUserIds.contains(commitUserId)) {
+                eventsToProcess.add(changeEvent);
             }
-            when 'DELETE' {
-                //Invoke before update trigger handler
-                handler.changeTypeDelete(header);
-            }
-            when 'UNDELETE' {
-                //Invoke after update trigger handler
-                handler.changeTypeUndelete(header);
-            }
-        }*/
+        }
+        return eventsToProcess;
     }
 }

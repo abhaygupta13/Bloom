@@ -28,6 +28,6 @@ public inherited sharing class OfferService {
     
     public List<OffersPromotions__c> getOffers(Id projectId, String customerType, String directType){
         return [SELECT Id, Name FROM OffersPromotions__c WHERE Project__c = :projectId 
-                AND Customer_Sub_Type__c = :customerType AND Direct_Indirect__c = :directType AND IsActive__c = true ORDER BY Name];
+                AND Customer_Sub_Type__c = :customerType AND IsActive__c = true ORDER BY Name];
     }
 }

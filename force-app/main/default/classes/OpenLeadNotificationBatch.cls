@@ -46,9 +46,9 @@ public class OpenLeadNotificationBatch implements Database.Batchable<SObject>, S
         String emailSubject = inactiveLeadNotificationET.Subject;
         String leadTable = objEmailService.customLeadTableHeader('',false);
         Id smBusinessHoursId = objMetadataService.getAppSettingTextValue(MTD_SM_BUSINESSHOURS_ID);
-        
+        DateTime pastDate = objBHService.getPastBusinessDate(smBusinessHoursId,System.Now(),leadPastDays);
+            
         for (Lead objLead : scope) {
-            DateTime pastDate = objBHService.getPastBusinessDate(smBusinessHoursId,System.Now(),leadPastDays);
             if(objLead.LeadManagerAssignedDate__c <= pastDate){
                 leadTable += objEmailService.makeTable(objLead,false);
                 lstLead.add(objLead);
@@ -73,6 +73,6 @@ public class OpenLeadNotificationBatch implements Database.Batchable<SObject>, S
     
     // Scheduling the batch
     public void execute(SchedulableContext sc) {
-        Database.executeBatch(new OpenLeadNotificationBatch(), 2000);
+        Database.executeBatch(new OpenLeadNotificationBatch(), 200);
     }
 }

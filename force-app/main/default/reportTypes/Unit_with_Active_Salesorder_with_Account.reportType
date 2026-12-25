@@ -1213,11 +1213,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Active_Sales_Order__c.Amount_Verified_Receipt__c</field>
-            <table>Unit__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Active_Sales_Order__c.ApprovePendingDate__c</field>
             <table>Unit__c</table>
         </columns>
@@ -1344,11 +1339,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Active_Sales_Order__c.CorporateDiscount__c</field>
-            <table>Unit__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Active_Sales_Order__c.Count_Verified_Receipts__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
@@ -2853,11 +2843,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Active_Sales_Order__c.Account__c.Granada_Account__c</field>
-            <table>Unit__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Active_Sales_Order__c.Account__c.Industry</field>
             <table>Unit__c</table>
         </columns>
@@ -3763,6 +3748,16 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>Active_Sales_Order__c.Account__c.PersonContact.NationalIdExpiryDate__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Active_Sales_Order__c.Account__c.PersonContact.NationalIdNumber__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>Active_Sales_Order__c.Account__c.PersonContact.Nationality__c</field>
             <table>Unit__c</table>
         </columns>
@@ -4043,11 +4038,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Active_Sales_Order__c.Opportunity__c.Amount_Verified_Receipt__c</field>
-            <table>Unit__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Active_Sales_Order__c.Opportunity__c.Appointment_Date_Time__c</field>
             <table>Unit__c</table>
         </columns>
@@ -4139,11 +4129,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Active_Sales_Order__c.Opportunity__c.Contract</field>
-            <table>Unit__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Active_Sales_Order__c.Opportunity__c.Count_Verified_Receipt__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
@@ -4678,12 +4663,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsMortgageReleased__c</field>
+            <field>UnitTypeArabic__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>DLPExpiryDate__c</field>
+            <field>IsAvailableForCommunity__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
@@ -4698,7 +4683,42 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsAvailableForBloomApp__c</field>
+            <field>ADHAUnitNumber__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>FacadeOption__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Typology__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AllowedExpansionGFA__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BlockSubStatus__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsMortgageReleased__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Active_Sales_Order__c.Account__c.Segment__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Owneremail__c</field>
             <table>Unit__c</table>
         </columns>
         <masterLabel>Units</masterLabel>

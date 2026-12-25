@@ -278,6 +278,7 @@ public with sharing class BAPPLeadGenerationHandler {
         leadRec.LeadSource = 'Broker';
         leadRec.leadsubsource__c = 'Broker Portal';
         leadRec.lead_channel__c = 'Broker Portal';
+        leadRec.IsEnabledUnitReservation__c  = true;
         leadRec.MobileCountryCode__c = req.countryCode;
         leadRec.Company = req.organizationName;
         leadRec.Passport_Number__c = req.passportNumber;

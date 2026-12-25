@@ -6,10 +6,6 @@
         <type>owner</type>
     </allowedSubmitters>
     <allowedSubmitters>
-        <submitter>aattia@bloomholding.com</submitter>
-        <type>user</type>
-    </allowedSubmitters>
-    <allowedSubmitters>
         <submitter>abarhoum@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
@@ -22,7 +18,7 @@
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
-        <submitter>ajoseph@bloomholding.com.uat123</submitter>
+        <submitter>ajoseph@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
@@ -35,10 +31,6 @@
     </allowedSubmitters>
     <allowedSubmitters>
         <submitter>arustom@bloomholding.com</submitter>
-        <type>user</type>
-    </allowedSubmitters>
-    <allowedSubmitters>
-        <submitter>asalah@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
@@ -74,19 +66,11 @@
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
-        <submitter>mbhussain-9ymt@force.com</submitter>
-        <type>user</type>
-    </allowedSubmitters>
-    <allowedSubmitters>
         <submitter>mdoei@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
         <submitter>mhussein@bloomholding.com</submitter>
-        <type>user</type>
-    </allowedSubmitters>
-    <allowedSubmitters>
-        <submitter>mkhan@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
@@ -110,15 +94,7 @@
         <type>user</type>
     </allowedSubmitters>
     <allowedSubmitters>
-        <submitter>smaartt@bloom.com.prod</submitter>
-        <type>user</type>
-    </allowedSubmitters>
-    <allowedSubmitters>
         <submitter>tawadh@bloomholding.com</submitter>
-        <type>user</type>
-    </allowedSubmitters>
-    <allowedSubmitters>
-        <submitter>tbarbar@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
     <approvalPageFields>

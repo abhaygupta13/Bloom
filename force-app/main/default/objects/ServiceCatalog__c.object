@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>ServiceCatalogRecordPage</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>ServiceCatalogRecordPage</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -195,7 +195,6 @@
         <type>Picklist</type>
         <valueSet>
             <controllingField>Type__c</controllingField>
-            <restricted>true</restricted>
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
@@ -239,6 +238,11 @@
                     <label>Sales Operation Service</label>
                 </value>
                 <value>
+                    <fullName>Community Services</fullName>
+                    <default>false</default>
+                    <label>Community Services</label>
+                </value>
+                <value>
                     <fullName>Sales</fullName>
                     <default>false</default>
                     <label>Sales</label>
@@ -269,19 +273,49 @@
                     <label>Maintenance</label>
                 </value>
                 <value>
-                    <fullName>Community Services</fullName>
+                    <fullName>Common area</fullName>
                     <default>false</default>
-                    <label>Community Services</label>
+                    <label>Common area</label>
                 </value>
                 <value>
-                    <fullName>Cancellation Request</fullName>
+                    <fullName>Service charges</fullName>
                     <default>false</default>
-                    <label>Cancellation Request</label>
+                    <label>Service charges</label>
+                </value>
+                <value>
+                    <fullName>Operations staff</fullName>
+                    <default>false</default>
+                    <label>Operations staff</label>
                 </value>
                 <value>
                     <fullName>Broker Management Services</fullName>
                     <default>false</default>
                     <label>Broker Management Services</label>
+                </value>
+                <value>
+                    <fullName>Handover Service Request</fullName>
+                    <default>false</default>
+                    <label>Handover Service Request</label>
+                </value>
+                <value>
+                    <fullName>Special Services</fullName>
+                    <default>false</default>
+                    <label>Special Services</label>
+                </value>
+                <value>
+                    <fullName>Community</fullName>
+                    <default>false</default>
+                    <label>Community</label>
+                </value>
+                <value>
+                    <fullName>Operations</fullName>
+                    <default>false</default>
+                    <label>Operations</label>
+                </value>
+                <value>
+                    <fullName>Renovation</fullName>
+                    <default>false</default>
+                    <label>Renovation</label>
                 </value>
             </valueSetDefinition>
             <valueSettings>
@@ -307,6 +341,30 @@
             <valueSettings>
                 <controllingFieldValue>Complaint</controllingFieldValue>
                 <valueName>Maintenance</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Complaint</controllingFieldValue>
+                <valueName>Common area</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Complaint</controllingFieldValue>
+                <valueName>Service charges</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Complaint</controllingFieldValue>
+                <valueName>Operations staff</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Complaint</controllingFieldValue>
+                <valueName>Community</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Complaint</controllingFieldValue>
+                <valueName>Operations</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Complaint</controllingFieldValue>
+                <valueName>Renovation</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Service Request</controllingFieldValue>
@@ -346,13 +404,24 @@
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Service Request</controllingFieldValue>
-                <valueName>Cancellation Request</valueName>
+                <valueName>Broker Management Services</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Service Request</controllingFieldValue>
-                <valueName>Broker Management Services</valueName>
+                <valueName>Handover Service Request</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Service Request</controllingFieldValue>
+                <valueName>Special Services</valueName>
             </valueSettings>
         </valueSet>
+    </fields>
+    <fields>
+        <fullName>IsAvailableForADHACustomer__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Available For ADHA Customer</label>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>IsAvailableForSuperApp__c</fullName>
@@ -466,7 +535,7 @@
     <fields>
         <fullName>ShowUnitAfterAccount__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>ShowUnitAfterAccount</label>
+        <label>Show Unit After Account</label>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -488,7 +557,6 @@
         <type>Picklist</type>
         <valueSet>
             <controllingField>Category__c</controllingField>
-            <restricted>true</restricted>
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
@@ -714,7 +782,7 @@
                 <value>
                     <fullName>Data Analystics</fullName>
                     <default>false</default>
-                    <label>Data Analystics</label>
+                    <label>Data Analytics</label>
                 </value>
                 <value>
                     <fullName>Office Manager</fullName>
@@ -742,6 +810,16 @@
                     <label>Customer Finance</label>
                 </value>
                 <value>
+                    <fullName>Leads Management</fullName>
+                    <default>false</default>
+                    <label>Leads Management</label>
+                </value>
+                <value>
+                    <fullName>Communication</fullName>
+                    <default>false</default>
+                    <label>Communication</label>
+                </value>
+                <value>
                     <fullName>Customer Type Update</fullName>
                     <default>false</default>
                     <label>Customer Type Update</label>
@@ -750,6 +828,401 @@
                     <fullName>Common Area Service Request</fullName>
                     <default>false</default>
                     <label>Common Area Service Request</label>
+                </value>
+                <value>
+                    <fullName>Data Cleansing</fullName>
+                    <default>false</default>
+                    <label>Data Cleansing</label>
+                </value>
+                <value>
+                    <fullName>Tawtheeq Enrollment</fullName>
+                    <default>false</default>
+                    <label>Tawtheeq Enrollment</label>
+                </value>
+                <value>
+                    <fullName>Delay in SPA Issuance</fullName>
+                    <default>false</default>
+                    <label>Delay in SPA Issuance</label>
+                </value>
+                <value>
+                    <fullName>Delay in SPA Delivery</fullName>
+                    <default>false</default>
+                    <label>Delay in SPA Delivery</label>
+                </value>
+                <value>
+                    <fullName>Delay in Tawtheeq Issuance</fullName>
+                    <default>false</default>
+                    <label>Delay in Tawtheeq Issuance</label>
+                </value>
+                <value>
+                    <fullName>Delay in Security Deposit Refund</fullName>
+                    <default>false</default>
+                    <label>Delay in Security Deposit Refund</label>
+                </value>
+                <value>
+                    <fullName>Despute on Rental Increase</fullName>
+                    <default>false</default>
+                    <label>Despute on Rental Increase</label>
+                </value>
+                <value>
+                    <fullName>Delay in PM Contract</fullName>
+                    <default>false</default>
+                    <label>Delay in PM Contract</label>
+                </value>
+                <value>
+                    <fullName>Compensation Due to Service Delay</fullName>
+                    <default>false</default>
+                    <label>Compensation Due to Service Delay</label>
+                </value>
+                <value>
+                    <fullName>Delay in Renewal</fullName>
+                    <default>false</default>
+                    <label>Delay in Renewal</label>
+                </value>
+                <value>
+                    <fullName>Delay in Issuing Lease Agreement</fullName>
+                    <default>false</default>
+                    <label>Delay in Issuing Lease Agreement</label>
+                </value>
+                <value>
+                    <fullName>Delay in Floor Plan</fullName>
+                    <default>false</default>
+                    <label>Delay in Floor Plan</label>
+                </value>
+                <value>
+                    <fullName>Delay in ROI Settlment</fullName>
+                    <default>false</default>
+                    <label>Delay in ROI Settlment</label>
+                </value>
+                <value>
+                    <fullName>SPA Registration Delay</fullName>
+                    <default>false</default>
+                    <label>SPA Registration Delay</label>
+                </value>
+                <value>
+                    <fullName>Pre/Title Deed Registration Delay</fullName>
+                    <default>false</default>
+                    <label>Pre/Title Deed Registration Delay</label>
+                </value>
+                <value>
+                    <fullName>Mortgage Registration Delay</fullName>
+                    <default>false</default>
+                    <label>Mortgage Registration Delay</label>
+                </value>
+                <value>
+                    <fullName>Resale/NOC Issuance Delay</fullName>
+                    <default>false</default>
+                    <label>Resale/NOC Issuance Delay</label>
+                </value>
+                <value>
+                    <fullName>Delay in Receipts</fullName>
+                    <default>false</default>
+                    <label>Delay in Receipts</label>
+                </value>
+                <value>
+                    <fullName>Delay in Cheque Withdrawal</fullName>
+                    <default>false</default>
+                    <label>Delay in Cheque Withdrawal</label>
+                </value>
+                <value>
+                    <fullName>Delay in Updating SOA/Issuance</fullName>
+                    <default>false</default>
+                    <label>Delay in Updating SOA/Issuance</label>
+                </value>
+                <value>
+                    <fullName>Delay in Amendment Issuance</fullName>
+                    <default>false</default>
+                    <label>Delay in Amendment Issuance</label>
+                </value>
+                <value>
+                    <fullName>Multiple Visits Requested for Additional Documents Signature</fullName>
+                    <default>false</default>
+                    <label>Multiple Visits Requested for Additional Documents Signature</label>
+                </value>
+                <value>
+                    <fullName>Delay in Handover</fullName>
+                    <default>false</default>
+                    <label>Delay in Handover</label>
+                </value>
+                <value>
+                    <fullName>Delay in Snagging</fullName>
+                    <default>false</default>
+                    <label>Delay in Snagging</label>
+                </value>
+                <value>
+                    <fullName>Lobby / Reception</fullName>
+                    <default>false</default>
+                    <label>Lobby / Reception</label>
+                </value>
+                <value>
+                    <fullName>Corridors &amp; Hallways</fullName>
+                    <default>false</default>
+                    <label>Corridors &amp; Hallways</label>
+                </value>
+                <value>
+                    <fullName>Staircases</fullName>
+                    <default>false</default>
+                    <label>Staircases</label>
+                </value>
+                <value>
+                    <fullName>Elevators</fullName>
+                    <default>false</default>
+                    <label>Elevators</label>
+                </value>
+                <value>
+                    <fullName>Parking Area</fullName>
+                    <default>false</default>
+                    <label>Parking Area</label>
+                </value>
+                <value>
+                    <fullName>Building Entrance &amp; Exit</fullName>
+                    <default>false</default>
+                    <label>Building Entrance &amp; Exit</label>
+                </value>
+                <value>
+                    <fullName>Landscaping &amp; Gardens</fullName>
+                    <default>false</default>
+                    <label>Landscaping &amp; Gardens</label>
+                </value>
+                <value>
+                    <fullName>Walkways / Pavements</fullName>
+                    <default>false</default>
+                    <label>Walkways / Pavements</label>
+                </value>
+                <value>
+                    <fullName>Swimming Pool</fullName>
+                    <default>false</default>
+                    <label>Swimming Pool</label>
+                </value>
+                <value>
+                    <fullName>Gym</fullName>
+                    <default>false</default>
+                    <label>Gym</label>
+                </value>
+                <value>
+                    <fullName>Children&apos;s Play Area</fullName>
+                    <default>false</default>
+                    <label>Children&apos;s Play Area</label>
+                </value>
+                <value>
+                    <fullName>Community Hall / Clubhouse</fullName>
+                    <default>false</default>
+                    <label>Community Hall / Clubhouse</label>
+                </value>
+                <value>
+                    <fullName>Roof / Terrace</fullName>
+                    <default>false</default>
+                    <label>Roof / Terrace</label>
+                </value>
+                <value>
+                    <fullName>Waste Collection</fullName>
+                    <default>false</default>
+                    <label>Waste Collection</label>
+                </value>
+                <value>
+                    <fullName>Garbage chute/Room</fullName>
+                    <default>false</default>
+                    <label>Garbage chute/Room</label>
+                </value>
+                <value>
+                    <fullName>Security Gates</fullName>
+                    <default>false</default>
+                    <label>Security Gates</label>
+                </value>
+                <value>
+                    <fullName>Lighting (Common Areas)</fullName>
+                    <default>false</default>
+                    <label>Lighting (Common Areas)</label>
+                </value>
+                <value>
+                    <fullName>Signage</fullName>
+                    <default>false</default>
+                    <label>Signage</label>
+                </value>
+                <value>
+                    <fullName>HVAC (Common Areas)</fullName>
+                    <default>false</default>
+                    <label>HVAC (Common Areas)</label>
+                </value>
+                <value>
+                    <fullName>Cleaning</fullName>
+                    <default>false</default>
+                    <label>Cleaning</label>
+                </value>
+                <value>
+                    <fullName>Pest Control</fullName>
+                    <default>false</default>
+                    <label>Pest Control</label>
+                </value>
+                <value>
+                    <fullName>Fire &amp; Life Safety Systems</fullName>
+                    <default>false</default>
+                    <label>Fire &amp; Life Safety Systems</label>
+                </value>
+                <value>
+                    <fullName>Invoices</fullName>
+                    <default>false</default>
+                    <label>Invoices</label>
+                </value>
+                <value>
+                    <fullName>Statement of account</fullName>
+                    <default>false</default>
+                    <label>Statement of account</label>
+                </value>
+                <value>
+                    <fullName>Payments</fullName>
+                    <default>false</default>
+                    <label>Payments</label>
+                </value>
+                <value>
+                    <fullName>Community management</fullName>
+                    <default>false</default>
+                    <label>Community management</label>
+                </value>
+                <value>
+                    <fullName>Security</fullName>
+                    <default>false</default>
+                    <label>Security</label>
+                </value>
+                <value>
+                    <fullName>Facility Management</fullName>
+                    <default>false</default>
+                    <label>Facility Management</label>
+                </value>
+                <value>
+                    <fullName>Rectification Quality</fullName>
+                    <default>false</default>
+                    <label>Rectification Quality</label>
+                </value>
+                <value>
+                    <fullName>Complaint against Engineer/Technion</fullName>
+                    <default>false</default>
+                    <label>Complaint against Engineer/Technion</label>
+                </value>
+                <value>
+                    <fullName>Inconsistent Communication</fullName>
+                    <default>false</default>
+                    <label>Inconsistent Communication</label>
+                </value>
+                <value>
+                    <fullName>Defect rectification delay</fullName>
+                    <default>false</default>
+                    <label>Defect rectification delay</label>
+                </value>
+                <value>
+                    <fullName>Repetitive request</fullName>
+                    <default>false</default>
+                    <label>Repetitive request</label>
+                </value>
+                <value>
+                    <fullName>Design Complaint</fullName>
+                    <default>false</default>
+                    <label>Design Complaint</label>
+                </value>
+                <value>
+                    <fullName>Poor knowledge</fullName>
+                    <default>false</default>
+                    <label>Poor knowledge</label>
+                </value>
+                <value>
+                    <fullName>Request Closed Without Resolution</fullName>
+                    <default>false</default>
+                    <label>Request Closed Without Resolution</label>
+                </value>
+                <value>
+                    <fullName>Incorrect Defect Assessment</fullName>
+                    <default>false</default>
+                    <label>Incorrect Defect Assessment</label>
+                </value>
+                <value>
+                    <fullName>Dispute Over DLP Coverage</fullName>
+                    <default>false</default>
+                    <label>Dispute Over DLP Coverage</label>
+                </value>
+                <value>
+                    <fullName>Missed Inspection Appointment</fullName>
+                    <default>false</default>
+                    <label>Missed Inspection Appointment</label>
+                </value>
+                <value>
+                    <fullName>Contractor No-Show</fullName>
+                    <default>false</default>
+                    <label>Contractor No-Show</label>
+                </value>
+                <value>
+                    <fullName>Delay in Material or Spare Parts</fullName>
+                    <default>false</default>
+                    <label>Delay in Material or Spare Parts</label>
+                </value>
+                <value>
+                    <fullName>Damage Caused During Rectification</fullName>
+                    <default>false</default>
+                    <label>Damage Caused During Rectification</label>
+                </value>
+                <value>
+                    <fullName>Cleaning Required After Rectification</fullName>
+                    <default>false</default>
+                    <label>Cleaning Required After Rectification</label>
+                </value>
+                <value>
+                    <fullName>Complaint against Technion</fullName>
+                    <default>false</default>
+                    <label>Complaint against Technion</label>
+                </value>
+                <value>
+                    <fullName>Delay in resolution from BFM</fullName>
+                    <default>false</default>
+                    <label>Delay in resolution from BFM</label>
+                </value>
+                <value>
+                    <fullName>Delay in response from BFM</fullName>
+                    <default>false</default>
+                    <label>Delay in response from BFM</label>
+                </value>
+                <value>
+                    <fullName>Delay in Response</fullName>
+                    <default>false</default>
+                    <label>Delay in response</label>
+                </value>
+                <value>
+                    <fullName>Broker Enquiry</fullName>
+                    <default>false</default>
+                    <label>Broker Enquiry</label>
+                </value>
+                <value>
+                    <fullName>Handover</fullName>
+                    <default>false</default>
+                    <label>Handover</label>
+                </value>
+                <value>
+                    <fullName>Upgrade</fullName>
+                    <default>false</default>
+                    <label>Upgrade</label>
+                </value>
+                <value>
+                    <fullName>Downgrade</fullName>
+                    <default>false</default>
+                    <label>Downgrade</label>
+                </value>
+                <value>
+                    <fullName>Cancellation</fullName>
+                    <default>false</default>
+                    <label>Cancellation</label>
+                </value>
+                <value>
+                    <fullName>ADHA Proof of Payment Shared</fullName>
+                    <default>false</default>
+                    <label>ADHA Proof of Payment Shared</label>
+                </value>
+                <value>
+                    <fullName>ANPR Service Request</fullName>
+                    <default>false</default>
+                    <label>ANPR Service Request</label>
+                </value>
+                <value>
+                    <fullName>Cheque Deposit</fullName>
+                    <default>false</default>
+                    <label>Cheque Deposit</label>
                 </value>
                 <value>
                     <fullName>Broker New Agent Registration</fullName>
@@ -767,54 +1240,9 @@
                     <label>Broker General Service Request</label>
                 </value>
                 <value>
-                    <fullName>Poor Knowledge</fullName>
-                    <default>false</default>
-                    <label>Poor Knowledge</label>
-                </value>
-                <value>
-                    <fullName>Inconsistent Communication</fullName>
-                    <default>false</default>
-                    <label>Inconsistent Communication</label>
-                </value>
-                <value>
-                    <fullName>Employee code of conduct</fullName>
-                    <default>false</default>
-                    <label>Employee code of conduct</label>
-                </value>
-                <value>
-                    <fullName>Delay in response</fullName>
-                    <default>false</default>
-                    <label>Delay in response</label>
-                </value>
-                <value>
-                    <fullName>Delay in resolution</fullName>
-                    <default>false</default>
-                    <label>Delay in resolution</label>
-                </value>
-                <value>
-                    <fullName>SLA Breached</fullName>
-                    <default>false</default>
-                    <label>SLA Breached</label>
-                </value>
-                <value>
-                    <fullName>Tawtheeq Enrollment</fullName>
-                    <default>false</default>
-                    <label>Tawtheeq Enrollment</label>
-                </value>
-                <value>
                     <fullName>Broker Agreement Renewal</fullName>
                     <default>false</default>
                     <label>Broker Agreement Renewal</label>
-                </value>
-                <value>
-                    <fullName>Unit Cancellation</fullName>
-                    <default>false</default>
-                    <label>Unit Cancellation</label>
-                </value>
-                <value>
-                    <fullName>ANPR Service Request</fullName>
-                    <default>false</default>
-                    <label>ANPR Service Request</label>
                 </value>
                 <value>
                     <fullName>Open House Request</fullName>
@@ -822,76 +1250,332 @@
                     <label>Open House Request</label>
                 </value>
                 <value>
-                    <fullName>Broker Enquiry</fullName>
+                    <fullName>Delay in resolution</fullName>
                     <default>false</default>
-                    <label>Broker Enquiry</label>
+                    <label>Delay in resolution</label>
+                </value>
+                <value>
+                    <fullName>Data Leak</fullName>
+                    <default>false</default>
+                    <label>Data Leak</label>
                 </value>
             </valueSetDefinition>
             <valueSettings>
+                <controllingFieldValue>Leasing</controllingFieldValue>
+                <controllingFieldValue>Community</controllingFieldValue>
                 <controllingFieldValue>Customer Service</controllingFieldValue>
+                <controllingFieldValue>Operations</controllingFieldValue>
                 <controllingFieldValue>Property Handover</controllingFieldValue>
+                <controllingFieldValue>Renovation</controllingFieldValue>
                 <controllingFieldValue>Defect liability</controllingFieldValue>
                 <controllingFieldValue>Maintenance</controllingFieldValue>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <controllingFieldValue>Service charges</controllingFieldValue>
+                <controllingFieldValue>Operations staff</controllingFieldValue>
+                <controllingFieldValue>General Enquiry</controllingFieldValue>
+                <controllingFieldValue>Broker Service Request</controllingFieldValue>
                 <controllingFieldValue>Sales</controllingFieldValue>
-                <controllingFieldValue>Leasing</controllingFieldValue>
-                <valueName>Poor Knowledge</valueName>
+                <controllingFieldValue>Special Services</controllingFieldValue>
+                <valueName>Other</valueName>
             </valueSettings>
             <valueSettings>
-                <controllingFieldValue>Customer Service</controllingFieldValue>
-                <controllingFieldValue>Property Handover</controllingFieldValue>
-                <controllingFieldValue>Defect liability</controllingFieldValue>
-                <controllingFieldValue>Maintenance</controllingFieldValue>
-                <controllingFieldValue>Sales</controllingFieldValue>
                 <controllingFieldValue>Leasing</controllingFieldValue>
-                <valueName>Inconsistent Communication</valueName>
+                <valueName>Delay in Tawtheeq Issuance</valueName>
             </valueSettings>
             <valueSettings>
-                <controllingFieldValue>Customer Service</controllingFieldValue>
-                <controllingFieldValue>Property Handover</controllingFieldValue>
-                <controllingFieldValue>Defect liability</controllingFieldValue>
-                <controllingFieldValue>Maintenance</controllingFieldValue>
-                <controllingFieldValue>Sales</controllingFieldValue>
                 <controllingFieldValue>Leasing</controllingFieldValue>
-                <valueName>Employee code of conduct</valueName>
+                <valueName>Delay in Security Deposit Refund</valueName>
             </valueSettings>
             <valueSettings>
-                <controllingFieldValue>Customer Service</controllingFieldValue>
-                <controllingFieldValue>Property Handover</controllingFieldValue>
-                <controllingFieldValue>Defect liability</controllingFieldValue>
-                <controllingFieldValue>Maintenance</controllingFieldValue>
-                <controllingFieldValue>Sales</controllingFieldValue>
                 <controllingFieldValue>Leasing</controllingFieldValue>
-                <valueName>Delay in response</valueName>
+                <valueName>Despute on Rental Increase</valueName>
             </valueSettings>
             <valueSettings>
+                <controllingFieldValue>Leasing</controllingFieldValue>
+                <valueName>Delay in PM Contract</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Leasing</controllingFieldValue>
+                <valueName>Compensation Due to Service Delay</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Leasing</controllingFieldValue>
+                <valueName>Delay in Renewal</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Leasing</controllingFieldValue>
+                <valueName>Delay in Issuing Lease Agreement</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Leasing</controllingFieldValue>
+                <controllingFieldValue>Community</controllingFieldValue>
                 <controllingFieldValue>Customer Service</controllingFieldValue>
                 <controllingFieldValue>Property Handover</controllingFieldValue>
+                <controllingFieldValue>Renovation</controllingFieldValue>
                 <controllingFieldValue>Defect liability</controllingFieldValue>
-                <controllingFieldValue>Maintenance</controllingFieldValue>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <controllingFieldValue>Service charges</controllingFieldValue>
+                <controllingFieldValue>Operations staff</controllingFieldValue>
                 <controllingFieldValue>Sales</controllingFieldValue>
-                <controllingFieldValue>Leasing</controllingFieldValue>
+                <valueName>Delay in Response</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Community</controllingFieldValue>
+                <controllingFieldValue>Renovation</controllingFieldValue>
                 <valueName>Delay in resolution</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Customer Service</controllingFieldValue>
+                <controllingFieldValue>Sales</controllingFieldValue>
+                <valueName>Delay in SPA Issuance</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Delay in Floor Plan</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Delay in ROI Settlment</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>SPA Registration Delay</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Pre/Title Deed Registration Delay</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Mortgage Registration Delay</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Resale/NOC Issuance Delay</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Delay in Receipts</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Delay in Cheque Withdrawal</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Delay in Updating SOA/Issuance</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Customer Service</controllingFieldValue>
+                <valueName>Delay in Amendment Issuance</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Operations</controllingFieldValue>
+                <controllingFieldValue>Sales Operation Service</controllingFieldValue>
+                <valueName>Broker Management</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Operations</controllingFieldValue>
+                <valueName>Data Leak</valueName>
+            </valueSettings>
+            <valueSettings>
                 <controllingFieldValue>Property Handover</controllingFieldValue>
+                <valueName>Multiple Visits Requested for Additional Documents Signature</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Property Handover</controllingFieldValue>
+                <valueName>Delay in Handover</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Property Handover</controllingFieldValue>
+                <valueName>Delay in Snagging</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Rectification Quality</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Complaint against Engineer/Technion</valueName>
+            </valueSettings>
+            <valueSettings>
                 <controllingFieldValue>Defect liability</controllingFieldValue>
                 <controllingFieldValue>Maintenance</controllingFieldValue>
-                <controllingFieldValue>Sales</controllingFieldValue>
-                <controllingFieldValue>Leasing</controllingFieldValue>
-                <valueName>SLA Breached</valueName>
+                <valueName>Inconsistent Communication</valueName>
             </valueSettings>
             <valueSettings>
-                <controllingFieldValue>Community Services</controllingFieldValue>
-                <valueName>Common Area Service Request</valueName>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Defect rectification delay</valueName>
             </valueSettings>
             <valueSettings>
-                <controllingFieldValue>Community Services</controllingFieldValue>
-                <valueName>ANPR Service Request</valueName>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <controllingFieldValue>Maintenance</controllingFieldValue>
+                <valueName>Repetitive request</valueName>
             </valueSettings>
             <valueSettings>
-                <controllingFieldValue>Cancellation Request</controllingFieldValue>
-                <valueName>Unit Cancellation</valueName>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <controllingFieldValue>Maintenance</controllingFieldValue>
+                <valueName>Design Complaint</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Poor knowledge</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Request Closed Without Resolution</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Incorrect Defect Assessment</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Dispute Over DLP Coverage</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Missed Inspection Appointment</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Contractor No-Show</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Delay in Material or Spare Parts</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Damage Caused During Rectification</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Defect liability</controllingFieldValue>
+                <valueName>Cleaning Required After Rectification</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Maintenance</controllingFieldValue>
+                <valueName>Complaint against Technion</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Maintenance</controllingFieldValue>
+                <valueName>Delay in resolution from BFM</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Maintenance</controllingFieldValue>
+                <valueName>Delay in response from BFM</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Lobby / Reception</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Corridors &amp; Hallways</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Staircases</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Elevators</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Parking Area</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Building Entrance &amp; Exit</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Landscaping &amp; Gardens</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Walkways / Pavements</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Swimming Pool</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Gym</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Children&apos;s Play Area</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Community Hall / Clubhouse</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Roof / Terrace</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Waste Collection</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Garbage chute/Room</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Security Gates</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Lighting (Common Areas)</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Signage</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>HVAC (Common Areas)</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Cleaning</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Pest Control</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Common area</controllingFieldValue>
+                <valueName>Fire &amp; Life Safety Systems</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Service charges</controllingFieldValue>
+                <valueName>Invoices</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Service charges</controllingFieldValue>
+                <valueName>Statement of account</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Service charges</controllingFieldValue>
+                <valueName>Payments</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Operations staff</controllingFieldValue>
+                <valueName>Community management</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Operations staff</controllingFieldValue>
+                <valueName>Security</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Operations staff</controllingFieldValue>
+                <valueName>Facility Management</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Broker Management Services</controllingFieldValue>
@@ -962,6 +1646,14 @@
                 <valueName>General Payment Enquiry</valueName>
             </valueSettings>
             <valueSettings>
+                <controllingFieldValue>Financial - Payment Service</controllingFieldValue>
+                <valueName>ADHA Proof of Payment Shared</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Financial - Payment Service</controllingFieldValue>
+                <valueName>Cheque Deposit</valueName>
+            </valueSettings>
+            <valueSettings>
                 <controllingFieldValue>Resale</controllingFieldValue>
                 <valueName>Resale Property Under Construction</valueName>
             </valueSettings>
@@ -1019,10 +1711,6 @@
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>General Enquiry</controllingFieldValue>
-                <valueName>Other</valueName>
-            </valueSettings>
-            <valueSettings>
-                <controllingFieldValue>General Enquiry</controllingFieldValue>
                 <valueName>Floor Plan Copy</valueName>
             </valueSettings>
             <valueSettings>
@@ -1067,11 +1755,7 @@
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Broker Service Request</controllingFieldValue>
-                <valueName>Broker New Agent Registration</valueName>
-            </valueSettings>
-            <valueSettings>
-                <controllingFieldValue>Broker Service Request</controllingFieldValue>
-                <valueName>Other Service Request</valueName>
+                <valueName>Agent Onboarding</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Broker Service Request</controllingFieldValue>
@@ -1099,10 +1783,6 @@
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Sales Operation Service</controllingFieldValue>
-                <valueName>Broker Management</valueName>
-            </valueSettings>
-            <valueSettings>
-                <controllingFieldValue>Sales Operation Service</controllingFieldValue>
                 <valueName>Sales Operation</valueName>
             </valueSettings>
             <valueSettings>
@@ -1112,6 +1792,46 @@
             <valueSettings>
                 <controllingFieldValue>Sales Operation Service</controllingFieldValue>
                 <valueName>Customer Finance</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Sales Operation Service</controllingFieldValue>
+                <valueName>Leads Management</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Sales Operation Service</controllingFieldValue>
+                <valueName>Communication</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Sales Operation Service</controllingFieldValue>
+                <valueName>Data Cleansing</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Community Services</controllingFieldValue>
+                <valueName>Common Area Service Request</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Community Services</controllingFieldValue>
+                <valueName>ANPR Service Request</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Handover Service Request</controllingFieldValue>
+                <valueName>Handover</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Sales</controllingFieldValue>
+                <valueName>Delay in SPA Delivery</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Special Services</controllingFieldValue>
+                <valueName>Upgrade</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Special Services</controllingFieldValue>
+                <valueName>Downgrade</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Special Services</controllingFieldValue>
+                <valueName>Cancellation</valueName>
             </valueSettings>
         </valueSet>
     </fields>
@@ -1148,21 +1868,22 @@
     <fields>
         <fullName>isNextButtonSelectable__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>isNextButtonSelectable</label>
+        <label>Next Button Selectable</label>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>isUnitChangeRequired__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>isUnitChangeRequired</label>
+        <label>Unit Change Required</label>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
-    <label>Service Catalog for SR Process</label>
+    <label>Service Catalog</label>
     <listViews>
         <fullName>All</fullName>
         <columns>NAME</columns>
+        <columns>isNextButtonSelectable__c</columns>
         <columns>ProcessType__c</columns>
         <columns>Type__c</columns>
         <columns>Category__c</columns>
@@ -1173,7 +1894,21 @@
         <columns>IsAvailableForSuperApp__c</columns>
         <columns>SuperAppName__c</columns>
         <filterScope>Everything</filterScope>
+        <filters>
+            <field>Active__c</field>
+            <operation>equals</operation>
+            <value>1</value>
+        </filters>
         <label>All</label>
+    </listViews>
+    <listViews>
+        <fullName>Bloom_Broker_Management_BBM_ServiceCatalog</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Bloom Broker Management (BBM)</label>
+        <queue>Bloom_Broker_Management_BBM</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
     </listViews>
     <listViews>
         <fullName>Collection_Team_Queue_ServiceCatalog</fullName>
@@ -1194,10 +1929,49 @@
         </sharedTo>
     </listViews>
     <listViews>
+        <fullName>Handover_Catalogs</fullName>
+        <columns>NAME</columns>
+        <columns>Active__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>ProcessFlowType__c</field>
+            <operation>equals</operation>
+            <value>Handover</value>
+        </filters>
+        <label>Handover Catalogs</label>
+    </listViews>
+    <listViews>
+        <fullName>Leasing_Finance_queue_ServiceCatalog</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Leasing Finance queue</label>
+        <queue>Leasing_Finance_queue</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>Legal_Team_ServiceCatalog</fullName>
         <filterScope>Queue</filterScope>
         <label>Legal Team</label>
         <queue>Legal_Team</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
+    <listViews>
+        <fullName>Operation_Team_ServiceCatalog</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Operation Team</label>
+        <queue>Operation_Team</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
+    <listViews>
+        <fullName>Super_App_KYC_SR_Operation_Team_Assignme_ServiceCatalog</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Super App KYC SR Operation Team</label>
+        <queue>Super_App_KYC_SR_Operation_Team</queue>
         <sharedTo>
             <allInternalUsers></allInternalUsers>
         </sharedTo>

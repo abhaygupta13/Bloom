@@ -6,67 +6,142 @@
            applyHtmlTag="false">
     
     <html>
-        
         <head>
             
             <style>
                 
+                .box{
+                display:inline-block;
+                width:12px;
+                height:12px;
+                border:1px solid #000;
+                text-align:center;
+                line-height:10px;
+                font-weight:bold;
+                font-size:10px;
+                }
+                
+                .wrap{
+                white-space: pre-wrap;
+                word-wrap: break-word;
+                }
+                
+                table {
+                page-break-inside: avoid;
+                }
+                
+                tr {
+                page-break-inside: avoid;
+                }
+                
+                .section {
+                page-break-after: avoid;
+                }
+                
                 @page{
                 size:A4;
-                margin:12mm;
+                margin:8mm;
                 }
                 
                 body{
                 font-family:Arial, Helvetica, sans-serif;
                 font-size:10pt;
+                color:#000;
                 }
                 
                 table{
                 width:100%;
                 border-collapse:collapse;
+                table-layout:fixed;
                 }
                 
                 td{
-                border:1px solid black;
+                border:1px solid #000;
                 padding:5px;
                 vertical-align:middle;
+                word-wrap:break-word;
                 }
                 
-                .title{
+                .header{
                 background:#d71920;
-                color:white;
-                font-size:20px;
+                font-size:16px;          
                 font-weight:bold;
+                padding:6px 10px;
+                white-space:nowrap;      
                 }
                 
-                .section{
-                background:#b8860b;
-                color:black;
-                font-size:16px;
-                font-weight:bold;
-                }
-                
-                .yellow{
+                .status{
                 background:#fff200;
+                font-size:13px;
                 font-weight:bold;
-                text-align:center;
-                }
-                
-                .label{
-                font-weight:bold;
-                width:18%;
+                padding:6px;
                 }
                 
                 .center{
                 text-align:center;
+                vertical-align:middle;
                 }
+                
+                .value{
+                vertical-align:middle;
+                }
+                
+                .section{
+                background:#d4a017;
+                font-weight:bold;
+                font-size:13px;
+                }
+                
+                .label{
+                font-weight:bold;
+                width:20%;
+                white-space:normal;
+                }
+                
+                .numberCol{
+                width:1%;
+                text-align:center;
+                font-weight:bold;
+                white-space:nowrap;
+                }
+                
+                
                 
                 .right{
                 text-align:right;
                 }
                 
-                .bold{
+                .checkbox{
+                display:inline-block;
+                width:11px;
+                height:11px;
+                border:1px solid #000;
+                text-align:center;
+                line-height:10px;
+                font-size:9px;
                 font-weight:bold;
+                margin-left:8px;
+                vertical-align:middle;
+                }
+                
+                .status-left{
+                width:60%;
+                text-align:center;
+                border-right:none !important;
+                }
+                
+                .status-right{
+                width:40%;
+                text-align:center;
+                border-left:none !important;
+                }
+                
+                .wrap{
+                white-space:pre-wrap;
+                }
+                
+                .small{
+                font-size:9pt;
                 }
                 
             </style>
@@ -75,277 +150,315 @@
         
         <body>
             
-            <table>
-                
+            <table style="width:100%; border-collapse:collapse;">
                 <tr>
-                    
-                    <td colspan="5" class="title">
-                        
-                        Notification Of Tenant Commitment (Final NTC)
-                        
+                    <td style="width:78%;" class="header">
+                        <span style="white-space:nowrap;">
+                            Notification Of Tenant Commitment (Final NTC)
+                        </span>
                     </td>
                     
-                    <td class="title">
-                        
-                        <b>Code :</b>
-                        
-                        <apex:outputText value="{!leasingOrder.LeasingOrderNumber__c}"/>
-                        
+                    <td style="width:22%;" class="header">
+                        <span style="font-weight:bold;">Code:</span>
+                        <span style="padding-left:12px;">
+                            <apex:outputText value="{!leasingOrder.LeasingOrderNumber__c}"/>
+                        </span>
                     </td>
-                    
                 </tr>
-                
+            </table>
+            <table style="width:100%; border-collapse:collapse; margin-top:-1px;">
                 <tr>
                     
-                    <td colspan="3" class="yellow">
-                        
-                       <tr>
-    <td colspan="3" class="yellow">
-        CURRENT STATUS OF LEASE AGREEMENT
-    </td>
-
-    <td class="yellow center">
-        SIGNED ✘
-    </td>
-
-    <td class="yellow center">
-        PENDING SIGNATURE ✔
-    </td>
-
-    <td class="yellow"></td>
-</tr>
-                        
+                    <td class="status status-left">
+                        CURRENT STATUS OF LEASE AGREEMENT - SIGNED
+                        <span class="checkbox">X</span>
                     </td>
                     
-                    <td colspan="2" class="yellow">
-                        
+                    <td class="status status-right">
                         PENDING SIGNATURE
-                        
-                    </td>
-                    
-                    <td class="yellow center">
-                        
-                        ✘
-                        
+                        <span class="checkbox"></span>
                     </td>
                     
                 </tr>
             </table>
             
-            <br/>
-            
-            <!-- Section 1 -->
-            <!-- Section 1 -->
-            
-            <br/>
-            
             <table>
                 
                 <tr>
-                    <td colspan="6" class="section">
-                        1. Unit Location
+                    
+                    <td colspan="8" class="section">
+                        
+                        Section 1 - Unit Location
+                        
                     </td>
+                    
                 </tr>
                 
                 <tr>
-                    <td class="label">Asset</td>
-                    <td colspan="2">
+                    
+                    <td class="numberCol">
+                        
+                        1.1
+                        
+                    </td>
+                    
+                    <td class="label">
+                        
+                        Asset
+                        
+                    </td>
+                    
+                    <td colspan="6">
+                        
                         <apex:outputText value="{!leasingOrder.Project__r.Name}"/>
+                        
                     </td>
                     
-                    <td class="label">Level</td>
-                    <td colspan="2">
+                </tr>
+                
+                <tr>
+                    
+                    <td class="numberCol">
+                        
+                        1.2
+                        
+                    </td>
+                    
+                    <td class="label">
+                        
+                        Level
+                        
+                    </td>
+                    
+                    <td colspan="6">
+                        
                         <apex:outputText value="{!Level}"/>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <td class="label">Unit Number</td>
-                    <td colspan="2">
-                        <apex:outputText value="{!leasingOrder.Unit__r.Name}"/>
+                        
                     </td>
                     
-                    <td class="label">Category</td>
-                    <td colspan="2">
-                        <apex:outputText value="{!leasingOrder.Category__c}"/>
-                    </td>
                 </tr>
                 
                 <tr>
-                    <td class="label">Internal Area</td>
-                    <td colspan="2">
+                    
+                    <td class="numberCol">
+                        
+                        1.3
+                        
+                    </td>
+                    
+                    <td class="label">
+                        
+                        Unit Number
+                        
+                    </td>
+                    
+                    <td>
+                        
+                        <apex:outputText value="{!leasingOrder.Unit__r.UnitNumber__c}"/>
+                        
+                    </td>
+                    
+                    <td class="label center">
+                        
+                        Area M²
+                        
+                    </td>
+                    
+                    <td colspan="4">
+                        
                         <apex:outputText value="{0,number,#,##0.##}">
                             <apex:param value="{!leasingOrder.Unit__r.Internal_Saleable_Area_Sq_F__c}"/>
                         </apex:outputText>
-                        Sq.Ft.
+                        
                     </td>
                     
-                    <td class="label">Sub Category</td>
-                    <td colspan="2">
-                        <apex:outputText value="{!leasingOrder.SubCategory__c}"/>
-                    </td>
                 </tr>
                 
                 <tr>
-                    <td class="label">External Area</td>
-                    <td colspan="2">
-                        <apex:outputText value="{0,number,#,##0.##}">
-                            <apex:param value="{!leasingOrder.Unit__r.External_Saleable_Area__c}"/>
-                        </apex:outputText>
-                        Sq.Ft.
+                    
+                    <td class="numberCol">
+                        
+                        1.4
+                        
                     </td>
                     
-                    <td class="label">Permitted Use</td>
-                    <td colspan="2">
-                        <apex:outputText value="{!leasingOrder.PermittedUse__c}"/>
+                    <td class="label">
+                        
+                        Category
+                        
                     </td>
+                    
+                    <td colspan="2">
+                        
+                        <apex:outputText value="{!leasingOrder.Category__c}"/>
+                        
+                    </td>
+                    
+                    <td class="label">
+                        
+                        Sub Category
+                        
+                    </td>
+                    
+                    <td colspan="3">
+                        
+                        <apex:outputText value="{!leasingOrder.SubCategory__c}"/>
+                        
+                    </td>
+                    
+                </tr>
+                
+                <tr>
+                    
+                    <td class="numberCol">
+                        
+                        1.5
+                        
+                    </td>
+                    
+                    <td class="label">
+                        
+                        Permitted Use
+                        
+                    </td>
+                    
+                    <td colspan="6" class="wrap">
+                        
+                        <apex:outputText value="{!leasingOrder.PermittedUse__c}"/>
+                        
+                    </td>
+                    
                 </tr>
                 
             </table>
             
-            <br/>
-            <!-- ========================================================= -->
-            <!-- Section 2 : Tenant Contact Details -->
-            <!-- ========================================================= -->
+            <table>
+                
+                <tr>
+                    
+                    <td style="padding:8px;font-size:10pt;line-height:18px;">
+                        
+                        This form confirms that the Tenant so named below has entered into a Lease
+                        with Bloom and as such the Retail Delivery Team is requested to contact
+                        the Tenant and initiate the Kick-Off Meeting, mobilization of their
+                        Designers / Contractors and commence the Fit-Out process in accordance
+                        with the requirements of the Tenant Fit-Out Guide.
+                        
+                    </td>
+                    
+                </tr>
+                
+            </table>
             
             <table>
                 
                 <tr>
-                    <td colspan="6" class="section">
-                        2. Tenant Contact Details
+                    
+                    <td colspan="8" class="section">
+                        
+                        Section 2 - Tenant Contact Details
+                        
                     </td>
+                    
                 </tr>
                 
                 <tr>
-                    <td class="label">
-                        Registered Company Name
-                    </td>
+                    <td colspan="2" class="label">Registered Company Name:</td>
                     
-                    <td colspan="5">
-                        <apex:outputText value="{!leasingOrder.Project__r.LeasingCompany__r.Name}"/>
-                    </td>
-                </tr>
-                
-                <tr>
-                    
-                    <td class="label">
-                        Unit Trading As
-                    </td>
-                    
-                    <td colspan="5">
+                    <td colspan="2">
                         <apex:outputText value="{!leasingOrder.Account__r.Name}"/>
                     </td>
                     
+                    <td colspan="2" class="label">Unit Trading As:</td>
+                    
+                    <td colspan="2">
+                        <apex:outputText value="{!leasingOrder.Project__r.Leasing_Company__r.Name}"/>
+                    </td>
                 </tr>
                 
                 <tr>
-                    
-                    <td class="label">
-                        Contact Person
-                    </td>
+                    <td colspan="2" class="label">Contact Person:</td>
                     
                     <td colspan="2">
                         <apex:outputText value="{!PrimaryContactName}"/>
                     </td>
                     
-                    <td class="label">
-                        Designation
-                    </td>
+                    <td colspan="2" class="label">Designation:</td>
                     
                     <td colspan="2">
                         <apex:outputText value="{!PrimaryDesignation}"/>
                     </td>
-                    
                 </tr>
                 
                 <tr>
+                    <td colspan="2" class="label">Address:</td>
                     
-                    <td class="label">
-                        Address
-                    </td>
-                    
-                    <td colspan="5">
+                    <td colspan="6">
                         <apex:outputText value="{!Address}"/>
                     </td>
-                    
                 </tr>
                 
                 <tr>
-                    
-                    <td class="label">
-                        Telephone Number
-                    </td>
+                    <td colspan="2" class="label">Telephone Number:</td>
                     
                     <td colspan="2">
                         <apex:outputText value="{!PrimaryPhone}"/>
                     </td>
                     
-                    <td class="label">
-                        Mobile No
-                    </td>
+                    <td class="label">Email Address:</td>
                     
-                    <td colspan="2">
-                        <apex:outputText value="{!PrimaryMobile}"/>
+                    <td colspan="3">
+                        <apex:outputText value="{!PrimaryEmail}"/>
                     </td>
-                    
                 </tr>
                 
                 <tr>
+                    <td colspan="2" class="label">Mobile No:</td>
                     
-                    <td class="label">
-                        Email Address
+                    <td colspan="6">
+                        <apex:outputText value="{!PrimaryMobile}"/>
                     </td>
-                    
-                    <td colspan="5">
-                        <apex:outputText value="{!PrimaryEmail}"/>
-                    </td>
-                    
                 </tr>
                 
             </table>
             
-            <br/>
-            <!-- ========================================================= -->
-            <!-- Section 3 : Key Dates -->
-            <!-- ========================================================= -->
-            
             <table>
                 
                 <tr>
-                    <td colspan="6" class="section">
-                        3. Key Dates
+                    
+                    <td colspan="8" class="section">
+                        
+                        Section 3 - Key Dates
+                        
                     </td>
+                    
                 </tr>
-                
                 <tr>
-                    
-                    <td class="label">
-                        Fit Out Period (Days)
+                    <td colspan="2" class="label">
+                        Fit Out Period: (Days)
                     </td>
                     
-                    <td colspan="2">
-                        <apex:outputText value="{!leasingOrder.FitOutdays__c}"/>
+                    <td colspan="2" class="center">
+                        <apex:outputText value="{!leasingOrder.FitOutdays__c}" />
                     </td>
                     
-                    <td class="label">
+                    <td colspan="2" class="label center">
                         Lease Term
                     </td>
                     
-                    <td colspan="2">
-                        <apex:outputText value="{!leaseTerm}"/>
+                    <td colspan="2" class="center">
+                        {!leaseTerm}
                     </td>
-                    
                 </tr>
-                
                 <tr>
                     
-                    <td class="label">
+                    <td colspan="2" class="label">
                         Hand-Over Date
                     </td>
                     
-                    <td colspan="2">
-                        <apex:outputText value="{0,date,dd/MM/yyyy}">
-                            <apex:param value="{!leasingOrder.UnitHandOverDate__c}"/>
+                    <td>
+                        <apex:outputText value="{0,date,dd-MMM-yy}">
+                            <apex:param value="{!leasingOrder.UnitHandOverDate__c}" />
                         </apex:outputText>
                     </td>
                     
@@ -353,177 +466,134 @@
                         Opening Date
                     </td>
                     
-                    <td colspan="2">
-                        <apex:outputText value="{0,date,dd/MM/yyyy}">
-                            <apex:param value="{!leasingOrder.LeasingStartDate__c}"/>
+                    <td>
+                        <apex:outputText value="{0,date,dd-MMM-yy}">
+                            <apex:param value="{!leasingOrder.LeasingStartDate__c}" />
+                        </apex:outputText>
+                    </td>
+                    
+                    <td colspan="2" class="label">
+                        Rent Commencement Date
+                    </td>
+                    
+                    <td>
+                        <apex:outputText value="{0,date,dd-MMM-yy}">
+                            <apex:param value="{!leasingOrder.LeasingStartDate__c}" />
                         </apex:outputText>
                     </td>
                     
                 </tr>
-                
                 <tr>
                     
-                    <td class="label">
-                        RCD
+                    <td colspan="2" class="label">
+                        Late Opening Fee<br/>(Per day)
                     </td>
                     
-                    <td colspan="2">
-                        <apex:outputText value="{0,date,dd/MM/yyyy}">
-                            <apex:param value="{!leasingOrder.LeasingEndDate__c}"/>
-                        </apex:outputText>
-                    </td>
-                    
-                    <td class="label">
-                        Late Opening Fee (Per Day)
-                    </td>
-                    
-                    <td colspan="2">
-                        AED
-                        <apex:outputText value="{0,number,#,##0}">
-                            <apex:param value="{!LateOpeningFee}"/>
-                        </apex:outputText>
-                    </td>
-                    
-                </tr>
-                
-                <tr>
-                    
-                    <td class="label">
-                        Fitout Deposit
-                    </td>
-                    
-                    <td colspan="2">
-                        
-                        AED
-                        
-                        <apex:outputText value="{0,number,#,##0.00}">
-                            <apex:param value="{!fitoutDeposit}"/>
-                        </apex:outputText>
-                        
-                    </td>
-                    
-                    <td class="label">
-                        Design Review Fee
-                    </td>
-                    
-                    <td colspan="2">
-                        N/A
-                    </td>
-                    
-                </tr>
-                
-                <tr>
-                    
-                    <td class="label">
-                        Unit Condition
-                    </td>
-                    
-                    <td colspan="5">
-                        <apex:outputText value="{!UnitCondition}"/>
-                    </td>
-                    
-                </tr>
-                
-            </table>
-            
-            <br/>
-            <!-- ========================================================= -->
-            <!-- Section 4 : Special Requirements -->
-            <!-- ========================================================= -->
-            
-            <table>
-                
-                <tr>
-                    <td colspan="6" class="section">
-                        4. Special Requirements / Notes
-                    </td>
-                </tr>
-                
-                <tr>
                     <td colspan="6">
-                        
-                        <ol style="margin-left:15px; padding-left:15px;">
-                            
-                            <li>
-                                Tenant shall complete the fit-out works within the approved fit-out period.
-                            </li>
-                            
-                            <li>
-                                Tenant shall comply with all Mall Management regulations and Leasing Department requirements.
-                            </li>
-                            
-                            <li>
-                                Shop drawings and design submissions shall be approved prior to commencement of fit-out works.
-                            </li>
-                            
-                            <li>
-                                Any delay in opening beyond the agreed opening date shall attract a Late Opening Fee of AED 5,000 per day unless otherwise approved by the Landlord.
-                            </li>
-                            
-                            <li>
-                                Unit handover shall be subject to completion of all leasing formalities.
-                            </li>
-                            
-                            <li>
-                                Tenant shall obtain all statutory approvals required for operating the business.
-                            </li>
-                            
-                        </ol>
-                        
+                        AED &nbsp;
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!LateOpeningFee}" />
+                        </apex:outputText>
                     </td>
+                    
                 </tr>
-                
+                <tr>
+                    
+                    <td colspan="2" class="label">
+                        Fitout Deposit:
+                    </td>
+                    
+                    <td colspan="6">
+                        AED &nbsp;
+                        <apex:outputText value="{0,number,#,##0.00}">
+                            <apex:param value="{!fitoutDeposit}" />
+                        </apex:outputText>
+                    </td>
+                    
+                </tr>
+                <tr>
+                    
+                    <td colspan="2" class="label">
+                        Unit Condition:
+                    </td>
+                    
+                    <td colspan="6">
+                        {!UnitCondition}
+                    </td>
+                    
+                </tr>
             </table>
-            
-            <br/>
-            <!-- ========================================================= -->
-            <!-- Section 5 : Distribution -->
-            <!-- ========================================================= -->
             
             <table>
                 
                 <tr>
-                    <td colspan="4" class="section">
-                        5. Distribution
+                    
+                    <td colspan="8" class="section">
+                        
+                        Section 4 - Special Requirements / Clauses
+                        
                     </td>
-                </tr>
-                
-                <tr>
-                    
-                    <td class="center bold">
-                        Leasing
-                    </td>
-                    
-                    <td class="center bold">
-                        Retail Delivery
-                    </td>
-                    
-                    <td class="center bold">
-                        Finance
-                    </td>
-                    
-                    <td class="center bold">
-                        Tenant
-                    </td>
-                    
-                </tr>
-                
-                <tr>
-                    
-                    <td style="height:45px;"></td>
-                    
-                    <td></td>
-                    
-                    <td></td>
-                    
-                    <td></td>
                     
                 </tr>
                 
             </table>
             
+            
+            <table>
+                <tr>
+                    <td colspan="8" class="section">
+                        Section 5 - Distribution
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td colspan="3" class="label">
+                        Retail Delivery:
+                    </td>
+                    
+                    <td colspan="3">
+                        TBD
+                    </td>
+                    
+                    <td colspan="2" class="center">
+                        ____ / ____ / ______
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td colspan="3" class="label">
+                        Project Leasing Director:
+                    </td>
+                    
+                    <td colspan="3">
+                        TBD
+                    </td>
+                    
+                    <td colspan="2" class="center">
+                        ____ / ____ / ______
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td colspan="3" class="label">
+                        Leasing Executive (Admin):
+                    </td>
+                    
+                    <td colspan="3">
+                        TBD
+                    </td>
+                    
+                    <td colspan="2" class="center">
+                        ____ / ____ / ______
+                    </td>
+                </tr>
+                
+            </table>
+            
             <br/>
+            
         </body>
+        
     </html>
     
 </apex:page>

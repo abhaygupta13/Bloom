@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">الشيك لا يستوفي شروط الجودة</value>
+        <value xsi:type="xsd:string">عدم استيفاء الشيك لشروط الجودة</value>
     </values>
 </CustomMetadata>

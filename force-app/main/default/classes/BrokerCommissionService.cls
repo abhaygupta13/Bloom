@@ -132,6 +132,7 @@ public inherited sharing class BrokerCommissionService {
         ];
         return results.isEmpty() ? null : results[0];
     }
+    
     // BAPP Get Pending BrokerCommission by Account Id and Contact Id
     public Map<Id,List<BrokerCommission__c>> getPendingBrokerCommissionByAccountAndContact(Set<Id> accountIds, Set<Id> contactIds) {
         Map<Id,List<BrokerCommission__c>> pendingCommissionMap = new Map<Id,List<BrokerCommission__c>>();

@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>NumberValue__c</field>
-        <value xsi:type="xsd:double">365.0</value>
+        <value xsi:type="xsd:double">7.0</value>
     </values>
     <values>
         <field>SLA_Terminal_Status__c</field>

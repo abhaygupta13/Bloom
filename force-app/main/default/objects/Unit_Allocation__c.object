@@ -206,6 +206,7 @@
         <fullName>Unit__c</fullName>
         <label>Unit</label>
         <referenceTo>Unit__c</referenceTo>
+        <relationshipLabel>Residents</relationshipLabel>
         <relationshipName>Unit_Allocations</relationshipName>
         <relationshipOrder>0</relationshipOrder>
         <reparentableMasterDetail>false</reparentableMasterDetail>

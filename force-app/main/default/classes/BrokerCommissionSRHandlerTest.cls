@@ -10,24 +10,6 @@ public class BrokerCommissionSRHandlerTest {
         createContact(acc, 'Agent', true, 'Agent Contact', 'conAgent@invalid.com');
         createContact(acc, 'Admin', true, 'Admin Contact', 'conAdmin@invalid.com');
         createContact(acc, 'Partner', true, 'Partner Contact', 'conPartner@invalid.com');
-
-        Project__c proj = new Project__c(
-            Name = 'Test Project'
-        );
-        insert proj;
-
-        Unit__c unitRec = new Unit__c(
-            Name = 'Test Unit',
-            Project__c = proj.Id
-        );
-        insert unitRec;
-
-        SalesOrder__c so = new SalesOrder__c(
-            Name = 'SO-001',
-            Account__c = acc.Id,
-            Unit__c = unitRec.Id
-        );
-        insert so;
     }
 
     @IsTest
@@ -41,9 +23,10 @@ public class BrokerCommissionSRHandlerTest {
 
     @IsTest
     static void testCreateCaseRecord_DelayedCommissionPayment_Success() {
-        SalesOrder__c so = [
-            SELECT Id, Account__c, Project__c, Unit__c
-            FROM SalesOrder__c
+        Account acc = [
+            SELECT Id
+            FROM Account
+            WHERE Name = 'Test Broker Agency'
             LIMIT 1
         ];
 
@@ -57,10 +40,9 @@ public class BrokerCommissionSRHandlerTest {
         Test.startTest();
         Case createdCase =
             BrokerCommissionSRHandler.getInstance().createCaseRecord(
-                so,
                 sc,
-                so.Account__c,
-                so.Unit__c,
+                acc.Id,
+                null,
                 'Service Request',
                 'Delayed commission description',
                 'Portal',
@@ -90,7 +72,7 @@ public class BrokerCommissionSRHandlerTest {
         );
         System.assertEquals('Portal', latestCase.Origin, 'Origin should be Portal');
         System.assertEquals('New', latestCase.Status, 'Status should be New');
-        System.assertEquals(so.Id, latestCase.Sales_Order__c, 'Sales Order should be linked');
+        System.assertEquals(null, latestCase.Sales_Order__c, 'Sales Order should not be linked');
         System.assertNotEquals(null, latestCase.ServiceCatalog__c, 'ServiceCatalog should be linked');
         System.assertEquals(
             'Service Request',
@@ -106,9 +88,10 @@ public class BrokerCommissionSRHandlerTest {
 
     @IsTest
     static void testCreateCaseRecord_IncorrectCommissionAmount_Success() {
-        SalesOrder__c so = [
-            SELECT Id, Account__c, Project__c, Unit__c
-            FROM SalesOrder__c
+        Account acc = [
+            SELECT Id
+            FROM Account
+            WHERE Name = 'Test Broker Agency'
             LIMIT 1
         ];
 
@@ -122,10 +105,9 @@ public class BrokerCommissionSRHandlerTest {
         Test.startTest();
         Case createdCase =
             BrokerCommissionSRHandler.getInstance().createCaseRecord(
-                so,
                 sc,
-                so.Account__c,
-                so.Unit__c,
+                acc.Id,
+                null,
                 'Service Request',
                 'Incorrect commission description',
                 'Portal',
@@ -162,7 +144,6 @@ public class BrokerCommissionSRHandlerTest {
     @IsTest
     static void testCreateCaseRecord_DelayedCommissionPayment_NullSalesOrder() {
         Account acc = [SELECT Id FROM Account WHERE Name = 'Test Broker Agency' LIMIT 1];
-        Unit__c unitRec = [SELECT Id FROM Unit__c LIMIT 1];
 
         ServiceCatalog__c sc = [
             SELECT Id, RecordTypeDevName__c, SubCategory__c, Category__c
@@ -174,10 +155,9 @@ public class BrokerCommissionSRHandlerTest {
         Test.startTest();
         Case createdCase =
             BrokerCommissionSRHandler.getInstance().createCaseRecord(
-                null,
                 sc,
                 acc.Id,
-                unitRec.Id,
+                null,
                 'Service Request',
                 'Fallback Description',
                 'Portal',
@@ -195,7 +175,7 @@ public class BrokerCommissionSRHandlerTest {
         ];
 
         System.assertEquals(acc.Id, latestCase.AccountId, 'AccountId should match fallback');
-        System.assertEquals(unitRec.Id, latestCase.Unit__c, 'Unit should match fallback');
+        System.assertEquals(null, latestCase.Unit__c, 'Unit should be null');
         System.assertEquals(
             'Delayed Commission Payment',
             latestCase.Subject,
@@ -207,7 +187,6 @@ public class BrokerCommissionSRHandlerTest {
     @IsTest
     static void testCreateCaseRecord_IncorrectCommissionAmount_NullSalesOrder() {
         Account acc = [SELECT Id FROM Account WHERE Name = 'Test Broker Agency' LIMIT 1];
-        Unit__c unitRec = [SELECT Id FROM Unit__c LIMIT 1];
 
         ServiceCatalog__c sc = [
             SELECT Id, RecordTypeDevName__c, SubCategory__c, Category__c
@@ -219,10 +198,9 @@ public class BrokerCommissionSRHandlerTest {
         Test.startTest();
         Case createdCase =
             BrokerCommissionSRHandler.getInstance().createCaseRecord(
-                null,
                 sc,
                 acc.Id,
-                unitRec.Id,
+                null,
                 'Service Request',
                 'Fallback Description',
                 'Portal',
@@ -240,7 +218,7 @@ public class BrokerCommissionSRHandlerTest {
         ];
 
         System.assertEquals(acc.Id, latestCase.AccountId, 'AccountId should match fallback');
-        System.assertEquals(unitRec.Id, latestCase.Unit__c, 'Unit should match fallback');
+        System.assertEquals(null, latestCase.Unit__c, 'Unit should be null');
         System.assertEquals(
             'Incorrect Commission Amount',
             latestCase.Subject,

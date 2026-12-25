@@ -10,9 +10,7 @@ Sr.No.     version              Date                Details
 1.          V1.0              10/08/23           Initial Version 
 ****************************************************************************************************************/
 
-
 public class approvalProcessSubmitHandler {
-    
     private static final string Broker_Registration_RT { get { return 'BrokerAgentRegistrationAndUpdate'; } } //Bapp
     private static final string GENERAL_ENQUIRY_RT { get { return 'GeneralEnquiry'; } }
     private static final string BROKER_NEW_AGENT_REGISTRATION { get { return 'Broker New Agent Registration'; } }
@@ -31,34 +29,18 @@ public class approvalProcessSubmitHandler {
         }
     }
     
-    public static void submitCaseApproval(Id caseId){
+    public static void submitCaseApproval(Id caseId) {
         CaseService caseService = CaseService.getInstance();
-        
         Case cs = caseService.getCaseById(caseId);
-        
-        Id brokerRegistrationRTId = Utility.getRecordTypeIdByDevName(
-            Case.SObjectType,
-            Broker_Registration_RT
-        );
-        
-        Id brokerAgencyDetailsUpdateRTId = Utility.getRecordTypeIdByDevName(
-            Case.SObjectType,
-            BROKER_AGENCY_DETAILS_UPDATE_RT
-        );
+        Id brokerRegistrationRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_Registration_RT);
+        Id brokerAgencyDetailsUpdateRTId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENCY_DETAILS_UPDATE_RT);
          
-        if((cs.RecordTypeId == brokerRegistrationRTId &&
-           cs.SubType__c == BROKER_NEW_AGENT_REGISTRATION) || cs.RecordTypeId == brokerAgencyDetailsUpdateRTId) {
-               
-               if(cs.OwnerId != null &&
-                  String.valueOf(cs.OwnerId).startsWith('00G')) {
-                      
-                      throw new AuraHandledException(
-                          'Assign to yourself before proceeding'
-                      );
-                  }
-               
-               processCasesForApproval(new Set<Id>{caseId});
-           }
+        if((cs.RecordTypeId == brokerRegistrationRTId && cs.SubType__c == BROKER_NEW_AGENT_REGISTRATION) || cs.RecordTypeId == brokerAgencyDetailsUpdateRTId) {
+            if(cs.OwnerId != null && String.valueOf(cs.OwnerId).startsWith('00G')) {
+                throw new AuraHandledException('Assign to yourself before proceeding');
+            }
+            processCasesForApproval(new Set<Id>{caseId});
+        }
     }
     
     public static void submitSalesOrderApproval(Id salesOrderId){
@@ -79,14 +61,10 @@ public class approvalProcessSubmitHandler {
         try{
             Approval.ProcessResult result = Approval.process(req1);
             //str='Success';
-            
         }
         catch(Exception ex){
-            
             throw new Auraexception(ex);
-            
         }
-        
         // return str;
         //return 'abc';
     }
@@ -134,20 +112,15 @@ public class approvalProcessSubmitHandler {
         }
         
         // STEP 3: Fetch and process tasks
-        for (Id caseId : caseIds) {
-            Case c = CaseService.getInstance().getCaseById(caseId);
-            if (c != null) {
-                fetchedCases.add(c);
-            }
-        }
+        fetchedCases = CaseService.getInstance().getCaseByIds(caseIds);
         
-        if (!fetchedCases.isEmpty()) {
+        if (fetchedCases != null && !fetchedCases.isEmpty()) {
             BrokerAgentRegiAndUpdateSRHandler.updatetask(fetchedCases);
         }
     }
 
 
-        @AuraEnabled(cacheable=true)
+    @AuraEnabled(cacheable=true)
     public static String getCaseRecordTypeDeveloperName(Id caseId) {
     
         try {

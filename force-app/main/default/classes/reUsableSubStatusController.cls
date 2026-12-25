@@ -114,5 +114,67 @@ public class reUsableSubStatusController {
             return 'Error: ' + ex.getMessage();
         }
     }
-      
+    
+    
+    @TestVisible private static final String ADHA_BOOKED_STATUS = 'Booked';
+    @TestVisible private static final List<String> ADHA_BOOKED_SUB_STATUSES = new List<String>{
+        'Reservation Form Under Customer Signature',
+        'Reservation Form Customer Signed',
+        'Bloom Signed Reservation Form'
+    };
+
+    public class AdhaSubStatusConfig {
+        @AuraEnabled public Boolean isApplicable = false;
+        @AuraEnabled public List<String> subStatusOptions = new List<String>();
+        @AuraEnabled public Date reservationFormCustomerSignedDate;
+        @AuraEnabled public Date bloomSignedReservationFormDate;
+    }
+    
+    @AuraEnabled(cacheable=false)
+    public static AdhaSubStatusConfig getAdhaSubStatusConfig(Id recordId) {
+        AdhaSubStatusConfig cfg = new AdhaSubStatusConfig();
+        if (recordId == null || recordId.getSObjectType() != SalesOrder__c.SObjectType) {
+            return cfg;
+        }
+        List<SalesOrder__c> orders = [
+            SELECT Id, Status__c, SubStatus__c, Unit__r.Project__r.IsAdhaProject__c,
+                   ReservationFormCustomerSignedDate__c,
+                   BloomSignedReservationFormDate__c
+            FROM SalesOrder__c
+            WHERE Id = :recordId
+            LIMIT 1
+        ];
+        if (orders.isEmpty()) {
+            return cfg;
+        }
+        SalesOrder__c so = orders[0];
+        if (so.Unit__r == null
+            || so.Unit__r.Project__r == null
+            || so.Unit__r.Project__r.IsAdhaProject__c != true
+            || so.Status__c != ADHA_BOOKED_STATUS) {
+            return cfg;
+        }
+
+        // Show only the steps after the current one
+        List<String> pending = getAdhaPendingSubStatuses(so.SubStatus__c);
+        if (pending.isEmpty()) {
+            return cfg; 
+        }
+
+        cfg.isApplicable = true;
+        cfg.subStatusOptions = pending;
+        cfg.reservationFormCustomerSignedDate = so.ReservationFormCustomerSignedDate__c;
+        cfg.bloomSignedReservationFormDate = so.BloomSignedReservationFormDate__c;
+        return cfg;
+    }
+
+    @TestVisible
+    private static List<String> getAdhaPendingSubStatuses(String currentSubStatus) {
+        Integer currentIndex = ADHA_BOOKED_SUB_STATUSES.indexOf(currentSubStatus); 
+        List<String> pending = new List<String>();
+        for (Integer i = currentIndex + 1; i < ADHA_BOOKED_SUB_STATUSES.size(); i++) {
+            pending.add(ADHA_BOOKED_SUB_STATUSES[i]);
+        }
+        return pending;
+    }
 }

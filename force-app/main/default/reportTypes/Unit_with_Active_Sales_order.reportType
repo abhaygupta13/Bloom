@@ -1351,12 +1351,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsMortgageReleased__c</field>
+            <field>UnitTypeArabic__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>DLPExpiryDate__c</field>
+            <field>IsAvailableForCommunity__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
@@ -1371,7 +1371,37 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsAvailableForBloomApp__c</field>
+            <field>ADHAUnitNumber__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>FacadeOption__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Typology__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AllowedExpansionGFA__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BlockSubStatus__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsMortgageReleased__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Owneremail__c</field>
             <table>Unit__c</table>
         </columns>
         <masterLabel>Units</masterLabel>
@@ -2205,16 +2235,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Discount_Percent__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Count_Verified_Receipts__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Amount_Verified_Receipt__c</field>
             <table>Unit__c.OpportunityUnitsUnit__r</table>
         </columns>
         <columns>
@@ -3054,47 +3074,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADHAPaymentPlanType__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckApproval__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckRemarks__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeStartDate__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>ServiceChargesWaiverEndDate__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UpgradedFrom__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Handover__c</field>
-            <table>Unit__c.OpportunityUnitsUnit__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaiver__c</field>
             <table>Unit__c.OpportunityUnitsUnit__r</table>
         </columns>
         <columns>
@@ -3104,7 +3084,47 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaivedDays__c</field>
+            <field>ServiceChargeStartDate__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Handover__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AbuDhabiMunicipalityFees__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BloomSignedReservationFormDate__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ReservationFormCustomerSignedDate__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TotalInstallmentPercentage__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SentToTreasury__c</field>
+            <table>Unit__c.OpportunityUnitsUnit__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ResaleCutoffDate__c</field>
             <table>Unit__c.OpportunityUnitsUnit__r</table>
         </columns>
         <masterLabel>Sales Orders</masterLabel>

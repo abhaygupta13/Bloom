@@ -14,13 +14,19 @@ public inherited sharing class HandoverHandler {
     private static final string MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
     private static final string MTD_CRM_QUEUE_ID { get { return 'CRMQueueId'; } }
     
+    private static final string Handover_Sub_Status_ADREC_Approval_and_Mortgage_Release = 'ADREC Approval and Mortgage Release';
+    
     private static final String HANDOVER_SUB_STATUS_QA_SNAGGING = 'QA Snagging';
     private static final String HANDOVER_SUB_STATUS_QA_DE_SNAGGING = 'QA De-Snagging';
+    private static final String HANDOVER_SUB_Review_SOA = 'Review SOA';
+    private static final String HANDOVER_SUB_STATUS_Review_SPA = 'Review SPA';
+    private static final String Handover_Sub_Status_Send_Handover_Notice = 'Send Handover Notice';
     private static final String Handover_Sub_Status_Book_Appointment_with_Customer = 'Book Appointment with Customer';
     private static final String Handover_Sub_Status_Settlement_Follow_up = 'Settlement Follow up';
     private static final String Handover_Sub_Status_Settlement_Confirmation = 'Settlement Confirmation';
     private static final String Handover_Sub_Status_Pre_CHO_Check = 'Pre CHO Check';
     private static final String Handover_Sub_Status_Generate_Bank_NOC = 'Generate Bank NOC';
+    private static final String Handover_Sub_Status_Developer_NOC_Internal_FollowUp = 'Developer NOC Internal Follow Up';
     private static final String Handover_SUB_STATUS_HANDOVER_COMPLETED = 'Handover Completed';
     private static final String Handover_SUB_STATUS_POTENTIAL_DEFAULTER = 'Potential Defaulter';
 
@@ -68,9 +74,9 @@ public inherited sharing class HandoverHandler {
     private static final Map<String, String> nonPHPPStatusFlow = new Map<String, String>{
         'New' => 'QA Snagging',
         'QA Snagging' => 'QA De-Snagging',
-        'QA De-Snagging' => 'Upload SOA',
-        'Upload SOA' => 'Upload SPA',
-        'Upload SPA' => 'Send Handover Notice',
+        'QA De-Snagging' => 'Review SOA',
+        'Review SOA' => 'Review SPA',
+        'Review SPA' => 'Send Handover Notice',
         'Send Handover Notice' => 'Book Appointment with Customer',
         'Book Appointment with Customer' => 'Settlement Follow up',
         'Settlement Follow up' => 'Settlement Confirmation',
@@ -90,9 +96,9 @@ public inherited sharing class HandoverHandler {
     private static final Map<String, String> PHPPStatusFlow = new Map<String, String>{
         'New' => 'QA Snagging',
         'QA Snagging' => 'QA De-Snagging',
-        'QA De-Snagging' => 'Upload SOA',
-        'Upload SOA' => 'Upload SPA',
-        'Upload SPA' => 'Send Handover Notice',
+        'QA De-Snagging' => 'Review SOA',
+        'Review SOA' => 'Review SPA',
+        'Review SPA' => 'Send Handover Notice',
         'Send Handover Notice' => 'Book Appointment with Customer',
         'Book Appointment with Customer' => 'Settlement Follow up',
         'Settlement Follow up' => 'Settlement Confirmation',
@@ -130,7 +136,7 @@ public inherited sharing class HandoverHandler {
         if(lastChar != '1'){
             DocumentService objDocumentService = DocumentService.getInstance();
             Map<String, Document__c> documentMap = new Map<String, Document__c>();
-            List<Document__c> handoverDocumentList = objDocumentService.getDocumentsOnHandoverWithAttachments(handoverRecord.Id);
+            List<Document__c> handoverDocumentList = objDocumentService.getDocumentsOnHandoversWithAttachments(new Set<Id>{ handoverRecord.Id });
             for (Document__c doc : handoverDocumentList) {
                 documentMap.put(doc.Document_Name__c, doc);
             }
@@ -164,7 +170,7 @@ public inherited sharing class HandoverHandler {
         
         ActivityService objActivityService = ActivityService.getInstance();
         ServiceCatalogService servObj = ServiceCatalogService.getInstance();
-        HandoverPhaseService objHandoverPhaseService = HandoverPhaseService.getInstance();
+          HandoverPhaseService objHandoverPhaseService = HandoverPhaseService.getInstance();
 
         List<Task> taskToInsert = new List<Task>(); 
         List<Task> tasksToReopen = new List<Task>();
@@ -174,7 +180,10 @@ public inherited sharing class HandoverHandler {
         }
         
         Map<Id,Map<String,ServiceAction__c>> serviceCatalogIdToActionOrderToServiceActionMap = servObj.getHOTaskServiceActions(new List<Handover__c>{handoverRecord});
-
+		System.debug(handoverRecord.Id);
+        System.debug(serviceCatalogIdToActionOrderToServiceActionMap);
+        System.debug(serviceCatalogIdToActionOrderToServiceActionMap.containsKey(handoverRecord.ServiceCatalog__c));
+        System.debug(serviceCatalogIdToActionOrderToServiceActionMap.get(handoverRecord.ServiceCatalog__c).containsKey(nextStep));
         if(!serviceCatalogIdToActionOrderToServiceActionMap.isEmpty() 
                 && serviceCatalogIdToActionOrderToServiceActionMap.containsKey(handoverRecord.ServiceCatalog__c)
                 && serviceCatalogIdToActionOrderToServiceActionMap.get(handoverRecord.ServiceCatalog__c).containsKey(nextStep)) {
@@ -206,16 +215,14 @@ public inherited sharing class HandoverHandler {
         objActivityService.closeTasks(new List<Task>{currentOpenTask});
         if(!taskToInsert.isEmpty()) objActivityService.insertTasks(taskToInsert); 
         if(!tasksToReopen.isEmpty()) objActivityService.updateTasks(tasksToReopen);
-        
-        HandoverPhase__c handoverPhase;
+         HandoverPhase__c handoverPhase;
     if (handoverRecord.Handover_Phase__c != null) {
         Map<Id, HandoverPhase__c> phaseMap = new Map<Id, HandoverPhase__c>(
             objHandoverPhaseService.getHandoverPhaseInfo(new Set<Id>{ handoverRecord.Handover_Phase__c })
         );
         handoverPhase = phaseMap.get(handoverRecord.Handover_Phase__c);
     }
-        
-        if(lastChar == '2'){
+          if(lastChar == '2'){
             if(!handoverRecord.PropertyHomeOrientationReport_Sent__c && handoverRecord.Customer_Availability_for_CHO__c == 'Customer Available'&& String.isNotBlank(handoverPhase.CHOAttendedbyCustomerEmailTempId__c)) {
 
                 SendEmailInvocable.sendEmail(handoverPhase.CHOAttendedbyCustomerEmailTempId__c, handoverRecord.Id);
@@ -244,7 +251,6 @@ public inherited sharing class HandoverHandler {
         }
         return response;
     }
-
     public Map<String, Object> validatePHPPHandoverForNextReview(Handover__c handoverRecord, Boolean updateHandover) {
         HandoverService handoverServiceObj = HandoverService.getInstance();
         DocumentService objDocumentService = DocumentService.getInstance();
@@ -277,7 +283,7 @@ public inherited sharing class HandoverHandler {
                     handoverToUpdate = true;
                 }
 
-                if(handoverRecord.Sub_Status__c == HandoverConstants.Handover_Sub_Status_Upload_Signed_Tawtheeq_Agreement && handoverRecord.Payment_Type__c == Handover_Payment_Type_PHPP){
+                /* if(handoverRecord.Sub_Status__c == HandoverConstants.Handover_Sub_Status_Upload_Signed_Tawtheeq_Agreement && handoverRecord.Payment_Type__c == Handover_Payment_Type_PHPP){
 
                     SalesOrderService salesOrderService = SalesOrderService.getInstance();
                     Map<Id, InstallmentLines__c> latestInstallmentLinesMap = new Map<Id, InstallmentLines__c>();
@@ -299,12 +305,12 @@ public inherited sharing class HandoverHandler {
                         handoverRecord.Lease_End_Date__c = latestInstallment.InstallmentDate__c.addDays(60);
                     }
                     handoverToUpdate = true;
-                }
+                } */
 
-                if(handoverRecord.Sub_Status__c == HandoverConstants.Handover_Sub_Status_Lease_Agreement && handoverRecord.Payment_Type__c == Handover_Payment_Type_PHPP){
+                /* if(handoverRecord.Sub_Status__c == HandoverConstants.Handover_Sub_Status_Lease_Agreement && handoverRecord.Payment_Type__c == Handover_Payment_Type_PHPP){
                     handoverRecord.Leasing_Agent__c = UserInfo.getUserId();
                     handoverToUpdate = true;
-                }
+                } */
 
                 if(handoverRecord.Sub_Status__c == HandoverConstants.Handover_Sub_Status_ADREC_Approval_and_Mortgage_Release){
                     handoverRecord.Payment_Settled__c = true;
@@ -423,6 +429,12 @@ public inherited sharing class HandoverHandler {
                     if(handoverRecord.Payment_Type__c == 'Cash'){
                         //handoverRecord.Sub_Status__c = HandoverConstants.Handover_Sub_Status_Handover_Signing_Document_Appointment;
                         excludedHandoverStagesList.add(HandoverConstants.Handover_Sub_Status_Mortgage_Cheque_Clearance);
+                    }if(handoverRecord.Unit__r.IsMortgageReleased__c == true){
+                        excludedHandoverStagesList.add(Handover_Sub_Status_ADREC_Approval_and_Mortgage_Release); 
+                        excludedHandoverStagesList.add(Handover_Sub_Status_Generate_Bank_NOC);
+                       
+                    }if(handoverRecord.Handover_Phase__r.SkipDeveloperNOCinternal_FollowUP__c==true){
+                         excludedHandoverStagesList.add(Handover_Sub_Status_Developer_NOC_Internal_FollowUp);
                     }
 
                     if(handoverRecord.Sales_Order__c != NULL) {
@@ -458,8 +470,8 @@ public inherited sharing class HandoverHandler {
         response.put('message', 'Handover has been updated successfully');
         Map<Id, Project__c> projectMap = new Map<Id, Project__c>(objProjectService.getProjectsByIds(new Set<Id>{handoverRecord.Project__c}));
         Map<String, Document__c> documentMap = new Map<String, Document__c>();
-        List<Document__c> handoverDocumentList = objDocumentService.getDocumentsOnHandoverWithAttachments(handoverRecord.Id);
-        
+        List<Document__c> handoverDocumentList = objDocumentService.getDocumentsOnHandoversWithAttachments(new Set<Id>{ handoverRecord.Id }); 
+
         for (Document__c doc : handoverDocumentList) {
             documentMap.put(doc.Document_Name__c, doc);
         }
@@ -653,7 +665,7 @@ public inherited sharing class HandoverHandler {
             }            
             else {
                 Id salesOrderId = handoverRecord.Sales_Order__c;
-                List<Document__c> docList = objDocumentService.getSalesOrderDocumentsByName(new List<String>{salesOrderId} , Title_Deed);
+                List<Document__c> docList = objDocumentService.getDocumentsByNameAndParentIds(new List<String>{ Title_Deed }, new Set<Id>{ salesOrderId }, SalesOrder__c.SObjectType);
                 docList[0].Content_Version_Id__c = documentMap.get(Title_Deed).Content_Version_Id__c;
                 docList[0].ContentDocumentId__c = documentMap.get(Title_Deed).ContentDocumentId__c;
                 objDocumentService.updateDocument(docList[0]);
@@ -802,9 +814,7 @@ public inherited sharing class HandoverHandler {
         SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
         TawtheeqEnrollmentSRHandler objTawtheeqEnrollmentSRHandler = TawtheeqEnrollmentSRHandler.getInstance();
         List<ServiceCatalog__c> scs = servObj.getServiceCatalog('Service Request', 'CRM Services', 'Tawtheeq Enrollment');
-        if(!Test.isRunningTest()){
-        	objTawtheeqEnrollmentSRHandler.createCaseRecord(objSalesOrderService.getSalesOrdersById(handoverRecord.Sales_Order__c), scs[0], handoverRecord.Account__c, handoverRecord.Unit__c, handoverRecord, 'Service Request', '', 'System Generated', false); //salesOrderMap.get(hoRec.Sales_Order__c)
-        }
+        objTawtheeqEnrollmentSRHandler.createCaseRecord(objSalesOrderService.getSalesOrdersById(handoverRecord.Sales_Order__c), scs[0], handoverRecord.Account__c, handoverRecord.Unit__c, handoverRecord, 'Service Request', '', 'System Generated', false); //salesOrderMap.get(hoRec.Sales_Order__c)
     }
 
     public void createPotentialDefaulterCase(List<Handover__c> listOfHandovers){
@@ -876,6 +886,7 @@ public inherited sharing class HandoverHandler {
         for(Handover__c handoverRec : listOfHandovers){
             userIdList.add(handoverRec.HO_Agent_Assigned_User__c);
             userIdList.add(handoverRec.CRM_Team_Assigned_User__c);
+             userIdList.add(handoverRec.FinanceTeamAssingedUser__c);
         }
         List<User> userList = [SELECT Id, Name, BusinessHour__c FROM User WHERE Id IN :userIdList];
         for(User userRec : userList){
@@ -889,6 +900,7 @@ public inherited sharing class HandoverHandler {
                 && serviceCatalogIdToHanoverStatusToServiceActionMap.get(handoverObj.ServiceCatalog__c).containsKey(HANDOVER_SUB_STATUS_QA_SNAGGING)) {
                 
                 ServiceAction__c currentAction = serviceCatalogIdToHanoverStatusToServiceActionMap.get(handoverObj.ServiceCatalog__c).get(HANDOVER_SUB_STATUS_QA_SNAGGING);
+                System.debug(currentAction + ' '+ handoverObj.id);
                 List<Task> existingTask = objActivityService.fetchTasksFromServiceAction(currentAction, handoverObj.id);
                 if(existingTask.isEmpty()){
                     Task tsk = new Task();
@@ -989,6 +1001,16 @@ public inherited sharing class HandoverHandler {
                             tsk.OwnerId = handoverObj.CRM_Team_Assigned_User__c;
                             tsk.AssignedDateTime__c  = System.now();
                         }
+                          else if(tsk.Department__c == 'Operations' && handoverObj.Notice_Send_Assigned_User__c!=null && handoverObj.Sub_Status__c==Handover_Sub_Status_Send_Handover_Notice) {
+                            tsk.OwnerId = handoverObj.Notice_Send_Assigned_User__c;
+                            tsk.AssignedDateTime__c  = System.now();
+                        }
+
+                        else if(tsk.Department__c == 'Finance' && handoverObj.FinanceTeamAssingedUser__c != NULL) {
+                            tsk.OwnerId = handoverObj.FinanceTeamAssingedUser__c;
+                            tsk.AssignedDateTime__c = System.now();
+                            
+                        }
                         else {
                             tsk.OwnerId = currentAction.OwnerId;//handoverObj.OwnerId; // nextAction.AssignToOwner__c ? handoverObj.OwnerId : nextAction.OwnerId;  
                         }
@@ -1008,6 +1030,14 @@ public inherited sharing class HandoverHandler {
                         }
                         else if(existingClosedTasks[0].Department__c == 'CRM') {
                             existingClosedTasks[0].OwnerId = handoverObj.CRM_Team_Assigned_User__c;
+                        }
+                        else if(existingClosedTasks[0].Department__c == 'Finance' && handoverObj.FinanceTeamAssingedUser__c != NULL) {
+                            existingClosedTasks[0].OwnerId = handoverObj.FinanceTeamAssingedUser__c;
+                            
+                        }
+                        else if(existingClosedTasks[0].Department__c == 'Operations' &&handoverObj.Notice_Send_Assigned_User__c != NULL &&  handoverObj.Sub_Status__c==Handover_Sub_Status_Send_Handover_Notice) {
+                            existingClosedTasks[0].OwnerId = handoverObj.Notice_Send_Assigned_User__c;
+                            
                         }
                         else {
                             existingClosedTasks[0].OwnerId = currentAction.OwnerId;
@@ -1055,7 +1085,14 @@ public inherited sharing class HandoverHandler {
                     handoverToUpdate.OwnerId = handoverObj.CRM_Team_Assigned_User__c;
                 } else if(currentAction.AssignToHOAgent__c){
                     handoverToUpdate.OwnerId = handoverObj.HO_Agent_Assigned_User__c;
-                } else {
+                }
+                  else if(handoverToUpdate.PendingWithDepartment__c == 'Finance' && handoverObj.FinanceTeamAssingedUser__c != NULL) {
+        handoverToUpdate.OwnerId = handoverObj.FinanceTeamAssingedUser__c;
+    }         
+                         else if(handoverToUpdate.PendingWithDepartment__c == 'Operations' && handoverObj.Notice_Send_Assigned_User__c != NULL && handoverObj.Sub_Status__c==Handover_Sub_Status_Send_Handover_Notice) {
+        handoverToUpdate.OwnerId = handoverObj.Notice_Send_Assigned_User__c;
+    }              
+                    else {
                     handoverToUpdate.OwnerId = currentAction.OwnerId;
                 }
                 //handoversToUpdate.add(handoverToUpdate);
@@ -1125,4 +1162,5 @@ public inherited sharing class HandoverHandler {
         }
     }*/
     
+   
 }

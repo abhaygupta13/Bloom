@@ -9,7 +9,7 @@ public class UtilitiesTest {
         Account testAccount = new Account(Name = 'Test Account');
         insert testAccount;
         
-        Contact testContact = new Contact(FirstName = 'Test', LastName = 'Contact', AccountId = testAccount.Id);
+        Contact testContact = new Contact(FirstName = 'Test', LastName = 'Contact', AccountId = testAccount.Id,Email ='test@gmail.com');
         insert testContact;
         
         Project__c testProject=new Project__c(

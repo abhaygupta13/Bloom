@@ -62,7 +62,6 @@ public class PaymentPlanCreditInvoicePDFHandler {
         
         description   = 'Credit Note for rental period (Full installment period) ' + invoiceDate + ' to ' + EndDate;
         amountInWords = AmountToWordsUtil.convert(totalAmount);
-        companyName = pps.LeasingOrder__r.Project__r.Leasing_Company__r.Name;
         bankAccName = pps.LeasingOrder__r.Project__r.LeasingBankAccount__r.BeneficiaryNameCorporate__c;
         bankName = pps.LeasingOrder__r.Project__r.LeasingBankAccount__r.BankNameCorporate__c;
         accNumber = pps.LeasingOrder__r.Project__r.LeasingBankAccount__r.AccountNumberCorporate__c;
@@ -83,19 +82,52 @@ public class PaymentPlanCreditInvoicePDFHandler {
             pdfBlob = pdfPage.getContent();
         }
         
-        Document__c doc = DocumentService.getInstance().getPaymentPlanDocumentByName(paymentPlanScheduleId,DOC_NAME);
+        Id targetDocumentId = getOrCreateDocument(paymentPlanScheduleId);
         
         ContentVersion cv = new ContentVersion();
         cv.Title = 'Credit Invoice';
         cv.PathOnClient = 'Credit_Invoice.pdf';
         cv.VersionData = pdfBlob;
         
-        if (!Test.isRunningTest()) {
-            cv.FirstPublishLocationId = doc.Id;
+        if (!Test.isRunningTest() && targetDocumentId != null) {
+            cv.FirstPublishLocationId = targetDocumentId;
         }
         
         insert cv;
         return cv.Id;
+    }
+    
+    private static Id getOrCreateDocument(Id paymentPlanScheduleId) {
+        if (paymentPlanScheduleId == null) {
+            return null;
+        }
+        
+        DocumentService docService = DocumentService.getInstance();
+        List<DocumentType__c> docTypes = docService.getActiveDocumentTypesByTypeAndObjectType('PaymentPlanSchedule__c', new List<String>{ DOC_NAME });
+        Id docTypeId = !docTypes.isEmpty() ? docTypes[0].Id : null;
+        
+        List<Document__c> docs = docService.getDocumentsByNameAndParentIds(
+            new List<String>{ DOC_NAME }, 
+            new Set<Id>{ paymentPlanScheduleId }, 
+            PaymentPlanSchedule__c.SObjectType
+        );
+        
+        if (docs != null && !docs.isEmpty()) {
+            Document__c existingDoc = docs[0];
+            if (existingDoc.DocumentType__c == null && docTypeId != null) {
+                existingDoc.DocumentType__c = docTypeId;
+                docService.updateDocument(existingDoc);
+            }
+            return existingDoc.Id;
+        }
+        
+        Document__c newDoc = new Document__c(
+            Document_Name__c = DOC_NAME,
+            DocumentType__c = docTypeId,
+            PaymentPlanSchedule__c = paymentPlanScheduleId
+        );
+        docService.insertDocument(newDoc);
+        return newDoc.Id;
     }
     
     private static String formatDate(Date d) {

@@ -862,37 +862,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BCCAnnouncementSentTime__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceCatalog__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Step__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PendingWithDepartment__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsADRECApproved__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>HandoverType__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsCurrentUserOwner__c</field>
+            <field>Contact__c</field>
             <table>Handover__c</table>
         </columns>
         <columns>
@@ -907,57 +877,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>HasDoorNumberEmailSent__c</field>
+            <field>SurveyLink__c</field>
             <table>Handover__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>DefaulterRemarks__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UtilitiesSecurityChequeCollected__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalCollectionIncludingHandoverAmount__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PHPPAmount__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>CollectionOnHandoverAmount__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>StopAllEmailCommunication__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>HandoverInstallmentRevisedDateBuffer__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsOustandingPaymentconfirmedsent__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsHandoverSigningInvitationSent__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TitleDeedIssuedEmailSent__c</field>
             <table>Handover__c</table>
         </columns>
         <columns>
@@ -968,6 +893,36 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>NOCDateFormatted__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Tammfeesamount__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>is_Tamm_Fees_Collected__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TitleDeedIssuedEmailSent__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>MortgageContractReceivedDate__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>No_Days_for_Installment_Revise_Date__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>CommunityServiceChargeStartDate__c</field>
             <table>Handover__c</table>
         </columns>
         <masterLabel>Handovers</masterLabel>

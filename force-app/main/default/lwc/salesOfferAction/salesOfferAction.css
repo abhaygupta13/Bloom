@@ -8,49 +8,527 @@
 
 /* Modal width & height responsive */
 .slds-modal__container {
-    width: 90%;  /* mobile width */
+    width: 90%;
     max-width: 90%;
-    min-height: 60vh; /* force a taller modal on mobile */
+    min-height: 60vh;
     margin: auto;
 }
 
-/* Tablet */
 @media (min-width: 768px) {
     .slds-modal__container {
-        width: 70%;    /* slightly reduced width */
+        width: 70%;
         max-width: 70%;
-        min-height: 70vh; /* taller modal for tablet */
+        min-height: 70vh;
     }
 }
 
-/* Desktop */
 @media (min-width: 1024px) {
     .slds-modal__container {
-        width: 60%;    /* slightly reduced width on desktop */
-        max-width: 60%;
-        min-height: 80vh; /* taller modal for desktop */
+        width: 92vw;
+        max-width: 92vw;
+        min-height: 80vh;
     }
 }
 
-/* Make modal content scrollable if too tall */
 .slds-modal__content {
     overflow-y: auto;
-    max-height: calc(100% - 100px); /* leave space for header/footer */
+    max-height: calc(100% - 100px);
 }
 
-/* Pills wrapping */
 .slds-pill_container {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
 }
 
-/* Force stacked layout for mobile */
 @media (max-width: 767px) {
     lightning-layout {
         flex-direction: column !important;
     }
     lightning-layout-item {
         width: 100% !important;
+    }
+}
+
+/* =========================================
+   IN-PAGE PDF PREVIEW
+   ========================================= */
+
+.sales-offer-preview-container {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.sales-offer-preview-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+}
+
+.preview-modal-container {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    height: 94vh !important;
+    max-height: 94vh !important;
+    min-height: 0 !important;
+    margin: auto;
+}
+
+.preview-modal-container .slds-modal__content {
+    height: calc(94vh - 120px);
+    max-height: none;
+    overflow: hidden;
+    padding: 0 !important;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .preview-modal-container {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        height: 92vh !important;
+        max-height: 92vh !important;
+    }
+
+    .preview-modal-container .slds-modal__content {
+        height: calc(92vh - 120px);
+        max-height: none;
+        overflow: hidden;
+        padding: 0 !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .preview-modal-container {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+    }
+
+    .preview-modal-container .slds-modal__content {
+        height: calc(100vh - 110px);
+        max-height: none;
+        overflow: hidden;
+        padding: 0 !important;
+    }
+
+    .preview-modal-container .sales-offer-preview-frame {
+        width: 100% !important;
+        height: 100% !important;
+    }
+}
+
+/* =========================================
+   RESPONSIVE SCROLL & LAYOUT ITEM FIXES
+   ========================================= */
+
+.sales-offer-page {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: #f8f9fb;
+    min-height: 100%;
+    overflow-x: hidden; /* Keeps screen-width locked within mobile/iPad viewport */
+}
+
+.sales-offer-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+}
+
+.sales-offer-page-content {
+    position: relative;
+    background: transparent;
+    padding: 0 !important;
+    overflow: visible;
+    max-height: none;
+}
+
+/* Force layout items inside flex grid to constrain to 100% */
+.table-layout-item {
+    width: calc(100% - 1.25rem) !important;
+    max-width: calc(100% - 1.25rem) !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    padding: 0 !important;
+    margin-left: 0.75rem !important;
+    overflow: visible !important;
+}
+
+
+.sales-offer-unit-table {
+    min-width: 1450px; /* Forces scroll container on small screens */
+    table-layout: auto;
+    /*border: 0;*/
+    overflow: visible !important;
+}
+
+.sales-offer-unit-table thead th {
+    padding: 0.55rem 0.65rem;
+    background: #f3f6fa;
+    color: #344563;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.sales-offer-unit-table tbody,
+.sales-offer-unit-table tbody tr,
+.sales-offer-unit-table tbody td {
+    overflow: visible !important;
+}
+
+.sales-offer-unit-table tbody td {
+    padding: 0.45rem 0.6rem;
+    vertical-align: middle;
+    white-space: normal;
+    border-top: 1px solid #e5eaf1;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   Z-INDEX HIERARCHY & DROPDOWN OVERLAP RESOLUTION
+   ========================================================= */
+
+/* 1. Rows: Base rows stay at z-index 1; active row lifts to 100 */
+.sales-offer-unit-table tbody tr {
+    position: relative;
+    z-index: 1;
+}
+
+.sales-offer-unit-table tbody tr:focus-within,
+.sales-offer-unit-table tbody tr.configuration-row-active {
+    position: relative;
+    z-index: 100 !important;
+}
+
+/* 2. Descending column base z-indexes:
+      Guarantees earlier columns float over later columns */
+.sales-offer-unit-table .price-type-column {
+    min-width: 175px;
+    position: relative !important;
+    z-index: 30 !important;
+}
+
+.sales-offer-unit-table .offer-type-column {
+    min-width: 175px;
+    position: relative !important;
+    z-index: 20 !important;
+}
+
+.sales-offer-unit-table .payment-plan-column {
+    min-width: 230px;
+    position: relative !important;
+    z-index: 10 !important;
+}
+
+.sales-offer-unit-table .preview-column {
+    min-width: 55px;
+    position: relative !important;
+    z-index: 1 !important;
+    text-align: center;
+}
+
+/* 3. Whichever picklist is currently focused jumps to 60 */
+.sales-offer-unit-table .price-type-column:focus-within {
+    z-index: 60 !important;
+}
+
+.sales-offer-unit-table .offer-type-column:focus-within {
+    z-index: 60 !important;
+}
+
+.sales-offer-unit-table .payment-plan-column:focus-within {
+    z-index: 60 !important;
+}
+
+.sales-offer-unit-table lightning-combobox {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    position: relative;
+}
+
+.unit-name-link {
+    display: inline-block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-weight: 600;
+}
+
+.unit-detail-value {
+    color: #172b4d;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.payment-plan-cell {
+    min-width: 0;
+    width: 100%;
+    position: relative;
+    overflow: visible !important;
+}
+
+.unit-payment-pills {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin-top: 0.35rem;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.unit-payment-pills lightning-pill {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.filter-field { min-width: 0; margin-bottom: 0.3rem; }
+.filter-label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.2rem;
+    color: #3e4f6b;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.filter-label lightning-icon { --slds-c-icon-color-foreground-default: #526b8a; }
+.filter-label .slds-required { margin-left: 0.05rem; }
+
+.sales-offer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+    z-index: 0;
+}
+.footer-selection-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #0176d3;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.footer-selection-summary lightning-icon { --slds-c-icon-color-foreground-default: #0176d3; }
+.footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.footer-actions lightning-button { flex-shrink: 0; }
+
+lightning-layout {
+    row-gap: 0.65rem;
+}
+
+.sales-offer-created-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 0.9rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #91dbb0;
+    border-radius: 0.35rem;
+    background: #f1fbf5;
+    color: #1f5134;
+}
+.sales-offer-created-banner lightning-icon {
+    --slds-c-icon-color-foreground-default: #2e844a;
+}
+.created-sales-offer-link {
+    font-weight: 600;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+.sales-offer-created-content { min-width: 0; flex: 1; }
+.sales-offer-created-list {
+    margin: 0.35rem 0 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+}
+.sales-offer-created-list li + li { margin-top: 0.2rem; }
+
+.sales-offer-created-centered {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 220px;
+    text-align: center;
+    background: transparent;
+    border: 0;
+    margin: 0;
+    padding: 1.5rem;
+}
+.sales-offer-created-centered .sales-offer-created-content { width: 100%; text-align: center; }
+.sales-offer-created-centered .sales-offer-created-list { list-style: none; margin: 0; padding: 0; }
+.sales-offer-created-centered .sales-offer-created-list li { margin: 0.5rem 0; }
+
+.unit-list-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 0.85rem;
+    margin-top: 0.75rem;
+    background: #f3f6fa;
+    border: 1px solid #d8dde6;
+    border-bottom: 0;
+    border-radius: 0.35rem 0.35rem 0 0;
+}
+.unit-list-toolbar + .sales-offer-table-wrapper {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.configuration-required-fields {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 0.4rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d8dde6;
+    border-radius: 0.4rem;
+    background: #ffffff;
+    overflow: visible !important;
+}
+.configuration-required-fields lightning-layout { width: 100%; }
+
+.sales-offer-unit-row.configuration-row-locked td {
+    background: #f0f1f3 !important;
+    color: #7a7f87;
+}
+.sales-offer-unit-row.configuration-row-locked { opacity: 0.72; }
+
+@media (max-width: 767px) {
+    .sales-offer-page { padding: 0.5rem !important; }
+    .unit-list-toolbar { align-items: flex-start; flex-direction: column;  }
+    .preview-modal-content { height: calc(100vh - 130px); }
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+    .sales-offer-unit-table {
+        min-width: 225px;
+    }
+}
+
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .sales-offer-unit-table {
+        min-width: 225px;
+    }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+    .sales-offer-unit-table {
+        min-width: 225px;
+    }
+}
+
+
+/* Table wrapper */
+.sales-offer-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Tablet and desktop: overflow-x also makes the wrapper scroll vertically, which cuts off the open picklists.
+   The extra space gives the picklist room to open, and the equal negative margin keeps the page layout unchanged. */
+@media (min-width: 768px) {
+    .sales-offer-page {
+        overflow-x: clip;
+    }
+
+    .configuration-table-wrapper {
+        padding-bottom: 18rem;
+        margin-bottom: -18rem;
+    }
+}
+
+/* Mobile stacked layout */
+@media (max-width: 767px) {
+    .sales-offer-table-wrapper {
+        overflow: visible;
+    }
+
+    .sales-offer-unit-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: auto;
+    }
+
+    .sales-offer-unit-table thead {
+        display: none;
+    }
+
+    .sales-offer-unit-table tbody tr {
+        display: block;
+        margin-bottom: 0.75rem;
+        border: 1px solid #dddbda;
+        border-radius: 0.25rem;
+        background: #fff;
+    }
+
+    .sales-offer-unit-table tbody td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        min-width: 0;
+        padding: 0.75rem;
+        border-top: 1px solid #dddbda;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .sales-offer-unit-table tbody td:first-child {
+        border-top: 0;
+    }
+
+    .sales-offer-unit-table tbody td::before {
+        content: attr(data-label);
+        flex: 0 0 42%;
+        color: #706e6b;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        overflow-wrap: anywhere;
+    }
+
+    .sales-offer-unit-table tbody td[colspan] {
+        display: block;
+    }
+
+    .sales-offer-unit-table tbody td[colspan]::before {
+        content: none;
     }
 }

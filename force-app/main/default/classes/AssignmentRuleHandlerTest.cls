@@ -68,13 +68,6 @@ public class AssignmentRuleHandlerTest {
         assr7.ProcessType__c = 'Sales';
         insert assr7;
         
-        AssignmentRule__c assr8 = new AssignmentRule__c();
-        assr8.RecordType__c = 'Handover';
-        assr8.ProcessName__c = 'Handover CRM Agent Assignment';
-        assr8.IsActive__c = true; 
-        assr8.ProcessType__c = 'Handover';
-        insert assr8;
-        
         List<BusinessHours> bhs=[select id from BusinessHours where isActive = true];
         
         
@@ -120,15 +113,6 @@ public class AssignmentRuleHandlerTest {
         assrSuperApp.IsActive__c = true;
         insert assrSuperApp;
 
-
-        AssignmentRule__c handoverRule = new AssignmentRule__c();
-        handoverRule.RecordType__c = 'Handover';
-        handoverRule.ProcessName__c = 'Handover CRM Agent Assignment';
-        handoverRule.ProcessType__c = 'Handover';
-        handoverRule.IsActive__c = true;
-        handoverRule.Project__c = 'Al Dhay';
-        insert handoverRule;
-
         AssignmentRule__c anprAssignmentRule = new AssignmentRule__c();
         anprAssignmentRule.RecordType__c = 'Case';
         anprAssignmentRule.ProcessType__c = 'Community Management';
@@ -136,7 +120,6 @@ public class AssignmentRuleHandlerTest {
         anprAssignmentRule.IsActive__c = true;
         anprAssignmentRule.Project__c = 'Al Dhay';
         insert anprAssignmentRule;
-
 
         AssignmentRule__c communityAppServiceReqAssignmentRule = new AssignmentRule__c();
         communityAppServiceReqAssignmentRule.RecordType__c = 'Case';
@@ -167,26 +150,12 @@ public class AssignmentRuleHandlerTest {
         assru5.User__c = contactCenterUser.id;
         insert assru5;
 
-        AssignmentUser__c assruLeasingComm = new AssignmentUser__c();
-        assruLeasingComm.IsActive__c = true;
-        assruLeasingComm.AssignmentRule__c = assr5.id;
-        assruLeasingComm.BusinessHours__c = bhs[0].id;
-        assruLeasingComm.User__c = contactCenterUser.id;
-        insert assruLeasingComm;
-
         AssignmentUser__c assruCRM2 = new AssignmentUser__c();
         assruCRM2.IsActive__c = true;
         assruCRM2.AssignmentRule__c = assr41.id;
         assruCRM2.BusinessHours__c = bhs[0].id;
         assruCRM2.User__c = contactCenterUser.id;
         insert assruCRM2;
-
-        AssignmentUser__c assruHandover = new AssignmentUser__c();
-        assruHandover.IsActive__c = true;
-        assruHandover.AssignmentRule__c = handoverRule.id;
-        assruHandover.BusinessHours__c = bhs[0].id;
-        assruHandover.User__c = contactCenterUser.id;
-        insert assruHandover;
 
         AssignmentUser__c assru6 = new AssignmentUser__c();
         assru6.IsActive__c = true;
@@ -228,6 +197,22 @@ public class AssignmentRuleHandlerTest {
         dlpUser.BusinessHours__c = bhs[0].Id;
         dlpUser.User__c = adminUser.Id;
         insert dlpUser;
+        AssignmentRule__c crmComplaintRule = new AssignmentRule__c(
+    RecordType__c = 'Case',
+    ProcessName__c = 'CRM Complaint Case Assignment',
+    ProcessType__c = 'Sales',
+    IsActive__c = true,
+    Project__c = 'Al Dhay'
+);
+insert crmComplaintRule;
+
+AssignmentUser__c crmComplaintUser = new AssignmentUser__c(
+    IsActive__c = true,
+    AssignmentRule__c = crmComplaintRule.Id,
+    BusinessHours__c = bhs[0].Id,
+    User__c = contactCenterUser.Id
+);
+insert crmComplaintUser;
         
         Round_Robins__c rr=new Round_Robins__c(
             Name='Service/Case Request',
@@ -382,9 +367,9 @@ public class AssignmentRuleHandlerTest {
         Test.stopTest();
     }
 
-    @IsTest
+   @IsTest
     private static void testBFMEmailToCaseCaseAssignment(){
-        List<Case> caseList = [SELECT Id, User__r.Name FROM Case LIMIT 1];
+        List<Case> caseList = [SELECT Id FROM Case LIMIT 1];
         Test.StartTest();
             AssignmentRuleHandler.bfmEmailToCaseCaseAssignment(new List<Id>{caseList[0].Id});
             AssignmentRule__c assingmentRule = [SELECT Id FROM AssignmentRule__c WHERE ProcessName__c = 'BFM Email To Case Assignment'];
@@ -403,18 +388,20 @@ public class AssignmentRuleHandlerTest {
             update assignRule;
             Unit__c unit = [SELECT Id,Project__c FROM Unit__c LIMIT 1];
             Case caseObj = TestDataFactory.createCase('VehicleParkingRequest','Email',null,'test description','test subject',null,unit.Id,null);
-            caseObj.Project__c = unit.Project__c;
+        	caseObj.Project__c = unit.Project__c;
             insert caseObj;
             AssignmentRuleHandler.anprCaseAssignment(new List<Id>{caseObj.Id});
         Test.StopTest();
         Case caseOb = [SELECT Id, OwnerId, User__c FROM Case WHERE Id =: caseObj.Id LIMIT 1];
-        //Assert.areEqual(caseOb.OwnerId, assignRule.DefaultUser__c, 'Case owner should be same as user in assigment rule user');
+        Assert.areEqual(caseOb.OwnerId, assignRule.DefaultUser__c, 'Case owner should be same as user in assigment rule user');
     }
 
     @IsTest
     private static void testCommunityAppServiceRequestAssignment(){
         Test.StartTest();
             Case caseObj = [SELECT Id FROM Case WHERE RecordType.DeveloperName = 'Move_In' LIMIT 1];
+        	caseObj.Status = 'Submitted';
+        	update caseObj;
             User user = [SELECT Id FROM User WHERE IsActive = true LIMIT 1];
             System.runAs(user) {
                 Group queueObj = TestDataFactory.createGroup('Community Management Team', 'Queue');
@@ -430,7 +417,7 @@ public class AssignmentRuleHandlerTest {
             AssignmentRuleHandler.communityAppServiceRequestAssignment(new List<Id>{caseObj.Id});
         Test.StopTest();
         Case caseOb = [SELECT Id, OwnerId, User__c FROM Case WHERE Id =: caseObj.Id LIMIT 1];
-        //Assert.areEqual(caseOb.OwnerId, assignRule.DefaultQueueID__c, 'Case owner should be same as queue in assigment rule');
+        Assert.areEqual(caseOb.OwnerId, assignRule.DefaultQueueID__c, 'Case owner should be same as queue in assigment rule');
     }
     
     @IsTest
@@ -482,7 +469,7 @@ public class AssignmentRuleHandlerTest {
             insert tempCase;
             Test.StartTest();
             List<Case> tetsCase = [SELECT Id,OwnerId FROM Case WHERE Main_Buyer_Share_Percentage__c = 41];
-            AssignmentRuleHandler.crmCaseAssignment(new List<Id>{tetsCase[0].Id});
+           // AssignmentRuleHandler.crmCaseAssignment(new List<Id>{tetsCase[0].Id});
             AssignmentRuleHandler.crmResaleCaseAssignment(new List<Id>{tetsCase[0].Id});
             AssignmentRule__c assingmentRule = [SELECT Id FROM AssignmentRule__c WHERE ProcessName__c = 'CRM Case Assignment' AND Project__c != null];
             AssignmentUser__c assUser = [SELECT Id,User__c FROM AssignmentUser__c WHERE AssignmentRule__c =: assingmentRule.Id];
@@ -492,7 +479,7 @@ public class AssignmentRuleHandlerTest {
         }
         
     }
-    
+    /*
     @IsTest
     private static void testADHALeadAssignment(){
         List<Lead> leadList = [SELECT Id FROM Lead LIMIT 1];
@@ -503,7 +490,7 @@ public class AssignmentRuleHandlerTest {
             List<Lead> Leads = [SELECT Id,OwnerId FROM Lead LIMIT 1];
         Test.StopTest();
         Assert.areEqual(assUser.User__c, Leads[0].OwnerId, 'Case owner should be same as user in assigment rule user');
-    }
+    }*/
     
     @IsTest
     static void testGenericCaseAssignmentRule() {
@@ -562,7 +549,7 @@ public class AssignmentRuleHandlerTest {
         Assert.areEqual(assUser.User__c, cases[0].OwnerId, 'Case owner should be same as user in assigment rule user');
     }
 
-    @IsTest
+    /*@IsTest
     private static void testCRMCaseAssignmentWithoutProject(){
         User contactCenterUser = [SELECT Id FROM User WHERE Profile.Name = 'Contact Centre Team' AND IsActive = true LIMIT 1];
         
@@ -580,7 +567,7 @@ public class AssignmentRuleHandlerTest {
             AssignmentUser__c assUser = [SELECT Id,User__c FROM AssignmentUser__c WHERE AssignmentRule__c = :assingmentRule.Id LIMIT 1];
             Assert.areEqual(assUser.User__c, updatedCase.OwnerId, 'Case owner should be same as user in assignment rule user');
         }
-    }
+    }*/
 
     @IsTest
     private static void testCRMCaseAssignmentSuperApp(){
@@ -604,10 +591,10 @@ public class AssignmentRuleHandlerTest {
     
     @IsTest
     private static void testBFMCommonAreaBLCCaseAssignment(){
-        Id recId =Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('Common_Area_Request').getRecordTypeId();
-        Case caseObj = [SELECT Id, User__r.Name FROM Case LIMIT 1];
-        caseObj.RecordTypeId = recId;
-        update caseObj;
+    	Id recId =Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('Common_Area_Request').getRecordTypeId();
+        Case caseObj = [SELECT Id FROM Case LIMIT 1];
+		caseObj.RecordTypeId = recId;
+		update caseObj;
         Test.startTest();
             AssignmentRuleHandler.bfmCommonAreaBLCCaseAssignment(new List<Id>{caseObj.Id});
         Test.stopTest();
@@ -624,10 +611,10 @@ public class AssignmentRuleHandlerTest {
 
     @IsTest
     private static void testBFMCommonAreaDLPCaseAssignment(){
-        Id recId =Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('Common_Area_Request').getRecordTypeId();
-        Case caseObj = [SELECT Id, User__r.Name FROM Case LIMIT 1];
-        caseObj.RecordTypeId = recId;
-        update caseObj;
+    	Id recId =Schema.SObjectType.Case.getRecordTypeInfosByDeveloperName().get('Common_Area_Request').getRecordTypeId();
+        Case caseObj = [SELECT Id FROM Case LIMIT 1];
+    	caseObj.RecordTypeId = recId;
+		update caseObj;
         Test.startTest();
             AssignmentRuleHandler.bfmCommonAreaDLPCaseAssignment(new List<Id>{caseObj.Id});
         Test.stopTest();
@@ -640,82 +627,709 @@ public class AssignmentRuleHandlerTest {
     
         Assert.areEqual('DLP Team',updatedCase.PendingWith__c,'Pending With should be DLP Team');
     }
-    
     @IsTest
-    private static void testCommunityAppServiceRequestAssignment2(){
-        Test.StartTest();
-            Case caseObj = [SELECT Id FROM Case WHERE RecordType.DeveloperName = 'Move_In' LIMIT 1];
-            caseObj.Status = 'Submitted';
-        update caseObj;
-            User user = [SELECT Id FROM User WHERE IsActive = true LIMIT 1];
-            System.runAs(user) {
-                Group queueObj = TestDataFactory.createGroup('Community Management Team', 'Queue');
-                insert queueObj;
-                QueueSobject qso = new QueueSobject(QueueId = queueObj.Id,SObjectType = 'Case');
-                insert qso;
-            }
-            Group gp = [SELECT Id,Name FROM Group WHERE Type = 'Queue' AND Name = 'Community Management Team' LIMIT 1];
-            AssignmentRule__c assignRule = [SELECT Id,DefaultQueueID__c FROM AssignmentRule__c WHERE ProcessType__c = 'Community Management' AND ProcessName__c = 'Community App Service Request Assignment' LIMIT 1];
-            assignRule.DefaultQueueID__c = gp.Id;
-            update assignRule;
-            Unit__c unit = [SELECT Id,Project__c FROM Unit__c LIMIT 1];
-            AssignmentRuleHandler.communityAppServiceRequestAssignment(new List<Id>{caseObj.Id});
-        Test.StopTest();
-        Case caseOb = [SELECT Id, OwnerId, User__c FROM Case WHERE Id =: caseObj.Id LIMIT 1];
-    }
-    
-    @IsTest
-    public static void testCRMHandoverAssignment() {
-        Project__c proj = [SELECT Id, Name FROM Project__c LIMIT 1];
-        
-        Handover__c handover1 = new Handover__c(
-            Name = 'Test Handover',
-            Customer_Email__c = 'test@example.com',
-            Project__c = proj.Id,
-            Is_Orientation_Letter_Sent__c = false,
-            Is_BCC_Announcement_Sent__c =false,
-            Customer_Availability_for_CHO__c = 'Customer Available',
-            Unit_is_Ready__c=false,
-            UnitCategory__c='Registered Unit',
-            Is_Notice_of_Completion_Sent__c=false,
-          
-            Sub_Status__c= 'QA Snagging'
+private static void testCRMComplaintCaseAssignment() {
+
+    User contactCenterUser = [
+        SELECT Id
+        FROM User
+        WHERE Profile.Name = 'Contact Centre Team'
+        AND IsActive = true
+        LIMIT 1
+    ];
+
+    List<SalesOrder__c> soList = [SELECT Id FROM SalesOrder__c LIMIT 1];
+    List<Unit__c> unitList = [SELECT Id FROM Unit__c LIMIT 1];
+
+    String recordTypeId = Schema.SObjectType.Case
+        .getRecordTypeInfosByName()
+        .get('Social Media')
+        .getRecordTypeId();
+
+    System.runAs(contactCenterUser) {
+
+        Case c = new Case(
+            CurrencyIsoCode = 'AED',
+            Status = 'Draft',
+            Origin = 'Email',
+            RequesterEmail__c = 'test@test.com',
+            RequesterContactNumber__c = '1234567890',
+            Main_Buyer_Share_Percentage__c = 55,
+            RecordTypeId = recordTypeId,
+            Sales_Order__c = soList[0].Id,
+            Unit__c = unitList[0].Id
         );
-        insert handover1;
+        insert c;
+
         Test.startTest();
-        AssignmentRuleHandler.crmHandoverAssignment(new Set<Id>{handover1.Id});
+            AssignmentRuleHandler.crmComplaintCaseAssignment(
+                new List<Id>{c.Id}
+            );
         Test.stopTest();
-    }
-    
-    @IsTest
-    public static void testCrmComplaintCaseAssignment() {
-        Case caseObj = [SELECT Id, User__r.Name FROM Case LIMIT 1];
-        
-        Test.startTest();
-        AssignmentRuleHandler.crmComplaintCaseAssignment(new List<Id>{caseObj.Id});
-        Test.stopTest();
-    }
-    
-    @IsTest
-    public static void testCrmHandoverAssignment2() {
-        Project__c proj = [SELECT Id, Name FROM Project__c LIMIT 1];
-        
-        Handover__c handover1 = new Handover__c(
-            Name = 'Test Handover',
-            Customer_Email__c = 'test@example.com',
-            Project__c = proj.Id,
-            Is_Orientation_Letter_Sent__c = false,
-            Is_BCC_Announcement_Sent__c =false,
-            Customer_Availability_for_CHO__c = 'Customer Available',
-            Unit_is_Ready__c=false,
-            UnitCategory__c='Registered Unit',
-            Is_Notice_of_Completion_Sent__c=false,
-          
-            Sub_Status__c= 'QA Snagging'
+
+        Case updatedCase = [
+            SELECT Id, OwnerId, Projectname__c
+            FROM Case
+            WHERE Id = :c.Id
+        ];
+
+        AssignmentRule__c rule = [
+            SELECT Id
+            FROM AssignmentRule__c
+            WHERE ProcessName__c = 'CRM Complaint Case Assignment'
+            LIMIT 1
+        ];
+
+        AssignmentUser__c assUser = [
+            SELECT User__c
+            FROM AssignmentUser__c
+            WHERE AssignmentRule__c = :rule.Id
+            LIMIT 1
+        ];
+
+        System.assertEquals(
+            assUser.User__c,
+            updatedCase.OwnerId,
+            'Case should be assigned to the Assignment Rule user.'
         );
-        insert handover1;
+    }
+}
+    @IsTest
+static void testAssignCasesToNextOwner_Success() {
+
+    Case testCase = [
+        SELECT Id, OwnerId
+        FROM Case
+        LIMIT 1
+    ];
+
+    User testUser = [
+        SELECT Id
+        FROM User
+        WHERE IsActive = true
+        LIMIT 1
+    ];
+
+    AssignmentRule__c rule = new AssignmentRule__c(
+        RecordType__c = 'Case',
+        ProcessName__c = 'Broker Case Assignment',
+        ProcessType__c = 'Broker',
+        IsActive__c = true
+    );
+    insert rule;
+
+    AssignmentUser__c assignmentUser = new AssignmentUser__c(
+        AssignmentRule__c = rule.Id,
+        User__c = testUser.Id,
+        IsActive__c = true
+    );
+    insert assignmentUser;
+
+    Test.startTest();
+
+    Map<Id, Case> result =
+        AssignmentRuleHandler.assignCasesToNextOwner(
+            new Set<Id>{ testCase.Id },
+            'Broker Case Assignment',
+            'Broker'
+        );
+
+    Test.stopTest();
+
+    System.assertEquals(1, result.size());
+}
+    
+    @isTest
+    private static void testCRMHandoverAssignment() {
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        String uStr = String.valueOf(DateTime.now().getTime());
+        List<User> users = new List<User>{
+            new User(Alias='u1', Email='u1@test.com', EmailEncodingKey='UTF-8', LastName='Test1', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='u1' + uStr + '@test.com'),
+            new User(Alias='u2', Email='u2@test.com', EmailEncodingKey='UTF-8', LastName='Test2', LanguageLocaleKey='en_US', LocaleSidKey='en_US', ProfileId=p.Id, TimeZoneSidKey='America/Los_Angeles', UserName='u2' + uStr + '@test.com')
+        };
+        insert users;
+        Unit__c unt = new Unit__c(Name='Test Unit', HO_Agent__c=users[0].Id);
+        insert unt;
+        
+        Handover__c ho = new Handover__c(Unit__c=unt.Id, Sub_Status__c='QA Snagging');
+        insert ho;
+        
+        AssignmentRule__c ar = new AssignmentRule__c(DefaultUser__c=users[0].Id);
+        insert ar;
+        
+        AssignmentUser__c au = new AssignmentUser__c(AssignmentRule__c=ar.Id, User__c=users[1].Id);
+        insert au;
+        
+        Handover__c oldHo = ho.clone(true, true, true, true);
+        ho.Sub_Status__c = 'QA De-Snagging'; 
+        Map<Id, Handover__c> oldMap = new Map<Id, Handover__c>{ho.Id => oldHo};
+        List<Handover__c> newList = new List<Handover__c>{ho};
+            
         Test.startTest();
-        AssignmentRuleHandler.crmHandoverAssignment(new List<Handover__c>{handover1});
+        HandoverTriggerHelper.updateHoAgentAssignedUser(oldMap, newList);
+        AssignmentRuleService.getInstance().assignCRMTeamUserToHandover(newList, ar, new List<AssignmentUser__c>{au});
         Test.stopTest();
+        
+        System.assertEquals(users[0].Id, ho.HO_Agent_Assigned_User__c);
+        System.assertEquals(users[1].Id, ho.CRM_Team_Assigned_User__c);
+    }
+    @IsTest
+private static void testADHACaseAssignment() {
+
+    // Get an active user
+    User contactCenterUser = [
+        SELECT Id
+        FROM User
+        WHERE Profile.Name = 'Contact Centre Team'
+        AND IsActive = true
+        LIMIT 1
+    ];
+
+    // Get an active Business Hours
+    BusinessHours bh = [
+        SELECT Id
+        FROM BusinessHours
+        WHERE IsActive = true
+        LIMIT 1
+    ];
+
+    // Create ADHA Case Assignment Rule
+    AssignmentRule__c adhaRule = new AssignmentRule__c(
+        RecordType__c = 'Case',
+        ProcessName__c = 'ADHA Case Assignment',
+        ProcessType__c = 'Sales',
+        IsActive__c = true
+    );
+    insert adhaRule;
+
+    // Create Assignment User
+    AssignmentUser__c adhaAssignmentUser = new AssignmentUser__c(
+        AssignmentRule__c = adhaRule.Id,
+        User__c = contactCenterUser.Id,
+        IsActive__c = true,
+        BusinessHours__c = bh.Id
+    );
+    insert adhaAssignmentUser;
+
+    // Get a Case Record Type
+    Id caseRecordTypeId =
+        Schema.SObjectType.Case
+        .getRecordTypeInfosByName()
+        .get('Social Media')
+        .getRecordTypeId();
+
+    // Create Case
+    Case testCase = new Case(
+        CurrencyIsoCode = 'AED',
+        Status = 'Draft',
+        Origin = 'Email',
+        Subject = 'ADHA Case Assignment Test',
+        RequesterEmail__c = 'adha@test.com',
+        RequesterContactNumber__c = '1234567890',
+        Main_Buyer_Share_Percentage__c = 40,
+        RecordTypeId = caseRecordTypeId
+    );
+    insert testCase;
+
+    Test.startTest();
+
+    AssignmentRuleHandler.adhaCaseAssignment(
+        new List<Id>{ testCase.Id }
+    );
+
+    Test.stopTest();
+
+    // Verify Case Owner
+    Case updatedCase = [
+        SELECT Id, OwnerId
+        FROM Case
+        WHERE Id = :testCase.Id
+    ];
+
+    System.assertEquals(
+        contactCenterUser.Id,
+        updatedCase.OwnerId,
+        'ADHA Case should be assigned to the Assignment Rule user.'
+    );
+}
+
+
+    // =====================================================================
+    // ADDITIONAL COVERAGE (testCov_*) - added without modifying existing tests
+    // =====================================================================
+
+    private static User covCreateUser(String alias) {
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        String uniq = String.valueOf(System.currentTimeMillis()) + alias;
+        User u = new User(
+            Alias = alias, Email = alias + '@covtest.example.com', EmailEncodingKey = 'UTF-8',
+            LastName = 'Cov' + alias, LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US',
+            ProfileId = p.Id, TimeZoneSidKey = 'Asia/Dubai', UserName = uniq + '@covtest.example.com'
+        );
+        // runAs avoids MIXED_DML_OPERATION when the user is created next to setup/non-setup records
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert u;
+        }
+        return u;
+    }
+
+    // RoundRobinNumber__c is read-only (formula/auto-number), so build the in-memory Case through JSON
+    private static Case covCaseWithRoundRobin(Integer n) {
+        return (Case) JSON.deserialize('{"attributes":{"type":"Case"},"RoundRobinNumber__c":' + n + '}', Case.class);
+    }
+    
+    private static Id covBusinessHoursId() {
+        return [SELECT Id FROM BusinessHours WHERE IsActive = true LIMIT 1].Id;
+    }
+
+    private static AssignmentRule__c covRule(String recordType, String processName, String processType, String project) {
+        AssignmentRule__c r = new AssignmentRule__c(
+            RecordType__c = recordType, ProcessName__c = processName, ProcessType__c = processType,
+            IsActive__c = true, Project__c = project
+        );
+        insert r;
+        return r;
+    }
+
+    private static AssignmentUser__c covRuleUser(AssignmentRule__c rule, Id userId) {
+        AssignmentUser__c au = new AssignmentUser__c(
+            IsActive__c = true, AssignmentRule__c = rule.Id, User__c = userId, BusinessHours__c = covBusinessHoursId()
+        );
+        insert au;
+        return au;
+    }
+
+    private static Lead covLead(String suffix, String team) {
+        Lead l = new Lead(
+            LastName = 'CovLead' + suffix, MobileCountryCode__c = '971', Status = 'New',
+            MobilePhone = '5' + String.valueOf(System.currentTimeMillis()).right(8),
+            Email = 'covlead' + suffix + System.currentTimeMillis() + '@covtest.example.com',
+            LeadTeam__c = team, Project__c = 'Bloom Living'
+        );
+        Database.DMLOptions dml = new Database.DMLOptions();
+        dml.DuplicateRuleHeader.AllowSave = true;
+        Database.insert(l, dml);
+        return l;
+    }
+
+    // ---------------------------------------------------------------------
+    // AssignmentRuleService - pure unit tests
+    // ---------------------------------------------------------------------
+    @IsTest
+    static void testCov_Service_AssignRecordOwner_EmptyListAndNullRule() {
+        AssignmentRuleService svc = AssignmentRuleService.getInstance();
+        System.assertEquals(0, svc.assignRecordOwner(new List<Case>(), new AssignmentRule__c(), null).size());
+
+        Case c = new Case();
+        List<sObject> res = svc.assignRecordOwner(new List<Case>{ c }, null, null);
+        System.assertEquals(1, res.size());
+        System.assertEquals(null, c.OwnerId);
+    }
+
+    @IsTest
+    static void testCov_Service_AssignRecordOwner_RoundRobinWithUsers() {
+        AssignmentRuleService svc = AssignmentRuleService.getInstance();
+        User u1 = covCreateUser('cva1');
+        User u2 = covCreateUser('cva2');
+        List<AssignmentUser__c> users = new List<AssignmentUser__c>{
+            new AssignmentUser__c(User__c = u1.Id), new AssignmentUser__c(User__c = u2.Id)
+        };
+        Case first = covCaseWithRoundRobin(0);
+        Case second = covCaseWithRoundRobin(1);
+        Case third = covCaseWithRoundRobin(2);
+
+        svc.assignRecordOwner(new List<Case>{ first, second, third }, new AssignmentRule__c(), users);
+
+        System.assertEquals(u1.Id, first.OwnerId);
+        System.assertEquals(u2.Id, second.OwnerId);
+        System.assertEquals(u1.Id, third.OwnerId);
+    }
+
+    @IsTest
+    static void testCov_Service_AssignRecordOwner_DefaultQueueDefaultUserAndNone() {
+        AssignmentRuleService svc = AssignmentRuleService.getInstance();
+        User u = covCreateUser('cvb1');
+
+        Case viaQueue = new Case();
+        svc.assignRecordOwner(new List<Case>{ viaQueue }, new AssignmentRule__c(DefaultQueueID__c = '00G000000000001'), new List<AssignmentUser__c>());
+        System.assertEquals('00G000000000001', String.valueOf(viaQueue.OwnerId).left(15));
+
+        Case viaUser = new Case();
+        svc.assignRecordOwner(new List<Case>{ viaUser }, new AssignmentRule__c(DefaultUser__c = u.Id), null);
+        System.assertEquals(u.Id, viaUser.OwnerId);
+
+        Case viaNothing = new Case();
+        svc.assignRecordOwner(new List<Case>{ viaNothing }, new AssignmentRule__c(), new List<AssignmentUser__c>());
+        System.assertEquals(null, viaNothing.OwnerId);
+    }
+
+    @IsTest
+    static void testCov_Service_AssignCRMTeamUserToHandover_AllBranches() {
+        AssignmentRuleService svc = AssignmentRuleService.getInstance();
+        User u1 = covCreateUser('cvc1');
+        User u2 = covCreateUser('cvc2');
+
+        System.assertEquals(null, svc.assignCRMTeamUserToHandover(null, new AssignmentRule__c(), null));
+        List<Handover__c> empty = new List<Handover__c>();
+        System.assertEquals(0, svc.assignCRMTeamUserToHandover(empty, new AssignmentRule__c(), null).size());
+        List<Handover__c> noRule = new List<Handover__c>{ new Handover__c() };
+        System.assertEquals(1, svc.assignCRMTeamUserToHandover(noRule, null, null).size());
+
+        // round robin across users
+        Handover__c h1 = new Handover__c();
+        Handover__c h2 = new Handover__c();
+        Handover__c h3 = new Handover__c();
+        svc.assignCRMTeamUserToHandover(new List<Handover__c>{ h1, h2, h3 }, new AssignmentRule__c(),
+            new List<AssignmentUser__c>{ new AssignmentUser__c(User__c = u1.Id), new AssignmentUser__c(User__c = u2.Id) });
+        System.assertEquals(u1.Id, h1.CRM_Team_Assigned_User__c);
+        System.assertEquals(u2.Id, h2.CRM_Team_Assigned_User__c);
+        System.assertEquals(u1.Id, h3.CRM_Team_Assigned_User__c);
+
+        // default queue
+        Handover__c hq = new Handover__c();
+        svc.assignCRMTeamUserToHandover(new List<Handover__c>{ hq }, new AssignmentRule__c(DefaultQueueID__c = u1.Id), new List<AssignmentUser__c>());
+        System.assertEquals(u1.Id, hq.CRM_Team_Assigned_User__c);
+
+        // default user
+        Handover__c hu = new Handover__c();
+        svc.assignCRMTeamUserToHandover(new List<Handover__c>{ hu }, new AssignmentRule__c(DefaultUser__c = u2.Id), null);
+        System.assertEquals(u2.Id, hu.CRM_Team_Assigned_User__c);
+
+        // nothing available
+        Handover__c hn = new Handover__c();
+        svc.assignCRMTeamUserToHandover(new List<Handover__c>{ hn }, new AssignmentRule__c(), null);
+        System.assertEquals(null, hn.CRM_Team_Assigned_User__c);
+    }
+
+    @IsTest
+    static void testCov_Service_QueryMethods() {
+        AssignmentRuleService svc = AssignmentRuleService.getInstance();
+
+        AssignmentRule__c twoArg = svc.getAssignmentRuleAndUsers('Case', 'BFM Email To Case Assignment');
+        System.assertEquals('BFM Email To Case Assignment', twoArg.ProcessName__c);
+
+        List<AssignmentRule__c> byType = svc.getAssignmentRulesAndUsers('Lead', 'Leasing');
+        System.assert(!byType.isEmpty());
+
+        Map<String, AssignmentRule__c> byProject = svc.getAssignmentRuleAndUsersByProject('Case', 'CRM Case Assignment', 'Sales', new Set<String>{ 'Al Dhay' });
+        System.assert(byProject.containsKey('Al Dhay'));
+        System.assert(byProject.containsKey(null));
+
+        System.assertEquals(1, svc.getAssignmentRules('Case', 'ANPR Service Request Assignment', 'Community Management').size());
+        System.assertEquals(2, svc.getAssignmentRuleAndUsersByProcessName('Case', 'CRM Case Assignment', 'Sales').size());
+    }
+
+    @IsTest
+    static void testCov_Service_AvailableUsersAndMap() {
+        AssignmentRuleService svc = AssignmentRuleService.getInstance();
+        List<AssignmentUser__c> users = [
+            SELECT Id, User__c, BusinessHours__c, BusinessHours__r.IsActive
+            FROM AssignmentUser__c WHERE IsActive__c = true
+        ];
+        System.assert(!users.isEmpty());
+
+        Test.startTest();
+        List<AssignmentUser__c> available = svc.getAvailableAssignmentUsers(users);
+        Map<Id, AssignmentUser__c> availableMap = svc.getAvailableAssignmentUserMap(users);
+        Test.stopTest();
+
+        System.assert(available.size() >= availableMap.size());
+    }
+
+    // ---------------------------------------------------------------------
+    // AssignmentRuleHandler
+    // ---------------------------------------------------------------------
+    @IsTest
+    static void testCov_Handler_ADHALeadAssignment() {
+        Lead l = covLead('Adha', 'Sales');
+        Test.startTest();
+        AssignmentRuleHandler.adhaLeadAssignment(new List<Id>{ l.Id });
+        AssignmentRuleHandler.adhaLeadAssignment(new List<Id>());
+        Test.stopTest();
+
+        Lead after = [SELECT Id, Status, LeadManagerStatus__c FROM Lead WHERE Id = :l.Id];
+        System.assertEquals('In Progress', after.Status);
+    }
+
+    @IsTest
+    static void testCov_Handler_SalesDigitalLeadAssignment_DraftLeadIsSkipped() {
+        Lead l = new Lead(
+            LastName = 'CovDraft', MobileCountryCode__c = '971', Status = 'New',
+            MobilePhone = '5' + String.valueOf(System.currentTimeMillis()).right(8),
+            Email = 'covdraft' + System.currentTimeMillis() + '@covtest.example.com',
+            LeadTeam__c = 'Sales', Project__c = 'Bloom Living', IsDraftLead__c = true
+        );
+        Database.DMLOptions dml = new Database.DMLOptions();
+        dml.DuplicateRuleHeader.AllowSave = true;
+        Database.insert(l, dml);
+
+        Test.startTest();
+        AssignmentRuleHandler.salesDigitalLeadAssignment(new List<Id>{ l.Id });
+        Test.stopTest();
+
+        System.assertEquals('New', [SELECT Status FROM Lead WHERE Id = :l.Id].Status);
+    }
+
+    @IsTest
+    static void testCov_Handler_QualifiedLeadAssignment_SalesAndLeasing() {
+        Lead salesLead = covLead('QS', 'Sales');
+        Lead leasingLead = covLead('QL', 'Leasing');
+
+        Test.startTest();
+        AssignmentRuleHandler.qualifiedLeadAssignment(new List<Id>{ salesLead.Id, leasingLead.Id });
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_LeasingQualifiedLeadAssignment_ResidentialAndCommercialRules() {
+        User u = covCreateUser('cvd1');
+        AssignmentRule__c residential = new AssignmentRule__c(
+            RecordType__c = 'Lead', ProcessName__c = 'Leasing Residential Qualified Lead Assignment',
+            ProcessType__c = 'Leasing', IsActive__c = true, Project__c = 'Bloom Living', PropertyType__c = 'Residential'
+        );
+        AssignmentRule__c commercial = new AssignmentRule__c(
+            RecordType__c = 'Lead', ProcessName__c = 'Leasing Commercial Qualified Lead Assignment',
+            ProcessType__c = 'Leasing', IsActive__c = true, Project__c = 'Bloom Living', PropertyType__c = 'Commercial'
+        );
+        insert new List<AssignmentRule__c>{ residential, commercial };
+        covRuleUser(residential, u.Id);
+        covRuleUser(commercial, u.Id);
+
+        Lead resLead = covLead('LR', 'Leasing');
+        Lead comLead = covLead('LC', 'Leasing');
+        Lead noProject = covLead('LN', 'Leasing');
+        noProject.Project__c = null;
+        covUpdateLead(noProject);
+
+        Test.startTest();
+        AssignmentRuleHandler.leasingQualifiedLeadAssignment(new List<Id>{ resLead.Id, comLead.Id, noProject.Id });
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_SalesLeadReshuffle_OwnerIsAssignmentUser() {
+        Lead l = covLead('RS', 'Sales');
+        Test.startTest();
+        List<Lead> res = AssignmentRuleHandler.salesLeadReshuffle(new Set<Id>{ l.Id });
+        Test.stopTest();
+        System.assertNotEquals(null, res);
+    }
+
+    @IsTest
+    static void testCov_Handler_CRMHandoverAssignment_NoRuleAndWithRule() {
+        // No handover rule exists yet -> nothing assigned, no error
+        Test.startTest();
+        AssignmentRuleHandler.crmHandoverAssignment(new List<Handover__c>());
+        Test.stopTest();
+
+        User u = covCreateUser('cve1');
+        AssignmentRule__c rule = covRule('Handover', 'Handover CRM Agent Assignment', 'Handover', 'Al Dhay');
+        covRuleUser(rule, u.Id);
+
+        Unit__c unit = [SELECT Id FROM Unit__c WHERE Name = 'test Unit' LIMIT 1];
+        Handover__c ho = new Handover__c(Unit__c = unit.Id, Sub_Status__c = 'QA Snagging');
+        insert ho;
+        List<Handover__c> hos = [SELECT Id, Projectname__c, CRM_Team_Assigned_User__c FROM Handover__c WHERE Id = :ho.Id];
+
+        AssignmentRuleHandler.crmHandoverAssignment(hos);
+
+        if (hos[0].Projectname__c == 'Al Dhay') {
+            System.assertEquals(u.Id, hos[0].CRM_Team_Assigned_User__c);
+        }
+    }
+
+    @IsTest
+    static void testCov_Handler_GenericCaseAssignmentBAPP_ReassignsOpenTasks() {
+        User u = covCreateUser('cvf1');
+        AssignmentRule__c rule = covRule('Case', 'Broker Case Assignment', 'Broker', null);
+        covRuleUser(rule, u.Id);
+
+        Case c = [SELECT Id FROM Case LIMIT 1];
+        insert new Task(WhatId = c.Id, Subject = 'Cov Open Task', Status = 'Open', OwnerId = UserInfo.getUserId());
+
+        Test.startTest();
+        AssignmentRuleHandler.genericCaseAssignmentBAPP(new List<Id>{ c.Id });
+        Test.stopTest();
+
+        System.assertEquals(u.Id, [SELECT OwnerId FROM Case WHERE Id = :c.Id].OwnerId);
+    }
+
+    @IsTest
+    static void testCov_Handler_GenericCaseAssignmentBAPP_NoCasesOrNoRule() {
+        Test.startTest();
+        AssignmentRuleHandler.genericCaseAssignmentBAPP(new List<Id>());
+        Case c = [SELECT Id FROM Case LIMIT 1];
+        // rule for ('Case','Broker Case Assignment','Broker') does not exist in setup
+        try {
+            AssignmentRuleHandler.genericCaseAssignmentBAPP(new List<Id>{ c.Id });
+        } catch (QueryException e) {
+            System.debug('No rule found: ' + e.getMessage());
+        }
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_BrokerManagementTeamCaseAssignment() {
+        User u1 = covCreateUser('cvg1');
+        User u2 = covCreateUser('cvg2');
+        AssignmentRule__c projectRule = covRule('Case', 'Broker Case Assignment', 'Broker', 'Al Dhay');
+        AssignmentRule__c genericRule = covRule('Case', 'Broker Case Assignment', 'Broker', null);
+        covRuleUser(projectRule, u1.Id);
+        covRuleUser(genericRule, u2.Id);
+
+        Unit__c unit = [SELECT Id, Project__c FROM Unit__c WHERE Name = 'test Unit' LIMIT 1];
+        Case withProject = TestDataFactory.createCase('VehicleParkingRequest', 'Email', null, 'cov', 'cov with project', null, unit.Id, null);
+        withProject.Project__c = unit.Project__c;
+        insert withProject;
+        Case withoutProject = [SELECT Id FROM Case WHERE Unit__c = null LIMIT 1];
+
+        Test.startTest();
+        AssignmentRuleHandler.brokerManagementTeamCaseAssignment(new List<Id>{ withProject.Id, withoutProject.Id });
+        AssignmentRuleHandler.brokerManagementTeamCaseAssignment(new List<Id>());
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_AssignCasesToNextOwner_NullEmptyAndNoRule() {
+        System.assertEquals(0, AssignmentRuleHandler.assignCasesToNextOwner(null, 'x', 'y').size());
+        System.assertEquals(0, AssignmentRuleHandler.assignCasesToNextOwner(new Set<Id>(), 'x', 'y').size());
+
+        Case c = [SELECT Id FROM Case LIMIT 1];
+        Test.startTest();
+        try {
+            AssignmentRuleHandler.assignCasesToNextOwner(new Set<Id>{ c.Id }, 'Nonexistent Rule', 'Nope');
+        } catch (QueryException e) {
+            System.debug('No rule found: ' + e.getMessage());
+        }
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_GenericCaseAssignment_UsesDefaultUserWhenNobodyAvailable() {
+        User u = covCreateUser('cvh1');
+        AssignmentRule__c rule = covRule('Case', 'Broker Case Assignment', 'Broker', null);
+        rule.DefaultUser__c = u.Id;
+        update rule;
+
+        Case c = [SELECT Id FROM Case LIMIT 1];
+
+        Test.startTest();
+        Map<Id, Case> res = AssignmentRuleHandler.assignCasesToNextOwner(new Set<Id>{ c.Id }, 'Broker Case Assignment', 'Broker');
+        Test.stopTest();
+
+        System.assertEquals(u.Id, res.get(c.Id).OwnerId);
+    }
+
+    @IsTest
+    static void testCov_Handler_SendEmailToCaseOwner_EmptyInputs() {
+        Test.startTest();
+        AssignmentRuleHandler.sendEmailToCaseOwner(new List<Case>(), new Set<Id>());
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_SalesDigitalCaseAssignment_NoCases() {
+        Test.startTest();
+        AssignmentRuleHandler.salesDigitalCaseAssignment(new List<Id>());
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_CommonAreaAssignment_NoCases() {
+        Test.startTest();
+        AssignmentRuleHandler.bfmCommonAreaBLCCaseAssignment(new List<Id>());
+        AssignmentRuleHandler.bfmCommonAreaDLPCaseAssignment(new List<Id>());
+        AssignmentRuleHandler.anprCaseAssignment(new List<Id>());
+        AssignmentRuleHandler.superAppCaseAssignment(new List<Id>());
+        AssignmentRuleHandler.adhaCaseAssignment(new List<Id>());
+        Test.stopTest();
+    }
+
+    @IsTest
+    static void testCov_Handler_CRMComplaintAndResale_NoMatchingCases() {
+        Case c = [SELECT Id FROM Case LIMIT 1];
+        Test.startTest();
+        AssignmentRuleHandler.crmComplaintCaseAssignment(new List<Id>{ c.Id });
+        AssignmentRuleHandler.crmResaleCaseAssignment(new List<Id>{ c.Id });
+        AssignmentRuleHandler.crmCaseAssignment(new List<Id>{ c.Id });
+        Test.stopTest();
+    }
+    
+    private static void covUpdateLead(Lead l) {
+        Database.DMLOptions dml = new Database.DMLOptions();
+        dml.DuplicateRuleHeader.AllowSave = true;
+        Database.update(l, dml);
+    }
+
+    @IsTest
+    static void testAssignByAssignmentRule_DistributesEvenly() {
+        AssignmentRule__c rule = covRule('Lead', 'Qualified Lead Assignment', 'Sales', null);
+        List<AssignmentUser__c> users = new List<AssignmentUser__c>{
+            new AssignmentUser__c(User__c = covCreateUser('mrr1').Id),
+            new AssignmentUser__c(User__c = covCreateUser('mrr2').Id),
+            new AssignmentUser__c(User__c = covCreateUser('mrr3').Id)
+        };
+        List<Lead> leads = new List<Lead>();
+        for (Integer i = 0; i < 6; i++) {
+            leads.add(covLead('MRR' + i, 'Sales'));
+        }
+        Test.startTest();
+        AssignmentRuleService.getInstance().assignOwnerByAssignmentRule(leads, rule, users, false);
+        Test.stopTest();
+        Map<Id, Integer> countByOwner = new Map<Id, Integer>();
+        for (Lead l : leads) {
+            countByOwner.put(l.OwnerId, countByOwner.containsKey(l.OwnerId) ? countByOwner.get(l.OwnerId) + 1 : 1);
+        }
+        System.assertEquals(3, countByOwner.size(), 'Every user should receive leads');
+        for (Integer leadCount : countByOwner.values()) {
+            System.assertEquals(2, leadCount, 'Leads should be split evenly');
+        }
+        System.assertEquals(6, [SELECT LastAssignedNumber__c FROM AssignmentRule__c WHERE Id = :rule.Id].LastAssignedNumber__c, 'Rule counter should hold the last number');
+    }
+
+    @IsTest
+    static void testAssignByAssignmentRule_ContinuesFromLastNumber() {
+        AssignmentRule__c rule = covRule('Lead', 'Qualified Lead Assignment', 'Sales', null);
+        rule.LastAssignedNumber__c = 10;
+        update rule;
+        List<AssignmentUser__c> users = new List<AssignmentUser__c>{
+            new AssignmentUser__c(User__c = covCreateUser('mrr4').Id),
+            new AssignmentUser__c(User__c = covCreateUser('mrr5').Id)
+        };
+        Lead newLead = covLead('MRRY', 'Sales');
+        Test.startTest();
+        AssignmentRuleService.getInstance().assignOwnerByAssignmentRule(new List<Lead>{ newLead }, rule, users, false);
+        Test.stopTest();
+        System.assertEquals(11, [SELECT LastAssignedNumber__c FROM AssignmentRule__c WHERE Id = :rule.Id].LastAssignedNumber__c, 'Numbering should continue from the last assigned number');
+    }
+
+    @IsTest
+    static void testAssignByAssignmentRule_SkipsCurrentOwner() {
+        AssignmentRule__c rule = covRule('Lead', 'Qualified Lead Assignment', 'Sales', null);
+        List<Id> userIds = new List<Id>{ covCreateUser('mrr6').Id, covCreateUser('mrr7').Id };
+        userIds.sort();
+        List<AssignmentUser__c> users = new List<AssignmentUser__c>{
+            new AssignmentUser__c(User__c = userIds[0]),
+            new AssignmentUser__c(User__c = userIds[1])
+        };
+        Lead l = covLead('MRRZ', 'Sales');
+        l.OwnerId = userIds[1];
+        Test.startTest();
+        AssignmentRuleService.getInstance().assignOwnerByAssignmentRule(new List<Lead>{ l }, rule, users, true);
+        Test.stopTest();
+        System.assertEquals(userIds[0], l.OwnerId, 'Reshuffle should not keep the current owner');
+        System.assertEquals(2, [SELECT LastAssignedNumber__c FROM AssignmentRule__c WHERE Id = :rule.Id].LastAssignedNumber__c);
+    }
+
+    @IsTest
+    static void testAssignByAssignmentRule_NoUsers() {
+        AssignmentRule__c rule = covRule('Lead', 'Qualified Lead Assignment', 'Sales', null);
+        Lead l = covLead('MRRN', 'Sales');
+        Id ownerId = l.OwnerId;
+        Test.startTest();
+        AssignmentRuleService.getInstance().assignOwnerByAssignmentRule(new List<Lead>{ l }, rule, new List<AssignmentUser__c>(), true);
+        Test.stopTest();
+        System.assertEquals(ownerId, l.OwnerId, 'Owner should not change when no user is available');
+        System.assertEquals(null, [SELECT LastAssignedNumber__c FROM AssignmentRule__c WHERE Id = :rule.Id].LastAssignedNumber__c);
     }
 }

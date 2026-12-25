@@ -12,7 +12,6 @@ public class BCAPP_AccessPermitHelperTest {
         insert accountRecord;
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c='34242@saddas.com';
-        userRecord.Account__c=accountRecord.id;
         userRecord.User_Account__c=accountRecord.id;
         insert userRecord;
         

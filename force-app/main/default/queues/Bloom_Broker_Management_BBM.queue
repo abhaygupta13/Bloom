@@ -7,9 +7,8 @@
         <users>
             <user>fbtarkh@bloomholding.com</user>
             <user>khamid@bloomholding.com</user>
-            <user>rjadhav.info@bloomholding.com</user>
-            <user>spatil.info@bloomholding.com</user>
-            <user>zelkanzi@bloomholding.com</user>
+            <user>szaki@bloomholding.com</user>
+            <user>slanuza@bloomholding.com</user>
         </users>
     </queueMembers>
     <queueSobject>
@@ -20,6 +19,15 @@
     </queueSobject>
     <queueSobject>
         <sobjectType>CaseAssignmentHistory__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceAction__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceCatalog__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Service_Catalog__c</sobjectType>
     </queueSobject>
     <queueSobject>
         <sobjectType>Task</sobjectType>

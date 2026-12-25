@@ -10,6 +10,11 @@
         <default>false</default>
         <label>DXB</label>
     </customValue>
+    <customValue>
+        <fullName>Sales Team</fullName>
+        <default>false</default>
+        <label>Sales Team</label>
+    </customValue>
     <masterLabel>User Team</masterLabel>
     <sorted>false</sorted>
 </GlobalValueSet>

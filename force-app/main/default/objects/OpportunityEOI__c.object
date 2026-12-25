@@ -300,7 +300,7 @@
         <fullName>AccountUAEID__c</fullName>
         <description>Formula field to get the Account UAE ID</description>
         <externalId>false</externalId>
-        <formula>Opportunity__r.Contact__r.Emirates_Id__c</formula>
+        <formula>Opportunity__r.Contact__r.NationalIdNumber__c</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Account UAE ID</label>
         <required>false</required>

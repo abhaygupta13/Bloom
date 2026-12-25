@@ -35,9 +35,8 @@ public without sharing class SalesOrderTriggerHandler implements ITriggerHandler
     }
     
     public void afterUpdate(List<sObject> newList, Map<Id, sObject> newMap,  List<sObject> oldList, Map<Id, sObject> oldMap) {
+        SalesOrderTriggerHelper.handleAfterUpdate((List<SalesOrder__c>)newList, (Map<Id,SalesOrder__c>)oldMap);
         
-        SalesOrderTriggerHelper.updateUnitActiveSOAfterUpdate((List<SalesOrder__c>)newList, (Map<Id,SalesOrder__c>)oldMap);
-        SalesOrderTriggerHelper.updateSalesorderOnHandover((List<SalesOrder__c>)newList, (Map<Id,SalesOrder__c>)oldMap);
     }    
     public void beforeDelete(List<sObject> oldList , Map<Id, sObject> oldMap) {
         

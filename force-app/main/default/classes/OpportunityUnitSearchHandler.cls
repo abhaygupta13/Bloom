@@ -201,13 +201,16 @@ public with sharing class OpportunityUnitSearchHandler {
         Id blockedForBrokerId = opp.BrokerAgencyAccount__c;
         
         list<Unit__c> lstUnittoreturn= new List<Unit__c>();
-        if(String.isNotBlank(directIndirectvalue)){
-            lstUnittoreturn = [select id,Name,NumberOfBedrooms__c,hasValidSalesorder__c,ADM_Fee_Included__c,Internal_Saleable_Area__c,UnitType__c,MeasuredArea__c,PropertyUsage__c,UnitModel__c,FloorNumber__c,UnitView__c,PropertyStatus__c,SaleableArea__c,TotalRooms__c,UnitCategory__c,MeasuredInternalArea__c,TerraceArea__c,TotalArea__c,UnitPlotArea__c,SellingPrice__c,AffectionPlan__c,MarketingPlan__c,AnticipatedServiceCharges__c,BuildingSectionName__c,BuildingSectionName__r.PropertyManagementFee__c,External_Saleable_Area__c,Direct_Indirect__c from Unit__c where BuildingSectionName__c in :buildingsIds  and IsActive__c =true AND (Direct_Indirect__c =:directIndirectvalue OR Direct_Indirect__c='') AND ( Status__c='Available' OR (Status__c= 'In-Progress' AND LockedBy__c = :UserInfo.getUserId()) OR (Status__c= 'Blocked' AND BlockedBy__c = :UserInfo.getUserId() AND ((Blocked_For_Broker__c = :blockedForBrokerId OR BlockedForCustomer__c =: blockedForCustomer) OR (Blocked_For_Broker__c = null AND BlockedForCustomer__c =null))))
-                               ORDER BY Name];
+        if(opp.Unit__c != null){
+            lstUnittoreturn =  UnitService.getInstance().getUnitDetails(opp.Unit__c);
         }else{
-            lstUnittoreturn = [select id,Name,NumberOfBedrooms__c,hasValidSalesorder__c,ADM_Fee_Included__c,Internal_Saleable_Area__c,UnitType__c,MeasuredArea__c,PropertyUsage__c,UnitModel__c,FloorNumber__c,UnitView__c,PropertyStatus__c,SaleableArea__c,TotalRooms__c,UnitCategory__c,MeasuredInternalArea__c,TerraceArea__c,TotalArea__c,UnitPlotArea__c,SellingPrice__c,AffectionPlan__c,MarketingPlan__c,AnticipatedServiceCharges__c,BuildingSectionName__c,BuildingSectionName__r.PropertyManagementFee__c,External_Saleable_Area__c,Direct_Indirect__c from Unit__c where BuildingSectionName__c in :buildingsIds  and IsActive__c =true AND ( Status__c='Available' OR (Status__c= 'In-Progress' AND LockedBy__c = :UserInfo.getUserId()) OR (Status__c= 'Blocked' AND BlockedBy__c = :UserInfo.getUserId() AND ((Blocked_For_Broker__c = :blockedForBrokerId OR BlockedForCustomer__c =: blockedForCustomer) OR (Blocked_For_Broker__c = null AND BlockedForCustomer__c =null))))
-                               ORDER BY Name];
-            
+            if(String.isNotBlank(directIndirectvalue)){
+                lstUnittoreturn = [select id,Name,SAP_Unit_Number__c,NumberOfBedrooms__c,hasValidSalesorder__c,ADM_Fee_Included__c,Internal_Saleable_Area__c,UnitType__c,MeasuredArea__c,PropertyUsage__c,UnitModel__c,FloorNumber__c,UnitView__c,PropertyStatus__c,SaleableArea__c,TotalRooms__c,UnitCategory__c,MeasuredInternalArea__c,TerraceArea__c,TotalArea__c,UnitPlotArea__c,SellingPrice__c,AffectionPlan__c,MarketingPlan__c,AnticipatedServiceCharges__c,BuildingSectionName__c,BuildingSectionName__r.PropertyManagementFee__c,External_Saleable_Area__c,Direct_Indirect__c from Unit__c where BuildingSectionName__c in :buildingsIds  and IsActive__c =true AND (Direct_Indirect__c =:directIndirectvalue OR Direct_Indirect__c='') AND ( Status__c='Available' OR (Status__c= 'In-Progress' AND LockedBy__c = :UserInfo.getUserId()) OR (Status__c= 'Blocked' AND BlockedBy__c = :UserInfo.getUserId() AND ((Blocked_For_Broker__c = :blockedForBrokerId OR BlockedForCustomer__c =: blockedForCustomer) OR (Blocked_For_Broker__c = null AND BlockedForCustomer__c =null))))
+                                   ORDER BY Name];
+            }else{
+                lstUnittoreturn = [select id,Name,SAP_Unit_Number__c,NumberOfBedrooms__c,hasValidSalesorder__c,ADM_Fee_Included__c,Internal_Saleable_Area__c,UnitType__c,MeasuredArea__c,PropertyUsage__c,UnitModel__c,FloorNumber__c,UnitView__c,PropertyStatus__c,SaleableArea__c,TotalRooms__c,UnitCategory__c,MeasuredInternalArea__c,TerraceArea__c,TotalArea__c,UnitPlotArea__c,SellingPrice__c,AffectionPlan__c,MarketingPlan__c,AnticipatedServiceCharges__c,BuildingSectionName__c,BuildingSectionName__r.PropertyManagementFee__c,External_Saleable_Area__c,Direct_Indirect__c from Unit__c where BuildingSectionName__c in :buildingsIds  and IsActive__c =true AND ( Status__c='Available' OR (Status__c= 'In-Progress' AND LockedBy__c = :UserInfo.getUserId()) OR (Status__c= 'Blocked' AND BlockedBy__c = :UserInfo.getUserId() AND ((Blocked_For_Broker__c = :blockedForBrokerId OR BlockedForCustomer__c =: blockedForCustomer) OR (Blocked_For_Broker__c = null AND BlockedForCustomer__c =null))))
+                                   ORDER BY Name];
+            }
         }
         return lstUnittoreturn ;
     } 
@@ -493,7 +496,7 @@ mail.setTemplateID(templateID);
         string sobjectName = sobjectType.getDescribe().getName();
         
         if(sobjectName.equalsIgnoreCase('Opportunity')){
-            mapToReturn.put(sobjectName,[select id, Project__c, CustomerResidentStatus__c,Name,SaleType__c,DealType__c,BookingType__c,AgentType__c,ReferralType__c,BrokerAgentName__c,BrokerAgencyAccount__c,EmployeeName__c,BrokerAgencyAccount__r.Name from Opportunity where id = :recordID limit 1]);
+            mapToReturn.put(sobjectName,[select id, Project__c,Unit__c,Unit__r.Project__r.Name, CustomerResidentStatus__c,Name,SaleType__c,DealType__c,BookingType__c,AgentType__c,ReferralType__c,BrokerAgentName__c,BrokerAgencyAccount__c,EmployeeName__c,BrokerAgencyAccount__r.Name from Opportunity where id = :recordID limit 1]);
         }else if(sobjectName.equalsIgnoreCase('Unit__c')){
             mapToReturn.put(sobjectName,[select id,Project__r.Name,Name from Unit__c where id = :recordID limit 1]);
         }else if(sobjectName.equalsIgnoreCase('SalesOrder__c')){
@@ -1045,6 +1048,7 @@ throw new AuraHandledException('Request for extension only once allowed');
                             // Antriksh -20/09/2024 for update adm fee include checkbox
                             for(SalesOfferUtilityHandler.PaymentInstallmentWrapper tempInstallmentLine : tempPaymentPlan.installmentDetails){
                                 InstallmentLines__c newInstallmentLine=  new InstallmentLines__c( 
+                                    SAP_Condition_Type__c = tempInstallmentLine.installmentRecord.Condition_Type__c,
                                     BrokerPayoutPercentage__c= tempInstallmentLine.installmentRecord.BrokerPayoutPercentage__c,
                                     Description__c= tempInstallmentLine.installmentRecord.Description__c,
                                     InstallmentNumber__c = tempInstallmentLine.installmentRecord.InstallmentNumber__c,
@@ -1054,8 +1058,9 @@ throw new AuraHandledException('Request for extension only once allowed');
                                     InstallmentAmountintheWords__c = Utilities.amountInWords( (tempInstallmentLine.totalValue!=null?tempInstallmentLine.totalValue.setScale(2):tempInstallmentLine.totalValue),'Dhirams','Fils'),
                                     PaymentInstallments__c= tempInstallmentLine.installmentRecord.Id,
                                     PaymentPlan__c= tempInstallmentLine.installmentRecord.PaymentPlan__c,
-                                    Type__c= tempInstallmentLine.installmentRecord.InstallmentType__c
-                                ); 
+                                    Type__c= tempInstallmentLine.installmentRecord.InstallmentType__c,
+                                    IsAdhaLoanMilestone__c= tempInstallmentLine.installmentRecord.IsAdhaLoanMilestone__c
+                                );
                                 System.debug('tempPaymentPlan.unitIdToOfferAdmFeeIncludeVal1'+tempPaymentPlan.unitIdToOfferAdmFeeIncludeVal.containsKey(tempUnitKey));
                                 System.debug('tempPaymentPlan.unitIdToOfferAdmFeeIncludeVal2'+tempPaymentPlan.unitIdToOfferAdmFeeIncludeVal.get(tempUnitKey));
                                 if (tempPaymentPlan.unitIdToOfferAdmFeeIncludeVal.containsKey(tempUnitKey) && tempPaymentPlan.unitIdToOfferAdmFeeIncludeVal.get(tempUnitKey)==true) {
@@ -1142,6 +1147,7 @@ throw new AuraHandledException('Request for extension only once allowed');
             }
             
             //Create Opportunity Unit
+            Map<Id,SalesOrder__c> salesOrderWithAdhaAmountsMap = new Map<Id,SalesOrder__c>();
             if(!opportunityUnitsToCreate.isEmpty()){
                 insert opportunityUnitsToCreate.values();
                 List<Id> salesOrderIds = new List<Id>();
@@ -1149,11 +1155,12 @@ throw new AuraHandledException('Request for extension only once allowed');
                     salesOrderIds.add(salesOrder.Id);
                     System.debug('salesOrderIds'+salesOrderIds);
                 }
-                
+
                 // Pass the list of SalesOrder IDs to the method
                 ConverNumbertoArabicText.fetchConvertedResponse(salesOrderIds);
-                
-                
+
+                salesOrderWithAdhaAmountsMap = new Map<Id,SalesOrder__c>([SELECT Id, TopUpAmount__c, SellingPrice__c, Opportunity__r.LoanAmount__c, Opportunity__r.ADHAApplicationNumber__c FROM SalesOrder__c WHERE Id IN :salesOrderIds]);
+
             }
             
             //Reparent EOI records
@@ -1181,8 +1188,26 @@ throw new AuraHandledException('Request for extension only once allowed');
                 list<InstallmentLines__c> finalListToInsert = new list<InstallmentLines__c>();
                 map<ID,ID> salesOrderToUnitMap = new map<Id,Id>();
                 for(id tempUnitKey : installmentLines.keySet()){
+                    SalesOrder__c soWithAdhaAmounts = salesOrderWithAdhaAmountsMap.get(opportunityUnitsToCreate.get(tempUnitKey).Id);
+                    Boolean isAdhaSalesOrder = soWithAdhaAmounts != null && String.isNotBlank(soWithAdhaAmounts.Opportunity__r.ADHAApplicationNumber__c);
                     for(InstallmentLines__c tempInstallmentRecord : installmentLines.get(tempUnitKey)){
-                        
+
+                        if(isAdhaSalesOrder){
+                            if(tempInstallmentRecord.IsAdhaLoanMilestone__c == true){
+                                tempInstallmentRecord.InstallmentAmount__c = (soWithAdhaAmounts.Opportunity__r.LoanAmount__c != null && soWithAdhaAmounts.SellingPrice__c != null && soWithAdhaAmounts.Opportunity__r.LoanAmount__c > soWithAdhaAmounts.SellingPrice__c) ? soWithAdhaAmounts.SellingPrice__c : soWithAdhaAmounts.Opportunity__r.LoanAmount__c;
+                                if(soWithAdhaAmounts.SellingPrice__c != null && soWithAdhaAmounts.SellingPrice__c != 0 && tempInstallmentRecord.InstallmentAmount__c != null){
+                                    tempInstallmentRecord.InstallmentPercentage__c = ((tempInstallmentRecord.InstallmentAmount__c/soWithAdhaAmounts.SellingPrice__c)*100).setScale(2);
+                                }
+                            }else if(tempInstallmentRecord.InstallmentNumber__c == 1 && soWithAdhaAmounts.TopUpAmount__c != null && soWithAdhaAmounts.TopUpAmount__c > 0){
+                                tempInstallmentRecord.InstallmentAmount__c = (soWithAdhaAmounts.TopUpAmount__c * 0.15).setScale(2);
+                                if(soWithAdhaAmounts.SellingPrice__c != null && soWithAdhaAmounts.SellingPrice__c != 0){
+                                    tempInstallmentRecord.InstallmentPercentage__c = ((tempInstallmentRecord.InstallmentAmount__c/soWithAdhaAmounts.SellingPrice__c)*100).setScale(2);
+                                }
+                            }else{
+                                tempInstallmentRecord.InstallmentAmount__c = 0;
+                            }
+                        }
+
                         /* Remove ADM Cmbined Fee from the Installment Amount */
                         System.debug('--->' + tempInstallmentRecord.InstallmentAmount__c);
                         System.debug('--->' + (opportunityUnitsToCreate.get(tempUnitKey).ADM_Fee_Combined__c));

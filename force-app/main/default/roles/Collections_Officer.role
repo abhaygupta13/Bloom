@@ -5,5 +5,5 @@
     <mayForecastManagerShare>false</mayForecastManagerShare>
     <name>Collections Officer</name>
     <opportunityAccessLevel>Edit</opportunityAccessLevel>
-    <parentRole>Assistant_Director_Risk_Credit_Controls</parentRole>
+    <parentRole>Director_Sales_Finance_Credit_Controls</parentRole>
 </Role>

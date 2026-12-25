@@ -59,20 +59,36 @@ public class LeadReshuffleBatchTest {
             leadList.add(objLead1);
             insert leadList;
         }
-      
     }
     
     @istest
     public static void testmethod1(){
-        User objUser = [SELECT Id,Email FROM User WHERE Email ='Zakial@gmail.com' AND IsActive = TRUE LIMIT 1];
-        
+        User objUser = [SELECT Id,Email FROM User WHERE Email ='Takial@gmail.com' AND IsActive = TRUE LIMIT 1];
+
         System.runAs(objUser){
-            Test.startTest();      
-            String sch = '0 0 23 * * ?';
-            LeadReshuffleBatch batchJob = new LeadReshuffleBatch();
-            System.schedule('LeadReshuffleBatch',sch,batchJob);
+            Test.startTest();
+            Database.executeBatch(new LeadReshuffleBatch(), 200);
             Test.stopTest();
         }
-    } 
-    
- }
+        Id jobId = System.schedule('LeadReshuffleBatch', '0 0 23 * * ?', new LeadReshuffleBatch());
+        new LeadReshuffleBatch().execute((SchedulableContext) null);
+        System.assertNotEquals(null, jobId, 'Batch should be scheduled');
+    }
+
+    @istest
+    public static void testHeadOfSalesAfterTwoReshuffles(){
+        Lead objLead = [SELECT Id FROM Lead LIMIT 1];
+        objLead.ReshuffleCount__c = 2;
+        update objLead;
+        List<Lead> scope = [SELECT Id, LeadManagerAssignedDate__c, Status, LeadTeam__c, CreatedById, OwnerId, ReshuffleCount__c FROM Lead WHERE Id = :objLead.Id];
+
+        Test.startTest();
+        new LeadReshuffleBatch().execute(null, scope);
+        Test.stopTest();
+
+        Lead result = [SELECT OwnerId, ReshuffleCount__c FROM Lead WHERE Id = :objLead.Id];
+        Id headOfSalesId = MetadataService.getInstance().getAppSettingTextValue('HeadOfSalesUserId');
+        System.assertEquals(headOfSalesId, result.OwnerId, 'Lead should move to Head of Sales after 2 reshuffles');
+        System.assertEquals(3, result.ReshuffleCount__c, 'Reshuffle count should be 3');
+    }
+}

@@ -423,6 +423,11 @@
                     <default>false</default>
                     <label>Missing Fees Details</label>
                 </value>
+                <value>
+                    <fullName>Not Available for This Event</fullName>
+                    <default>false</default>
+                    <label>Not Available for This Event</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -482,15 +487,6 @@
         </sharedTo>
     </listViews>
     <listViews>
-        <fullName>Leasing_Queue_CaseAssignmentHistory</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Leasing Queue</label>
-        <queue>Leasing_Queue</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
         <fullName>Legal_Team_CaseAssignmentHistory</fullName>
         <filterScope>Queue</filterScope>
         <label>Legal Team</label>
@@ -509,6 +505,15 @@
         </sharedTo>
     </listViews>
     <listViews>
+        <fullName>Operation_Team_CaseAssignmentHistory</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Operation Team</label>
+        <queue>Operation_Team</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>Operation_Team_Queue_CaseAssignmentHistory</fullName>
         <filterScope>Queue</filterScope>
         <label>Operation Team Queue</label>
@@ -522,24 +527,6 @@
         <filterScope>Queue</filterScope>
         <label>Sales Head Team</label>
         <queue>Sales_Head_Team</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Super_App_KYC_SR_CRM_Team_CaseAssignmentHistory</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Super App KYC SR CRM Team</label>
-        <queue>Super_App_KYC_SR_CRM_Team</queue>
-        <sharedTo>
-            <allInternalUsers></allInternalUsers>
-        </sharedTo>
-    </listViews>
-    <listViews>
-        <fullName>Super_App_KYC_SR_Operation_Team_Assignme_CaseAssignmentHistory</fullName>
-        <filterScope>Queue</filterScope>
-        <label>Super App KYC SR Operation Team</label>
-        <queue>Super_App_KYC_SR_Operation_Team</queue>
         <sharedTo>
             <allInternalUsers></allInternalUsers>
         </sharedTo>

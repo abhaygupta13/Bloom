@@ -1,6 +1,3 @@
 <template>
-<div>
-    <iframe scrolling="auto" style="width:100%" height="1000"
-												src={fullUrl}></iframe>
-</div>
+    <lightning-spinner if:true={isLoading} class="customSpinner" alternative-text="Generating Proforma Invoice..."></lightning-spinner>
 </template>

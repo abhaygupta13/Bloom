@@ -22,7 +22,13 @@ private class LeasingReceiptAllocationServiceTest {
            
             SecondaryMobilePhone__pc = '9876543210',
             
-            TertiaryMobilePhone__pc = '1122334455'
+            TertiaryMobilePhone__pc = '1122334455',
+            // Required by validation rule Person_Account_Mailing_Address_Required
+            PersonMailingStreet = 'Street 1',
+            PersonMailingCity = 'Abu Dhabi',
+            PersonMailingState = 'Abu Dhabi',
+            PersonMailingPostalCode = '00000',
+            PersonMailingCountry = 'United Arab Emirates'
         );
         insert acc;
         
@@ -246,6 +252,33 @@ private class LeasingReceiptAllocationServiceTest {
             AmountApplied__c = 1000
          );
         LeasingReceiptAllocationService.getInstance().insertReceiptAllocations(new List<LeasingReceiptAllocation__c>{allocation});
-        
+
+    }
+
+    @isTest
+    static void getAllocationsWithInvoiceNotPostedTest(){
+        LeasingOrder__c order = [Select Id from LeasingOrder__c limit 1];
+        LeasingReceiptAcknowledgment__c receipt = [Select id from LeasingReceiptAcknowledgment__c where LeasingOrder__c =: order.Id Limit 1 ];
+        PaymentPlanSchedule__c schedule = [Select Id from PaymentPlanSchedule__c where LeasingOrder__c =: order.Id and RefDocno__c = null limit 1];
+        LeasingReceiptAllocation__c allocation = new LeasingReceiptAllocation__c(
+            LeasingReceiptAcknowledgment__c = receipt.Id,
+            LeasingOrder__c = order.Id,
+            PaymentPlanSchedule__c = schedule.Id,
+            AmountApplied__c = 1000
+         );
+        LeasingReceiptAllocationService service = LeasingReceiptAllocationService.getInstance();
+        service.insertReceiptAllocationsWithoutTrigger(new List<LeasingReceiptAllocation__c>{allocation});
+
+        Test.startTest();
+        Integer notPostedCount = service.getAllocationsWithInvoiceNotPosted(new Set<Id>{receipt.Id}).size();
+        LeasingReceiptAllocationTriggerHandler.isTriggerDisabled = true;
+        allocation.ReversalDate__c = Date.today();
+        update allocation;
+        LeasingReceiptAllocationTriggerHandler.isTriggerDisabled = false;
+        Integer afterReversalCount = service.getAllocationsWithInvoiceNotPosted(new Set<Id>{receipt.Id}).size();
+        Test.stopTest();
+
+        System.assertEquals(1, notPostedCount, 'Allocation to an installment without invoice number is returned');
+        System.assertEquals(0, afterReversalCount, 'Reversed allocation is not returned');
     }
 }

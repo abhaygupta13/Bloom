@@ -16,26 +16,14 @@
     </values>
     <values>
         <field>Case_Sub_Type__c</field>
-        <value xsi:type="xsd:string">UAE Pass,
-Construction Update,
+        <value xsi:type="xsd:string">Construction Update,
 Handover Update,
 Hassantuk,
-Floor Plan Copy,
 Property Enrollment,
-ADDC,
-Contact Details,
 SPA,
-SPA Registration,
 Site Visit / Property Viewing,
-Title Deed/Mortgage Deed,
-Tawtheeq,
-Rent Security Deposit Refund,
-Rent Refund,
-Service Charges,
 Parking,
-Unit Modification,
 Letter,
-Leasing,
 Other</value>
     </values>
     <values>

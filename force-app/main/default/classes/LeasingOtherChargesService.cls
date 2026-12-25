@@ -7,6 +7,7 @@ TestClass   :
 -- History --
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
+1       1.1                  23-12-2026          Other Charges Posting page: do not return charges with zero or blank amount
 ****************************************************************************************************************/
 public  inherited sharing  class LeasingOtherChargesService {
     
@@ -38,9 +39,9 @@ public  inherited sharing  class LeasingOtherChargesService {
     
     public List<LeasingOrdersOtherCharges__c> getOtherChargesByLeasingOrderIds(Set<Id> leasingOrderIds){
         return [
-            SELECT Id, LeasingOrder__c 
+            SELECT Id, LeasingOrder__c, Type__c, ConditionType__c, LeasingOrder__r.SecurityDepositPayableTo__c
             FROM LeasingOrdersOtherCharges__c 
-            WHERE LeasingOrder__c IN :leasingOrderIds
+            WHERE LeasingOrder__c IN :leasingOrderIds order by dueDate__c ASC
         ];
     }
     
@@ -52,6 +53,7 @@ public  inherited sharing  class LeasingOtherChargesService {
             WHERE DueDate__c >= :fromDate
             AND DueDate__c <= :toDate
             AND PaymentStatus__c = 'Not Invoiced' AND LeasingOrder__r.LeasingSAPContractId__c != null AND LeasingOrder__r.IntegrationStatus__c = 'Success'
+            AND ChargeAmount__c != null AND ChargeAmount__c != 0
         ];
     }
     
@@ -74,7 +76,8 @@ public  inherited sharing  class LeasingOtherChargesService {
         return [ SELECT Id, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c ,TotalAmount__c,ChargeAmount__c,CalculationFromDate__c ,
                 LeasingOrder__r.LeasingSAPContractId__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPContractTypeCode__c,RelatedPartyBloomHolding__c,
                 isVATApplied__c, DueDate__c, IsReversed__c, ReversedDate__c,LeasingOrder__r.Id,ConditionType__c ,PostingDate__c ,IsPosting__c,
-                ReversedReason__c, ReversedRemarks__c, ReversalCategory__c, Refdocno__c, Paymentdoc__c,LeasingOrder__r.LeasingStartDate__c, CalculationToDate__c 
+                ReversedReason__c, ReversedRemarks__c, ReversalCategory__c, Refdocno__c, Paymentdoc__c,LeasingOrder__r.LeasingStartDate__c, CalculationToDate__c,
+                LeasingOrder__r.CollectionMethod__c, LeasingOrder__r.Unit__r.IsThirdParty__c, Type__c, LeasingOrder__r.SecurityDepositPayableTo__c 
                 FROM LeasingOrdersOtherCharges__c WHERE Id IN :leasingOrderOtherChargeIds AND ConditionType__c != null order by DueDate__c ASC];
     }
     
@@ -99,9 +102,56 @@ public  inherited sharing  class LeasingOtherChargesService {
         } else {
             paramMap.put('Param5', '');
         }
-        if ((!leasingOrderOtherCharge.IsReversed__c && leasingOrderOtherCharge.DueDate__c <= System.Today()) || (leasingOrderOtherCharge.IsPosting__c )) {
+        Boolean isSubmittedToLandlord = false;
+        try {
+            isSubmittedToLandlord = (leasingOrderOtherCharge.LeasingOrder__r != null && leasingOrderOtherCharge.LeasingOrder__r.CollectionMethod__c == 'Submitted to Landlord');
+        } catch (System.SObjectException ex) {
+            isSubmittedToLandlord = false;
+        }
+        Boolean isPosting = false;
+        try {
+            isPosting = (leasingOrderOtherCharge.IsPosting__c == true);
+        } catch (System.SObjectException ex) {
+            isPosting = false;
+        }
+        Boolean isAdminFee = false;
+        try {
+            isAdminFee = (leasingOrderOtherCharge.ConditionType__c == 'R003' || leasingOrderOtherCharge.ConditionType__c == 'L003' ||
+                          (leasingOrderOtherCharge.Type__c != null && leasingOrderOtherCharge.Type__c.contains('Admin Fee')));
+        } catch (System.SObjectException ex) {
+            isAdminFee = false;
+        }
+        
+        Boolean isRenewalFee = false;
+        try {
+            isRenewalFee = (leasingOrderOtherCharge.ConditionType__c == 'R007' || leasingOrderOtherCharge.ConditionType__c == 'L007' ||
+                            (leasingOrderOtherCharge.Type__c != null && leasingOrderOtherCharge.Type__c.contains('Renewal Fees')));
+        } catch (System.SObjectException ex) {
+            isRenewalFee = false;
+        }
+        
+        Boolean isSecurityDeposit = false;
+        
+        try {
+            isSecurityDeposit = (leasingOrderOtherCharge.ConditionType__c == 'R006' || leasingOrderOtherCharge.ConditionType__c == 'L006' ||
+                                 (leasingOrderOtherCharge.Type__c != null && leasingOrderOtherCharge.Type__c.contains('Security Deposit')) ||
+                                 (leasingOrderOtherCharge.Type__c != null && leasingOrderOtherCharge.Type__c.contains('Security Deposit Amount')) );
+        } catch (System.SObjectException ex) {
+            isSecurityDeposit = false;
+        }
+        
+        Boolean isPMAFee = false;
+        try {
+            isPMAFee = ( leasingOrderOtherCharge.ConditionType__c == 'L002' ||
+                        (leasingOrderOtherCharge.Type__c != null && leasingOrderOtherCharge.Type__c.contains('PMA Commission')));
+        } catch (System.SObjectException ex) {
+            isPMAFee = false;
+        }
+        
+        Boolean canPost = !isSubmittedToLandlord || isAdminFee || isRenewalFee || isSecurityDeposit || isPMAFee;
+        if (canPost && ((!leasingOrderOtherCharge.IsReversed__c && leasingOrderOtherCharge.DueDate__c <= System.Today()) || isPosting)) {
             paramMap.put('Param6', 'X');
-        } else {
+        }  else {
             paramMap.put('Param6', '');
             //paramMap.put('Param15',  '');
         }
@@ -117,12 +167,18 @@ public  inherited sharing  class LeasingOtherChargesService {
         }
         //paramMap.put('Param9',  String.valueOf(leasingOrderOtherCharge.IsReversed__c ));
         paramMap.put('Param10',  String.valueOf(leasingOrderOtherCharge.ReversedDate__c ));
-        paramMap.put('Param11',  getSAPReversalCode(leasingOrderOtherCharge.ReversedReason__c));
+        paramMap.put('Param11', leasingOrderOtherCharge.ReversedReason__c != Null ? leasingOrderOtherCharge.ReversedReason__c : '');
         paramMap.put('Param12',  String.valueOf(leasingOrderOtherCharge.ReversedRemarks__c));
         paramMap.put('Param13',  String.valueOf(leasingOrderOtherCharge.ReversalCategory__c ));
         paramMap.put('Param14',  String.valueOf(leasingOrderOtherCharge.Refdocno__c ));
         paramMap.put('Param15',  String.valueOf(leasingOrderOtherCharge.Paymentdoc__c ));
-        paramMap.put('Param16',  String.valueOf(leasingOrderOtherCharge.CalculationToDate__c ));
+        String calculationToDate = '';
+        try {
+            calculationToDate = (leasingOrderOtherCharge.CalculationToDate__c != null ? String.valueOf(leasingOrderOtherCharge.CalculationToDate__c) : '');
+        } catch (System.SObjectException ex) {
+            calculationToDate = '';
+        }
+        paramMap.put('Param16', calculationToDate);
         paramMap.put('Param17',  String.valueOf(leasingOrderOtherCharge.DueDate__c ));
         paramMap.put('Param18',UserInfo.getUserEmail());
         if (leasingOrderOtherCharge.RelatedPartyBloomHolding__c) {
@@ -160,15 +216,17 @@ public  inherited sharing  class LeasingOtherChargesService {
     }
     
     public LeasingOrdersOtherCharges__c getOtherChargesById(Id otherChargeId){
-        return [SELECT Name, ChargeAmount__c, DueDate__c,Type__c, RefDocno__c, isVATApplied__c, VATAmount__c,
+        return [SELECT Name, ChargeAmount__c, DueDate__c,Type__c, RefDocno__c, isVATApplied__c, VATAmount__c, TotalAmount__c, ConditionType__c, IsPosting__c,
                 LeasingOrder__r.Account__r.Name, LeasingOrder__r.SAPBPNumber__c,
+                LeasingOrder__r.Project__c, LeasingOrder__r.Project__r.Name,
                 LeasingOrder__r.Project__r.Leasing_Company__r.Name,
                 LeasingOrder__r.Project__r.Leasing_Company__r.LeasingCompanyVATRegistrationNumber__c,
                 LeasingOrder__r.Project__r.Leasing_Company__r.LeasingVAT__c,
                 LeasingOrder__r.Account__r.UAEVATRegisterNumber__c, LeasingOrder__r.Unit__r.Name, LeasingOrder__r.PropertyName__c,
                 LeasingOrder__r.Account__r.TaxRegistrationNumber__c,LeasingOrder__r.Unit__r.LeasingUnitNumber__c,
                 LeasingOrder__r.Project__r.LeasingBankAccount__r.BeneficiaryNameCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.BankNameCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.AccountNumberCorporate__c,
-                LeasingOrder__r.Project__r.LeasingBankAccount__r.IBANNoCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.SwiftCodeCorporate__c, Note__c
+                LeasingOrder__r.Project__r.LeasingBankAccount__r.IBANNoCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.SwiftCodeCorporate__c, Note__c,
+                LeasingOrder__r.CollectionMethod__c, LeasingOrder__r.Unit__r.IsThirdParty__c
                 //LeasingOrder__r.Property__c
                 FROM LeasingOrdersOtherCharges__c
                 WHERE Id = :otherChargeId];
@@ -260,28 +318,6 @@ public  inherited sharing  class LeasingOtherChargesService {
     //     'Notice penalty - Residential' => 'Penalities',
     //     'cheque replace fee' => 'Other fee'
     // };
-  	//SAP Reversal code mapping
-     public static String getSAPReversalCode(String sfReason) {
-        if (String.isBlank(sfReason)) return '';
-        
-        Map<String, String> reasonCodeMap = new Map<String, String>{
-            'Return Cheque from Customer' => '06',
-            'Bounced Cheque' => '06',
-            'PDC Withdrawal' => '07',
-            'Incorrect Entry' => '08',
-            'Wrong calculation of fees because of wrong input' => '08',
-            'Wrong calculation of charges' => '08',
-            'Wrong allocation of payment' => '08',
-            'Wrong client charged' => '08',
-            'Reversal in current period' => '01',
-            'Reversal in Subsequent period' => '02',
-            'Actual reversal in current period' => '03',
-            'Actual reversal in closed period' => '04',
-            'Accrual/deferral posting' => '05'
-        };
-        
-        return reasonCodeMap.containsKey(sfReason) ? reasonCodeMap.get(sfReason) : sfReason;
-    }
     
     public Map<String, String> getTypeToConditionTypeMap() {
         return TYPE_TO_CONDITIONTYPE_MAP;
@@ -291,7 +327,45 @@ public  inherited sharing  class LeasingOtherChargesService {
         return TYPE_TO_SUBCATEGORY_MAP;
     }
     
+    public Map<String, String> getThirdPartyTypeToConditionTypeMap() {
+        return THIRD_PARTY_TYPE_TO_CONDITIONTYPE_MAP;
+    }
+    
     Static Map<String,String> TYPE_TO_CONDITIONTYPE_MAP = LeasingChargeMappingsUtil.getTypeToConditionTypeMap();
     
     Static Map<String,String> TYPE_TO_SUBCATEGORY_MAP = LeasingChargeMappingsUtil.getTypeToSubCategoryMap();
+    Static Map<String,String> THIRD_PARTY_TYPE_TO_CONDITIONTYPE_MAP = LeasingChargeMappingsUtil.getThirdPartyTypeToConditionTypeMap();
+    
+    public List<LeasingOrdersOtherCharges__c> getExistingOtherCharges(
+        Set<Id> leasingOrderIds,
+        Set<Date> fromDates,
+        Set<Date> toDates,
+        Set<Decimal> chargeAmounts,
+        Set<String> conditionTypes,
+        Set<String> types,
+        Set<Id> excludeIds
+    ) {
+        return [
+            SELECT Id,
+            LeasingOrder__c,
+            CalculationFromDate__c,
+            CalculationToDate__c,
+            ChargeAmount__c,
+            ConditionType__c,
+            Type__c
+            FROM LeasingOrdersOtherCharges__c
+            WHERE LeasingOrder__c IN :leasingOrderIds
+            AND (CalculationFromDate__c IN :fromDates
+                 OR CalculationFromDate__c = null)
+            AND (CalculationToDate__c IN :toDates
+                 OR CalculationToDate__c = null)
+            AND (ChargeAmount__c IN :chargeAmounts
+                 OR ChargeAmount__c = null)
+            AND (ConditionType__c IN :conditionTypes
+                 OR ConditionType__c = null)
+            AND (Type__c IN :types
+                 OR Type__c = null)
+            AND Id NOT IN :excludeIds
+        ];
+    }
 }

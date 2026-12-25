@@ -17,8 +17,9 @@ public without sharing class ContentDocumentLinkTriggerHandler implements ITrigg
         ContentDocumentLinkTriggerHelper.createContentDitributionForNotification(newList);
         ContentDocumentLinkTriggerHelper.moveLeasingSignedFilesToDocument((List<ContentDocumentLink>) newList);
         ContentDocumentLinkTriggerHelper.moveBrokerAgreementSignedFilesToDocument((List<ContentDocumentLink>) newList);
-        ContentDocumentLinkTriggerHelper.moveSignedKYCFilesToDocument((List<ContentDocumentLink>) newList);
-        
+     ContentDocumentLinkTriggerHelper.moveSignedKYCFilesToDocument((List<ContentDocumentLink>) newList);
+        ContentDocumentLinkTriggerHelper.moveSignedReservationFormToDocument((List<ContentDocumentLink>) newList);
+          ContentDocumentLinkTriggerHelper.moveSignedConsentFormFilesToDocument((List<ContentDocumentLink>) newList);
     }
     
     public void beforeUpdate(

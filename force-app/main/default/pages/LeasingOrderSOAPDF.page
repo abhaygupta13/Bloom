@@ -5,6 +5,22 @@
             size: 300mm 425mm;
             //size: A4;
             margin: 10mm;
+            margin-top: 25mm;
+                @top-center {
+                    content: element(header);
+                }
+                @bottom-center {
+                    content: "Page " counter(page) " of " counter(pages);
+                    font-family: Times-Roman;
+                    font-size: 8pt;
+                }
+            }
+
+            div.header {
+                position: running(header);
+                width: 100% !important;
+                min-width: 100% !important;
+                border:1px dashed transparent;
             }
             body {
             font-family: Times-Roman;
@@ -59,7 +75,6 @@
             }
             .header-section {
             width: 100%;
-            margin-bottom: 20px;
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
@@ -114,25 +129,26 @@
     <body>
         
         <!-- Main Section for Statement of Account --> 
-        <table style="width:100%; border-collapse: collapse; border: none; margin-bottom: 0;" >
+        <div class="header header-section">
+            <table style="min-width:100% !important; border-collapse: collapse; margin-bottom: 0;table-layout: fixed;">
+                <tr>
+                    <td style="text-align: left; width: 15%;border:none;">
+                        <apex:image alt="Logo" value="{!$Resource.BloomLogo}" width="120px" height="40px"/>
+                    </td>
+                    <td style="text-align: center; width: 90%;border:none;">
+                        <strong style="font-family: 'Aptos Narrow Bold', Times-Roman, serif; font-size: 32pt;margin-left:-100px">Statement of Account</strong>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Statement Date -->
+        <table style="border: none; margin-bottom: 10px;">
             <tr>
-                <td style="text-align: left; width:10%; border: none;">
-                    <div class="alnleft">
-                        <apex:image alt="Logo" value="{!$Resource.LeasingLogo}" width="120px" height="40px"/>
-                    </div>
-                </td>
-                <td style="text-align: center; width:90%; border: none;padding-right: 200px;">
-                    <strong style="font-family: 'Aptos Narrow Bold', Times-Roman, serif;font-size: 19pt;"> Statement of Account</strong>
-                </td>
-            </tr>
-            <tr>
-			</tr>
-            <tr>
-                <td colspan="2" style="text-align: left; border: none;">
-                    Statement Date : {!statementDate}
+                <td style="text-align: left; border: none; padding-left: 0;">
+                    <strong>Statement Date :</strong> {!statementDate}
                 </td> 
             </tr>
-            
         </table>
         
         <!-- Installment and Payment Details Section -->
@@ -147,7 +163,7 @@
             <tbody>
                 <tr>
                 	<td style="text-align: center;">{!projectName}</td>
-                    <td></td>
+                    <td style="text-align: center;">{!tenantIdNo}</td>
                     <td style="text-align: center;">{!unitNumber}</td>
                 </tr>
             </tbody>
@@ -211,9 +227,9 @@
             </thead>
             <tbody>
                 <tr>
-                	<td style="text-align: center;">{!totalCharges}</td>
-                    <td style="text-align: center;">{!totalCollection}</td>
-                    <td style="text-align: center;">{!totalOutStanding}</td>
+                	<td style="text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalCharges}" /></apex:outputText></td>
+                    <td style="text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalCollection}" /></apex:outputText></td>
+                    <td style="text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalOutStanding}" /></apex:outputText></td>
                 </tr>
             </tbody>
         </table>
@@ -229,11 +245,8 @@
             <thead>
                 
                 <tr style="background-color: #ba0f06; height: 30px;">
-                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
+                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;width:25%">
                         Installment
-                    </th>
-                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Doc. Sequence Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Due Date
@@ -242,7 +255,7 @@
                         Invoice Document Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Charge Amount
+                        Amount
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Payment Document Number
@@ -259,21 +272,17 @@
                 <apex:repeat value="{!paymentPlans}" var="receipt">
                     <tr>
                         <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px;text-align: center;">{!receipt.installmentName}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;">&nbsp;</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.installmentDueDate}</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.refDocNumber}</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: right;">
-                            
-                            {!receipt.formattedAmount}
+                            <apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedAmount}" /></apex:outputText>
                         </td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.SAPDocNumbers}</td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.paymentDocNo}</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: right;">
-                            
-                            {!receipt.formattedCollectedAmount}
+                            <apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedCollectedAmount}" /></apex:outputText>
                         </td>
                         <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;text-align: right;">
-                            
-                            {!receipt.formattedOustandingAmount}
+                            <apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedOustandingAmount}" /></apex:outputText>
                         </td>
                     </tr>
                 </apex:repeat>
@@ -284,9 +293,10 @@
                     <td colspan="3" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
                         Total Installment
                     </td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!installmentTotal}</td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!totalInstallmentCollection}</td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!totalInstallmentOutStanding}</td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!installmentTotal}" /></apex:outputText></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalInstallmentCollection}" /></apex:outputText></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalInstallmentOutStanding}" /></apex:outputText></td>
                 </tr>
             </tfoot>
         </table>
@@ -303,10 +313,10 @@
                 
                 <tr style="background-color: #ba0f06; height: 30px;">
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Installment
+                        Other Charge
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Doc. Sequence Number
+                        Type
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Due Date
@@ -315,7 +325,7 @@
                         Invoice Document Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Charge Amount
+                        Amount
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Payment Document Number
@@ -332,24 +342,25 @@
                 <apex:repeat value="{!otherCharges}" var="receipt">
                     <tr>
                         <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px;text-align: center;">{!receipt.otherChargeName}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;"></td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.typeOfoc}</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.otherChargeDueDate}</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.refDocNumber}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.formattedAmount}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.SAPDocNumbers}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.formattedCollectedAmount}</td>
-                        <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;text-align: right;">{!receipt.formattedPendingAmount}</td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedAmount}" /></apex:outputText></td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.paymentDocNo}</td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedCollectedAmount}" /></apex:outputText></td>
+                        <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedPendingAmount}" /></apex:outputText></td>
                     </tr>
                 </apex:repeat>
             </tbody>
             <tfoot>
                 <tr style="background-color: #cccccc;">
-                    <td colspan="3" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
+                    <td colspan="4" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
                         Total Other Charges
                     </td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!ocTotal}</td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!totalOCCollection}</td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!totalOCOutStanding}</td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!ocTotal}" /></apex:outputText></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalOCCollection}" /></apex:outputText></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalOCOutStanding}" /></apex:outputText></td>
                 </tr>
             </tfoot>
         </table>
@@ -366,16 +377,19 @@
                 
                 <tr style="background-color: #ba0f06; height: 30px;">
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Installment
+                        Penalty
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Doc. Sequence Number
+                        Type
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Due Date
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Charge Amount
+                        Invoice Document Number
+                    </th>
+                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
+                        Amount
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Payment Document Number
@@ -392,23 +406,25 @@
                 <apex:repeat value="{!ocPenalties}" var="receipt">
                     <tr>
                         <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px;text-align: center;">{!receipt.otherChargeName}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;"></td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.typeOfoc}</td>
                         <td style="border: 1px dotted #000; padding: 8px;text-align: center;">{!receipt.otherChargeDueDate}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.formattedAmount}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.SAPDocNumbers}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.formattedCollectedAmount}</td>
-                        <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;text-align: right;">{!receipt.formattedPendingAmount}</td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.refDocNumber}</td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedAmount}" /></apex:outputText></td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;">{!receipt.paymentDocNo}</td>
+                        <td style="border: 1px dotted #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedCollectedAmount}" /></apex:outputText></td>
+                        <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedPendingAmount}" /></apex:outputText></td>
                     </tr>
                 </apex:repeat>
             </tbody>
             <tfoot>
                 <tr style="background-color: #cccccc;">
-                    <td colspan="3" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
+                    <td colspan="4" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
                         Total Penalties
                     </td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!penaltyTotal}</td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!penaltyCollected}</td>
-                    <td style="border: 1px solid #000; padding: 8px;text-align: right;">{!penaltyDue}</td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!penaltyTotal}" /></apex:outputText></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!penaltyCollected}" /></apex:outputText></td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: right;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!penaltyDue}" /></apex:outputText></td>
                 </tr>
             </tfoot>
         </table>
@@ -425,34 +441,26 @@
                 
                 <tr style="background-color: #ba0f06; height: 30px;">
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Installment
+                        Cheque Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Doc. Sequence Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Due Date
+                        Cheque Date
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Charge Amount
-                    </th>
-                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Paid
-                    </th>
-                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Balance due
+                        Paid Amount
                     </th>
                 </tr>
             </thead>
             <tbody>
                 <apex:repeat value="{!prePayments}" var="receipt">
                     <tr>
-                        <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px; text-align: center;">{!receipt.acknowledgementName}</td>
+                        <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px; text-align: center;">{!receipt.chequeNo}</td>
                         <td style="border: 1px dotted #000; padding: 8px; text-align: center;">{!receipt.doqSeqNumber}</td>
                         <td style="border: 1px dotted #000; padding: 8px; text-align: center;">{!receipt.acknowledgementDueDate}</td>
-                        <td style="border: 1px dotted #000; padding: 8px; text-align: right;">{!receipt.formattedAmount}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;">&nbsp;</td>
-                        <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;">&nbsp;</td>
+                        <td style="border: 1px dotted #000; padding: 8px; text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedAmount}" /></apex:outputText></td>
                     </tr>
                 </apex:repeat>
             </tbody>
@@ -461,9 +469,7 @@
                     <td colspan="3" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
                         Total Prepayments
                     </td>
-                    <td style="border: 1px solid #000; padding: 8px;">&nbsp;</td>
-                    <td style="border: 1px solid #000; padding: 8px;">&nbsp;</td>
-                    <td style="border: 1px solid #000; padding: 8px;">&nbsp;</td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalPrePayment}" /></apex:outputText></td>
                 </tr>
             </tfoot>
         </table>
@@ -471,7 +477,7 @@
         <table class="receiptTable" style="margin-bottom: 0;">
             <tbody>
                 <tr>
-                    <td style="background-color: #b8ecff;font-weight: bold;text-align: center; border : none">PDC to be Submitted</td>
+                    <td style="background-color: #b8ecff;font-weight: bold;text-align: center; border : none">PDC in Hand</td>
                 </tr>
             </tbody>
         </table>
@@ -480,47 +486,41 @@
                 
                 <tr style="background-color: #ba0f06; height: 30px;">
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Installment
+                        Cheque Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
                         Doc. Sequence Number
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Due Date
+                        Cheque Date 
                     </th>
                     <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Charge Amount
-                    </th>
-                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Paid
-                    </th>
-                    <th style="border: 1px solid #000; border-style: solid; border-color: #000; border-width: 1px 1px 1px 1px; font-weight: bold; text-align: center; color: #FFFFFF; padding: 5px;">
-                        Balance due
+                        Paid Amount
                     </th>
                 </tr>
             </thead>
             <tbody>
                 <apex:repeat value="{!pdcs}" var="receipt">
                     <tr>
-                        <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px; text-align: center;">{!receipt.acknowledgementName}</td>
+                        <td style="border: 1px dotted #000; border-left: 1px solid #000; padding: 8px; text-align: center;">{!receipt.chequeNo}</td>
                         <td style="border: 1px dotted #000; padding: 8px; text-align: center;">{!receipt.doqSeqNumber}</td>
                         <td style="border: 1px dotted #000; padding: 8px; text-align: center;">{!receipt.acknowledgementDueDate}</td>
-                        <td style="border: 1px dotted #000; padding: 8px; text-align: right;">{!receipt.formattedAmount}</td>
-                        <td style="border: 1px dotted #000; padding: 8px;">&nbsp;</td>
-                        <td style="border: 1px dotted #000; border-right: 1px solid #000; padding: 8px;">&nbsp;</td>
+                        <td style="border: 1px dotted #000; padding: 8px; text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!receipt.formattedAmount}" /></apex:outputText></td>
                     </tr>
                 </apex:repeat>               
             </tbody>
             <tfoot>
                 <tr style="background-color: #cccccc;">
                     <td colspan="3" style="border: 1px solid #000; font-weight: bold; text-align: center; padding: 8px;">
-                        Total PDC Submitted
+                        Total PDC in Hand
                     </td>
-                    <td style="border: 1px solid #000; padding: 8px;">&nbsp;</td>
-                    <td style="border: 1px solid #000; padding: 8px;">&nbsp;</td>
-                    <td style="border: 1px solid #000; padding: 8px;">&nbsp;</td>
+                    <td style="border: 1px solid #000; padding: 8px;text-align: center;"><apex:outputText value="{0, number, ###,##0.00}"><apex:param value="{!totalPDcs}" /></apex:outputText></td>
                 </tr>
             </tfoot>
         </table>
+
+        <div style="margin-top: 30px; text-align: left; font-style: italic; font-size: 9pt; font-family: Times-Roman, serif; page-break-inside: avoid;">
+            <b>*Disclaimer:</b>This is a computer-generated document and does not require a physical signature.*
+        </div>
     </body>
 </apex:page>

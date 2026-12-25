@@ -121,7 +121,7 @@ public with sharing class BAPPGetSalesOrdersHandler {
             }
 
             DocumentService docService = DocumentService.getInstance();
-            List<Document__c> generatedInvoiceDocs = docService.getBrokerCommissionDocuments(allBrokerCommissions, 'Generated Invoice');
+            List<Document__c> generatedInvoiceDocs = docService.getDocumentsByParentIdsAndDocumentType(new Map<Id, BrokerCommission__c>(allBrokerCommissions).keySet(), new List<String>{ 'Generated Invoice' }, BrokerCommission__c.SObjectType);
 
             Map<Id, List<Document__c>> docsByCommissionId = new Map<Id, List<Document__c>>();
             for (Document__c doc : generatedInvoiceDocs) {
@@ -287,7 +287,7 @@ public with sharing class BAPPGetSalesOrdersHandler {
         Contact queryingContact = ContactService.getInstance().getContactById(contactId);
         //List<String> whereClause = new List<String>();
 		// Privileged roles
-		Set<String> privilegedRoles = new Set<String>{ 'Admin', 'Super Admin', 'CEO', 'Owner', 'Partner', 'AuthorizedSignatoryOfficer', 'Sponsor' };
+		Set<String> privilegedRoles = new Set<String>{ 'Admin', 'Super Admin', 'CEO', 'Owner', 'Partner', 'AuthorizedSignatoryOfficer' };
         // Split the Contact’s roles
         Set<String> contactRoles = new Set<String>();
         if (String.isNotBlank(queryingContact.BrokerContactRole__c)) {

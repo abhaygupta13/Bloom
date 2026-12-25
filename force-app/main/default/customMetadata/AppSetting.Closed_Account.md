@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">الحساب مغلق</value>
+        <value xsi:type="xsd:string">إغلاق الحساب</value>
     </values>
 </CustomMetadata>

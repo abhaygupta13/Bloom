@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Commission_Schedule_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Commission_Schedule_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -193,7 +193,7 @@
                 <sorted>false</sorted>
                 <value>
                     <fullName>Not Approved</fullName>
-                    <default>false</default>
+                    <default>true</default>
                     <label>Not Approved</label>
                 </value>
                 <value>
@@ -316,6 +316,11 @@
                     <default>false</default>
                     <label>Launch</label>
                 </value>
+                <value>
+                    <fullName>Default</fullName>
+                    <default>false</default>
+                    <label>Default</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -389,6 +394,7 @@
         <columns>UnitModel__c</columns>
         <columns>StartDate__c</columns>
         <columns>EndDate__c</columns>
+        <columns>ApprovalStatus__c</columns>
         <filterScope>Everything</filterScope>
         <label>All</label>
     </listViews>

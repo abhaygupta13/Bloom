@@ -120,20 +120,20 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Created_By_Profile_Name__c</fieldItem>
-                <identifier>RecordCreated_By_Profile_Name__cField</identifier>
+                <fieldItem>Record.IsDocumentAvailable__c</fieldItem>
+                <identifier>RecordIsDocumentAvailable__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.CancellationRemarks__c</fieldItem>
-                <identifier>RecordCancellationRemarks__cField</identifier>
+                <fieldItem>Record.RelevantDate__c</fieldItem>
+                <identifier>RecordRelevantDate__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
-                <identifier>RecordStopEmailsToCustomer__cField</identifier>
+                <fieldItem>Record.Customer_Sub_Type__c</fieldItem>
+                <identifier>RecordCustomer_Sub_Type__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-fd58a289-7f12-4656-8c93-7b9fb513fb1d</name>

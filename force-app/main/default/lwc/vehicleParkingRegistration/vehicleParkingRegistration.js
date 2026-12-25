@@ -7,6 +7,10 @@ import { CurrentPageReference } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getCountryRegionValues from '@salesforce/apex/CommunitySiteController.getCountryRegionValues';
 const ACCEPTED_FILE_FORMATS = ['.pdf','.jpeg'];
+const TAWTHEEQ_EJARI_DOC = 'Tawtheeq /Ejari Document';
+const TITLE_DEED_DOC = 'Title Deed Document';
+const MULKIYA_DOC = 'Mulkiya Document';
+const EMIRATES_ID_DOC = 'Emirates Id';
 
 
 export default class VehicleParkingRegistration extends LightningElement {
@@ -32,32 +36,22 @@ export default class VehicleParkingRegistration extends LightningElement {
     isOwner = false;
     tawtheeqStartDate;
     tawtheeqEndDate;
-    uploadedFile;
-    fileName = '';
+    uploadedFiles = {};
     tenantFileName = 'Upload Tawtheeq / Ejari Document';
     ownerFileName = 'Upload Title Deed Document';
+    mulkiyaFileName = 'Upload Mulkiya Document (Front and Back)';
+    emiratesIdFileName = 'Upload Emirates ID (Front and Back)';
     dateError = false;
     showInProgressMessage = false;
     
     @wire(getCountryRegionValues)
     wiredCountryRegionValues({ data, error }) {
         if (data) {
-            console.log(
-                'Country Region Apex Data:',
-                JSON.stringify(data)
-            );
+            
             this.countryOptions = data.map(value => ({
                 label: value,
                 value: value
             }));
-            console.log(
-                'Country Options:',
-                JSON.stringify(this.countryOptions)
-            );
-            console.log(
-                'Country Options Count:',
-                this.countryOptions.length
-            );
         } else if (error) {
             console.error(
                 'Country Region Apex Error:',
@@ -67,16 +61,24 @@ export default class VehicleParkingRegistration extends LightningElement {
         }
       
     }
-    get label(){
-        return this.isTenant ? this.tenantFileName : this.ownerFileName;
+    // Required documents: Tawtheeq/Ejari (tenant) or Title Deed (owner), plus Mulkiya Document and Emirates Id (front and back) for both
+    get requiredDocuments() {
+        const primaryDoc = this.isTenant
+            ? { docName: TAWTHEEQ_EJARI_DOC, label: this.tenantFileName }
+            : { docName: TITLE_DEED_DOC, label: this.ownerFileName };
+        // Primary doc is kept last so the Tawtheeq upload sits right above the Tawtheeq contract dates
+        return [
+            { docName: MULKIYA_DOC, label: this.mulkiyaFileName },
+            { docName: EMIRATES_ID_DOC, label: this.emiratesIdFileName },
+            primaryDoc
+        ].map(doc => ({
+            ...doc,
+            fileName: this.uploadedFiles[doc.docName]?.filename || ''
+        }));
     }
     get isSaveDisabled() { 
-        // if(!this.fileName){
-        //     return true;
-        // }
-        // return this.isTenant ? !(this.tawtheeqStartDate && this.tawtheeqEndDate && !this.dateError) : false;
+        
 
-       // const allVehiclesFilled = this.vehicleRows.every(v => v.VehicleMakeModel && v.VehiclePlateNumber);
         const allVehiclesFilled = this.vehicleRows.every(v => v.VehicleMakeModel && v.VehiclePlateNumber && v.CountryRegion &&  v.Category !== null && v.Category !== undefined && v.Category !== '' && v.EffectiveStartDate && v.EffectiveEndDate );
         // Validate Start Date must be earlier than End Date
         const allVehicleDatesValid = this.vehicleRows.every(row => {
@@ -86,9 +88,8 @@ export default class VehicleParkingRegistration extends LightningElement {
 
             return new Date(row.EffectiveStartDate) < new Date(row.EffectiveEndDate);
         });
-        const hasFile = this.fileName !== '';
+        const hasFile = this.requiredDocuments.every(doc => this.uploadedFiles[doc.docName]?.base64);
         const tenantDateValid = !this.isTenant || (this.tawtheeqStartDate && this.tawtheeqEndDate && !this.dateError);
-        //return !(allVehiclesFilled && hasFile && tenantDateValid);
         return !(allVehiclesFilled && allVehicleDatesValid && hasFile && tenantDateValid);
     }
 
@@ -99,7 +100,7 @@ export default class VehicleParkingRegistration extends LightningElement {
     @wire(CurrentPageReference)
     getStateParameters(currentPageReference) {
         if (currentPageReference) {
-            this.customerId = this.recordId != null ? this.recordId : currentPageReference.state?.id;
+            this.customerId = currentPageReference.state?.id;
             this.fetchUnits();
         }
     }
@@ -150,31 +151,37 @@ export default class VehicleParkingRegistration extends LightningElement {
     resetUnitDetails(){
         this.tawtheeqStartDate = null;
         this.tawtheeqEndDate = null;
-        this.fileName = '';
+        this.uploadedFiles = {};
         this.vehicleRows = [];
     }
 
     handleFileUpload(event) {
         const file = event.target.files?.[0];
-        if(!file){ 
+        const docName = event.target.dataset.docName;
+        if(!file || !docName){
             return;
         }
-        this.fileName = file.name;
         const reader = new FileReader();
         reader.onload = () => {
-                this.uploadedFile = {
+            this.uploadedFiles = {
+                ...this.uploadedFiles,
+                [docName]: {
+                    docName: docName,
                     filename: file.name,
                     base64: reader.result.split(',')[1],
                     type: file.type
-                };
-            }
-            reader.readAsDataURL(file);
+                }
+            };
+        };
+        reader.readAsDataURL(file);
     }
-    
 
-    handleRemoveFile() {
-        this.uploadedFile = null;
-        this.fileName = '';
+
+    handleRemoveFile(event) {
+        const docName = event.currentTarget.dataset.docName;
+        const updatedFiles = { ...this.uploadedFiles };
+        delete updatedFiles[docName];
+        this.uploadedFiles = updatedFiles;
     }
 
     // Load unit detail and vehicle parking data
@@ -187,10 +194,7 @@ export default class VehicleParkingRegistration extends LightningElement {
                 this.unitId = unit.Id;
                 this.projectId = unit.Project__c;
                 this.projectName = unit.Project__r.Name;
-                this.buildingName = unit.BuildingSectionName__r?.Name || '';
-              //  this.vehicleRows = Array.from({ length: unit.NumberOfCarParks__c || 0 },(_, index) => ({
-                      /// id: index + 1,
-                   // })
+                this.buildingName = unit.Building__r?.Name || '';
                 this.vehicleRows = Array.from({ length: unit.NumberOfCarParks__c || 0 }, (_, index) => ({
                     id: index + 1,
                     VehicleMakeModel: '',
@@ -217,27 +221,11 @@ export default class VehicleParkingRegistration extends LightningElement {
             const index = event.target.dataset.index;
             const field = event.target.name;
 
-        console.log('========== HANDLE INPUT CHANGE ==========');
-        console.log('Field:', field);
-        console.log('Index:', index);
-        console.log('Event target value:', event.target.value);
-        console.log('Event detail:', JSON.stringify(event.detail));
+  
 
             // const value = event.detail?.value ?? event.target.value;
             let value = event.detail?.value ?? event.target.value;
-               // Specifically debug Country/Region
-                if (field === 'CountryRegion') {
-                    console.log('***** COUNTRY REGION DEBUG *****');
-                    console.log('Selected Country/Region:', value);
-                    console.log('Country/Region Index:', index);
-                    console.log(
-                        'Country Options:',
-                        JSON.stringify(this.countryOptions)
-                    );
-                }
-            // if (field === 'Category') {
-            //     value = value === '' ? null : Number(value);
-            // }
+               
             if (field === 'VehiclePlateNumber') {
                 value = value.replace(/\D/g, '').slice(0, 18);;
                 event.target.value = value;
@@ -275,9 +263,6 @@ export default class VehicleParkingRegistration extends LightningElement {
 
             this.vehicleRows = updatedRows;
 
-            console.log('Field:', field);
-            console.log('Value:', value);
-            console.log('Updated Row:', JSON.stringify(updatedRows[index]));
         }
 
     handleTawtheeqDateChange(event) {
@@ -328,13 +313,13 @@ export default class VehicleParkingRegistration extends LightningElement {
                 isOwner: this.isOwner,
                 tawtheeqStartDate: this.tawtheeqStartDate,
                 tawtheeqEndDate: this.tawtheeqEndDate,
-                files: this.uploadedFile
+                files: this.requiredDocuments
+                    .map(doc => this.uploadedFiles[doc.docName])
+                    .filter(file => file)
             };
              createVehicleDetails({ allDetails: JSON.stringify(allDetails) })
                 .then(() => {
                     this.showLoading = false;
-                      console.log('changes to save.message');
-          
                     this.showSuccessMessage('Vehicle parking records saved successfully!');
                     this.showSuccess = true;
                     this.unitFound = false;
@@ -345,8 +330,6 @@ export default class VehicleParkingRegistration extends LightningElement {
                     this.showLoading = false;
                     let message = error?.body?.message || error?.body?.pageErrors?.[0]?.message || 'An unknown error occurred';
                     this.showErrorMessage(message);
-                    
-            console.log('No changes to save.message',message);
                 });
         } else {
             this.showLoading = false;

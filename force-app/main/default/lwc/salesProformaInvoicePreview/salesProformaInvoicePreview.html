@@ -1,0 +1,19 @@
+<template>
+    <lightning-modal-header
+        label="Proforma Invoice">
+    </lightning-modal-header>
+
+    <lightning-modal-body>
+        <div class="preview-container">
+            <iframe src={previewUrl} title="Proforma Invoice"
+                    class="sales-offer-preview-frame" allow="fullscreen"></iframe>
+        </div>
+    </lightning-modal-body>
+
+    <lightning-modal-footer>
+        <lightning-button
+            label="Close"
+            onclick={handleClose}>
+        </lightning-button>
+    </lightning-modal-footer>
+</template>

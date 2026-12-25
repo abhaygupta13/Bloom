@@ -72,14 +72,12 @@ public inherited sharing class LeasingOfficerCommissionService {
             WHERE LeasingOrder__c = :leasingOrderId
         ];
     }
-    
+
     public void deleteLeasingStaff(List<LeasingOfficerCommission__c> leasingStaffList){
         if(leasingStaffList != NULL && !leasingStaffList.isEmpty()){
             delete leasingStaffList;
         }
     }
-    
-    
     
     public  IntegrationRecord__c getLeasingOfficerCommissionRecords(LeasingOfficerCommission__c  leasingOfficerCommission){
         IntegrationRecordService objIntegrationRecordService = IntegrationRecordService.getInstance();

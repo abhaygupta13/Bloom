@@ -5,7 +5,9 @@
     <name>Government Relation Team</name>
     <queueMembers>
         <users>
+            <user>hvalappil@bloomholding.com</user>
             <user>kjilani@bloomholding.com</user>
+            <user>ralblooshi@bloomholding.com</user>
         </users>
     </queueMembers>
     <queueSobject>
@@ -19,9 +21,6 @@
     </queueSobject>
     <queueSobject>
         <sobjectType>FollowUp__c</sobjectType>
-    </queueSobject>
-    <queueSobject>
-        <sobjectType>Handover__c</sobjectType>
     </queueSobject>
     <queueSobject>
         <sobjectType>ServiceAction__c</sobjectType>

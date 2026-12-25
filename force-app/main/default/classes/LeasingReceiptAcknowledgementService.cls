@@ -1,11 +1,13 @@
 /*******************************************************************************************************
 Class       : LeasingReceiptAcknowledgementService
 Author      : 
-Description : 
-TestClass   : 
+Description :
+TestClass   : LeasingReceiptAcknowledgementServiceTest
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
 1        1.0                14-10-2025             Initial draft
+2        1.1                16-12-2026             Receipt goes to SAP only after all its invoices are posted:
+                                                   getReceiptIdsWithAllInvoicesPosted, releaseReceiptsAfterInvoicePosting
 ****************************************************************************************************************/
 public inherited sharing class LeasingReceiptAcknowledgementService {
     private static LeasingReceiptAcknowledgementService instance;
@@ -18,6 +20,7 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
     private static final String LContractDoc {get{ return 'Leasing Receipt document';} }
 
     public static Boolean bypassIntegration = false;
+    public static Set<Id> processedReceiptIdsInContext = new Set<Id>();
     
     private LeasingReceiptAcknowledgementService() {
         
@@ -35,12 +38,12 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
         return [Select id, LeasingOrder__r.Id, LeasingOrder__r.Name, LeasingOrder__r.Unit__c, LeasingOrder__r.SAPBPNumber__c,LeasingOrder__r.LeasingOrderNumber__c,LeasingOrder__r.Owner.Email, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c,IsIntercompanyTransaction__c,ChequeNumber__c,
         /*LeasingOrder__r.Project__r.LeasingCompany__r.ProfitCenter__c*/
         LeasingOrder__r.Unit__r.LeasingProfitCenter__c,LeasingOrder__r.Unit__r.LeasingIntercompanyProfitCenter__c, LeasingOrder__r.Project__r.LeasingBankAccount__c,
-        LeasingOrder__r.Project__r.LeasingBankAccount__r.SAP_Cheque_GL_Sub_Account__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.SAP_Wire_GL_Sub_Account__c,
+        LeasingOrder__r.Project__r.LeasingBankAccount__r.SAP_Cheque_GL_Sub_Account__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.SAP_Wire_GL_Sub_Account__c,LeasingOrder__r.Unit__r.LandlordSAPBPNumber__c,
         LeasingOrder__r.LeasingSAPContractId__c, Name, ReceiptDate__c, VerifyDate__c, UnitNumber__c, PaymentType__c, BankCharges__c, /*Intercompanyprofitcenter__c,*/
         Amount__c, ReferenceNumber__c, BankName__c, LeasingOrder__r.Account__r.SAP_BP_No__c/*, FundingEntity__c*/, ReceivingEntity__c,
         BankAccount__r.SAP_Cheque_GL_Sub_Account__c, BankAccount__r.SAP_Wire_GL_Sub_Account__c, 
         SAPSpecialGLIndicator__c, MarkDeleteReverse__c, ActualBounceReversalDate__c, ReversalStatusReason__c,ChequeBounced__c, 
-        ReversalComments__c, ReceiptReversalCategory__c, SAPReversalDocumentNumber__c,ChequeDate__c,SAPDocumentNumber__c,
+        ReversalComments__c, ReceiptReversalCategory__c, SAPReversalDocumentNumber__c,ChequeDate__c,SAPDocumentNumber__c,IsThirdParty__c,CollectionMethod__c,BeingTowards__c ,
         (Select Id, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c, LeasingOrder__r.LeasingSAPContractId__c,  
         LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPContractTypeCode__c, TypeofInvoice__c, AmountApplied__c, 
         LeasingOrder__r.ExtraChequeFee__c,/* SAPDocumentNoI__c,*/ SAPReversalDocumentNumber__c  
@@ -55,12 +58,25 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
         List<LeasingReceiptAcknowledgment__c> receiptAckList = getLeasingReceiptAcknowledgementByIds(ReceiptAckUpdateActionIds);
         List<IntegrationRecord__c> objIntegrationRecordList = new List<IntegrationRecord__c>();
         for(LeasingReceiptAcknowledgment__c receiptAck :receiptAckList){
-             if (receiptAck.MarkDeleteReverse__c && String.isBlank(receiptAck.SAPDocumentNumber__c)) {
+             Boolean isRentReceipt = (receiptAck.BeingTowards__c == null || receiptAck.BeingTowards__c.contains('Rent Installment'));
+      if (receiptAck.IsThirdParty__c &&
+        receiptAck.CollectionMethod__c != 'Collected under Bloom Name' &&
+        isRentReceipt) {
+          continue;
+        }
+            if (receiptAck.MarkDeleteReverse__c && String.isBlank(receiptAck.SAPDocumentNumber__c)) {
                 continue;
             }
             if((bypassIntegration && receiptAck.SAPDocumentNumber__c != Null) || (receiptAck.VerifyDate__c > Date.Today() && !receiptAck.MarkDeleteReverse__c))
-            continue;
+                continue;
+
+            // Prevent duplicate 'U' integration in the same transaction if the receipt has already initiated integration (e.g. 'C' on insert)
+            if(action == 'U' && processedReceiptIdsInContext.contains(receiptAck.Id)){
+                continue;
+            }
+
             objIntegrationRecordList.add(createReceiptAckIntegrationRecObj(action, receiptAck, Type));
+            processedReceiptIdsInContext.add(receiptAck.Id);
         }
         objIntegrationRecordService.insertIntegrationRecords(objIntegrationRecordList);
     }
@@ -86,12 +102,23 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
         paramMap.put('Param8', receiptAck.LeasingOrder__r.Unit__r.LeasingProfitCenter__c != null ? receiptAck.LeasingOrder__r.Unit__r.LeasingProfitCenter__c : '');
         paramMap.put('Param9', receiptAck.PaymentType__c == 'Cheque' && receiptAck.ChequeNumber__c != null ? receiptAck.ChequeNumber__c : receiptAck.ReferenceNumber__c != Null ? receiptAck.ReferenceNumber__c : '');
         paramMap.put('Param10', receiptAck.BankName__c);
-        paramMap.put('Param11', receiptAck.LeasingOrder__r.Account__r.SAP_BP_No__c);
+           paramMap.put(
+      'Param11',
+      receiptAck.BeingTowards__c == 'PMA Commission'
+      ? receiptAck.LeasingOrder__r.Unit__r.LandlordSAPBPNumber__c
+      : receiptAck.LeasingOrder__r.Account__r.SAP_BP_No__c
+    );
         // paramMap.put('Param12', receiptAck.PaymentType__c == 'Cheque' ? receiptAck.LeasingOrder__r.Project__r.LeasingBankAccount__r.SAP_Cheque_GL_Sub_Account__c :'');
         // paramMap.put('Param13', receiptAck.PaymentType__c != 'Cheque' ? receiptAck.LeasingOrder__r.Project__r.LeasingBankAccount__r.SAP_Wire_GL_Sub_Account__c : '');
         paramMap.put('Param12', receiptAck.PaymentType__c == 'Cheque' ? receiptAck.BankAccount__r.SAP_Cheque_GL_Sub_Account__c :'');
         paramMap.put('Param13', receiptAck.PaymentType__c != 'Cheque' ? receiptAck.BankAccount__r.SAP_Wire_GL_Sub_Account__c : '');
-        paramMap.put('Param14', 'D');
+        Boolean isThirdParty = (receiptAck.IsThirdParty__c == true);
+    
+    if (isThirdParty) {
+      paramMap.put('Param14', receiptAck.BeingTowards__c == 'Rent Installment' ? 'T' : '');
+    } else {
+      paramMap.put('Param14', 'D');
+    }
         paramMap.put('Param15', receiptAck.ChequeBounced__c ? 'X' : receiptAck.MarkDeleteReverse__c ? 'X' : '');
         paramMap.put('Param16', receiptAck.ActualBounceReversalDate__c != Null ? String.valueOf(receiptAck.ActualBounceReversalDate__c) : '');
         paramMap.put('Param17', receiptAck.ReversalStatusReason__c != Null ? receiptAck.ReversalStatusReason__c : '');
@@ -111,6 +138,28 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
         //paramMap.put('Param28',receiptAck.IsIntercompanyTransaction__c ? receiptAck.LeasingOrder__r.Unit__r.LeasingIntercompanyProfitCenter__c : '');
         paramMap.put('Param28',receiptAck.IsIntercompanyTransaction__c  && receiptAck.ReceivingEntity__c != Null ? receiptAck.ReceivingEntity__c+'1000' : '');
         paramMap.put('Param29',UserInfo.getUserEmail());
+        Map<String, String> beingTowardsMap =
+      LeasingChargeMappingsUtil.getBeingTowardsToShortCodeMap();
+    
+    List<String> shortCodes = new List<String>();
+    
+    if (String.isNotBlank(receiptAck.BeingTowards__c)) {
+      for (String item : receiptAck.BeingTowards__c.split(';')) {
+        String value = item.trim();
+        
+        if (String.isBlank(value)) {
+          continue;
+        }
+        
+        String shortCode = beingTowardsMap.get(value);
+        
+        shortCodes.add(
+          String.isBlank(shortCode) ? value : shortCode
+        );
+      }
+    }
+    
+    paramMap.put('Param30', String.join(shortCodes, ';'));
         // return objIntegrationRecordService.getIntegrationRecord(action, 'LeasingReceiptAcknowledgement__c', String.valueOf(receiptAck.Id), paramMap);
         return objIntegrationRecordService.getIntegrationRecord(Type, action,'','', LEASINGORDER_OBJECT_API_NAME, receiptAck.Id,paramMap);
     }
@@ -261,6 +310,7 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
                                 'FROM LeasingReceiptAcknowledgment__c ' +
                                 'WHERE BankName__c = :bankName ' +
                                 'AND LeasingOrder__c = \''+receipt.LeasingOrder__c+'\' '+
+                				'AND SAPReversalDocumentNumber__c = null '+
                                 'AND (' + String.join(conditions, ' OR ') + ') ' +
                                 'LIMIT 1';
             return Database.query(queryString);
@@ -277,6 +327,7 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
             WHERE VerifyDate__c <= TODAY
             AND (SAPDocumentNumber__c = '' OR SAPDocumentNumber__c = null)
             AND IntegrationTriggeredDate__c = null
+            AND (IsThirdParty__c = false OR (IsThirdParty__c = true AND CollectionMethod__c = 'Collected under Bloom Name'))
             AND Id IN (
                 SELECT LeasingReceiptAcknowledgment__c
                 FROM LeasingReceiptAllocation__c
@@ -284,6 +335,50 @@ public inherited sharing class LeasingReceiptAcknowledgementService {
                 OR PaymentPlanSchedule__c IN :otherChargePaymentPlanIds
             )
         ];
+    }
+
+    /**
+     * Returns the receipts from receiptIds whose invoice allocations (installment or other charge,
+     * not reversed) all have an SAP invoice document number. SAP rejects a receipt that has an
+     * allocation without invoice ("Invoice number is mandatory for all invoice entries").
+     */
+    public Set<Id> getReceiptIdsWithAllInvoicesPosted(Set<Id> receiptIds) {
+        Set<Id> readyReceiptIds = new Set<Id>();
+        if (receiptIds == null || receiptIds.isEmpty()) {
+            return readyReceiptIds;
+        }
+        readyReceiptIds.addAll(receiptIds);
+        for (LeasingReceiptAllocation__c allocation : LeasingReceiptAllocationService.getInstance().getAllocationsWithInvoiceNotPosted(receiptIds)) {
+            readyReceiptIds.remove(allocation.LeasingReceiptAcknowledgment__c);
+        }
+        return readyReceiptIds;
+    }
+
+    /**
+     * Called when installment / other charge invoices are posted in SAP. Sends their child receipts
+     * to SAP, but only the receipts whose other invoices are also posted. A receipt held here is
+     * released by whichever invoice posts last, or by DueLeasingReceiptAllocationSyncBatch.
+     */
+    public static void releaseReceiptsAfterInvoicePosting(Set<Id> invoiceIds) {
+        if (invoiceIds == null || invoiceIds.isEmpty()) {
+            return;
+        }
+        List<LeasingReceiptAcknowledgment__c> childReceipts = getChildLeasingReceiptForIntegration(invoiceIds);
+        if (childReceipts.isEmpty()) {
+            return;
+        }
+        LeasingReceiptAcknowledgementService service = getInstance();
+        Set<Id> readyReceiptIds = service.getReceiptIdsWithAllInvoicesPosted(
+            new Map<Id, LeasingReceiptAcknowledgment__c>(childReceipts).keySet()
+        );
+        List<LeasingReceiptAcknowledgment__c> receiptsToSend = new List<LeasingReceiptAcknowledgment__c>();
+        for (LeasingReceiptAcknowledgment__c lra : childReceipts) {
+            if (readyReceiptIds.contains(lra.Id)) {
+                lra.SendToSAP__c = true;
+                receiptsToSend.add(lra);
+            }
+        }
+        service.updateLeasingReceiptAcknowledgement(receiptsToSend);
     }
 
     public List<LeasingReceiptAcknowledgment__c> getLRAByLeasingOrderId(Id leasingOrderId ){

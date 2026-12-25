@@ -5,16 +5,13 @@
     <fieldName>Status</fieldName>
     <masterLabel>Sales Operation Path</masterLabel>
     <pathAssistantSteps>
-        <picklistValueName>Closed</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <fieldNames>SubStatus__c</fieldNames>
         <fieldNames>PendingWith__c</fieldNames>
+        <fieldNames>SubStatus__c</fieldNames>
         <picklistValueName>In Progress</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
-        <fieldNames>SubStatus__c</fieldNames>
         <fieldNames>PendingWith__c</fieldNames>
+        <fieldNames>SubStatus__c</fieldNames>
         <picklistValueName>New</picklistValueName>
     </pathAssistantSteps>
     <recordTypeName>SalesOperationService</recordTypeName>

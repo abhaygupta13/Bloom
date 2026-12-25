@@ -867,37 +867,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BCCAnnouncementSentTime__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceCatalog__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Step__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PendingWithDepartment__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsADRECApproved__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>HandoverType__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsCurrentUserOwner__c</field>
+            <field>Contact__c</field>
             <table>Handover__c</table>
         </columns>
         <columns>
@@ -912,57 +882,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>HasDoorNumberEmailSent__c</field>
+            <field>SurveyLink__c</field>
             <table>Handover__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>DefaulterRemarks__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UtilitiesSecurityChequeCollected__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalCollectionIncludingHandoverAmount__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PHPPAmount__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>CollectionOnHandoverAmount__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>StopAllEmailCommunication__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>HandoverInstallmentRevisedDateBuffer__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsOustandingPaymentconfirmedsent__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsHandoverSigningInvitationSent__c</field>
-            <table>Handover__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TitleDeedIssuedEmailSent__c</field>
             <table>Handover__c</table>
         </columns>
         <columns>
@@ -973,6 +898,36 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>NOCDateFormatted__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Tammfeesamount__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>is_Tamm_Fees_Collected__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TitleDeedIssuedEmailSent__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>MortgageContractReceivedDate__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>No_Days_for_Installment_Revise_Date__c</field>
+            <table>Handover__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>CommunityServiceChargeStartDate__c</field>
             <table>Handover__c</table>
         </columns>
         <masterLabel>Handovers</masterLabel>
@@ -1185,7 +1140,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>CallStatus__c</field>
+            <field>Call_Status__c</field>
             <table>Handover__c.Activities</table>
         </columns>
         <columns>
@@ -1325,57 +1280,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BusinessHours__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SLAHours__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SLADateTime__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>SLAStatus__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>From__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>To__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ManagerEmail__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SLAReminderSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Skill__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Disposition__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RecordingLink__c</field>
             <table>Handover__c.Activities</table>
         </columns>
         <columns>
@@ -1385,62 +1290,37 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>SLABreachSent__c</field>
+            <field>Goal_Days__c</field>
             <table>Handover__c.Activities</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ReminderBeforeHours__c</field>
+            <field>Spent_Days__c</field>
+            <table>Handover__c.Activities</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Skill__c</field>
+            <table>Handover__c.Activities</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>CallStatus__c</field>
+            <table>Handover__c.Activities</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>RecordingLink__c</field>
+            <table>Handover__c.Activities</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Disposition__c</field>
             <table>Handover__c.Activities</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>WorkingDaysSpent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SLABreached__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>HoSEscalationSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ExecutiveDirectorEscalationSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>HoSDecisionSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ExecutiveDirectorSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Day2ReminderSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Day3ReminderSent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SalesReminder1Sent__c</field>
-            <table>Handover__c.Activities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SalesReminder2Sent__c</field>
             <table>Handover__c.Activities</table>
         </columns>
         <columns>

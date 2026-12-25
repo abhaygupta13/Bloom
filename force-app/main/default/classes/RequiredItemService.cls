@@ -3,9 +3,9 @@ Class       : RequiredItemService
 Author      : Swapnil Patil 
 Description : Required Item service class
 test Class  : RequiredItemTest
-Created Date: 12 AUG 2024
+Created Date: 12 AUG 2026
 *****************************************************************************************/
-public class RequiredItemService {
+public inherited sharing class RequiredItemService {
     
     private static RequiredItemService instance;
     
@@ -25,11 +25,9 @@ public class RequiredItemService {
     
     public Map<Id, List<RequiredItem__c>> getRequiredItemsByCaseIds(Set<Id> caseIds){
         Map<Id, List<RequiredItem__c>> caseIdToItemsMap = new Map<Id, List<RequiredItem__c>>();
-        if(caseIds == null || caseIds.isEmpty()) return caseIdToItemsMap;
+        //if(caseIds == null || caseIds.isEmpty()) return caseIdToItemsMap;
         
-        for(RequiredItem__c item : [SELECT Id, Case__c, ItemType__c, ProjectName__c, ProjectType__c, Quantity__c, AdditionalNotes__c 
-                                    FROM RequiredItem__c 
-                                    WHERE Case__c IN :caseIds]){
+        for(RequiredItem__c item : [SELECT Id, Case__c, ItemType__c, ProjectName__c, ProjectType__c, Quantity__c, AdditionalNotes__c FROM RequiredItem__c WHERE Case__c IN :caseIds]){
             if(!caseIdToItemsMap.containsKey(item.Case__c)){
                 caseIdToItemsMap.put(item.Case__c, new List<RequiredItem__c>());
             }

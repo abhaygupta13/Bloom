@@ -54,16 +54,22 @@ public inherited sharing class DocumentTypeService {
                 WHERE Id IN :documentTypeIds
                ];
     }
-
-    public List<DocumentType__c> getDocumentTypeByType(List<String> documentTypeNames, String objectType){
-        return [SELECT Id, Type__c, Document_Output_Name__c, Document_Digital_Name__c, Docusign_Envelope_Template__r.dfsle__DocuSignId__c 
-                FROM DocumentType__c 
-                WHERE Type__c IN : documentTypeNames AND Active__c = true AND ObjectType__c = :objectType];
+    
+    public List<DocumentType__c> getBrokerActiveDocusignDocumentTypeRecords(String objectName, String recordTypeDevName, String docType) {
+        return [
+            SELECT Id, DeliveryOption__c, DocGenPackage__c, ObjectType__c, Active__c, Type__c,
+            RecordTypeDevName__c, Project__r.Name, Project__c, ProcessType__c, Customer_Type__c,
+            Docusign_Envelope_Docusign_Id__c, Docusign_Envelope_Template__c,
+            Docusign_Envelope_Template__r.dfsle__DocuSignId__c,
+            Document_Digital_Name__c, Document_Output_Name__c, Docusign_Envelope__c
+            FROM DocumentType__c
+            WHERE Active__c = true
+            AND DigitalSignature__c = true
+            AND ObjectType__c = :objectName
+            AND RecordTypeDevName__c = :recordTypeDevName
+            AND Type__c = :docType
+            LIMIT 1
+        ];
     }
-
-    public List<DocumentType__c> getDocumentTypeByTypeAndDocName(String objectType, String documentTypeName){
-        return [ SELECT Id, DeliveryOption__c, DocGenPackage__c, ObjectType__c, Active__c, Type__c, Project__r.Name, Project__c, ProcessType__c, Customer_Type__c, Document_Digital_Name__c, Document_Output_Name__c 
-                FROM DocumentType__c 
-                WHERE Active__c = true AND ObjectType__c =:objectType AND Type__c =:documentTypeName];
-    }
+    
 }

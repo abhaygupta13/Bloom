@@ -48,7 +48,8 @@
             return [
                 SELECT Id, LeasingOrder__c , DueDate__c
                 FROM PaymentPlanSchedule__c 
-                WHERE LeasingOrder__c IN :leasingOrderIds ORDER by DueDate__c ASC
+            //WHERE LeasingOrder__c IN :leasingOrderIds AND DueDate__c <= Today
+            WHERE LeasingOrder__c IN :leasingOrderIds ORDER BY DueDate__c ASC
             ];
         }
         
@@ -68,11 +69,12 @@
         public List<PaymentPlanSchedule__c> getpaymentPlanByIds(Set<Id> paymentPlanIds) {
             
             return [ SELECT Id,Name,Schedule_End_Date__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c ,LeasingOrder__r.Opportunity__r.Account.IsPersonAccount,
-                    LeasingOrder__r.LeasingSAPContractId__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPContractTypeCode__c,IsPosting__c ,
-                    PaymentStartDate__c, isVATApplied__c, DueDate__c, Amount__c , IsReversed__c, ReversedDate__c,PostingDate__c ,RelatedPartyBloomHolding__c,LeasingContractTypeCode__c,
+                LeasingOrder__r.LeasingSAPContractId__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPContractTypeCode__c,LeasingContractTypeCode__c,IsPosting__c ,
+                PaymentStartDate__c, isVATApplied__c, DueDate__c, Amount__c , IsReversed__c, ReversedDate__c,PostingDate__c ,RelatedPartyBloomHolding__c,
                     ReversedReason__c, ReversedRemarks__c, ReversalCategory__c, Refdocno__c, Paymentdoc__c, LeasingOrder__r.Id,
                     LeasingOrder__r.Unit__r.PropertyUsage__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCommercialContractTypeCode__c,
-                    LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPResContractTypeCode__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPRentfreeConditionType__c
+                    LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPResContractTypeCode__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPRentfreeConditionType__c,
+                    LeasingOrder__r.CollectionMethod__c, LeasingOrder__r.Unit__r.IsThirdParty__c
                     FROM PaymentPlanSchedule__c WHERE Id IN :paymentPlanIds];
         }
         
@@ -124,7 +126,19 @@
     // Now put this in paramsMap
     paramMap.put('Param3', contractTypeCode);*/
             
+            Boolean isThirdParty = false;
+        try {
+            isThirdParty = (leasingPaymentPlan.LeasingOrder__r != null && 
+                            leasingPaymentPlan.LeasingOrder__r.Unit__r != null && 
+                            leasingPaymentPlan.LeasingOrder__r.Unit__r.IsThirdParty__c == true);
+        } catch (System.SObjectException ex) {
+            isThirdParty = false;
+        }
+        if (isThirdParty) {
+            paramMap.put('Param3', System.Label.ThirdPartyContractTypeCode);
+        } else {
             paramMap.put('Param3', leasingPaymentPlan.LeasingContractTypeCode__c);
+        }
             //paramMap.put('Param3',  leasingPaymentPlan.LeasingOrder__r.Project__r.LeasingCompany__r.SAPContractTypeCode__c);
             paramMap.put('Param4',  String.valueOf(leasingPaymentPlan.PaymentStartDate__c));
             //paramMap.put('Param5',  String.valueOf(leasingPaymentPlan.isVATApplied__c));
@@ -133,12 +147,24 @@
             } else {
                 paramMap.put('Param5', '');
             }
-            if ((!leasingPaymentPlan.IsReversed__c && leasingPaymentPlan.DueDate__c <= System.Today() &&  leasingPaymentPlan.LeasingContractTypeCode__c != 'R999') || (leasingPaymentPlan.IsPosting__c )) {
-                paramMap.put('Param6', 'X');
-            } else {
-                paramMap.put('Param6', '');
-                //paramMap.put('Param15',  '');
-            }
+        Boolean isSubmittedToLandlord = false;
+        try {
+            isSubmittedToLandlord = (leasingPaymentPlan.LeasingOrder__r != null && leasingPaymentPlan.LeasingOrder__r.CollectionMethod__c == 'Submitted to Landlord');
+        } catch (System.SObjectException ex) {
+            isSubmittedToLandlord = false;
+        }
+        Boolean isPosting = false;
+        try {
+            isPosting = (leasingPaymentPlan.IsPosting__c == true);
+        } catch (System.SObjectException ex) {
+            isPosting = false;
+        }
+        if (!isSubmittedToLandlord && ((!leasingPaymentPlan.IsReversed__c && leasingPaymentPlan.DueDate__c <= System.Today() &&  leasingPaymentPlan.LeasingContractTypeCode__c != 'R999') || isPosting)) {
+            paramMap.put('Param6', 'X');
+        } else {
+            paramMap.put('Param6', '');
+            //paramMap.put('Param15',  '');
+        }
             paramMap.put('Param7',  String.valueOf(leasingPaymentPlan.Amount__c ));
             paramMap.put('Param8',  '0');
             if (leasingPaymentPlan.IsReversed__c ){
@@ -151,7 +177,7 @@
             }
             //paramMap.put('Param9',  String.valueOf(leasingPaymentPlan.IsReversed__c ));
             paramMap.put('Param10',  String.valueOf(leasingPaymentPlan.ReversedDate__c ));
-            paramMap.put('Param11',  getSAPReversalCode(leasingPaymentPlan.ReversedReason__c));
+            paramMap.put('Param11', leasingPaymentPlan.ReversedReason__c != Null ? leasingPaymentPlan.ReversedReason__c : '');
             paramMap.put('Param12',  String.valueOf(leasingPaymentPlan.ReversedRemarks__c));
             paramMap.put('Param14',  String.valueOf(leasingPaymentPlan.Refdocno__c ));
             paramMap.put('Param15',  String.valueOf(leasingPaymentPlan.Paymentdoc__c ));
@@ -169,36 +195,16 @@
     
         public PaymentPlanSchedule__c getpaymentPlanById(Id paymentPlanId) {       
             return [SELECT Name, Amount__c, DueDate__c, RefDocno__c, PaymentStartDate__c, Schedule_End_Date__c, 
-           CreditAmount__c, isVATApplied__c, Note__c,
+           CreditAmount__c, isVATApplied__c, TotalInstallmentAmount__c, VATAmount__c, Note__c,
            LeasingOrder__r.SAPBPNumber__c, LeasingOrder__r.PropertyName__c,
            LeasingOrder__r.Account__r.Name, LeasingOrder__r.Account__r.TaxRegistrationNumber__c, LeasingOrder__r.Account__r.UAEVATRegisterNumber__c,
            LeasingOrder__r.Unit__r.Name, LeasingOrder__r.Unit__r.LeasingUnitNumber__c,
+           LeasingOrder__r.Project__c, LeasingOrder__r.Project__r.Name,
            LeasingOrder__r.Project__r.Leasing_Company__r.Name, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingCompanyVATRegistrationNumber__c, LeasingOrder__r.Project__r.Leasing_Company__r.LeasingVAT__c,
            LeasingOrder__r.Project__r.LeasingBankAccount__r.BeneficiaryNameCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.BankNameCorporate__c, 
            LeasingOrder__r.Project__r.LeasingBankAccount__r.AccountNumberCorporate__c, LeasingOrder__r.Project__r.LeasingBankAccount__r.IBANNoCorporate__c, 
-           LeasingOrder__r.Project__r.LeasingBankAccount__r.SwiftCodeCorporate__c
+           LeasingOrder__r.Project__r.LeasingBankAccount__r.SwiftCodeCorporate__c,
+           LeasingOrder__r.CollectionMethod__c, LeasingOrder__r.Unit__r.IsThirdParty__c
            FROM PaymentPlanSchedule__c WHERE Id = :paymentPlanId];
-        }
-        //SAP Reversal code mapping
-        public static String getSAPReversalCode(String sfReason) {
-            if (String.isBlank(sfReason)) return '';
-            
-            Map<String, String> reasonCodeMap = new Map<String, String>{
-                'Return Cheque from Customer' => '06',
-                'Bounced Cheque' => '06',
-                'PDC Withdrawal' => '07',
-                'Incorrect Entry' => '08',
-                'Wrong calculation of fees because of wrong input' => '08',
-                'Wrong calculation of charges' => '08',
-                'Wrong allocation of payment' => '08',
-                'Wrong client charged' => '08',
-                'Reversal in current period' => '01',
-                'Reversal in Subsequent period' => '02',
-                'Actual reversal in current period' => '03',
-                'Actual reversal in closed period' => '04',
-                'Accrual/deferral posting' => '05'
-            };
-            
-            return reasonCodeMap.containsKey(sfReason) ? reasonCodeMap.get(sfReason) : sfReason;
         }
     }

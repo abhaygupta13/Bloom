@@ -189,10 +189,10 @@ return recordType != null ? recordType.Id : null;
     public List<User__c> getUserbyAccountId(String userCode) {
         List<User__c> customer;
         if(!String.isBlank(userCode)){
-            customer =  [select Request_for_Mobile_Amendment__c,Request_for_Email_Amendment__c,deviceRegistrationId__c,
-                         User_Account__r.Owner__c,User_Account__r.Holiday_Homes__c,User_Account__r.Tenant__c,
+            customer =  [select Request_for_Mobile_Amendment__c,Request_for_Email_Amendment__c,deviceRegistrationId__c,User_Account__c,
+                         User_Account__r.Owner__c,User_Account__r.Holiday_Homes__c,User_Account__r.Tenant__c,User_Account__r.PersonEmail,
                          Forget_Password_Request_OTP__c,Azure_UserId__c,Last_Login__c,Mobile_Number__c,User_Account__r.Emergency_contact_01__c,
-                         Customer_Code__c, Account__c, Is_Azure_Active__c,Name, Username__c ,Email__c,User_Type__c ,User_Account__r.Emergency_contact_02__c,
+                         Customer_Code__c, Is_Azure_Active__c,Name, Email__c,User_Type__c ,User_Account__r.Emergency_contact_02__c,
                          User_Principal_Name__c,User_Account__r.FirstName,User_Account__r.LastName,User_Account__r.Mobile__c,User_Account__r.Emirates_ID_number__c,
                          User_Account__r.MobilePhone__pc,User_Account__r.Emirates_Id__pc,User_Account__r.Nationality__pc,User_Account__r.Nationality__c,User_Account__r.Emirates_ID_expiry_date__c,
                          User_Account__r.Email__c,User_Account__r.Name  from User__c where User_Account__c=:userCode];
@@ -204,7 +204,7 @@ return recordType != null ? recordType.Id : null;
     public static List<User__c> getUser(String userCode) {
         List<User__c> customer;
         if(!String.isBlank(userCode)){
-            customer =  [select Forget_Password_Request_OTP__c,User_Account__c,Azure_UserId__c,Last_Login__c,Mobile_Number__c,Customer_Code__c, Account__c, Is_Azure_Active__c,Name, Username__c ,Email__c,User_Type__c ,User_Principal_Name__c,User_Account__r.FirstName,User_Account__r.LastName,User_Account__r.Mobile__c  from User__c where Azure_UserId__c=:userCode];
+            customer =  [select Forget_Password_Request_OTP__c,User_Account__c,Azure_UserId__c,Last_Login__c,Mobile_Number__c,Customer_Code__c, Is_Azure_Active__c,Name, Email__c,User_Type__c ,User_Principal_Name__c,User_Account__r.FirstName,User_Account__r.LastName,User_Account__r.Mobile__c  from User__c where Azure_UserId__c=:userCode];
         }
         return customer;
         
@@ -212,7 +212,7 @@ return recordType != null ? recordType.Id : null;
     public List<User__c> getUserbyEmail(String email) {
         List<User__c> customer;
         if(!String.isBlank(email)){
-            customer =  [select Request_for_Email_Amendment__c,User_Account__r.Owner__c,User_Account__r.Holiday_Homes__c,User_Account__r.Tenant__c,Forget_Password_Request_OTP__c,Azure_UserId__c,Last_Login__c,Mobile_Number__c,Customer_Code__c, Account__c, Is_Azure_Active__c,Name, Username__c ,Email__c,User_Type__c ,User_Principal_Name__c,User_Account__r.FirstName,User_Account__r.LastName,User_Account__r.Mobile__c  from User__c where Email__c=:email];
+            customer =  [select Request_for_Email_Amendment__c,User_Account__r.Owner__c,User_Account__r.Holiday_Homes__c,User_Account__r.Tenant__c,Forget_Password_Request_OTP__c,Azure_UserId__c,Last_Login__c,Mobile_Number__c,Customer_Code__c, User_Account__c, Is_Azure_Active__c,Name, Email__c,User_Type__c ,User_Principal_Name__c,User_Account__r.FirstName,User_Account__r.LastName,User_Account__r.Mobile__c  from User__c where Email__c=:email];
         }
         return customer;
         
@@ -260,7 +260,7 @@ return recordType != null ? recordType.Id : null;
         Map<String, String> cdVsLId = new Map<String, String>();
         List<Id> cdIds = new List<Id>();
         ContentDocumentService codService = new ContentDocumentService();
-        List<ContentDocumentLink> documentLinks = codService.fetchContentDocLinksByLinkEntityIds(recordIds);        
+        List<ContentDocumentLink> documentLinks = codService.fetchContentDocLinksByLinkEntityIds(recordIds);
         for (ContentDocumentLink link : documentLinks) {
 
             String jsonStr = '{"ContentDownloadUrl":"Document Available","DistributionPublicUrl":"Document Available"}';

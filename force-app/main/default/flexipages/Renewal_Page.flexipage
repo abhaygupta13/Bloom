@@ -157,18 +157,6 @@
                 </visibilityRule>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.RelevantDate__c</fieldItem>
-                <identifier>RecordRelevantDate__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.CancellationRemarks__c</fieldItem>
-                <identifier>RecordCancellationRemarks__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-d2aa7a84-8f8e-4a7d-8878-f50d1c9e2a23</name>
         <type>Facet</type>
     </flexiPageRegions>

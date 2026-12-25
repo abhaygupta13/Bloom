@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
+        <name>Trigger_After_Call_Survey</name>
+        <label>Trigger After Call Survey</label>
+        <locationX>1898</locationX>
+        <locationY>384</locationY>
+        <actionName>Survey__c.AfterCallSurveyOutboundMessageQualtrics</actionName>
+        <actionType>outboundMessage</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <nameSegment>Survey__c.AfterCallSurveyOutboundMessageQualtrics</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
         <name>Trigger_BFM_Customer_Survey</name>
         <label>Trigger BFM Customer Survey</label>
-        <locationX>701</locationX>
-        <locationY>488</locationY>
+        <locationX>1106</locationX>
+        <locationY>384</locationY>
         <actionName>Survey__c.BFMSurveyOutboundMessageToQualtrics</actionName>
         <actionType>outboundMessage</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -14,8 +25,8 @@
     <actionCalls>
         <name>Trigger_Broker_Survey</name>
         <label>Trigger Broker Survey</label>
-        <locationX>1160</locationX>
-        <locationY>269</locationY>
+        <locationX>314</locationX>
+        <locationY>384</locationY>
         <actionName>Survey__c.Broker_Survey_Outbound_Message_Qualtrics</actionName>
         <actionType>outboundMessage</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -25,8 +36,8 @@
     <actionCalls>
         <name>Trigger_Customer_Survey</name>
         <label>Trigger Customer Survey</label>
-        <locationX>1154</locationX>
-        <locationY>145</locationY>
+        <locationX>578</locationX>
+        <locationY>384</locationY>
         <actionName>Survey__c.CustomerSurveyOutboundMessageToQualtrics</actionName>
         <actionType>outboundMessage</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -36,12 +47,45 @@
     <actionCalls>
         <name>Trigger_Handover_Survey</name>
         <label>Trigger Handover Survey</label>
-        <locationX>1170</locationX>
-        <locationY>372</locationY>
+        <locationX>842</locationX>
+        <locationY>384</locationY>
         <actionName>Survey__c.HandoverSurveyOutboundMessageToQualtrics</actionName>
         <actionType>outboundMessage</actionType>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <nameSegment>Survey__c.HandoverSurveyOutboundMessageToQualtrics</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
+        <name>Trigger_New_Leasing_Survey</name>
+        <label>Trigger New Leasing Survey</label>
+        <locationX>1370</locationX>
+        <locationY>384</locationY>
+        <actionName>Survey__c.NewLeasingSurveyOutboundMessage</actionName>
+        <actionType>outboundMessage</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <nameSegment>Survey__c.NewLeasingSurveyOutboundMessage</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
+        <name>Trigger_Renewal_Leasing_Survey</name>
+        <label>Trigger Renewal Leasing Survey</label>
+        <locationX>1634</locationX>
+        <locationY>384</locationY>
+        <actionName>Survey__c.LeasingRenewalSurveyOutboundMessage</actionName>
+        <actionType>outboundMessage</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <nameSegment>Survey__c.LeasingRenewalSurveyOutboundMessage</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
+        <name>Trigger_Service_Request_Closure_Survey</name>
+        <label>Trigger Service Request Closure Survey</label>
+        <locationX>2162</locationX>
+        <locationY>384</locationY>
+        <actionName>Survey__c.SRClosureSurveyOutboundMessageQualtrics</actionName>
+        <actionType>outboundMessage</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <nameSegment>Survey__c.SRClosureSurveyOutboundMessageQualtrics</nameSegment>
         <offset>0</offset>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
@@ -49,8 +93,8 @@
     <decisions>
         <name>Survey_Type_Check</name>
         <label>Survey Type Check</label>
-        <locationX>692</locationX>
-        <locationY>149</locationY>
+        <locationX>1370</locationX>
+        <locationY>276</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Survey_Type_Broker_Survey</name>
@@ -112,6 +156,66 @@
             </connector>
             <label>Survey Type BFM Customer Survey</label>
         </rules>
+        <rules>
+            <name>Survey_Type_New_Leasing_Survey</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SurveyType__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>New Leasing Survey</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Trigger_New_Leasing_Survey</targetReference>
+            </connector>
+            <label>Survey Type New Leasing Survey</label>
+        </rules>
+        <rules>
+            <name>Survey_Type_Renewal_Leasing_Survey</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SurveyType__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Renewal Survey</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Trigger_Renewal_Leasing_Survey</targetReference>
+            </connector>
+            <label>Survey Type Renewal Leasing Survey</label>
+        </rules>
+        <rules>
+            <name>Survey_Type_After_Call</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SurveyType__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>After Call Survey</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Trigger_After_Call_Survey</targetReference>
+            </connector>
+            <label>Survey Type After Call</label>
+        </rules>
+        <rules>
+            <name>Survey_Type_Service_Request_Closure</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.SurveyType__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Service Request Closure Survey</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Trigger_Service_Request_Closure_Survey</targetReference>
+            </connector>
+            <label>Survey Type Service Request Closure</label>
+        </rules>
     </decisions>
     <environments>Default</environments>
     <interviewLabel>Trigger Survey Outbound Message to {!$Flow.CurrentDateTime}</interviewLabel>
@@ -125,7 +229,7 @@
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>FREE_FORM_CANVAS</stringValue>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processMetadataValues>
@@ -136,8 +240,8 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <start>
-        <locationX>187</locationX>
-        <locationY>62</locationY>
+        <locationX>584</locationX>
+        <locationY>0</locationY>
         <object>Survey__c</object>
         <recordTriggerType>Create</recordTriggerType>
         <scheduledPaths>

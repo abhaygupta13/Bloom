@@ -4,9 +4,9 @@
 * @Description : Sales Order object trigger helper
 */
 /*****************************************************************************************************
-* Version       Author      	Date             Comment                                                                       
-* 1.0           Biswajeet   	07AUG2024        Initial draft  
-* 1.1           Jayesh   	    15NOV2024        Added createDocument method   
+* Version       Author        Date             Comment                                                                       
+* 1.0           Biswajeet     07AUG2024        Initial draft  
+* 1.1           Jayesh         15NOV2024        Added createDocument method   
 * 1.2           Kalpana      22May2025    Added handleafterInsertFieldUpdates
 * 1.3           Kalpana      22May2025    Added handleBeforeInsertFieldUpdates
 *****************************************************************************************************/
@@ -14,7 +14,6 @@
 public without sharing class SalesOrderTriggerHelper { 
     
     private static final string SALES_ORDER_STATUS_CANCELLED { get { return 'Cancelled'; } }
-    private static final string SALES_ORDER_STATUS_BOOKED { get { return 'Booked'; } }
     private static final string SALES_ORDER_STATUS_BOOK_CANCELLED { get { return 'Book Cancelled'; } }
     private static final string SALES_ORDER_SUBSTATUS_CANCELLATION_INITIATED { get { return 'Cancellation Initiated'; } }
     private static final string SALES_ORDER_SUBSTATUS_APPROVED_BY_AD_SALES { get { return 'Approved by AD Sales'; } }
@@ -25,14 +24,15 @@ public without sharing class SalesOrderTriggerHelper {
        
     public static void updateSAPFlag(List<SalesOrder__c> newList, Map<Id, SalesOrder__c> oldMap){
         for(SalesOrder__c objSalesOrder :newList){
-            if((objSalesOrder.Reserved_Date__c != oldMap.get(objSalesOrder.Id).Reserved_Date__c)
+            if(objSalesOrder.Status__c != 'Booked' && !objSalesOrder.IsDraftOrder__c 
+               && ((objSalesOrder.Reserved_Date__c != oldMap.get(objSalesOrder.Id).Reserved_Date__c)
                || (objSalesOrder.Bloom_Signed_SPA_Date__c != oldMap.get(objSalesOrder.Id).Bloom_Signed_SPA_Date__c)
                || (objSalesOrder.SoldDate__c != oldMap.get(objSalesOrder.Id).SoldDate__c)
                || (objSalesOrder.Cancellation_Request_Date__c != oldMap.get(objSalesOrder.Id).Cancellation_Request_Date__c)
                || (objSalesOrder.SalesOrderCancelledDate__c != oldMap.get(objSalesOrder.Id).SalesOrderCancelledDate__c)
                || (objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c)
-               || (objSalesOrder.SubStatus__c != oldMap.get(objSalesOrder.Id).SubStatus__c)){
-                   objSalesOrder.SAP_Update_Flag__c  = true;
+               || (objSalesOrder.SubStatus__c != oldMap.get(objSalesOrder.Id).SubStatus__c))) {
+                   objSalesOrder.Send_to_SAP__c = true;
                } 
               if(oldMap != NULL && oldMap.get(objSalesOrder.Id).ADHACancellationReason__c != objSalesOrder.ADHACancellationReason__c){
                 objSalesOrder.PriorADHAStatus__c = oldMap.get(objSalesOrder.Id).ADHAStatus__c ; // helps in ADHA Cancellation Process
@@ -40,63 +40,47 @@ public without sharing class SalesOrderTriggerHelper {
         }
     }
     
-  public static void updateSalesorderOnHandover(List<SalesOrder__c> newList, Map<Id, SalesOrder__c> oldMap) {
-        HandoverService objHandoverService = HandoverService.getInstance();
-        List<Handover__c> handoversToUpdate = new list<Handover__c>();
-        Set<Id> salesorderUnitIds = new Set<Id>();
-        for (SalesOrder__c slsObj : newList) {
-            if (slsObj.Status__c != oldMap.get(slsObj.Id).Status__c && slsObj.Status__c == SO_STATUS_SOLD) {
-                salesorderUnitIds.add(slsObj.Unit__c);
+    public static void handleAfterUpdate(List<SalesOrder__c> newList, Map<Id, SalesOrder__c> oldMap) {
+        List<Unit__c> unitListToUpdateActiveSalesOrder = new List<Unit__c>();
+        Set<Id> soIdsForSAPIntegration = new Set<Id>();
+        
+        for(SalesOrder__c so: newList) {
+            if(so.Unit__c != null && so.Status__c != 'Cancelled' && so.Status__c != 'Book Cancelled' && so.Status__c != oldMap.get(so.Id).Status__c && oldMap != NULL && !so.IsDraftOrder__c) {
+                   Unit__c unitToUpdate = new Unit__c(Id = so.Unit__c, hasValidSalesorder__c = true, Active_Sales_Order__c = so.Id);
+                   if(so.Sale_Type__c != 'Resale') {
+                       unitToUpdate.OriginalSalesOrder__c = so.Id;
+                   }
+                   unitListToUpdateActiveSalesOrder.add(unitToUpdate);
+                
+      		} else if(so.Unit__c != NULL && (so.Status__c == 'Cancelled' || so.Status__c == 'Book Cancelled') && so.Status__c != oldMap.get(so.Id).Status__c && oldMap != NULL && !so.IsDraftOrder__c) {
+                unitListToUpdateActiveSalesOrder.add(new Unit__c(Id = so.Unit__c, hasValidSalesorder__c = false, Active_Sales_Order__c = NULL));
+            } 
+            
+            if (!oldMap.get(so.Id).Send_to_SAP__c && so.Send_to_SAP__c) {
+                soIdsForSAPIntegration.add(so.Id);
             }
         }
-        if(!salesorderUnitIds.isEmpty()){
-            handoversToUpdate = objHandoverService.getHandoversByUnitIdForResale(salesorderUnitIds); 
-           
-        }  
-        List<Handover__c> updatedHandovers = new List<Handover__c>();
-        if(handoversToUpdate != null && !handoversToUpdate.isEmpty()){
-            for (Handover__c ho : handoversToUpdate) {
-                if (ho.Unit__r != null) {
-                    Id activeSOId = ho.Unit__r.Active_Sales_Order__c;
-                    if (ho.Sales_Order__c != activeSOId ) {
-                        ho.Sales_Order__c = activeSOId;
-                        ho.Account__c = ho.Unit__r.Active_Sales_Order__r.Account__c;
-                    }
-                    if(ho.Sub_Status__c == 'Under Resale'){
-                        ho.Sub_Status__c = ho.Previous_HO_Status__c;
-                        ho.Previous_HO_Status__c = 'Under Resale';
-                    }
-                    updatedHandovers.add(ho);
-                }
-            }
-        }
-        //objHandoverService.updateHandoversWithoutTrigger(updatedHandovers);
-        objHandoverService.updateHandovers(updatedHandovers);
+        
+        updateActiveSalesOrderOnRelatedUnit(unitListToUpdateActiveSalesOrder);
+        createIntegrationRecordsForSAP(soIdsForSAPIntegration);
     }
     
-    public static void updateUnitActiveSOAfterUpdate(List<SalesOrder__c> newList, Map<Id,SalesOrder__c> oldMap){
-        
-        List<Unit__c> unitList = new List<Unit__c>();
-        for (SalesOrder__c objSalesOrder : newList){
-            
-            if(objSalesOrder.Unit__c != NULL && objSalesOrder.Status__c != 'Cancelled' && objSalesOrder.Status__c != 'Book Cancelled' 
-               && objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c && oldMap != NULL && !objSalesOrder.IsDraftOrder__c){
-                   Unit__c unitToUpdate = new Unit__c();
-                   unitToUpdate.Id = objSalesOrder.Unit__c;
-                   unitToUpdate.hasValidSalesorder__c = true;
-                   unitToUpdate.Active_Sales_Order__c = objSalesOrder.Id;
-                   if(objSalesOrder.Sale_Type__c != 'Resale'){
-                       unitToUpdate.OriginalSalesOrder__c = objSalesOrder.Id;
-                   }
-                   unitList.add(unitToUpdate);
-               }else if(objSalesOrder.Unit__c != NULL && (objSalesOrder.Status__c == 'Cancelled' || objSalesOrder.Status__c == 'Book Cancelled')
-                        && objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c && oldMap != NULL && !objSalesOrder.IsDraftOrder__c){
-                            unitList.add(new Unit__c(Id = objSalesOrder.Unit__c, hasValidSalesorder__c = false, Active_Sales_Order__c = NULL));
-                        }   
-            
-            
-            UnitService objUnitService = UnitService.getInstance();
-            objUnitService.updateUnitsWithoutTrigger(unitList);
+    public static void updateActiveSalesOrderOnRelatedUnit(List<Unit__c> unitListToUpdateActiveSalesOrder) {
+      UnitService.getInstance().updateUnitsWithoutTrigger(unitListToUpdateActiveSalesOrder);
+    }
+    
+    public static void createIntegrationRecordsForSAP(Set<Id> soIdsForSAPIntegration) {
+        if(!soIdsForSAPIntegration.isEmpty()) {
+            List<IntegrationRecord__c> integrationRecordsToInsert = new List<IntegrationRecord__c>();
+            SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
+          List<SalesOrder__c> fetchedSalesOrders = objSalesOrderService.getSalesOrdersByIds(soIdsForSAPIntegration);
+            for(SalesOrder__c so: fetchedSalesOrders) {
+                IntegrationRecord__c integrationRecord = objSalesOrderService.getIntegrationRecord(so);
+                if(integrationRecord != null) {
+                    integrationRecordsToInsert.add(integrationRecord);
+                }
+            }
+            IntegrationRecordService.getInstance().insertIntegrationRecords(integrationRecordsToInsert);
         }
     }
     
@@ -155,7 +139,7 @@ public without sharing class SalesOrderTriggerHelper {
             }
             for(DocumentType__c objDocumentType :salesDocTypeList){
                 if(objDocumentType.IsDocgen__c == false && objDocumentType.DigitalSignature__c == false){
-                    documentList.add(new Document__c(SalesOrder__c	= salesOrder.Id, DocumentType__c = objDocumentType.Id, Document_Name__c = objDocumentType.Type__c));
+                    documentList.add(new Document__c(SalesOrder__c  = salesOrder.Id, DocumentType__c = objDocumentType.Id, Document_Name__c = objDocumentType.Type__c));
                 }
                 if (soUnitMap.containsKey(salesOrder.Id)) {
                     Id unitId = soUnitMap.get(salesOrder.Id);
@@ -240,23 +224,9 @@ Document_Name__c = objDocumentType.Type__c
     }
     
     public static void handleBeforeUpdateFieldUpdates(List<SalesOrder__c> newList, Map<Id,SalesOrder__c> oldMap){
-        PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
-        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
-        
-        NotificationService objNotificationService = NotificationService.getInstance();
-        Set<String> templateNames = new Set<String>{'Booking Confirmation'};
-         Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
-
-
-        //Set<Id> soldSalesOrderUnitIds = new Set<Id>();
         for(SalesOrder__c objSalesOrder : newList){
-            if(objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c) {
-                if(objSalesOrder.Status__c == SALES_ORDER_STATUS_CANCELLED || objSalesOrder.Status__c == SALES_ORDER_STATUS_BOOK_CANCELLED){
+            if(objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c && (objSalesOrder.Status__c == SALES_ORDER_STATUS_CANCELLED || objSalesOrder.Status__c == SALES_ORDER_STATUS_BOOK_CANCELLED)){
                     objSalesOrder.SalesOrderCancelledDate__c = System.today();
-                }
-                /* if(objSalesOrder.Status__c == SO_STATUS_SOLD){
-                    soldSalesOrderUnitIds.add(objSalesOrder.Unit__c);
-                } */
             }
 
             if(objSalesOrder.SubStatus__c != oldMap.get(objSalesOrder.Id).SubStatus__c){
@@ -275,35 +245,10 @@ Document_Name__c = objDocumentType.Type__c
                 if(!objSalesOrder.Resale__c)
                 objSalesOrder.SoldDate__c = objSalesOrder.Bloom_Signed_SPA_Date__c;
             }
-                if(objSalesOrder.Status__c != oldMap.get(objSalesOrder.Id).Status__c && objSalesOrder.Status__c == SALES_ORDER_STATUS_BOOKED){
-                List<String> values = new List<String>{objSalesOrder.UnitCode__c,objSalesOrder.ProjectName__c};
-                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(objSalesOrder, templateMap.get('Booking Confirmation'),values));
+            
+            if(!oldMap.get(objSalesOrder.Id).Send_To_SAP__c && objSalesOrder.Send_To_SAP__c){
+                objSalesOrder.IntegrationStatus__c = 'In Progress';
             }
         }
-        if (!pushNotificationRecords.isEmpty()) {
-            insert pushNotificationRecords;
-            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
-        }
-        
-        /* if(!soldSalesOrderUnitIds.isEmpty()){
-            handleSoldSalesOrderDetailsUpdate(soldSalesOrderUnitIds, newList);
-        } */
     }
-
-    /* public static void handleSoldSalesOrderDetailsUpdate(Set<Id> soldSalesOrderUnitIds, List<SalesOrder__c> newList){
-        SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
-        HandoverService objHandoverService = HandoverService.getInstance();
-        List<Handover__c> relatedHandovers = objHandoverService.getHandoversByUnitIds(soldSalesOrderUnitIds);
-        Map<Id,Handover__c> salesOrderTohandoverMap = new Map<Id,Handover__c>();
-        for(Handover__c ho : relatedHandovers) {
-            if (ho.Unit__r != null) {
-                salesOrderTohandoverMap.put(ho.Unit__r.Active_Sales_Order__c, ho);
-            }
-        }
-        for(SalesOrder__c soRec : newList){
-            if(salesOrderTohandoverMap != NULL && salesOrderTohandoverMap.containsKey(soRec.Id) ){
-                soRec.Handover__c = salesOrderTohandoverMap.get(soRec.Id).Id;
-            }
-        }
-    } */
 }

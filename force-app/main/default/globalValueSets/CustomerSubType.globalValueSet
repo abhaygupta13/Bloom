@@ -31,14 +31,26 @@
         <label>CORPORATE ADIB</label>
     </customValue>
     <customValue>
-        <fullName>NORMAL KAWTAR</fullName>
-        <default>false</default>
-        <label>NORMAL KAWTAR</label>
-    </customValue>
-    <customValue>
         <fullName>Suqur Al Watan</fullName>
         <default>false</default>
         <label>Suqur Al Watan</label>
+    </customValue>
+    <customValue>
+        <fullName>ADHA</fullName>
+        <default>false</default>
+        <label>ADHA</label>
+    </customValue>
+    <customValue>
+        <fullName>Frontline Heroes</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Frontline Heroes</label>
+    </customValue>
+    <customValue>
+        <fullName>NORMAL KAWTAR</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>NORMAL KAWTAR</label>
     </customValue>
     <customValue>
         <fullName>VIP</fullName>

@@ -26,6 +26,7 @@ public class OpportunityTriggerHandler implements ITriggerHandler{
     
     public void afterInsert(List<sObject> newList , Map<Id, sObject> newMap) {
         OpportunityTriggerHelper.createDocuments((List<Opportunity>) newList);
+        OpportunityTriggerHelper.createOpportunityClosureSLATask((List<Opportunity>) newList);
     }
     
     public void beforeUpdate(List<sObject> newList, Map<Id, sObject> newMap, List<sObject> oldList, Map<Id, sObject> oldMap) {
@@ -34,6 +35,7 @@ public class OpportunityTriggerHandler implements ITriggerHandler{
     
     public void afterUpdate(List<sObject> newList, Map<Id, sObject> newMap,  List<sObject> oldList, Map<Id, sObject> oldMap) {
         OpportunityTriggerHelper.updateSalesOrdersADHAStatus((List<Opportunity>) newList ,(Map<id,Opportunity>) oldMap );
+        OpportunityTriggerHelper.completeOpportunityClosureSLATask((List<Opportunity>) newList ,(Map<Id,Opportunity>) oldMap );
     }
     
     public void beforeDelete(List<sObject> oldList , Map<Id, sObject> oldMap) {

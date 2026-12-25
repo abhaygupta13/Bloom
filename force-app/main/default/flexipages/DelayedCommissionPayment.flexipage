@@ -44,6 +44,10 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>3</value>
                 </componentInstanceProperties>
@@ -178,6 +182,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ServiceCatalog__c</fieldItem>
                 <identifier>RecordServiceCatalog_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
+                <identifier>RecordStopEmailsToCustomer_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2336b655-b611-4c76-8bb2-6e520008ed7e</name>

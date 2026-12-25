@@ -34,7 +34,6 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
     }
 
     public void execute(Database.BatchableContext bc, List<BrokerApplication__c> scope) {
-		System.debug('SendAgreementReminderBatch.execute 37 >>' + bc);
         List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
         List<BrokerApplication__c> updates = new List<BrokerApplication__c>();
 
@@ -59,24 +58,19 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
 
             // ===== SMS ADD =====
             applicationIdsForSMS.add(app.Id);
-            System.debug('applicationIdsForSMS 61>> '+applicationIdsForSMS);
             // ===================
 
             // Agreement logic
             if (app.AgreementInitiationDate__c != null) {
                 Integer agreementDaysPassed = app.AgreementInitiationDate__c.daysBetween(today);
-                System.debug('agreementDaysPassed 67 >> '+agreementDaysPassed);
                 Integer remainingDays = 30 - agreementDaysPassed;
-                System.debug('remainingDays 69 >> '+agreementDaysPassed);
                 updatedApp.AgreementRemainingDays__c = String.valueOf(remainingDays);
                 hasUpdate = true;             
 
                 if (agreementDaysPassed >= 30) {
                     updatedApp.IsAgreementExpired__c = true;
-                    System.debug('Inside if agreementDaysPassed 75 >> ');
                 } else {
                     updatedApp.IsAgreementExpired__c = false;
-                     System.debug('Inside else agreementDaysPassed 78 >> ');
                 }
                 if (agreementDaysPassed == EMAIL_DAY_7 ||
                     agreementDaysPassed == EMAIL_DAY_15 ||
@@ -113,7 +107,6 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
 
 					emails.add(agreementEmail);
                 }
-				 System.debug('emails 115 >> '+ emails);
                 // ===== SMS ADD (Daily till 30 days Agency) =====
                 if (agreementDaysPassed >= 0 &&
                     agreementDaysPassed < 30 &&
@@ -121,7 +114,6 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
                     String.isNotBlank(app.CountryCode__c)) {
 
                     appsForSMS.add(app);
-                    System.debug('appsForSMS 123 >> '+ appsForSMS);
                 }
                 // =======================================
             }
@@ -129,13 +121,11 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
             if (hasUpdate) {
                 
                 updates.add(updatedApp);
-                System.debug('updates 131 >> '+ updates);
             }
         }
 
         //Send Email
         EmailService.getInstance().sendEmail(emails);
-        System.debug('Sent');
 
         //Update Broker Application
         brokerApplicationService.updateBrokerApplicationsWithoutTrigger(updates);
@@ -151,7 +141,6 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
                     .getPartnerAndOwnerApplicantsForSMS(
                         applicationIdsForSMS
                     );
-			System.debug('applicants 151 >> '+ applicants);
             for (BrokerApplicant__c ba : applicants) {
                 if (!applicantsByApp.containsKey(ba.BrokerApplication__c)) {
                     applicantsByApp.put(
@@ -159,23 +148,10 @@ public class SendAgreementReminderBatch implements Database.Batchable<SObject>,S
                         new List<BrokerApplicant__c>()
                     );
                 }
-                System.debug('applicantsByApp 159 >> '+ applicantsByApp);
                 applicantsByApp.get(ba.BrokerApplication__c).add(ba);
-                System.debug('applicantsByApp 161 >> '+ applicantsByApp);
             }
 
-            SMSHandler.SMS smsPayload =
-                SMSHandler.getAgreementReminderSMS(
-                    appsForSMS,
-                    applicantsByApp
-                );
-			System.debug('smsPayload 169 >> '+ smsPayload);
-            if (smsPayload != null &&
-                smsPayload.messages != null &&
-                !smsPayload.messages.isEmpty()) {
-				System.debug('enqueueJob 173 >> ');
-                System.enqueueJob(new SMSHandler(smsPayload));
-            }
+            SMSHandler.getAgreementReminderSMS(appsForSMS, applicantsByApp);
         }
         // ===================
     }

@@ -124,7 +124,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>FundingEntity__c</field>
+            <field>DefaultPropertyBank__c</field>
+            <table>LeasingReceiptAcknowledgment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>DefaultPropertyBankAccountId__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
         <columns>
@@ -137,37 +142,17 @@
             <field>PaymentRefNumber__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>OnHold__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Withdrawal__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Replacement__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Note__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IntegrationTriggeredDate__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
         <masterLabel>Leasing Receipt Acknowledgment s</masterLabel>
     </sections>
     <sections>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>ReceiptHold__c</field>
+            <table>LeasingReceiptAcknowledgment__c.LeasingReceiptAllocations__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>LeasingReceiptAllocationUniqueKey__c</field>
             <table>LeasingReceiptAcknowledgment__c.LeasingReceiptAllocations__r</table>
         </columns>
         <masterLabel>Leasing Receipt Allocations</masterLabel>

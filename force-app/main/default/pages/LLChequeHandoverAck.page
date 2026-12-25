@@ -1,0 +1,223 @@
+<apex:page standardController="LeasingOrder__c" extensions="LLChequeHandoverAckController" renderAs="pdf" showHeader="false" sidebar="false" applyHtmlTag="false" applyBodyTag="false">
+<html>
+<head>
+    <style type="text/css">
+        @page {
+            size: A4 portrait;
+            margin: 18mm 16mm 18mm 16mm;
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 9px;
+                font-family: Arial, Helvetica, sans-serif;
+                color: #555555;
+            }
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #000000;
+            line-height: 1.45;
+        }
+        .header-container {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .doc-title {
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+        .date-container {
+            margin-bottom: 14px;
+            font-size: 11px;
+        }
+        .section-label {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .table-bordered {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #000000;
+            padding: 5px 6px;
+            font-size: 10.5px;
+            vertical-align: middle;
+        }
+        .table-bordered th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            text-align: left;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .paragraph {
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .ack-container {
+            margin-top: 16px;
+        }
+        .ack-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 14px;
+        }
+        .ack-table td {
+            padding: 5px 2px;
+            font-size: 11px;
+            vertical-align: bottom;
+        }
+        .ack-table-label {
+            width: 22%;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .ack-table-line {
+            width: 78%;
+            border-bottom: 1px solid #000000;
+        }
+        .declaration-text {
+            margin-top: 16px;
+            font-size: 10px;
+            color: #222222;
+            line-height: 1.35;
+        }
+        .closing-container {
+            margin-top: 18px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Bloom Logo Header -->
+    <div class="header-container">
+        <img src="{!URLFOR($Resource.BloomLogo)}" width="140" height="42" alt="Bloom Logo" />
+    </div>
+
+    <!-- Title -->
+    <div class="doc-title">
+        RENTAL CHEQUE HANDOVER ACKNOWLEDGEMENT
+    </div>
+
+    <!-- Date -->
+    <div class="date-container">
+        <strong>Date:</strong> {!todayDateFormatted}
+    </div>
+
+    <!-- Property Details -->
+    <div class="section-label">Property Details</div>
+    <table class="table-bordered">
+        <tr>
+            <th style="width: 22%;">Property Name</th>
+            <td style="width: 28%;">{!propertyName}</td>
+            <th style="width: 22%;">Unit No</th>
+            <td style="width: 28%;">{!unitNumber}</td>
+        </tr>
+        <tr>
+            <th>Tenant Name</th>
+            <td>{!tenantName}</td>
+            <th>Emirates</th>
+            <td>{!emirates}</td>
+        </tr>
+    </table>
+
+    <!-- Salutation & Confirmation -->
+    <div class="paragraph">
+        Dear {!landlordName},
+    </div>
+    <div class="paragraph">
+        We hereby confirm that the following rental cheque(s) received from the tenant for the above-mentioned property is being handed over to you for your records and deposit.
+    </div>
+
+    <!-- Cheque Details Table -->
+    <div class="section-label">Cheque Details</div>
+    <table class="table-bordered">
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 8%;">Sr. No.</th>
+                <th style="width: 22%;">Cheque No.</th>
+                <th style="width: 32%;">Bank Name</th>
+                <th class="text-center" style="width: 18%;">Cheque Date</th>
+                <th class="text-right" style="width: 20%;">Amount (AED)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <apex:repeat value="{!chequeWrapperList}" var="chq">
+                <tr>
+                    <td class="text-center">{!chq.srNo}</td>
+                    <td>{!chq.chequeNumber}</td>
+                    <td>{!chq.bankName}</td>
+                    <td class="text-center">{!chq.chequeDateFormatted}</td>
+                    <td class="text-right">{!chq.amountFormatted}</td>
+                </tr>
+            </apex:repeat>
+            <!-- Total Row -->
+            <tr>
+                <td colspan="4" class="text-right" style="font-weight: bold; background-color: #f9f9f9;">Total Amount (AED):</td>
+                <td class="text-right" style="font-weight: bold; background-color: #f9f9f9;">
+                    <apex:outputText value="{0,number,#,##0.00}">
+                        <apex:param value="{!totalChequeAmount}"/>
+                    </apex:outputText>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="paragraph">
+        The above rental cheque(s) were received from the tenant and are being delivered to you as part of the property management services provided by <strong>Bloom Leasing department</strong>.
+    </div>
+
+    <!-- Landlord Acknowledgement Section -->
+    <div class="ack-container">
+        <div class="section-label">Landlord Acknowledgement</div>
+        <div class="paragraph" style="margin-top: 4px;">
+            I, the undersigned, hereby acknowledge receipt of the cheque(s) listed above and confirm that the details are correct.
+        </div>
+
+        <table class="ack-table">
+            <tr>
+                <td class="ack-table-label">Landlord Name:</td>
+                <td class="ack-table-line">{!landlordName}</td>
+            </tr>
+            <tr>
+                <td class="ack-table-label">Signature:</td>
+                <td class="ack-table-line"></td>
+            </tr>
+            <tr>
+                <td class="ack-table-label">Date:</td>
+                <td class="ack-table-line"></td>
+            </tr>
+            <tr>
+                <td class="ack-table-label">Submitted By:</td>
+                <td class="ack-table-line">{!submittedBy}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Declaration -->
+    <div class="declaration-text">
+        <strong>Declaration:</strong><br/>
+        This acknowledgement confirms only the receipt of the cheque(s) listed above and does not constitute confirmation of cheque clearance, encashment, or settlement by the issuing bank.
+    </div>
+
+    <!-- Sign-off -->
+    <div class="closing-container">
+        With regards,<br/>
+        <strong>Bloom Leasing department</strong>
+    </div>
+</body>
+</html>
+</apex:page>

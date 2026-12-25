@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Broker_Application_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Broker_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -203,6 +203,7 @@
     </fields>
     <fields>
         <fullName>AgencyEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Agency Email</label>
         <required>false</required>
@@ -484,6 +485,7 @@
     </fields>
     <fields>
         <fullName>BloomSignatoryEmailAddress__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <formula>$Label.BAPP_Bloom_Signatory</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
@@ -496,6 +498,7 @@
     </fields>
     <fields>
         <fullName>BloomSignatoryEmail__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Bloom Signatory Email</label>
         <required>false</required>
@@ -566,6 +569,7 @@
     </fields>
     <fields>
         <fullName>CompanyPhone_Number__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <description>Company Phone Number</description>
         <label>Company Phone Number</label>
         <required>false</required>
@@ -987,6 +991,7 @@
     </fields>
     <fields>
         <fullName>TradeLicenseNumber__c</fullName>
+        <complianceGroup>GDPR</complianceGroup>
         <externalId>false</externalId>
         <label>Trade License Number</label>
         <length>255</length>
@@ -1216,6 +1221,7 @@
     <listViews>
         <fullName>Broker_Draft_Applications</fullName>
         <columns>NAME</columns>
+        <columns>CREATED_DATE</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>ApprovalStatus__c</field>
@@ -1265,6 +1271,17 @@
         <sharedTo>
             <group>BAPP_BBM_Team</group>
         </sharedTo>
+    </listViews>
+    <listViews>
+        <fullName>PendingwithBL</fullName>
+        <columns>NAME</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>InApproval__c</field>
+            <operation>equals</operation>
+            <value>1</value>
+        </filters>
+        <label>Pending with BL</label>
     </listViews>
     <nameField>
         <label>Agency Name</label>

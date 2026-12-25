@@ -27,8 +27,7 @@ public class CustomLookupTest {
         user__c customUser = new user__c(
             Name = 'Test User', 
             Email__c = 'testuser@example.com', 
-            user_account__c = acc.Id,
-            Username__c = 'testuser@example.com'
+            user_account__c = acc.Id
         );
         insert customUser;
         

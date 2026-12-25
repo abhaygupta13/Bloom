@@ -16,7 +16,10 @@ LeasingOrder__c orderRec = [
        Project__r.LeasingBankAccount__r.AccountNumberCorporate__c,
        Unit__c,
        Unit__r.Name,
-       Account__r.Name
+       Unit__r.IsThirdParty__c,
+       Account__r.Name,
+       CollectionMethod__c,
+       AllowPDCAsAdvance__c
 FROM LeasingOrder__c
 WHERE Id = :leasingOrderId
 ];
@@ -32,6 +35,12 @@ if(orderRec.Project__r.LeasingBankAccount__c != null){
 }
 wrap.sapContract = orderRec.LeasingSAPContractId__c;
 wrap.leasingStartDate = orderRec.LeasingStartDate__c;
+wrap.allowPdcAsAdvance = orderRec.AllowPDCAsAdvance__c == true;
+wrap.isThirdParty = (orderRec.Unit__r != null && orderRec.Unit__r.IsThirdParty__c == true) || orderRec.CollectionMethod__c == 'Submitted to Landlord';
+wrap.collectionMethod = String.isNotBlank(orderRec.CollectionMethod__c) ? orderRec.CollectionMethod__c : 'Collected under Bloom Name';
+if (!wrap.isThirdParty) {
+    wrap.collectionMethod = null;
+}
         wrap.rows = new List<AllocationRow>();
 
         for(PaymentPlanSchedule__c rec :
@@ -277,9 +286,10 @@ public static void saveReceiptAllocation( Id leasingOrderId,
             Id documentId;
 
             List<Document__c> documentList =
-                documentService.getRequiredLeasingReceiptAckDocument(
-                    (Id)receiptAcknowledgementId,
-                    documentName
+                documentService.getDocumentsByNameAndParentIds(
+                    new List<String>{ documentName },
+                    new Set<Id>{ (Id)receiptAcknowledgementId },
+                    LeasingReceiptAcknowledgment__c.SObjectType
                 );
 
             if (!documentList.isEmpty()) {
@@ -326,6 +336,9 @@ public class ReceiptWrapper{
     @AuraEnabled public List<AllocationRow> rows;
     @AuraEnabled public String accountName;
     @AuraEnabled public Date leasingStartDate;
+    @AuraEnabled public String collectionMethod;
+    @AuraEnabled public Boolean isThirdParty;
+    @AuraEnabled public Boolean allowPdcAsAdvance;
 
 }
 

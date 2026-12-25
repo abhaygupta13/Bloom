@@ -14,7 +14,7 @@ Sr.No.  version              Date                Details
 global without sharing class HandoverOnsiteAPI {
     
     private static final String HANDOVER_CREATED_SUCCESSFULLY_FOR_THIS_UNIT = '{"message": "Handover created successfully for this unit.", "statusCode": 200, "statusType": "Success", "HandoverName": ';
-    private static final String REPORT_UPLOADED_SUCCESSFULLY_ON_HANDOVER = '{"message": "Report uploaded successfully on Handover", "statusCode": 200, "statusType": "Success", "HandoverName": ';
+    private static final String REPORT_UPLOADED_SUCCESSFULLY_ON_HANDOVER = '{"message": "Report uploaded successfully on Handover OR Document Already Uploaded", "statusCode": 200, "statusType": "Success", "HandoverName": ';
     private static final String PLEASE_SELECT_SNAGGING_REPORT = 'Please select report type snagging and Status is QA';
     private static final String FILE_DATA_NOT_FOUND = '{"message": "File Data not found", "statusCode": "401", "statusType": "Error"}';
     private static final String HANDOVER_ALREADY_CREATED = '{"message": "Handover already created/updated for this unit. ", "statusCode": "401", "statusType": "Error"}';
@@ -32,7 +32,7 @@ global without sharing class HandoverOnsiteAPI {
     private static final String HANDOVER_STATUS_QA_DESNAGGING = 'QA De-Snagging';
     private static final String HANDOVER_SUB_STATUS_CHO_SNAGGING = 'CHO Snagging';
     private static final String HANDOVER_SUB_STATUS_CHO_DE_SNAGGING = 'CHO De-Snagging';
-    private static final String Handover_Sub_Status_Upload_SOA = 'Upload SOA';
+    private static final String Handover_Sub_Status_Upload_SOA = 'Review SOA';
     private static final String Handover_Sub_Status_Settlement_Follow_up = 'Settlement Follow up';
     private static final String DE_SNAGGING_REPORT = 'deSnaggingReport';
     private static final String STATUS_CHO = 'CHO';
@@ -44,7 +44,49 @@ global without sharing class HandoverOnsiteAPI {
     private static final String NO = 'No';
     
     private static final string MDT_HO_Manager_Email { get { return 'HO_Manager_Email'; } }
-    
+    private static final Map<String, String> nonPHPPStatusFlow = new Map<String, String>{
+        'New' => 'QA Snagging',
+        'QA Snagging' => 'QA De-Snagging',
+        'QA De-Snagging' => 'Review SOA',
+        'Review SOA' => 'Review SPA',
+        'Review SPA' => 'Send Handover Notice',
+        'Send Handover Notice' => 'Book Appointment with Customer',
+        'Book Appointment with Customer' => 'Settlement Follow up',
+        'Settlement Follow up' => 'Settlement Confirmation',
+        'Settlement Confirmation' => 'Generate Bank NOC',
+        'Generate Bank NOC' => 'Upload Mortgage Release Documents',
+        'Upload Mortgage Release Documents' => 'ADREC Approval and Mortgage Release',
+        'ADREC Approval and Mortgage Release' => 'Generate Developer NOC',
+        'Generate Developer NOC' => 'Developer NOC Internal Follow Up',
+        'Developer NOC Internal Follow Up' => 'Register Title Deed',
+        'Register Title Deed' => 'Transfer Utilities',
+        'Transfer Utilities' => 'Mortgage Cheque Clearance',
+        'Mortgage Cheque Clearance' => 'Handover Signing Document (KHO) Appointment',
+        'Handover Signing Document (KHO) Appointment' => 'Handover Signing Document',
+        'Handover Signing Document' => 'Handover Completed'
+    };
+
+    private static final Map<String, String> PHPPStatusFlow = new Map<String, String>{
+        'New' => 'QA Snagging',
+        'QA Snagging' => 'QA De-Snagging',
+        'QA De-Snagging' => 'Review SOA',
+        'Review SOA' => 'Review SPA',
+        'Review SPA' => 'Send Handover Notice',
+        'Send Handover Notice' => 'Book Appointment with Customer',
+        'Book Appointment with Customer' => 'Settlement Follow up',
+        'Settlement Follow up' => 'Settlement Confirmation',
+        'Settlement Confirmation' => 'HO Undertaking Letter',
+        'HO Undertaking Letter' => 'PHPP Handover Keys',
+        'PHPP Handover Keys' => 'Handover Completed'
+    };
+
+    private static final Map<String, String> unsoldUnitiStatusFlow = new Map<String, String>{
+        'New' => 'QA Snagging',
+        'QA Snagging' => 'QA De-Snagging',
+        'QA De-Snagging' => 'Handover Keys to BAM',
+        'Handover Keys to BAM' => 'Handover Completed'
+    };
+
     
     @HttpPost
     global static String deSnaggingReport(String base64Pdf, String fileName, String fileType, String inspector, String snagCount, String status, String report_type, String unitNumber) {
@@ -116,7 +158,7 @@ global without sharing class HandoverOnsiteAPI {
                     handOver = objHandoverService.insertHandover(handOver);
                     handoverRecordCreated = true;
                     
-                    List<Document__c> QASnagDocList = objDocumentService.getDocumentBasedonType(handOver.Id, HO_QA_Snagging_Report);
+                    List<Document__c> QASnagDocList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ handOver.Id }, new List<String>{ HO_QA_Snagging_Report }, Handover__c.SObjectType);
                     if(!QASnagDocList.isEmpty()){
                         objDocumentService.addFile(base64Pdf, fileName+fileType, QASnagDocList[0].Id);  // to upload QA snag report on that Handover
                         
@@ -150,10 +192,28 @@ global without sharing class HandoverOnsiteAPI {
                     objDocumentService.addFile(base64Pdf, fileName + fileType,targetDocs[0].Id);
                     if(!handoverRecordCreated && status == STATUS_QA) {
                         handOver.Sub_Status__c = targetSubStatus;
+                        List<String> excludedStages = String.isNotBlank(handOver.Handover_Phase__r.ExcludedHandoverStages__c)
+                            ? handOver.Handover_Phase__r.ExcludedHandoverStages__c.split(';')
+                            : new List<String>();
+                        Map<String, String> stageMap;
+                        if (handOver.Sales_Order__c == null) {
+                            stageMap = unsoldUnitiStatusFlow; 
+                        } else if (handOver.HandoverType__c == 'PHPP') {
+                            stageMap = PHPPStatusFlow;
+                        } else {
+                            stageMap = nonPHPPStatusFlow;
+                        }
+                        String completedQAStage = (report_type == SNAGGING)? HANDOVER_STATUS_QA_SNAGGING: HANDOVER_STATUS_QA_DESNAGGING;
+                        handOver.Sub_Status__c = HandoverHandler.getInstance().determineNextStageForHandover(stageMap,completedQAStage, excludedStages);
                         if(report_type == DESNAGGING) {
                             handOver.Unit_is_Ready__c = true;
+                            
+                            
                         }
                         objHandoverService.updateHandover(handOver);
+                        if (handOver.Sub_Status__c == Handover_Sub_Status_Upload_SOA && handOver.Handover_Phase__r.SOAGenerateRequired__c==true) {
+                            objHandoverService.generateAndAttachSOA(handOverList); 
+                        }
                     }
                     else if(!handoverRecordCreated && status == STATUS_CHO && !handOver.Handover_Phase__r.SkipHandoverCHOTasks__c){
                         HandoverHandler objHandoverHandler = HandoverHandler.getInstance();
@@ -162,7 +222,6 @@ global without sharing class HandoverOnsiteAPI {
                         if(openTaskList != NULL && openTaskList.size() > 0){
                             objHandoverHandler.createNextHOTask(handOver, openTaskList[0]);
                         }
-                        //HandoverController.validateForNextReview(handOver.Id);
                     }
                 }
                 return REPORT_UPLOADED_SUCCESSFULLY_ON_HANDOVER  +'"'+ handOver.Name+ '"}';

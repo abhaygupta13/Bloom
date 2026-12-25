@@ -203,7 +203,6 @@ public class BCAPP_TestDataFactory {
     public static User__c createUser(string azureId) {
         
         User__c sobj = new User__c(
-            Username__c = 'Lucas',                                                                      // User Name
             User_Type__c = 'Holiday Homes',                                                               // User Type
             Azure_UserId__c = azureId,                                     // Azure UserId
             Is_Azure_Active__c = true,                                                                    // Is Azure Active

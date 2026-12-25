@@ -12,20 +12,12 @@
     <pathAssistantSteps>
         <fieldNames>SubStatus__c</fieldNames>
         <fieldNames>PendingWith__c</fieldNames>
-        <fieldNames>SR_Complaint_Related_To__c</fieldNames>
         <picklistValueName>Closed</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>
         <fieldNames>SubStatus__c</fieldNames>
         <fieldNames>PendingWith__c</fieldNames>
-        <fieldNames>SR_Complaint_Related_To__c</fieldNames>
         <picklistValueName>In Progress</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <fieldNames>SubStatus__c</fieldNames>
-        <fieldNames>PendingWith__c</fieldNames>
-        <fieldNames>SR_Complaint_Related_To__c</fieldNames>
-        <picklistValueName>New</picklistValueName>
     </pathAssistantSteps>
     <recordTypeName>ComplaintRequest</recordTypeName>
 </PathAssistant>

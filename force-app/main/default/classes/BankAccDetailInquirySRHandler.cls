@@ -106,7 +106,7 @@ public inherited sharing class BankAccDetailInquirySRHandler {
         autoCreateDocument(listOfCases,listOfCases[0].Sales_Order__c); 
     }
 
-    public void sendNewServiceRequestAssignmnmentEmailNotification(List<Case> caseList){
+    /*public void sendNewServiceRequestAssignmnmentEmailNotification(List<Case> caseList){
         if(!caseList[0].StopEmailsToCustomer__c){
             MetadataService objMetadataService = MetadataService.getInstance();
             EmailService objEmailService = EmailService.getInstance();
@@ -119,7 +119,7 @@ public inherited sharing class BankAccDetailInquirySRHandler {
                 objEmailService.sendEmail(emailList);  
             }
         }
-    }
+    }*/
 
     public void createFirstTask(List<Case> listOfCases) {
         ServiceRequestTaskHandler obj = ServiceRequestTaskHandler.getInstance();
@@ -252,7 +252,7 @@ public inherited sharing class BankAccDetailInquirySRHandler {
     public static Map<String, Object> validateDocs(Case caseRecord, Set<String> documents){
         Map<String, Object> response = new Map<String, Object>();
         DocumentService docService = DocumentService.getInstance();
-        for(Document__c doc : docService.getCaseDocumentsByName(caseRecord.id,documents)){
+        for(Document__c doc : docService.getDocumentsByNameAndParentIds(new List<String>(documents), new Set<Id>{ caseRecord.id }, Case.SObjectType)){
             if(doc.ContentDocumentId__c == Null){
                 response.put('status', 'error');
                 response.put('message', 'Please upload '+ doc.Document_Name__c +' before proceeding to submit for next review.');
@@ -278,7 +278,7 @@ public inherited sharing class BankAccDetailInquirySRHandler {
     public void autoCreateDocument(List<Case> listOfCases, Id salesOrderId){
         DocumentService objDocumentService = DocumentService.getInstance();
         List<Document__c> documentUpdateList = new List<Document__c>();
-        for(Document__c doc : objDocumentService.getCaseDocumentsByName(listOfCases[0].id,new Set<String>{'SOA','Payment Receipt'})){
+        for(Document__c doc : objDocumentService.getDocumentsByNameAndParentIds(new List<String>{'SOA','Payment Receipt'}, new Set<Id>{ listOfCases[0].id }, Case.SObjectType)){
             String contentVersionId;
             String contentDocumentId;
             String docType = doc.Document_Name__c == 'SOA' ? 'generateStatement' : 'generateReceipt';

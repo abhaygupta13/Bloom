@@ -71,6 +71,11 @@
         <label>Parking</label>
     </customValue>
     <customValue>
+        <fullName>Commecial</fullName>
+        <default>false</default>
+        <label>Commecial</label>
+    </customValue>
+    <customValue>
         <fullName>Rowhouse</fullName>
         <default>false</default>
         <isActive>false</isActive>

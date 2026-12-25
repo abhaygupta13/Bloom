@@ -1,3 +1,17 @@
+/***
+Class       : LeasingOtherChargesTriggerHelper
+Author      : Bloom Holding
+Description : Trigger logic for LeasingOrdersOtherCharges__c (VAT, SAP integration, documents, duplicate check,
+receipt release after invoice posting)
+TestClass   : LeasingOtherChargesTriggerHandlerTest
+----------------------------------------------------------------------------------------------------------------
+-- History --
+----------------------------------------------------------------------------------------------------------------
+Sr.No.  version              Date                Details
+1       1.1                  16-12-2026          afterFieldUpdates: when an other charge invoice is posted in SAP,
+release its child receipts through
+LeasingReceiptAcknowledgementService.releaseReceiptsAfterInvoicePosting
+****************************************************************************************************************/
 public class LeasingOtherChargesTriggerHelper {
     public static Boolean bypassIntegration = false;
     private static final string LEASING_OTHERCHARGE { get { return 'LeasingOrdersOtherCharges__c'; } }
@@ -14,7 +28,7 @@ public class LeasingOtherChargesTriggerHelper {
         if (leasingOrderIds.isEmpty()) return;
         
         DocumentService objDocumentService = DocumentService.getInstance();
-        List<Document__c> docList = objDocumentService.getLeasingSignDocuments(leasingOrderIds, new List<String>{'Checkout Form'});
+        List<Document__c> docList = objDocumentService.getDocumentsByNameAndParentIds(new List<String>{'Checkout Form'}, leasingOrderIds, LeasingOrder__c.SObjectType);
         
         Set<Id> ordersWithoutCheckoutDoc = new Set<Id>(leasingOrderIds);
         
@@ -60,7 +74,7 @@ public class LeasingOtherChargesTriggerHelper {
         
         for (LeasingOrdersOtherCharges__c leasingOtherCharge : newList) {
             leasingOrderIdsAPI.add(leasingOtherCharge.LeasingOrder__c);
-            if (oldMap != null && leasingOtherCharge.PostingDate__c != null)// && leasingOtherCharge.PostingDate__c != oldMap.get(leasingOtherCharge.Id).PostingDate__c)
+            if (oldMap != null && leasingOtherCharge.PostingDate__c != null && leasingOtherCharge.PostingDate__c != oldMap.get(leasingOtherCharge.Id).PostingDate__c)
                 leasingOrderIds.add(leasingOtherCharge.LeasingOrder__c);
         }
         
@@ -83,19 +97,19 @@ public class LeasingOtherChargesTriggerHelper {
         
         for(LeasingOrdersOtherCharges__c leasingOtherCharge  : newList ){
             if(oldMap != null){
-                if (leasingOtherCharge.PostingDate__c != null){// && leasingOtherCharge.PostingDate__c != oldMap.get(leasingOtherCharge.Id).PostingDate__c) {
+                if (leasingOtherCharge.PostingDate__c != null && leasingOtherCharge.PostingDate__c != oldMap.get(leasingOtherCharge.Id).PostingDate__c){
+                    
+                    Date postingClosureDate = loToPCDateMap.get(leasingOtherCharge.LeasingOrder__c);
+                    if (postingClosureDate != null) {
                         
-                        Date postingClosureDate = loToPCDateMap.get(leasingOtherCharge.LeasingOrder__c);
-                        if (postingClosureDate != null) {
-                            
-                            Integer closurePeriod = (postingClosureDate.year() * 12) + postingClosureDate.month();
-                            Integer postingPeriod = (leasingOtherCharge.PostingDate__c.year() * 12) + leasingOtherCharge.PostingDate__c.month();
-                            
-                            if (postingPeriod <= closurePeriod) {
-                                leasingOtherCharge.PostingDate__c.addError('Posting date is outside the posting range.');
-                            }
+                        Integer closurePeriod = (postingClosureDate.year() * 12) + postingClosureDate.month();
+                        Integer postingPeriod = (leasingOtherCharge.PostingDate__c.year() * 12) + leasingOtherCharge.PostingDate__c.month();
+                        
+                        if (postingPeriod <= closurePeriod) {
+                            leasingOtherCharge.PostingDate__c.addError('Posting date is outside the posting range.');
                         }
                     }
+                }
                 
                 if(leasingOtherCharge.ClearedAmount__c == leasingOtherCharge.TotalAmount__c && leasingOtherCharge.PaymentDocumentNumber__c != null){
                     leasingOtherCharge.PaymentStatus__c = 'Paid';
@@ -130,9 +144,9 @@ public class LeasingOtherChargesTriggerHelper {
         }
     }
     
-    public static void afterFieldUpdates(List<LeasingOrdersOtherCharges__c> newList , Map<id,LeasingOrdersOtherCharges__c> oldMap){        
+    public static void afterFieldUpdates(List<LeasingOrdersOtherCharges__c> newList , Map<id,LeasingOrdersOtherCharges__c> oldMap){
         Set<Id> leasingOrderOtherChargeIds = new Set<Id>();
-        Set<Id> integratedOCIds = new Set<Id>();
+        Set<Id> integratedOtherChargeIds = new Set<Id>();
         
         for(LeasingOrdersOtherCharges__c leasingOrderOtherCharge : newList){
             
@@ -143,9 +157,19 @@ public class LeasingOtherChargesTriggerHelper {
                 }
             }
             
-            if(oldMap != null && oldMap.get(leasingOrderOtherCharge.Id).IntegrationStatus__c != leasingOrderOtherCharge.IntegrationStatus__c && leasingOrderOtherCharge.IntegrationStatus__c == 'Success' && !leasingOrderOtherCharge.SendToSAP__c && String.isBlank(oldMap.get(leasingOrderOtherCharge.Id).RefDocno__c ) && String.isNotBlank(leasingOrderOtherCharge.RefDocno__c)){
-                integratedOCIds.add(leasingOrderOtherCharge.Id);
+            // Other charge invoice just posted in SAP (same check as LeasingPaymentScheduleTriggerHelper)
+            if(oldMap != null){
+                LeasingOrdersOtherCharges__c oldCharge = oldMap.get(leasingOrderOtherCharge.Id);
+                if(oldCharge.IntegrationStatus__c != leasingOrderOtherCharge.IntegrationStatus__c && leasingOrderOtherCharge.IntegrationStatus__c == 'Success'
+                   && !leasingOrderOtherCharge.SendToSAP__c && String.isBlank(oldCharge.RefDocno__c) && String.isNotBlank(leasingOrderOtherCharge.RefDocno__c)){
+                       integratedOtherChargeIds.add(leasingOrderOtherCharge.Id);
+                   }
             }
+        }
+        
+        if(!integratedOtherChargeIds.isEmpty()){
+            // Send child receipts only when all their invoices (installment + other charges) are posted
+            LeasingReceiptAcknowledgementService.releaseReceiptsAfterInvoicePosting(integratedOtherChargeIds);
         }
         
         if (!leasingOrderOtherChargeIds.isEmpty()) {
@@ -160,16 +184,7 @@ public class LeasingOtherChargesTriggerHelper {
             integrateRecords(leasingOrderOtherChargeIds);
         }
         
-        if(!integratedOCIds.isEmpty()){
-            List<LeasingReceiptAcknowledgment__c> leasingReceipts = LeasingReceiptAcknowledgementService.getChildLeasingReceiptForIntegration(integratedOCIds);
-            
-            for (LeasingReceiptAcknowledgment__c lra : leasingReceipts) {
-                lra.SendToSAP__c = true;
-            }
-            
-            List<LeasingReceiptAcknowledgment__c> updatedLRA = LeasingReceiptAcknowledgementService.getInstance().updateLeasingReceiptAcknowledgement(leasingReceipts);
-        }
-        
+        LeasingTaxInvoiceNotificationService.processLateOtherChargeSync(newList, oldMap);
     }
     
     public static void integrateRecords(Set<Id> leasingOrderOtherChargeIds){
@@ -177,37 +192,96 @@ public class LeasingOtherChargesTriggerHelper {
         List<IntegrationRecord__c> integrationRecordsToInsert = new List<IntegrationRecord__c>();
         List<LeasingOrdersOtherCharges__c> leasingOrderOtherChargesList = leasingOrderOtherChargeService.getLeasingOtherChargesByIds(leasingOrderOtherChargeIds);
         for(LeasingOrdersOtherCharges__c leasingOrderOtherCharge : leasingOrderOtherChargesList ){
+            Boolean isSD = (leasingOrderOtherCharge.ConditionType__c == 'L006' || leasingOrderOtherCharge.ConditionType__c == 'R006' ||
+                            (leasingOrderOtherCharge.Type__c != null && leasingOrderOtherCharge.Type__c.contains('Security Deposit')));
+            if (isSD && leasingOrderOtherCharge.LeasingOrder__r != null && leasingOrderOtherCharge.LeasingOrder__r.SecurityDepositPayableTo__c == 'Landlord') {
+                continue;
+            }
             integrationRecordsToInsert.add(leasingOrderOtherChargeService.getLeasingOtherChargeRecords(leasingOrderOtherCharge));
         }
-        IntegrationRecordService integService = IntegrationRecordService.getInstance();
-        integService.insertIntegrationRecords(integrationRecordsToInsert);
+        if (!integrationRecordsToInsert.isEmpty()) {
+            IntegrationRecordService integService = IntegrationRecordService.getInstance();
+            integService.insertIntegrationRecords(integrationRecordsToInsert);
+        }
     }
     
     public static void applyVatOnCreate(List<LeasingOrdersOtherCharges__c> newList) {
-        LeasingOtherChargesService ocService = LeasingOtherChargesService.getInstance();
-        Map<String, String> TYPE_TO_CONDITIONTYPE_MAP = ocService.getTypeToConditionTypeMap();
-        Map<String, String> TYPE_TO_SUBCATEGORY_MAP = ocService.getTypeToSubCategoryMap();
+        LeasingOtherChargesService ocService =
+            LeasingOtherChargesService.getInstance();
         
-        // Set<String> vatConditionTypes = new Set<String>{
-        //     'R002','R003','R004','R005','R007','R008','R009','R010','R063','R064',
-        //         'R013','R014','R015','R016','R019','R023','R024','R056','R058',
-        //         'R025','R028','R029','R035','R036','R037','R053','R055','R100'
-        //         };
-        StaticResource sr = [SELECT Body FROM StaticResource WHERE Name = 'leasingOCVatConditionTypes' LIMIT 1];
+        Map<String, String> typeToConditionTypeMap =
+            ocService.getTypeToConditionTypeMap();
         
-        List<String> vatConditionTypeList = (List<String>)JSON.deserialize(sr.Body.toString(),List<String>.class);
+        Map<String, String> thirdPartyTypeToConditionTypeMap =
+            ocService.getThirdPartyTypeToConditionTypeMap();
         
-        Set<String> vatConditionTypes = new Set<String>(vatConditionTypeList);
+        Map<String, String> typeToSubCategoryMap =
+            ocService.getTypeToSubCategoryMap();
+        
+        Set<Id> leasingOrderIds = new Set<Id>();
         
         for (LeasingOrdersOtherCharges__c charge : newList) {
-            charge.ConditionType__c = TYPE_TO_CONDITIONTYPE_MAP.get(charge.Type__c);
-            charge.SubCategory__c = TYPE_TO_SUBCATEGORY_MAP.get(charge.Type__c);
+            if (charge.LeasingOrder__c != null) {
+                leasingOrderIds.add(charge.LeasingOrder__c);
+            }
+        }
+        
+        Map<Id, Boolean> leasingOrderThirdPartyMap = new Map<Id, Boolean>();
+        
+        if (!leasingOrderIds.isEmpty()) {
+            for (LeasingOrder__c lo : [
+                SELECT Id, Unit__r.IsThirdParty__c
+                FROM LeasingOrder__c
+                WHERE Id IN :leasingOrderIds
+            ]) {
+                leasingOrderThirdPartyMap.put(
+                    lo.Id,
+                    lo.Unit__r != null && lo.Unit__r.IsThirdParty__c
+                );
+            }
+        }
+        
+        StaticResource sr = [
+            SELECT Body
+            FROM StaticResource
+            WHERE Name = 'leasingOCVatConditionTypes'
+            LIMIT 1
+        ];
+        
+        List<String> vatConditionTypeList =
+            (List<String>) JSON.deserialize(
+                sr.Body.toString(),
+                List<String>.class
+            );
+        
+        Set<String> vatConditionTypes =
+            new Set<String>(vatConditionTypeList);
+        
+        for (LeasingOrdersOtherCharges__c charge : newList) {
+            Boolean isThirdParty =
+                leasingOrderThirdPartyMap.containsKey(charge.LeasingOrder__c)
+                && leasingOrderThirdPartyMap.get(charge.LeasingOrder__c);
             
-            if (charge.ConditionType__c != null &&
-                vatConditionTypes.contains(charge.ConditionType__c) && !charge.RelatedPartyBloomHolding__c) {
-                    charge.isVATApplied__c = true;
-                    charge.VATAmount__c = charge.ChargeAmount__c*5/100;
-                }
+            if (isThirdParty) {
+                charge.ConditionType__c =
+                    thirdPartyTypeToConditionTypeMap.get(charge.Type__c);
+            } else {
+                charge.ConditionType__c =
+                    typeToConditionTypeMap.get(charge.Type__c);
+            }
+            
+            charge.SubCategory__c =
+                typeToSubCategoryMap.get(charge.Type__c);
+            
+            if (
+                charge.ConditionType__c != null &&
+                vatConditionTypes.contains(charge.ConditionType__c) &&
+                !charge.RelatedPartyBloomHolding__c
+            ) {
+                charge.isVATApplied__c = true;
+                charge.VATAmount__c =
+                    charge.ChargeAmount__c * 5 / 100;
+            }
         }
     }
     public static void createDocuments(List<LeasingOrdersOtherCharges__c> newList , Map<Id,LeasingOrdersOtherCharges__c> newMap){
@@ -226,6 +300,136 @@ public class LeasingOtherChargesTriggerHelper {
             }
         }
         objDocumentService.insertDocuments(documentList);   
+    }
+    
+    public static void validateDuplicateOtherCharges(
+        List<LeasingOrdersOtherCharges__c> newList
+    ) {
+        Set<Date> fromDates = new Set<Date>();
+        Set<Date> toDates = new Set<Date>();
+        Set<Decimal> chargeAmounts = new Set<Decimal>();
+        Set<String> conditionTypes = new Set<String>();
+        Set<String> types = new Set<String>();
+        Set<Id> currentRecordIds = new Set<Id>();
+        Set<Id> leasingOrderIds = new Set<Id>();
+        
+        Map<String, LeasingOrdersOtherCharges__c> recordKeyMap =
+            new Map<String, LeasingOrdersOtherCharges__c>();
+        
+        for (LeasingOrdersOtherCharges__c charge : newList) {
+            
+            if (charge.CalculationFromDate__c != null)
+                fromDates.add(charge.CalculationFromDate__c);
+            
+            if (charge.CalculationToDate__c != null)
+                toDates.add(charge.CalculationToDate__c);
+            
+            if (charge.ChargeAmount__c != null)
+                chargeAmounts.add(charge.ChargeAmount__c);
+            
+            if (charge.ConditionType__c != null)
+                conditionTypes.add(charge.ConditionType__c);
+            
+            if (charge.Type__c != null)
+                types.add(charge.Type__c);
+            if (charge.LeasingOrder__c != null) 
+                leasingOrderIds.add(charge.LeasingOrder__c);
+            
+            if (charge.Id != null)
+                currentRecordIds.add(charge.Id);
+            
+            String recordKey = JSON.serialize(new List<Object>{
+                charge.LeasingOrder__c,
+                    charge.CalculationFromDate__c,
+                    charge.CalculationToDate__c,
+                    charge.ChargeAmount__c,
+                    charge.ConditionType__c,
+                    charge.Type__c
+                    });
+            
+            if (recordKeyMap.containsKey(recordKey)) {
+                charge.addError(
+                    'Duplicate Other Charges are not allowed. A record with the same dates, charge amount, condition type and type already exists.'
+                );
+            } else {
+                recordKeyMap.put(recordKey, charge);
+            }
+        }
+        
+        LeasingOtherChargesService ocService =
+            LeasingOtherChargesService.getInstance();
+        
+        List<LeasingOrdersOtherCharges__c> existingCharges =
+            ocService.getExistingOtherCharges(
+                leasingOrderIds,
+                fromDates,
+                toDates,
+                chargeAmounts,
+                conditionTypes,
+                types,
+                currentRecordIds
+            );
+        
+        Set<String> existingRecordKeys = new Set<String>();
+        
+        for (LeasingOrdersOtherCharges__c existing : existingCharges) {
+            
+            String existingKey = JSON.serialize(new List<Object>{
+                existing.LeasingOrder__c,
+                    existing.CalculationFromDate__c,
+                    existing.CalculationToDate__c,
+                    existing.ChargeAmount__c,
+                    existing.ConditionType__c,
+                    existing.Type__c
+                    });
+            
+            existingRecordKeys.add(existingKey);
+        }
+        
+        for (LeasingOrdersOtherCharges__c charge : newList) {
+            
+            String recordKey = JSON.serialize(new List<Object>{
+                charge.LeasingOrder__c,
+                    charge.CalculationFromDate__c,
+                    charge.CalculationToDate__c,
+                    charge.ChargeAmount__c,
+                    charge.ConditionType__c,
+                    charge.Type__c
+                    });
+            
+            if (existingRecordKeys.contains(recordKey)) {
+                charge.addError(
+                    'Duplicate Other Charges are not allowed. A record with the same dates, charge amount, condition type and type already exists.'
+                );
+            }
+        }
+    }
+    
+    public static void validateDuplicateOtherCharges(
+        List<LeasingOrdersOtherCharges__c> newList,
+        Map<Id, LeasingOrdersOtherCharges__c> oldMap
+    ) {
+        List<LeasingOrdersOtherCharges__c> recordsToValidate =
+            new List<LeasingOrdersOtherCharges__c>();
+        
+        for (LeasingOrdersOtherCharges__c charge : newList) {
+            
+            LeasingOrdersOtherCharges__c oldCharge = oldMap.get(charge.Id);
+            
+            if (
+                charge.CalculationFromDate__c != oldCharge.CalculationFromDate__c ||
+                charge.CalculationToDate__c != oldCharge.CalculationToDate__c ||
+                charge.ChargeAmount__c != oldCharge.ChargeAmount__c ||
+                charge.ConditionType__c != oldCharge.ConditionType__c ||
+                charge.Type__c != oldCharge.Type__c ||
+                charge.LeasingOrder__c != oldCharge.LeasingOrder__c
+            ) {
+                recordsToValidate.add(charge);
+            }
+        }
+        if (!recordsToValidate.isEmpty()) {
+            validateDuplicateOtherCharges(recordsToValidate);
+        }
     }
     
 }

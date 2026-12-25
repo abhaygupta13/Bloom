@@ -25,7 +25,11 @@
         <allowDelegate>false</allowDelegate>
         <assignedApprover>
             <approver>
-                <name>vikas.baliyan@spaplc.com</name>
+                <name>jpereira@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
+                <name>talshuaibi@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
@@ -35,6 +39,13 @@
     </approvalStep>
     <emailTemplate>InternalEmailTemplates/CommissionScheduleApprovalRequestApprovedRejectedHTMLTemplate</emailTemplate>
     <enableMobileDeviceAccess>false</enableMobileDeviceAccess>
+    <entryCriteria>
+        <criteriaItems>
+            <field>CommissionSchedule__c.ApprovalStatus__c</field>
+            <operation>equals</operation>
+            <value>Not Approved</value>
+        </criteriaItems>
+    </entryCriteria>
     <finalApprovalActions>
         <action>
             <name>CS_Approval_Status_to_Approved</name>

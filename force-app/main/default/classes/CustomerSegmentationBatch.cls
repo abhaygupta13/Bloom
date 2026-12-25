@@ -33,7 +33,9 @@ public without sharing class CustomerSegmentationBatch implements Database.Batch
     public Database.QueryLocator start(Database.BatchableContext bc) {
         String salutationSet = '\'' + String.join(new List<String>(ROYAL_SALUTATIONS),'\',\'') + '\'';
         String query = 'SELECT Id, Account__c,Account__r.LastName FROM SalesOrder__c WHERE LastModifiedDate = LAST_N_DAYS:' + daysToLookBack +
-            ' AND Account__c != NULL AND Account__r.Salutation NOT IN (' + salutationSet + ')';
+            ' AND Account__c != NULL'+
+            ' AND Account__r.IsSegmentationExcluded__c = false' +
+            ' AND Account__r.Salutation NOT IN (' + salutationSet + ')';
         return Database.getQueryLocator(query);
     }
     
@@ -45,6 +47,14 @@ public without sharing class CustomerSegmentationBatch implements Database.Batch
                 accountIds.add(so.Account__c);
             }
         }
+        
+        if (accountIds.isEmpty()) {
+            return;
+        }
+        
+        // Re-check the flag at execution time: it may have changed since start()
+        Set<Id> excludedAccountIds = new Map<Id, Account>([SELECT Id FROM Account WHERE Id IN :accountIds AND IsSegmentationExcluded__c = true]).keySet();
+        accountIds.removeAll(excludedAccountIds);
         
         if (accountIds.isEmpty()) {
             return;
@@ -67,7 +77,7 @@ public without sharing class CustomerSegmentationBatch implements Database.Batch
             String newSegment = calculateCategory(accountTotals.get(accountId));
             accountsToUpdate.add(new Account(Id = accountId,Segment__c = newSegment));
         }
-        AccountService.getInstance().updateAccountsWithoutTriggerDB(accountsToUpdate);
+        AccountService.getInstance().updateAccountsWithoutTrigger(accountsToUpdate);
     }
     
     public void finish(Database.BatchableContext bc) {

@@ -18,8 +18,8 @@ export default class LeasingDynamicDocGenActions extends LightningElement {
             { label: 'Leasing Contract & other docs', value: 'Leasing Contract' },
             { label: 'Statement of Account - Invoice', value: 'SOA-Invoice' },
             { label: 'Statement of Account - Full', value: 'SOA-Full' },
-            { label: 'Statement of Account - SAP', value: 'SOA-SAP' },
-            { label: 'Leasing Exit Letter', value: 'Leasing Exit Letter' }
+            { label: 'Leasing Exit Letter', value: 'Leasing Exit Letter' },
+            { label: 'Statement of Account - full SAP', value: 'SOA-SAP' }
         ];
     }
 
@@ -71,6 +71,14 @@ export default class LeasingDynamicDocGenActions extends LightningElement {
             this.showFifth = false;
 
         }
+        else if (this.selectedAction === 'Leasing Exit Letter') {
+            this.showThird = false;
+            this.showFirst = false;
+            this.showSecond = false;
+            this.showFourth = false;
+            this.showFifth = true;
+            
+        }
         else if (this.selectedAction === 'SOA-SAP') {
             this.showThird = false;
             this.showFirst = false;
@@ -78,14 +86,6 @@ export default class LeasingDynamicDocGenActions extends LightningElement {
             this.showFourth = false;
             this.showFifth = false;
             this.handleSOAPDFGeneration();
-        }
-        else if (this.selectedAction === 'Leasing Exit Letter') {
-            this.showThird = false;
-            this.showFirst = false;
-            this.showSecond = false;
-            this.showFourth = false;
-            this.showFifth = true;
-
         }
     }
 

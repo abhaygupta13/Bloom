@@ -6,8 +6,11 @@
 /*****************************************************************************************************
 * Version       Author      Date             Comment                                                                       
 * 1.0           Raza        11JUN2025        Initial draft 
+* 1.1           Swapnil     23NOV2026        Send approval email after the application is approved.
 *****************************************************************************************************/
 public class BrokerApplicationTriggerHandler implements ITriggerHandler {
+    
+    private static final String STATUS_APPROVED { get { return 'Approved'; } }
     
     //Use this variable to disable this trigger from transaction
     public static Boolean isTriggerDisabled = false;
@@ -27,19 +30,26 @@ public class BrokerApplicationTriggerHandler implements ITriggerHandler {
     public void beforeUpdate(List<sObject> newList, Map<Id, sObject> newMap, List<sObject> oldList, Map<Id, sObject> oldMap) {
     }
     
-    public void afterUpdate(List<sObject> newList, Map<Id, sObject> newMap,  List<sObject> oldList, Map<Id, sObject> oldMap) {
-        List<BrokerApplication__c> bAppApprovedList = New List<BrokerApplication__c>();
-        BrokerApplication__c oldApp; 
-        for (BrokerApplication__c bApp :(List<BrokerApplication__c>) newList){
-             oldApp = (BrokerApplication__c) oldMap.get(bApp.Id);
-            if (bApp.ApprovalStatus__c == 'Approved'&& oldApp.ApprovalStatus__c != 'Approved'){
+    public void afterUpdate(List<sObject> newList, Map<Id, sObject> newMap, List<sObject> oldList, Map<Id, sObject> oldMap) {
+        List<BrokerApplication__c> bAppApprovedList = new List<BrokerApplication__c>();
+        Map<Id, BrokerApplication__c> oldAppMap = (Map<Id, BrokerApplication__c>) oldMap;
+        
+        // Collect records where ApprovalStatus changed to 'Approved'
+        for (BrokerApplication__c bApp : (List<BrokerApplication__c>) newList) {
+            BrokerApplication__c oldApp = oldAppMap != null ? oldAppMap.get(bApp.Id) : null;
+            if (bApp.ApprovalStatus__c == STATUS_APPROVED && (oldApp == null || oldApp.ApprovalStatus__c != STATUS_APPROVED)) {
                 bAppApprovedList.add(bApp);
             }
-            
         }
-        BrokerApplicationTriggerHelper.checkExistingAndCreateAccount(bAppApprovedList);
-
         
+        // Execute only if there are approved applications
+        if (!bAppApprovedList.isEmpty()) {
+            // 1. Create/Update Account, Bank Account, Contacts and copy documents
+            BrokerApplicationTriggerHelper.checkExistingAndCreateAccount(bAppApprovedList);
+            
+            // 2. Send Approval Email Notifications (Dubai / Abu Dhabi and other emirates / International)
+            BrokerApplicationTriggerHelper.sendApprovalEmails(bAppApprovedList);
+        }
     }
     
     public void beforeDelete(List<sObject> oldList , Map<Id, sObject> oldMap) {

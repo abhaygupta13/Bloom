@@ -55,7 +55,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>PostingDate__c</field>
+            <field>PostedToSAP__c</field>
+            <table>PaymentPlanSchedule__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>CreatedDate</field>
             <table>PaymentPlanSchedule__c</table>
         </columns>
         <columns>
@@ -70,17 +75,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
+            <field>Trade_License__c</field>
             <table>PaymentPlanSchedule__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>LeasingContractTypeCode__c</field>
-            <table>PaymentPlanSchedule__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsPosting__c</field>
+            <field>Trade_License_Expiry_Date__c</field>
             <table>PaymentPlanSchedule__c</table>
         </columns>
         <masterLabel>Leasing Payment Plan Schedules</masterLabel>

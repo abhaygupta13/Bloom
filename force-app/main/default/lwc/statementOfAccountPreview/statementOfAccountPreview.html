@@ -1,0 +1,19 @@
+<template>
+    <lightning-modal-header
+        label="Statement of Account">
+    </lightning-modal-header>
+
+    <lightning-modal-body>
+    <div class="preview-container">
+        <iframe src={previewUrl} title="Statement of Account"
+                class="sales-offer-preview-frame" allow="fullscreen"></iframe>
+    </div>
+</lightning-modal-body>
+
+    <lightning-modal-footer>
+        <lightning-button
+            label="Close"
+            onclick={handleClose}>
+        </lightning-button>
+    </lightning-modal-footer>
+</template>

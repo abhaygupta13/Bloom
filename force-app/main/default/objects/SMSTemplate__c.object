@@ -128,16 +128,22 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
-        <type>Default</type>
-    </actionOverrides>
-    <actionOverrides>
-        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>SMS_Template_Record_Page</content>
         <formFactor>Large</formFactor>
-        <type>Default</type>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>SMS_Template_Record_Page</content>
         <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
         <type>Default</type>
     </actionOverrides>
     <allowInChatterGroups>false</allowInChatterGroups>
@@ -190,6 +196,11 @@
                     <fullName>QMS Token SMS Closed</fullName>
                     <default>false</default>
                     <label>QMS Token SMS Closed</label>
+                </value>
+                <value>
+                    <fullName>SMS_NOTIFICATION_INTEGRATION</fullName>
+                    <default>false</default>
+                    <label>SMS_NOTIFICATION_INTEGRATION</label>
                 </value>
             </valueSetDefinition>
         </valueSet>

@@ -14,11 +14,13 @@ public inherited sharing class AssignmentRuleHandler {
     private static final string CONTACT_CENTER_PROFILE_ID { get { return 'ContactCentreProfileId'; } }
     private static final string ASSIGNMENT_RULE_RECORD_TYPE_LEAD { get { return 'Lead'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_TYPE_LEASING { get { return 'Leasing'; } }
+    private static final string ASSIGNMENT_RULE_PROCESS_TYPE_HANDOVER { get { return 'Handover'; } }
+	
     private static final string ASSIGNMENT_RULE_RECORD_TYPE_CASE { get { return 'Case'; } }
-    private static final string ASSIGNMENT_RULE_RECORD_TYPE_HANDOVER { get { return 'Handover'; } }
+    
     private static final string ASSIGNMENT_RULE_PROCESS_DIGITAL_LEAD_ASSIGNMENT { get { return 'Digital Lead Assignment'; } }
-    private static final string ASSIGNMENT_RULE_PROCESS_ADHA_LEAD_ASSIGNMENT { get { return 'ADHA Lead Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_DIGITAL_LEASING_LEAD_ASSIGNMENT { get { return 'Digital Leasing Lead Assignment'; } }
+     private static final string ASSIGNMENT_RULE_PROCESS_ADHA_LEAD_ASSIGNMENT { get { return 'ADHA Lead Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_DIGITAL_CASE_ASSIGNMENT { get { return 'Digital Case Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_ANPR_SERVICE_REQUEST_ASSIGNMENT { get { return 'ANPR Service Request Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_BFM_EMAIL_TO_CASE_ASSIGNMENT { get { return 'BFM Email To Case Assignment'; } }
@@ -26,9 +28,9 @@ public inherited sharing class AssignmentRuleHandler {
     private static final string ASSIGNMENT_RULE_PROCESS_DIGITAL_QUALIFIED_LEAD_ASSIGNMENT { get { return 'Qualified Lead Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_LEASING_RESIDENTIAL_QUALIFIED_LEAD_ASSIGNMENT { get { return 'Leasing Residential Qualified Lead Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_LEASING_COMMERCIAL_QUALIFIED_LEAD_ASSIGNMENT { get { return 'Leasing Commercial Qualified Lead Assignment'; } }
-    private static final string ASSIGNMENT_RULE_PROCESS_CRM_CASE_ASSIGNMENT { get { return 'CRM Case Assignment'; } }
-      private static final string ASSIGNMENT_RULE_PROCESS_CRM_COMPLAINT_CASE_ASSIGNMENT { get { return 'CRM Complaint Case Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_CRM_HANDOVER_ASSIGNMENT { get { return 'Handover CRM Agent Assignment'; } }
+    private static final string ASSIGNMENT_RULE_PROCESS_CRM_CASE_ASSIGNMENT { get { return 'CRM Case Assignment'; } }
+    private static final string ASSIGNMENT_RULE_PROCESS_CRM_COMPLAINT_CASE_ASSIGNMENT { get { return 'CRM Complaint Case Assignment'; } }
     private static final string ASSIGNMENT_RULE_PROCESS_CRM_RESALE_CASE_ASSIGNMENT { get { return 'CRM Resale Case Assignment'; } }
     private static final string MTD_LEASING_LEAD_DEFAULT_QUEUE_ID { get { return 'LeasingLeadDefaultQueueId'; } }
     private static final string LEASING_LEAD_CREATED_BY_IDS { get { return 'LeasingLeadCreatedByIds'; } }
@@ -40,14 +42,12 @@ public inherited sharing class AssignmentRuleHandler {
     private static final string MTD_COMMUNITY_SR_ASSIGNMENT_EMAIL_TEMPLATE_ID { get { return 'CommunityAppSRAssignmentEmailTempId'; } }
     private static final String MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
     private static final String SUPER_APP_REGISTRATION_CASE_ASSIGNMENT { get { return 'Super App Registration Case Assignment'; } }
-    private static final String SUPER_APP_OPERATION_TEAM_CASE_ASSIGNMENT { get { return 'Super App Operation Team Case Assignment'; } }
     private static final String SUPER_APP_STR = 'Super App';
     private static final string BLC_CASE_ASSIGNMENT { get { return 'BLC Common Area SR Assignment'; } }
     private static final string DLP_CASE_ASSIGNMENT { get { return 'DLP Common Area SR Assignment'; } }
     private static final string SUBMITTED_STR { get { return 'Submitted'; } }
-
-
-    
+	private static final string ASSIGNMENT_RULE_RECORD_TYPE_HANDOVER { get { return 'Handover'; } }
+   
     //Digital Marketing Sales Lead Auto Assignment
     public static void salesDigitalLeadAssignment(List<Id> recordIds){
         //MetadataService objMetadataService = MetadataService.getInstance();
@@ -99,11 +99,13 @@ public inherited sharing class AssignmentRuleHandler {
         if(!leadList.isEmpty()){
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             AssignmentRule__c objAssignmentRule = objAssignmentRuleService.getAssignmentRuleAndUsers(ASSIGNMENT_RULE_RECORD_TYPE_LEAD, ASSIGNMENT_RULE_PROCESS_DIGITAL_QUALIFIED_LEAD_ASSIGNMENT,'Sales');
-            Integer assignmentAgentIndex = 0;
-            List<Lead> updateLeadList = new List<Lead>();
             if(objAssignmentRule != NULL){
                 List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
-                leadList = objAssignmentRuleService.assignRecordOwner(leadList, objAssignmentRule, assignmentUserList);
+                if(assignmentUserList.isEmpty()){
+                    leadList = objAssignmentRuleService.assignRecordOwner(leadList, objAssignmentRule, assignmentUserList);
+                }else{
+                    leadList = objAssignmentRuleService.assignOwnerByAssignmentRule(leadList, objAssignmentRule, assignmentUserList, false);
+                }
                 for(Lead objLead : leadList){
                     objLead.LeadManagerStatus__c = 'New';
                     objLead.Status = 'In Progress';
@@ -114,7 +116,7 @@ public inherited sharing class AssignmentRuleHandler {
         }
     }
     
-    //ADHA Lead Auto Assignment
+     //ADHA Lead Auto Assignment
     public static void adhaLeadAssignment(List<Id> recordIds){
         
         LeadService objLeadService = LeadService.getInstance();
@@ -140,6 +142,7 @@ public inherited sharing class AssignmentRuleHandler {
             }
         }
     }
+   
     
     public static void leasingLeadAssignment(List<Id> recordIds) {
         LeadService objLeadService = LeadService.getInstance();
@@ -233,23 +236,16 @@ public inherited sharing class AssignmentRuleHandler {
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             AssignmentRule__c objAssignmentRule = objAssignmentRuleService.getAssignmentRuleAndUsers(ASSIGNMENT_RULE_RECORD_TYPE_LEAD, ASSIGNMENT_RULE_PROCESS_DIGITAL_QUALIFIED_LEAD_ASSIGNMENT,'Sales');
             if(objAssignmentRule != NULL){
-                Map<Id, AssignmentUser__c> assignmentUserMap = objAssignmentRuleService.getAvailableAssignmentUserMap(objAssignmentRule.AssignmentUsers__r);
-                System.debug('Available Users Count = ' + assignmentUserMap.size());
-                System.debug('Available User Ids = ' + assignmentUserMap.keySet());
-                Integer assignmentAgentIndex = 0;
-                Integer roundRobinNumber = 0;
-                if (!assignmentUserMap.isEmpty()) {
-                    for(Lead objLead :leadList){
-                        Map<Id, AssignmentUser__c> filteredUserMap = new Map<Id, AssignmentUser__c>(assignmentUserMap);
-                        if(assignmentUserMap.containsKey(objLead.OwnerId)){
-                            filteredUserMap.remove(objLead.OwnerId);
-                        }
-                        if (!filteredUserMap.isEmpty()) {
-                            Id newOwnerId = new List<Id>(filteredUserMap.keySet())[0];
-                            objLead.OwnerId = newOwnerId;
-                            objLead.LeadManagerAssignedDate__c = System.now();
-                            updateLeadList.add(objLead);
-                        }
+                List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
+                Map<Id, Id> previousOwnerIdMap = new Map<Id, Id>();
+                for(Lead objLead : leadList){
+                    previousOwnerIdMap.put(objLead.Id, objLead.OwnerId);
+                }
+                objAssignmentRuleService.assignOwnerByAssignmentRule(leadList, objAssignmentRule, assignmentUserList, true);
+                for(Lead objLead : leadList){
+                    if(objLead.OwnerId != previousOwnerIdMap.get(objLead.Id)){
+                        objLead.LeadManagerAssignedDate__c = System.now();
+                        updateLeadList.add(objLead);
                     }
                 }
             }
@@ -309,12 +305,12 @@ public inherited sharing class AssignmentRuleHandler {
         if(Test.isRunningTest()){
             communityCaseCreatedUserIds.add(UserInfo.getUserId());
         }
-        
+
         List<Case> caseList = objCaseService.getCaseByIdsAndCreatedByIds(new Set<Id>(recordIds), communityCaseCreatedUserIds);
         AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
         List<AssignmentRule__c> objAssignmentRuleList = objAssignmentRuleService.getAssignmentRules(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_NAME_COMMUNITY_APP_SERVICE_REQUEST_ASSIGNMENT, COMMUNITY_MANAGEMENT_STR);
         List<Case> caseUpdateList = new List<Case>();
-        
+
         Set<Id> caseOwnerIdSet = new Set<Id>();
         for(Case objCase :caseList){
             if(String.isNotBlank(objCase.Projectname__c) && objCase.Status == SUBMITTED_STR){
@@ -419,36 +415,22 @@ public inherited sharing class AssignmentRuleHandler {
 
     //ANPR Case Auto Assignment
     public static void anprCaseAssignment(List<Id> recordIds){
-        System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - recordIds = ' + recordIds );
         CaseService objCaseService = CaseService.getInstance();
         Set<Id> caseIds = new Set<Id>(recordIds);
         List<Case> caseList = objCaseService.getCaseByIds(caseIds);
-        List<Case> caseListToUpdate = New List<Case>();
-        System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - caseList size = ' + caseList.size() );
+
         if(!caseList.isEmpty()){
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             List<AssignmentRule__c> objAssignmentRules = objAssignmentRuleService.getAssignmentRules(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_ANPR_SERVICE_REQUEST_ASSIGNMENT, COMMUNITY_MANAGEMENT_STR);
-            System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - Assignment Rules returned = ' + objAssignmentRules.size() );
             for(Case c : caseList){
-                System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - CASE BEFORE ASSIGNMENT = ' + 'Id=' + c.Id + ', CaseNumber=' + c.CaseNumber + ', Owner=' + c.OwnerId + ', Project=' + c.Project__r.Name + ', Type=' + c.Type + ', SubType=' + c.SubType__c );
                 for(AssignmentRule__c assignRule : objAssignmentRules){
-                    System.debug(LoggingLevel.ERROR, 'ANPR DEBUG - RULE CHECK = ' + assignRule.Name + ', Project=' + assignRule.Project__c + ', CaseProject=' + c.Project__r.Name);
-                 /*   if(assignRule.Project__c != null && assignRule.Project__c.split(';').contains(c.Project__r.Name)){
-                        c.OwnerId = String.isNotBlank(assignRule.DefaultQueueID__c) ? (Id)assignRule.DefaultQueueID__c : assignRule.DefaultUser__c; //cmt for testing
-                        System.debug('ANPR DEBUG - OWNER CHANGING');
-                        break;
-                    }*/
-                    
-                    //prashant for testing added condition
                     if(assignRule.Project__c != null && assignRule.Project__c.split(';').contains(c.Project__r.Name)){
-                        List<AssignmentUser__c> assignmentUserList =objAssignmentRuleService.getAvailableAssignmentUsers(assignRule.AssignmentUsers__r);
-                        // Assign Case using AssignmentUser / round-robin logic.   // This will assign the Case to the configured Assignment User.
-                        caseListToUpdate.addAll((List<Case>)objAssignmentRuleService.assignRecordOwner(new List<Case>{c},assignRule,assignmentUserList));
+                        c.OwnerId = String.isNotBlank(assignRule.DefaultQueueID__c) ? (Id)assignRule.DefaultQueueID__c : assignRule.DefaultUser__c;
                         break;
                     }
                 }
             }
-            objCaseService.updateCasesWithoutTrigger(caseListToUpdate);
+            objCaseService.updateCasesWithoutTrigger(caseList);
         }
     }
     
@@ -466,11 +448,6 @@ public inherited sharing class AssignmentRuleHandler {
         if(!caseList.isEmpty()){
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             List<AssignmentRule__c> assignmentRuleList = objAssignmentRuleService.getAssignmentRuleAndUsersByProcessName(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_GENERAL_COMPLAINT_CASE_ASSIGNMENT,'Sales');
-            /* if(objAssignmentRule != NULL){
-List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
-caseList = objAssignmentRuleService.assignRecordOwner(caseList, objAssignmentRule, assignmentUserList);
-objCaseService.updateCasesWithoutTrigger(caseList); 
-} */
             
             for(Case cseRec : caseList){
                 if(cseRec.Projectname__c != NULL) {
@@ -484,7 +461,7 @@ objCaseService.updateCasesWithoutTrigger(caseList);
                 }
             }
         }
-        //objCaseService.updateCasesWithoutTrigger(caseList);
+        
         if(caseListToUpdate != NULL && caseListToUpdate.size() > 0){
             objCaseService.updateCasesWithoutTrigger(caseListToUpdate);
         }
@@ -537,52 +514,46 @@ objCaseService.updateCasesWithoutTrigger(caseList);
         }
     }
     
-     //CRM Handover Round Robin Assignment
-    public static void crmHandoverAssignment(Set<Id> recordIds){
+    public static void crmHandoverAssignment(List<Handover__c> recordIds) {
+        List<Handover__c> handoversToAssign = new List<Handover__c>();
+        List<AssignmentUser__c> assignmentUserList = new List<AssignmentUser__c>();
+        AssignmentRule__c ar;
+        AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
+        List<AssignmentRule__c> assignmentRuleList = objAssignmentRuleService.getAssignmentRuleAndUsersByProcessName(ASSIGNMENT_RULE_RECORD_TYPE_HANDOVER, ASSIGNMENT_RULE_PROCESS_CRM_HANDOVER_ASSIGNMENT, ASSIGNMENT_RULE_PROCESS_TYPE_HANDOVER);
         
-        MetadataService objMetadataService = MetadataService.getInstance();
-     
-        HandoverService objHandoverService = HandoverService.getInstance();
-        List<Handover__c> handoverList = objHandoverService.getHandoverByIds(recordIds);
-        
-        List<Handover__c> handoverListToUpdate = new List<Handover__c>();
-        
-        if(!handoverList.isEmpty()){
-            AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
-            List<AssignmentRule__c> assignmentRuleList = objAssignmentRuleService.getAssignmentRuleAndUsersByProcessName(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_CRM_CASE_ASSIGNMENT, 'Sales');
+        if(assignmentRuleList != null && !assignmentRuleList.isEmpty()) { 
+            ar = assignmentRuleList[0];
+            List<String> projectList = String.isNotBlank(ar.Project__c) ? ar.Project__c.split(';') : new List<String>();
+            assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(ar.AssignmentUsers__r);
             
-            for(Handover__c handoverRec : handoverList){
-                for(AssignmentRule__c assignmentRuleRec : assignmentRuleList){
-                    List<String> projectList = String.isNotBlank(assignmentRuleRec.Project__c) ? assignmentRuleRec.Project__c.split(';') : new List<String>();
-                    if(String.isNotBlank(handoverRec.Projectname__c) && projectList.contains(handoverRec.Projectname__c)){
-                        List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(assignmentRuleRec.AssignmentUsers__r);
-                        handoverListToUpdate.addAll((List<Handover__c>)objAssignmentRuleService.assignRecordOwner(new List<Handover__c>{handoverRec}, assignmentRuleRec, assignmentUserList));
-                        break;
-                    }
-                    else if(String.isBlank(handoverRec.Projectname__c) && String.isBlank(assignmentRuleRec.Project__c)){
-                        List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(assignmentRuleRec.AssignmentUsers__r);
-                        handoverListToUpdate.addAll((List<Handover__c>)objAssignmentRuleService.assignRecordOwner(new List<Handover__c>{handoverRec}, assignmentRuleRec, assignmentUserList));
-                        break;
-                    }
+            for(Handover__c handoverRec : recordIds) {
+                if(handoverRec.Projectname__c != null && projectList.contains(handoverRec.Projectname__c)) {
+                    handoversToAssign.add(handoverRec);
                 }
             }
         }
-       
-            objHandoverService.updateHandoverWithoutTrigger(handoverListToUpdate);
-        
+        if(!handoversToAssign.isEmpty()) {
+            objAssignmentRuleService.assignCRMTeamUserToHandover(handoversToAssign, ar, assignmentUserList);
+        }
     }
- public static void crmComplaintCaseAssignment(List<Id> recordIds){
+public static void crmComplaintCaseAssignment(List<Id> recordIds){
         
         MetadataService objMetadataService = MetadataService.getInstance();
-       
+        String contactCentreProfileIds = objMetadataService.getAppSettingTextValue(CONTACT_CENTER_PROFILE_ID);
+        List<Id> contactCentreProfileIdList = contactCentreProfileIds.split(',');
         
         Set<Id> caseIds = new Set<Id>(recordIds);
         CaseService objCaseService = CaseService.getInstance();
         List<Case> caseList = new List<Case>();
         
-        for (Case cse : objCaseService.getCaseByIds(caseIds)) {
+         for (Case cse : objCaseService.getCaseByIds(caseIds)) {
+            String createdByProfileId =
+                String.valueOf(cse.CreatedBy.ProfileId).substring(0, 15);
+            
+            if (contactCentreProfileIdList.contains(createdByProfileId)
+                || cse.Origin == SUPER_APP_STR) {
                     caseList.add(cse);
-                
+                }
         }
         List<Case> caseListToUpdate = new List<Case>();
         
@@ -609,29 +580,8 @@ objCaseService.updateCasesWithoutTrigger(caseList);
         if(caseListToUpdate != NULL && caseListToUpdate.size() > 0){
             objCaseService.updateCasesWithoutTrigger(caseListToUpdate);
         }
+   
     }
-    public static void crmHandoverAssignment(List<Handover__c> recordIds){
-        
-        AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
-        List<AssignmentRule__c> assignmentRuleList = objAssignmentRuleService.getAssignmentRuleAndUsersByProcessName(ASSIGNMENT_RULE_RECORD_TYPE_HANDOVER, ASSIGNMENT_RULE_PROCESS_CRM_HANDOVER_ASSIGNMENT, 'Handover');
-        HandoverService objHandoverService =  HandoverService.getInstance();
-        List<Handover__c>handoverList = objHandoverService.getHandoversByIds(recordIds);
-        for(Handover__c handoverRec : handoverList){
-            if(handoverRec.Projectname__c != NULL) {
-                for(AssignmentRule__c assignmentRuleRec : assignmentRuleList){
-                    List<String> projectList = String.isNotBlank(assignmentRuleRec.Project__c) ? assignmentRuleRec.Project__c.split(';') : new List<String>();
-                    if(projectList.contains(handoverRec.Projectname__c)){
-                        List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(assignmentRuleRec.AssignmentUsers__r);
-                        handoverList.addAll((List<Handover__c>)objAssignmentRuleService.assignRecordOwner(new List<Handover__c>{handoverRec}, assignmentRuleRec, assignmentUserList));
-                    }
-                }
-            }
-        }
-        if(handoverList != NULL && handoverList.size() > 0){
-            objHandoverService.updateHandoverWithoutTrigger(handoverList);
-        }
-    }
-    
     //CRM Resale Case Round Robin Assignment
     public static void crmResaleCaseAssignment(List<Id> recordIds){
         
@@ -643,11 +593,11 @@ objCaseService.updateCasesWithoutTrigger(caseList);
         CaseService objCaseService = CaseService.getInstance();
         List<Case> caseList = objCaseService.getCasesByCreatedByIds(caseIds, contactCentreProfileIdList); 
         List<Case> caseListToUpdate = new List<Case>();
-        
+
         AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
         List<AssignmentRule__c> assignmentRuleList = objAssignmentRuleService.getAssignmentRuleAndUsersByProcessName(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_CRM_RESALE_CASE_ASSIGNMENT, 'Sales');
-        
-        
+
+
         for(Case cseRec : caseList){
             if(cseRec.Projectname__c != NULL) {
                 for(AssignmentRule__c assignmentRuleRec : assignmentRuleList){
@@ -659,7 +609,7 @@ objCaseService.updateCasesWithoutTrigger(caseList);
                 }
             }
         }
-        
+
         if(caseListToUpdate != NULL && caseListToUpdate.size() > 0){
             objCaseService.updateCasesWithoutTrigger(caseListToUpdate);
         }
@@ -673,16 +623,40 @@ objCaseService.updateCasesWithoutTrigger(caseList);
         List<Case> caseList = objCaseService.getCaseByIds(caseIds);
         if(!caseList.isEmpty()){
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
+            ActivityService objActivityService = ActivityService.getInstance();
             AssignmentRule__c objAssignmentRule = objAssignmentRuleService.getAssignmentRuleAndUsers(ASSIGNMENT_RULE_RECORD_TYPE_CASE, ASSIGNMENT_RULE_PROCESS_BROKER_CASE_ASSIGNMENT,'Broker');
             if(objAssignmentRule != NULL){
                 List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
                 caseList = objAssignmentRuleService.assignRecordOwner(caseList, objAssignmentRule, assignmentUserList);
-                objCaseService.updateCasesWithoutTrigger(caseList); 	
+                objCaseService.updateCasesWithoutTrigger(caseList); 
+                List<Task> taskList = objActivityService.getOpenTasksBywhatIds(caseIds);
+                Map<Id, Id> caseOwnerMap = new Map<Id, Id>();
+                
+                for(Case cse : caseList) {
+                    caseOwnerMap.put(cse.Id, cse.OwnerId);
+                }
+                
+                List<Task> tasksToUpdate = new List<Task>();
+                
+                for(Task tsk : taskList) {
+                    
+                    if(caseOwnerMap.containsKey(tsk.WhatId)
+                       && tsk.OwnerId != caseOwnerMap.get(tsk.WhatId)) {
+                           
+                           tsk.OwnerId = caseOwnerMap.get(tsk.WhatId);
+                           tasksToUpdate.add(tsk);
+                       }
+                }
+                
+                // Update Task Owner = Case Owner
+                if(!tasksToUpdate.isEmpty()) {
+                    objActivityService.updateTasks(tasksToUpdate);
+                }
+                
             }
         }
-        objCaseService.updateCasesWithoutTrigger(caseList);
     }
-    
+
     public static void superAppCaseAssignment(List<Id> recordIds){
         CaseService objCaseService = CaseService.getInstance();
         Set<Id> caseIds = new Set<Id>(recordIds);
@@ -690,7 +664,6 @@ objCaseService.updateCasesWithoutTrigger(caseList);
         if(!caseList.isEmpty()){
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             AssignmentRule__c objAssignmentRule = objAssignmentRuleService.getAssignmentRuleAndUsers(ASSIGNMENT_RULE_RECORD_TYPE_CASE, SUPER_APP_REGISTRATION_CASE_ASSIGNMENT,'Sales');
-
             if(objAssignmentRule != NULL){
                 List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
                 caseList = objAssignmentRuleService.assignRecordOwner(caseList, objAssignmentRule, assignmentUserList);
@@ -711,7 +684,7 @@ objCaseService.updateCasesWithoutTrigger(caseList);
             AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
             AssignmentRule__c objAssignmentRule = objAssignmentRuleService.getAssignmentRuleAndUsers(ASSIGNMENT_RULE_RECORD_TYPE_CASE, processName, processType);
 
-            if(objAssignmentRule != NULL){
+            if(objAssignmentRule != NULL){ 
                 List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
                 caseList = objAssignmentRuleService.assignRecordOwner(caseList, objAssignmentRule, assignmentUserList);
                 objCaseService.updateCasesWithoutTrigger(caseList); 
@@ -719,4 +692,170 @@ objCaseService.updateCasesWithoutTrigger(caseList);
         }
         return new Map<Id, Case>(caseList);
     }
+    
+  // ADHA Case Auto Assignment
+public static void adhaCaseAssignment(List<Id> recordIds){
+    
+    System.debug(LoggingLevel.ERROR, '========== ADHA CASE ASSIGNMENT START ==========');
+    System.debug(LoggingLevel.ERROR, 'ADHA Case recordIds = ' + recordIds);
+    
+    CaseService objCaseService = CaseService.getInstance();
+    
+    Set<Id> caseIds = new Set<Id>(recordIds);
+    List<Case> caseList = objCaseService.getCaseByIds(caseIds);
+    
+    System.debug(LoggingLevel.ERROR, 'ADHA caseList BEFORE assignment = ' + caseList);
+    
+    if(!caseList.isEmpty()){
+        
+        AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
+         ActivityService objActivityService = ActivityService.getInstance();
+        AssignmentRule__c objAssignmentRule = 
+            objAssignmentRuleService.getAssignmentRuleAndUsers(
+                ASSIGNMENT_RULE_RECORD_TYPE_CASE,
+                'ADHA Case Assignment',
+                'Sales'
+            );
+        
+        System.debug(
+            LoggingLevel.ERROR, 
+            'ADHA Case Assignment Rule = ' + objAssignmentRule
+        );
+        
+        System.debug(
+            LoggingLevel.ERROR,
+            'Assignment Rule Id = ' + 
+            (objAssignmentRule == null ? null : objAssignmentRule.Id)
+        );
+        
+        System.debug(
+            LoggingLevel.ERROR,
+            'Assignment Rule Name = ' + 
+            (objAssignmentRule == null ? null : objAssignmentRule.Name)
+        );
+        
+        System.debug(
+            LoggingLevel.ERROR,
+            'DefaultQueueID = ' + 
+            (objAssignmentRule == null ? null : objAssignmentRule.DefaultQueueID__c)
+        );
+        
+        System.debug(
+            LoggingLevel.ERROR,
+            'DefaultUser = ' + 
+            (objAssignmentRule == null ? null : objAssignmentRule.DefaultUser__c)
+        );
+        
+        if(objAssignmentRule != NULL){
+            
+            List<AssignmentUser__c> assignmentUserList =
+                objAssignmentRuleService.getAvailableAssignmentUsers(
+                    objAssignmentRule.AssignmentUsers__r
+                );
+            
+            System.debug(
+                LoggingLevel.ERROR,
+                '========== AVAILABLE ADHA CASE USERS =========='
+            );
+            
+            System.debug(
+                LoggingLevel.ERROR,
+                'Total configured AssignmentUsers = ' +
+                objAssignmentRule.AssignmentUsers__r.size()
+            );
+            
+            System.debug(
+                LoggingLevel.ERROR,
+                'Available AssignmentUsers = ' +
+                assignmentUserList.size()
+            );
+            
+            for(AssignmentUser__c au : assignmentUserList){
+                System.debug(
+                    LoggingLevel.ERROR,
+                    'Available User => ' +
+                    'AssignmentUserId=' + au.Id +
+                    ', UserId=' + au.User__c +
+                    ', UserName=' + au.User__r.Name +
+                    ', BusinessHours=' + au.BusinessHours__c
+                );
+            }
+            
+            caseList = objAssignmentRuleService.assignRecordOwner(
+                caseList,
+                objAssignmentRule,
+                assignmentUserList
+            );
+            
+            System.debug(
+                LoggingLevel.ERROR,
+                'ADHA caseList AFTER assignment = ' + caseList
+            );
+            
+            objCaseService.updateCasesWithoutTrigger(caseList);
+           
+             List<Task> taskList = objActivityService.getOpenTasksBywhatIds(caseIds);
+                Map<Id, Id> caseOwnerMap = new Map<Id, Id>();
+                
+                for(Case cse : caseList) {
+                    caseOwnerMap.put(cse.Id, cse.OwnerId);
+                }
+                
+                List<Task> tasksToUpdate = new List<Task>();
+                
+                for(Task tsk : taskList) {
+                    
+                    if(caseOwnerMap.containsKey(tsk.WhatId)
+                       && tsk.OwnerId != caseOwnerMap.get(tsk.WhatId)) {
+                           
+                           tsk.OwnerId = caseOwnerMap.get(tsk.WhatId);
+                           tasksToUpdate.add(tsk);
+                       }
+                }
+                
+                // Update Task Owner = Case Owner
+                if(!tasksToUpdate.isEmpty()) {
+                    objActivityService.updateTasks(tasksToUpdate);
+                }
+        }
+    }
+}  
+
+    public static void brokerManagementTeamCaseAssignment(List<Id> recordIds){
+        
+        Set<Id> caseIds = new Set<Id>(recordIds);
+        CaseService objCaseService = CaseService.getInstance();
+        List<Case> caseList = new List<Case>();
+        
+        for (Case cse : objCaseService.getCaseByIds(caseIds)) {
+            caseList.add(cse);
+        }    
+        List<Case> caseListToUpdate = new List<Case>();    
+        if(!caseList.isEmpty()){       
+            AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();      
+            List<AssignmentRule__c> assignmentRuleList = objAssignmentRuleService.getAssignmentRuleAndUsersByProcessName(ASSIGNMENT_RULE_RECORD_TYPE_CASE,ASSIGNMENT_RULE_PROCESS_BROKER_CASE_ASSIGNMENT,'Broker');       
+            System.debug('assignrulelist' + assignmentRuleList);
+            System.debug('caselist' + caseList);        
+            for(Case cseRec : caseList){            
+                for(AssignmentRule__c assignmentRuleRec : assignmentRuleList){               
+                    List<String> projectList = String.isNotBlank(assignmentRuleRec.Project__c) ? assignmentRuleRec.Project__c.split(';') : new List<String>();                
+                    System.debug('projectList' + projectList);               
+                    if(String.isNotBlank(cseRec.Projectname__c) && projectList.contains(cseRec.Projectname__c)){                    
+                        List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(assignmentRuleRec.AssignmentUsers__r);                   
+                        System.debug('in if+' + assignmentUserList);                    
+                        caseListToUpdate.addAll(
+                            (List<Case>)objAssignmentRuleService.assignRecordOwner(new List<Case>{cseRec},assignmentRuleRec,assignmentUserList));
+                    }
+                    else if(String.isBlank(cseRec.Projectname__c) && String.isBlank(assignmentRuleRec.Project__c)){                    
+                        List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(assignmentRuleRec.AssignmentUsers__r);                    
+                        System.debug('in else+' + assignmentUserList);                    
+                        caseListToUpdate.addAll((List<Case>)objAssignmentRuleService.assignRecordOwner(new List<Case>{cseRec},assignmentRuleRec,assignmentUserList)
+                        );                
+                    }
+                }
+            }
+        }
+        objCaseService.updateCasesWithoutTrigger(caseListToUpdate);
+    }
+
 }

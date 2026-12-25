@@ -1,15 +1,13 @@
 <apex:page controller="InstallmentLineController" renderAs="pdf" showHeader="false" sidebar="false" standardStylesheets="false" applyBodyTag="false">
     <head>
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&amp;family=Lora:wght@400;500;600&amp;display=swap');
-            
             @page {
             size: 300mm 500mm;
             margin: 10mm;
             }
             
             body {
-            font-family: 'Lora', serif;
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 11pt;
             color: #000;
             line-height: 1.5;
@@ -18,7 +16,7 @@
             }
             
             h1 {
-            font-family: 'Cormorant Garamond', serif;
+            font-family: Arial, Helvetica, sans-serif;
             text-align: center;
             font-size: 20pt;
             font-weight: 600;
@@ -136,8 +134,8 @@
             }
             .invoice-meta td {
             padding: 4px 6px;
-            border: none;              /* remove border */
-            background-color: transparent; /* remove background */
+            border: none;              
+            background-color: transparent; 
             font-weight: 600;
             }
             
@@ -161,7 +159,7 @@
             width: 100%;
             text-align: center;
             font-size: 11pt;
-            font-family: 'Lora', serif;
+            font-family: Arial, Helvetica, sans-serif;
             }
             
             .footer td, .footer p {
@@ -189,13 +187,13 @@
             }
             
             .tax-invoice-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 22pt;      /* slightly larger for emphasis */
-            font-weight: 700;     /* bold */
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 22pt;      
+            font-weight: 700;     
             letter-spacing: 1px;
-            text-align: center;   /* center the text */
-            margin-top: 10px;     /* space below header */
-            margin-bottom: 20px;  /* space before customer info table */
+            text-align: center;   
+            margin-top: 10px;     
+            margin-bottom: 20px;  
             }
             
             .customer-flex-row {
@@ -222,7 +220,6 @@
             align-items: center;
             justify-content: flex-end;
             width: 100%;
-            margin-top:15px;
             }
             
             .vat-text {
@@ -235,18 +232,17 @@
             width: 100%;
             border-bottom: 1px solid black;
             margin-top: 6px;
-            height: 2px;      /* important for PDF */
-            display: block;   /* ensures full width rendering */
+            height: 2px;      
+            display: block;   
             }
             
             .bottom-underline2 {
             width: 100%;
             border-bottom: 1px solid black;
             margin-bottom: 6px;
-            height: 2px;      /* important for PDF */
-            display: block;   /* ensures full width rendering */
+            height: 2px;      
+            display: block;   
             }
-            
         </style>
     </head>
     
@@ -321,18 +317,18 @@
                 </tr>
             </thead>
             <tbody>
-                    <tr>
-                        <td>{!slNo}</td>
-                        <td>{!description}</td>
-                        <td>{!unitNo}</td>
-                        <td>{!qty}</td>
-                        <td>{!unitPrice}</td>
-                        <td>{!installmentNo}</td>
-                        <td>{!installmentAmt}</td>
-                        <td>{!IF(vatRate == 0, "0%", TEXT(vatRate) & "%")}</td>
-                        <td>{!vatAmt}</td>
-                        <td>{!grossAmt}</td>
-                    </tr>
+                <tr>
+                    <td>{!slNo}</td>
+                    <td>{!description}</td>
+                    <td>{!unitNo}</td>
+                    <td>{!qty}</td>
+                    <td>{!unitPrice}</td>
+                    <td>{!installmentNo}</td>
+                    <td>{!installmentAmt}</td>
+                    <td>{!IF(vatRate == 0, "0%", TEXT(vatRate) & "%")}</td>
+                    <td>{!vatAmt}</td>
+                    <td>{!grossAmt}</td>
+                </tr>
             </tbody>
         </table>
         
@@ -367,7 +363,7 @@
         </div>
         <div>
             Note: 
-			This is a Proforma Tax Invoice issued for approval and does not constitute a Tax Invoice under the UAE VAT Decree Law and its Executive Regulations
+            This is a Proforma Tax Invoice issued for approval and does not constitute a Tax Invoice under the UAE VAT Decree Law and its Executive Regulations
         </div>
         <!-- Signature -->
         <table width="100%" class="signature-block" style="margin-top:50px; font-size:11pt;">

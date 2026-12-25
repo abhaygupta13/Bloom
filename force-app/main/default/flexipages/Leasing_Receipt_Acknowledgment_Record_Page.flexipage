@@ -10,9 +10,6 @@
                             <value>Edit</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Delete</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>LeasingReceiptAcknowledgment__c.Re_Sync</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2 AND 3 AND 4</booleanFilter>
@@ -50,19 +47,32 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>LeasingReceiptAcknowledgment__c.ReceiptCreation</value>
+                            <value>Delete</value>
+                            <visibilityRule>
+                                <booleanFilter>1 OR 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Administrator</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Username}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>mkandy@bloomholding.com</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>LeasingReceiptAcknowledgment__c.Update_Cheque_Status</value>
                             <visibilityRule>
                                 <booleanFilter>1 AND 2 AND 3</booleanFilter>
                                 <criteria>
-                                    <leftValue>{!Record.OnHold__c}</leftValue>
+                                    <leftValue>{!Record.Withdrawal__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>false</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!Record.Withdrawal__c}</leftValue>
+                                    <leftValue>{!Record.OnHold__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>false</rightValue>
                                 </criteria>
@@ -174,6 +184,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.DefaultPropertyBank__c</fieldItem>
+                <identifier>RecordDefaultPropertyBank__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.IsIntercompanyTransaction__c</fieldItem>
                 <identifier>RecordIsIntercompanyTransaction_cField</identifier>
             </fieldInstance>
@@ -185,7 +205,17 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.FundingEntity__c</fieldItem>
-                <identifier>RecordFundingEntity__cField</identifier>
+                <identifier>RecordFundingEntity_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ReceivingEntity__c</fieldItem>
+                <identifier>RecordReceivingEntity_cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.IsIntercompanyTransaction__c}</leftValue>
@@ -211,77 +241,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.OnHold__c</fieldItem>
-                <identifier>RecordOnHold__cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.Withdrawal__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Replacement__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Withdrawal__c</fieldItem>
-                <identifier>RecordWithdrawal__cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.OnHold__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Replacement__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Replacement__c</fieldItem>
-                <identifier>RecordReplacement__cField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.OnHold__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Withdrawal__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Note__c</fieldItem>
-                <identifier>RecordNote__cField</identifier>
+                <fieldItem>Record.DefaultPropertyBankAccountId__c</fieldItem>
+                <identifier>RecordDefaultPropertyBankAccountId__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d1fbb4fa-d861-49d8-922a-096c92b983fe</name>
@@ -352,15 +313,31 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.ReceivingEntity__c</fieldItem>
-                <identifier>RecordReceivingEntity_cField</identifier>
+                <fieldItem>Record.AppliedAmount__c</fieldItem>
+                <identifier>RecordAppliedAmount__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.OnHold__c</fieldItem>
+                <identifier>RecordOnHold_cField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
                     <criteria>
-                        <leftValue>{!Record.IsIntercompanyTransaction__c}</leftValue>
+                        <leftValue>{!Record.Withdrawal__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Replacement__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -371,8 +348,64 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.ReceiptReferenceNumber__c</fieldItem>
-                <identifier>RecordReceiptReferenceNumber_cField</identifier>
+                <fieldItem>Record.Withdrawal__c</fieldItem>
+                <identifier>RecordWithdrawal_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.OnHold__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Replacement__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Replacement__c</fieldItem>
+                <identifier>RecordReplacement_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.OnHold__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Withdrawal__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.MarkDeleteReverse__c</fieldItem>
+                <identifier>RecordMarkDeleteReverse_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IsBounceChequeActionTaken__c</fieldItem>
+                <identifier>RecordIsBounceChequeActionTaken_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ad0902a6-57e9-4d18-85dc-1ee16f2373cb</name>
@@ -568,8 +601,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.IsBounceChequeActionTaken__c</fieldItem>
-                <identifier>RecordIsBounceChequeActionTaken_cField</identifier>
+                <fieldItem>Record.ReversalStatusReason__c</fieldItem>
+                <identifier>RecordReversalStatusReason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-5e81ec75-c9c2-4d07-9533-37e2dcec021e</name>
@@ -672,6 +705,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SendtoSAP__c</fieldItem>
                 <identifier>RecordSendtoSAP_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>System Administrator</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -680,8 +720,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.SAPDocumentNumber__c</fieldItem>
-                <identifier>RecordSAPDocumentNumber__cField</identifier>
+                <fieldItem>Record.SAPBankClearingDoc__c</fieldItem>
+                <identifier>RecordSAPBankClearingDoc_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
+                <identifier>RecordIntegrationTriggeredDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-063deece-9369-4053-99ef-b73bfda5fd83</name>
@@ -724,8 +774,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
-                <identifier>RecordIntegrationTriggeredDate__cField</identifier>
+                <fieldItem>Record.SAPDocumentNumber__c</fieldItem>
+                <identifier>RecordSAPDocumentNumber__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9a40c297-f4e4-4111-91ce-e05ece25ed44</name>
@@ -802,48 +852,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.CustomerTransferReference__c</fieldItem>
-                <identifier>RecordCustomerTransferReference_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Decision__c</fieldItem>
-                <identifier>RecordDecision_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ErrorReason__c</fieldItem>
-                <identifier>RecordErrorReason_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.HoldDate__c</fieldItem>
                 <identifier>RecordHoldDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.IsCreatedFromLink__c</fieldItem>
-                <identifier>RecordIsCreatedFromLink_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -872,8 +882,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.PaidBy__c</fieldItem>
-                <identifier>RecordPaidBy_cField</identifier>
+                <fieldItem>Record.ChequeBounced__c</fieldItem>
+                <identifier>RecordChequeBounced__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -882,98 +892,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.ReasonCode__c</fieldItem>
-                <identifier>RecordReasonCode_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedDateFinance__c</fieldItem>
-                <identifier>RecordReceivedDateFinance_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromCompanyType__c</fieldItem>
-                <identifier>RecordReceivedFromCompanyType_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromIncorporatedIn__c</fieldItem>
-                <identifier>RecordReceivedFromIncorporatedIn_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Received_from_Nationality__c</fieldItem>
-                <identifier>RecordReceived_from_Nationality_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromRegisteredOffice__c</fieldItem>
-                <identifier>RecordReceivedFromRegisteredOffice_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromTradeLicense__c</fieldItem>
-                <identifier>RecordReceivedFromTradeLicense_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.RejectedbyFinance__c</fieldItem>
-                <identifier>RecordRejectedbyFinance_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SalesManagerEmail__c</fieldItem>
-                <identifier>RecordSalesManagerEmail_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SAPBankClearingDoc__c</fieldItem>
-                <identifier>RecordSAPBankClearingDoc_cField</identifier>
+                <fieldItem>Record.UnappliedAmount__c</fieldItem>
+                <identifier>RecordUnappliedAmount__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -992,8 +912,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Drawloop_Next__c</fieldItem>
-                <identifier>RecordDrawloop_Next__cField</identifier>
+                <fieldItem>Record.LastModifiedById</fieldItem>
+                <identifier>RecordLastModifiedByIdField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1002,8 +922,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.VerifiedbyFinance__c</fieldItem>
-                <identifier>RecordVerifiedbyFinance_cField</identifier>
+                <fieldItem>Record.CreatedById</fieldItem>
+                <identifier>RecordCreatedByIdField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-3c09f619-1008-4f9c-a932-024e5df00532</name>
@@ -1046,16 +966,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.MarkDeleteReverse__c</fieldItem>
-                <identifier>RecordMarkDeleteReverse_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Reason__c</fieldItem>
                 <identifier>RecordReason_cField</identifier>
             </fieldInstance>
@@ -1076,78 +986,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.MortgageCheque__c</fieldItem>
-                <identifier>RecordMortgageCheque_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Receipt__c</fieldItem>
                 <identifier>RecordReceipt_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedbyFinance__c</fieldItem>
-                <identifier>RecordReceivedbyFinance_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromEmiratesID__c</fieldItem>
-                <identifier>RecordReceivedFromEmiratesID_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromPassport__c</fieldItem>
-                <identifier>RecordReceivedFromPassport_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromName__c</fieldItem>
-                <identifier>RecordReceivedFromName_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReceivedFromType__c</fieldItem>
-                <identifier>RecordReceivedFromType_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ReversalStatusReason__c</fieldItem>
-                <identifier>RecordReversalStatusReason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1176,16 +1016,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.UnitNumber__c</fieldItem>
-                <identifier>RecordUnitNumber_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Account__c</fieldItem>
                 <identifier>RecordAccount_cField</identifier>
             </fieldInstance>
@@ -1196,48 +1026,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.UnappliedAmount__c</fieldItem>
-                <identifier>RecordUnappliedAmount__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ChequeBounced__c</fieldItem>
-                <identifier>RecordChequeBounced__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.AppliedAmount__c</fieldItem>
-                <identifier>RecordAppliedAmount__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LastModifiedById</fieldItem>
-                <identifier>RecordLastModifiedByIdField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Type__c</fieldItem>
-                <identifier>RecordType_cField</identifier>
+                <fieldItem>Record.UnitNumber__c</fieldItem>
+                <identifier>RecordUnitNumber_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-54eab460-e16c-43dc-a674-8ac822501ba2</name>
@@ -1358,12 +1148,6 @@
                 <identifier>flexipage_fieldSection</identifier>
             </componentInstance>
         </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>force:recordDetailPanelMobile</componentName>
-                <identifier>force_recordDetailPanelMobile</identifier>
-            </componentInstance>
-        </itemInstances>
         <mode>Replace</mode>
         <name>detailTabContent</name>
         <type>Facet</type>
@@ -1406,6 +1190,32 @@
                 <identifier>c_documentManagement</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>LeasingReceiptAcknowledgment__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>AttachedContentDocuments</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer3</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-a543bbdc-da07-4b3e-9cb7-e74acf6cee47</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1436,7 +1246,7 @@
                 <identifier>force_relatedListSingleContainer2</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-3d68a231-c874-47c9-9a94-4355f96094db</name>
+        <name>Facet-28a715a6-a051-4852-889c-ad6bac710746</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1466,7 +1276,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Standard.Tab.relatedLists</value>
+                    <value>Receipt Allocation</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>relatedListsTab</identifier>
@@ -1490,7 +1300,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-3d68a231-c874-47c9-9a94-4355f96094db</value>
+                    <value>Facet-28a715a6-a051-4852-889c-ad6bac710746</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
@@ -1524,16 +1334,6 @@
         <type>Region</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>showLegacyActivityComposer</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentName>runtime_sales_activities:activityPanel</componentName>
-                <identifier>runtime_sales_activities_activityPanel</identifier>
-            </componentInstance>
-        </itemInstances>
         <mode>Replace</mode>
         <name>sidebar</name>
         <type>Region</type>

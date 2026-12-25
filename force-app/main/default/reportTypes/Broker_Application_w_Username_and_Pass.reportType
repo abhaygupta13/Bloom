@@ -955,32 +955,17 @@
             <field>Contact__c.BrokerContactRole__c</field>
             <table>BrokerApplication__c.Accounts1__r.Users__r</table>
         </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UUID__c</field>
-            <table>BrokerApplication__c.Accounts1__r.Users__r</table>
-        </columns>
         <masterLabel>Users</masterLabel>
     </sections>
     <sections>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADMORNExpiryDate__c</field>
+            <field>IsCommunity__c</field>
             <table>BrokerApplication__c.Accounts1__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BPType__c</field>
-            <table>BrokerApplication__c.Accounts1__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementRenewalStatus__c</field>
-            <table>BrokerApplication__c.Accounts1__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementExpiryDate__c</field>
+            <field>IsSegmentationExcluded__c</field>
             <table>BrokerApplication__c.Accounts1__r</table>
         </columns>
         <masterLabel>Accounts</masterLabel>

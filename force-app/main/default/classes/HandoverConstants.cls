@@ -48,8 +48,8 @@ public class HandoverConstants {
 
     public static String Handover_Sub_Status_QA_Snagging = 'QA Snagging';
     public static String Handover_Sub_Status_QA_DeSnagging = 'QA De-Snagging';
-    public static String Handover_Sub_Status_Upload_SOA = 'Upload SOA';
-    public static String Handover_Sub_Status_Upload_SPA = 'Upload SPA';
+     public static String Handover_Sub_Status_Upload_SOA = 'Review SOA';
+    public static String Handover_Sub_Status_Upload_SPA = 'Review SPA';
     public static String Handover_Sub_Status_Handover_Keys_to_BAM = 'Handover Keys to BAM';
     public static String Handover_Sub_Status_Send_CHO_and_NOC = 'Send Handover Notice';
     public static String Handover_Sub_Status_Book_Appointment_with_Customer = 'Book Appointment with Customer';

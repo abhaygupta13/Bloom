@@ -25,7 +25,7 @@ public class BAPPAgencyInfoUpdateHandlerTest {
         req.accountId = acc.Id;
         req.contactId = con.Id;
         req.caseDescription = 'Test Case';
-        req.caseStatus = 'New';
+        req.caseStatus = 'Draft';
         req.serviceRequestType = 'Broker Service Request';
         req.category = 'Broker Service Request';
         req.subCategory = 'Broker Agency Details Update';
@@ -97,7 +97,7 @@ public class BAPPAgencyInfoUpdateHandlerTest {
         reqObj.contactId = con.Id;
         reqObj.caseId = c.Id;
         reqObj.caseDescription = 'Updated Description';
-        reqObj.caseStatus = 'Approved';
+        reqObj.caseStatus = 'Submitted';
         reqObj.serviceRequestType = 'Broker Service Request';
         reqObj.subCategory = 'Broker Agency Details Update';
         

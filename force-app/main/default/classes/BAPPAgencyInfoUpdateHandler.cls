@@ -3,9 +3,11 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
     private static final String NOT_APPROVED = 'Not Approved';
     private static final String PORTAL = 'Portal';
     private static final String SUBMITTED = 'Submitted';
+    private static final String DRAFT = 'Draft';
     private static final String PENDING = 'Pending';
     private static final String CONTENT_TYPE = 'Content-Type';
     private static final String APPLICATION_JSON = 'application/json;charset=UTF-8';
+    private static final String SERVICE_REQUEST = 'Service Request';
     // -----------------------------
     // Request Wrapper
     // -----------------------------
@@ -32,8 +34,8 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
         public Boolean isVatRegistered;
         public Date vatUndertakingIssueDate;
         public String taxRegistrationNumber;
-        public String agencyName;
-        public String agencyType;
+        public String agencyName; //US-912
+        public String agencyType; //US-912
     }
     
     public class AddressDetails {
@@ -95,16 +97,18 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
     // -----------------------------
     public static void handleAgencyInfoUpdate(String requestBodyString) {
         try {
-            AgencyInfoUpdateRequest input =
-                (AgencyInfoUpdateRequest) JSON.deserialize(requestBodyString, AgencyInfoUpdateRequest.class);
+            AgencyInfoUpdateRequest input = (AgencyInfoUpdateRequest) JSON.deserialize(requestBodyString, AgencyInfoUpdateRequest.class);
             
             if (input == null || input.accountId == null || input.contactId == null) {
                 sendError('Invalid request. accountId and contactId are required.');
                 return;
             }
-            
+            // Validate caseStatus
+            if (String.isNotBlank(input.caseStatus) && input.caseStatus != DRAFT && input.caseStatus != SUBMITTED) {
+                sendError('Invalid case status provided.');
+                return;
+            }
             Contact contact = ContactService.getInstance().getContactById(input.contactId);
-            
             
             // --- Verify contact belongs to the account ---
             if (contact.AccountId != input.accountId) {
@@ -180,9 +184,11 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
                 caseRec.Draft__c = true;
                 caseRec.ApprovalStatus__c = NOT_APPROVED;
                 caseRec.TypeofEstablishment__c = agencyType.TypeofEstablishment__c;
+                caseRec.CustomerName__c = agencyType.Name;
                 caseRec.Subject = input.subCategory;
             	caseRec.Origin = PORTAL;
                 caseRec.OwnerId = bloomQueueId;
+                caseRec.CaseType__c = SERVICE_REQUEST;
             } else {
                 // -------- UPDATE CASE --------
                 caseRec = CaseService.getInstance().getCaseById(input.caseId);
@@ -198,7 +204,6 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
                     sendError(System.Label.BAPP_Error_Update_Service_Request);
                     return;
                 }
-                
                 caseRec.Status = input.caseStatus;
             }
             
@@ -206,15 +211,11 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             //Assign Bloom_Broker_Management queue as Owner on update
             if (bloomQueueId != null) {
                 caseRec.OwnerId = bloomQueueId;
-                
             }
             
             // Common fields for Create/Update
             caseRec.Description = input.caseDescription;
-            // caseRec.Category__c = input.category;
-             caseRec.SubType__c = input.serviceRequestType;
-            //caseRec.ApprovalStatus__c = input.caseStatus;
-            //caseRec.Status = input.caseStatus;
+            caseRec.SubType__c = input.serviceRequestType;
             caseRec.Type = input.category;
             caseRec.ServiceCatalog__c = sc != null ? sc.Id : null;
             
@@ -223,8 +224,6 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
                 caseRec.CommercialLicenseExpiryDate__c = input.agencyInformation.commercialLicenseExpiryDate;
                 caseRec.AgencyName__c = input.agencyInformation.agencyName;
                 caseRec.AgencyType__c = input.agencyInformation.agencyType;
-                // caseRec.IsVATRegistered__c = input.agencyInformation.isVatRegistered;
-                // Assign only if not null to avoid INVALID_TYPE_ON_FIELD_IN_RECORD
                 if (input.agencyInformation.isVatRegistered != null) {
                     caseRec.IsVATRegistered__c = input.agencyInformation.isVatRegistered;
                 }
@@ -247,9 +246,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
             }
             
             Boolean isSubmitted = false;
-
             if (input.caseStatus == SUBMITTED) {
-                //caseRec.Status = 'New';
                 caseRec.Draft__c = false;
                 caseRec.ApprovalStatus__c = PENDING;
                 isSubmitted = true;
@@ -261,16 +258,9 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
                 Case updatedCase = CaseService.getInstance().updateCase(caseRec);
             }
             
-            // Update Account phone directly
-            // if (input.addressDetails != null && !String.isBlank(input.addressDetails.companyPhoneNumber)) {
-            //     Account accToUpdate = new Account(Id = input.accountId, Phone = input.addressDetails.companyPhoneNumber);
-            //     update accToUpdate;
-            // }
-            
             // Update Account phone and country code directly
             system.debug('input.addressDetails>>>>'+input.addressDetails);
-            if (input.addressDetails != null 
-                && (!String.isBlank(input.addressDetails.companyPhoneNumber) || !String.isBlank(input.addressDetails.countryCode))) {
+            if (input.addressDetails != null && (!String.isBlank(input.addressDetails.companyPhoneNumber) || !String.isBlank(input.addressDetails.countryCode))) {
                     Account accToUpdate = new Account(Id = input.accountId);
                     if (!String.isBlank(input.addressDetails.companyPhoneNumber)) {
                         accToUpdate.Phone = input.addressDetails.companyPhoneNumber;
@@ -303,15 +293,12 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
     
     private static void sendError(String msg) {
         RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
-        RestContext.response.responseBody = Blob.valueOf(JSON.serialize(
-            new Map<String, Object>{ 'status' => 'error', 'message' => msg }
-        ));
+        RestContext.response.responseBody = Blob.valueOf(JSON.serialize(new Map<String, Object>{ 'status' => 'error', 'message' => msg }));
         RestContext.response.statusCode = 400;
     }
     
     @TestVisible
     private static Map<String, Object> buildAgencyInfoUpdateResponse(Case caseRec, Account acc, Contact con, BAPPAgencyInfoUpdateHandler.AgencyInfoUpdateRequest input) {
-        
         Map<String, Object> responseMap = new Map<String, Object>();
         responseMap.put('caseId', caseRec.Id);
         responseMap.put('caseStatus', caseRec.Status);
@@ -357,8 +344,7 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
         
         // Documents
         List<Map<String, String>> accDocuments = new List<Map<String, String>>();
-        List<Document__c> relatedDocs = DocumentService.getInstance()
-            .getExistingDocuments(new Set<Id>{caseRec.Id});
+        List<Document__c> relatedDocs = DocumentService.getInstance().getExistingDocuments(new Set<Id>{caseRec.Id});
         for (Document__c doc : relatedDocs) {
             accDocuments.add(new Map<String, String>{
                 'id' => doc.Id,
@@ -369,7 +355,6 @@ public with sharing class BAPPAgencyInfoUpdateHandler {
         
         // Assign agencyDetails to response
         responseMap.put('agencyDetails', agencyDetailsMap);
-        
         return responseMap;
     }
 

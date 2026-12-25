@@ -62,7 +62,7 @@ public class InstallmentLineController {
         Address addr = installmentLine.SalesOrder__r.Account__r.PersonMailingAddress;  
         companyName = installmentLine.SalesOrder__r.Unit__r.Project__r.Company__r.Name != null ? installmentLine.SalesOrder__r.Unit__r.Project__r.Company__r.Name : null;
         String companyaddr = installmentLine.SalesOrder__r.Unit__r.Project__r.Company__r.Address__c;
-
+        
         if (!String.isBlank(companyaddr)) {
             List<String> parts = companyaddr.split(',');
             List<String> lines = new List<String>();
@@ -79,7 +79,7 @@ public class InstallmentLineController {
         } else {
             companyAddress = null;
         }
-
+        
         companyTRN = installmentLine.SalesOrder__r.Unit__r.Project__r.Company__r.TRN__c != null ? installmentLine.SalesOrder__r.Unit__r.Project__r.Company__r.TRN__c : null;
         if (addr != null) {
             List<String> parts = new List<String>();
@@ -105,7 +105,13 @@ public class InstallmentLineController {
         // Populate Tax Invoice metadata
         unitNo = installmentLine.SalesOrder__r.Unit__r.Name;
         taxInvoiceNo = installmentLine.SalesOrder__r.Name;              
-        taxInvoiceDate = formatDate(Date.today());               
+        taxInvoiceDate = formatDate(Date.today());    
+        if (String.isNotBlank(taxInvoiceNo)) {
+            String docName = ApexPages.currentPage().getParameters().get('docName');
+            String prefix = (docName == 'ProformaInvoice') ? 'Proforma Invoice - ' : 'Tax Invoice - ';
+            String safeFileName = prefix + taxInvoiceNo.replaceAll('[^a-zA-Z0-9._-]', '_');
+            ApexPages.currentPage().getHeaders().put('Content-Disposition','inline; filename="' + safeFileName + '.pdf"');
+        }
         dateOfSupply = formatDate(Date.today()); 
         typeOfSupply = (installmentLine.SalesOrder__r.Tax_Percentage__c > 0 ? 'Commercial' : 'Residential');
         projectName = installmentLine.SalesOrder__r.ProjectName__c;

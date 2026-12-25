@@ -55,13 +55,11 @@ public inherited sharing class ReceiptAcknowledgementService {
     }
     
     public List<ReceiptAcknowledgement__c> updateReceiptAcknowledgements(List<ReceiptAcknowledgement__c> receiptAcknowledgementList){
-        
         if(receiptAcknowledgementList != NULL && !receiptAcknowledgementList.isEmpty()){
             update receiptAcknowledgementList;
         }
         return receiptAcknowledgementList;
     }
-    
     public List<ReceiptAcknowledgement__c> insertReceiptAcknowledgements(List<ReceiptAcknowledgement__c> receiptAcknowledgementList){
         if(receiptAcknowledgementList != NULL && !receiptAcknowledgementList.isEmpty()){
             insert receiptAcknowledgementList;
@@ -110,7 +108,7 @@ public inherited sharing class ReceiptAcknowledgementService {
     }
     public List<ReceiptAcknowledgement__c> getReceiptAcknowledgementByIds(Set<Id> receiptAcknowledgementIdSet){
         return [SELECT Id, Name, BankName__c, Reason__c, Remarks__c, ChequeBouncedDate__c, SAP_Special_GL_Indicator__c, ReceiptPostingDate__c, PaymentType__c,
-                SAP_Wire_GL_Sub_Account__c, SAP_Cheque_GL_Sub_Account__c, SAP_Main_Buyer_BP_No__c, ReferenceNumber__c, Unit_Number__c, VerifyDate__c, Amount__c, 
+                SAP_Wire_GL_Sub_Account__c, SAP_Cheque_GL_Sub_Account__c, SAP_Main_Buyer_BP_No__c, ReferenceNumber__c, UnitNumber__c, VerifyDate__c, Amount__c, 
                 New_Maturity_Date__c, MaturityDate__c, SAP_Document_No__c, SAP_Company_Code__c, SAP_Contract_Number__c, 
                 SAP_Condition_Type__c,SalesOrder__r.Unit__r.Project__r.BounceChequeFeeERPCondition__c,Unit__r.Project__r.Company__c, SalesOrder__r.Unit__r.BuildingSectionName__r.SAP_Building_No__c, 
                 Unit__r.Project__r.BounceChequeFeeThresholdDays__c, Unit__r.Project__r.BounceChequeFeeAmount__c, 
@@ -137,6 +135,8 @@ public inherited sharing class ReceiptAcknowledgementService {
                 Bank_Account__r.BankNameCorporate__c, SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BankNameCorporate__c, 
                 Bank_Account__r.BeneficiaryNameCorporate__c,
                 SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BeneficiaryNameCorporate__c, 
+                SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.AccountNumberCorporate__c,
+                SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.IBANNoCorporate__c,
                 Bank_Account__r.AccountNumberCorporate__c, SalesOrder__r.Virtual_Bank_Account_Number__c, Bank_Account__r.IBANNoCorporate__c, 
                 SalesOrder__r.Virtual_Account_IBAN__c, Bank_Account__r.SwiftCodeCorporate__c, 
                 SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.SwiftCodeCorporate__c,
@@ -144,7 +144,7 @@ public inherited sharing class ReceiptAcknowledgementService {
                 SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.BeneficiaryNameCorporate__c,
                 SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.AccountNumberCorporate__c,
                 SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.IBANNoCorporate__c,
-                SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.SwiftCodeCorporate__c, SalesOrder__r.SalesManager__r.Email, 
+                SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.SwiftCodeCorporate__c, SalesOrder__r.SalesManager__r.Email,Contact__c,
                 (SELECT Id,ReceiptAcknowledgement__c,TypeOfInvoice__c,AmountApplied__c
                  FROM Receipt_Allocations__r WHERE InstallmentLine__r.Type__c = 'Down Payment')
                 FROM ReceiptAcknowledgement__c WHERE Id IN : receiptAcknowledgementIdSet];
@@ -160,7 +160,7 @@ public inherited sharing class ReceiptAcknowledgementService {
     }
     
     public List<ReceiptAcknowledgement__c> getAllReceiptAcknowledgementBySalesOrders(Set<Id> salesOrderIdSet){
-        return [SELECT Id, MaturityDate__c,VerifyDate__c,SAP_Document_No__c,Due_Date__c
+        return [SELECT Id, MaturityDate__c,VerifyDate__c,SAP_Document_No__c,Due_Date__c,PaymentType__c,Status__c,SAP_Condition_Type__c
                 FROM ReceiptAcknowledgement__c
                 WHERE SalesOrder__c IN :salesOrderIdSet AND  
                 MaturityDate__c <= :System.today()];
@@ -195,11 +195,11 @@ public inherited sharing class ReceiptAcknowledgementService {
                 FROM ReceiptAcknowledgement__c 
                 WHERE SalesOrder__c = : salesOrderId AND Status__c != 'Reversed'];     
     }
-    
+
     public List<ReceiptAcknowledgement__c> deleteReceiptAcknowledgementWithoutTrigger(List<ReceiptAcknowledgement__c> raList){
         if(raList != NULL && !raList.isEmpty()){
             ReceiptAcknowledgementTriggerHandler.isTriggerDisabled = true;
-            ReceiptAcknowledgeDeleteHandler.isTriggerDisabled = true;
+            
             delete raList;
             ReceiptAcknowledgementTriggerHandler.isTriggerDisabled = false; 
         }
@@ -231,7 +231,7 @@ public inherited sharing class ReceiptAcknowledgementService {
         paramMap.put('Param2', receiptAck.SAP_Contract_Number__c);
         paramMap.put('Param3', String.valueOf(receiptAck.Name));
         paramMap.put('Param4', receiptAck.New_Maturity_Date__c != null ? String.valueOf(receiptAck.New_Maturity_Date__c) : String.valueOf(receiptAck.MaturityDate__c));
-        
+    
         paramMap.put('Param5', String.valueOf(receiptAck.VerifyDate__c));
         paramMap.put('Param6', receiptAck.Unit__r != null ? receiptAck.Unit__r.SAP_Unit_Number__c : '');
         paramMap.put('Param7', String.valueOf(receiptAck.Amount__c));

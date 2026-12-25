@@ -14,6 +14,20 @@
         </criteriaItems>
         <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Share_With_Sales_Team</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Share With Sales Team</label>
+        <sharedTo>
+            <group>Sales_Manager</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>SalesManager__c</field>
+            <operation>equals</operation>
+            <value>$User.Id</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
     <sharingOwnerRules>
         <fullName>ReadWritetoSalesOperations</fullName>
         <accessLevel>Edit</accessLevel>

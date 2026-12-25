@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">https://bloomholding--uat.sandbox.my.site.com/vehicleregistration?id=</value>
+        <value xsi:type="xsd:string">https://bizapps.bloomholding.com/vehicleregistration?id=</value>
     </values>
 </CustomMetadata>

@@ -23,6 +23,11 @@ public class BAWebServiceHelper {
     private static final string CANCELLED_STR { get { return 'Cancelled'; } }
     private static final string APPOINTMENT_STR { get { return 'Appointment'; } }
     private static final string MEETING_STR { get { return 'Meeting'; } }
+    private static final string HANDOVER_STR { get { return 'Handover'; } }
+    private static final string POST_HANDOVER_INSTALLMENT_STR { get { return 'Post Handover Installment'; } }
+    private static final string APPOINTMENT_BOOKED_FROM_APP { get { return 'Appointment Booked From App'; } }
+    private static final string ADHA_CUSTOMER_STR { get { return 'ADHA Customer'; } }
+
     
     private static BAWebServiceHelper instance;
     
@@ -44,9 +49,9 @@ public class BAWebServiceHelper {
         if(accList == NULL || accList.isEmpty()){
             return data;
         }
-
+        
         List<SalesOrder__c> soList  = SalesOrderService.getInstance().getMobileAppActiveSalesOrdersByAccountId(accList[0].Id);
-
+        
         if(soList == NULL || soList.isEmpty()){
             return data;
         }
@@ -84,7 +89,7 @@ public class BAWebServiceHelper {
                                                                                                                                                      nationality, phoneCountryCode, mobileNumber,
                                                                                                                                                      email, deviceId, registrationType);
                                                                 objAppRegistration = objAppRegistrationService.insertAppRegistration(objAppRegistration);
-                                                                List<Document__c> documentList = objDocumentService.getDocumentsByParentId(objAppRegistration.Id);
+                                                                List<Document__c> documentList = objDocumentService.getDocumentsByParentIds(new Set<Id>{ objAppRegistration.Id }, AppRegistration__c.SObjectType);
                                                                 
                                                                 List<Object> docList = new List<Object>();
                                                                 for(Document__c objDocument :documentList){
@@ -128,7 +133,7 @@ public class BAWebServiceHelper {
     }
 
     public Boolean isValidCustomer(String customerId){
-        Contact con = ContactService.getInstance().getContactById(customerId);
+        Contact con = String.isNotBlank(customerId) ? ContactService.getInstance().getContactById(customerId) : null;
         if(con == NULL ||  con.AccountId == NULL){
             return false;
         }
@@ -212,6 +217,10 @@ public class BAWebServiceHelper {
         }
         else if (idType == 'UAEPASS'){
             objLeadList = LeadService.getInstance().getADHALeadByEID(idValue);
+
+            if(objLeadList.isEmpty()){
+                objContactList = objContactService.getContactByEmiratesId(idValue);
+            }
         }
 
         if(!objLeadList.isEmpty()){
@@ -223,10 +232,16 @@ public class BAWebServiceHelper {
             data.put('nationality', objLead.nationality__c);
             data.put('primary_country_code', objLead.PhoneCountryCode__c);
             data.put('primary_phone', objLead.MobilePhone);
+            data.put('email', objLead.Email);
             data.put('passport_number', objLead.Passport_Number__c);
             data.put('emairates_id', objLead.Emirates_Id__c);
             data.put('loan_Amount', objLead.LoanAmount__c);
-
+            data.put('isAppointmentBookingEnabled', objLead.IsEnabledAppointmentBooking__c);
+            data.put('isUnitReserveEnabled', objLead.IsEnabledUnitReservation__c);
+            data.put('appointmentBookingStartDate', objLead.AppointmentBookingStartDate__c);
+            data.put('appointmentBookingEndDate', objLead.AppointmentBookingEndDate__c);
+            data.put('userType', ADHA_CUSTOMER_STR);
+            
             if(objLead.ProjectLookup__c != null){
                 data.put('project_id', objLead.ProjectLookup__c);
                 data.put('project_name', objLead.ProjectLookup__r.Name);
@@ -250,9 +265,6 @@ public class BAWebServiceHelper {
                 data.put('booking_date', null);
                 data.put('booking_expiry_date', null);
             }
-
-            data.put('booking_form_sent_date', objLead.BookingFormSentDate__c );
-            data.put('booking_form_signed_date', objLead.BookingFormSignedDate__c);
             data.put('current_status', objLead.BookingStatus__c);
 
             Map<String, Object> salesAgentDetailObj = new Map<String, Object>();
@@ -261,7 +273,21 @@ public class BAWebServiceHelper {
             salesAgentDetailObj.put('email', objLead.Owner.Email);
             salesAgentDetailObj.put('phone_number', objLead.Owner.Phone);
 
-            data.put('sales_agent_details', salesAgentDetailObj); 
+            data.put('sales_agent_details', salesAgentDetailObj);
+
+            Map<String, Object> bankDetailObj = new Map<String, Object>();
+            if(objLead.ProjectLookup__c != null){
+                List<BuildingSection__c> buildingSectionList = BuildingSectionService.getInstance().getBuildingSectionWithBankDetailsByProjectId(objLead.ProjectLookup__c);
+                if(!buildingSectionList.isEmpty() && buildingSectionList[0].Primary_Account_Installment__r != null){
+                    BankAccount__c objBankAccount = buildingSectionList[0].Primary_Account_Installment__r;
+                    bankDetailObj.put('bank_name', objBankAccount.BankNameCorporate__c);
+                    bankDetailObj.put('beneficiary_name', objBankAccount.BeneficiaryNameCorporate__c);
+                    bankDetailObj.put('account_number', objBankAccount.AccountNumberCorporate__c);
+                    bankDetailObj.put('IBAN_number', objBankAccount.IBANNoCorporate__c);
+                    bankDetailObj.put('swift_code', objBankAccount.SwiftCodeCorporate__c);
+                }
+            }
+            data.put('bank_details', bankDetailObj);
         }
         else if(!objContactList.isEmpty()){
             Contact objContact = objContactList[0];
@@ -280,7 +306,7 @@ public class BAWebServiceHelper {
             }
             UnitService objUnitService = UnitService.getInstance();
             Map<Id, List<Document__c>> unitVsDocumentsMap = objUnitService.getUnitDocumentsByUnitIds(unitIds);
-
+            
             for(SalesOrder__c objSalesOrder :salesOrderList){
                 Map<String, Object> soData = new Map<String, Object>();
                 soData.put('salesorder_id',objSalesOrder.Id);
@@ -299,6 +325,9 @@ public class BAWebServiceHelper {
                 soData.put('number_of_bathrooms', objSalesOrder.Unit__r.NumberOfBathrooms__c);
                 soData.put('handover_date', objSalesOrder.Handover_Date__c);
                 soData.put('spa_status', objSalesOrder.SPA_Collection_Status__c);
+                soData.put('status', objSalesOrder.SubStatus__c);
+                soData.put('isADHAUnit', String.isNotBlank(objSalesOrder.ADHAApplicationNumber__c));
+                soData.put('isOnlinePaymentEnabled', objSalesOrder.Unit__r.Project__r.IsOnlinePaymentEnabled__c);
                 soData.put('total_price', objSalesOrder.NetAmount__c);
                 if(objSalesOrder.NetAmount__c != NULL && objSalesOrder.Sales_Order_Cleared_Amount__c != NULL){
                     soData.put('outstanding_amount', objSalesOrder.NetAmount__c - objSalesOrder.Sales_Order_Cleared_Amount__c);
@@ -354,6 +383,9 @@ public class BAWebServiceHelper {
             data.put('tertiary_phone', objContact.TertiaryMobilePhone__c);
             data.put('passport_number', objContact.PassportNumber__c);
             data.put('emairates_id', objContact.Emirates_Id__c); 
+            data.put('hasAppAccess', (objContact.User__c != null && objContact.User__r.isActive__c) ? true : false);
+            data.put('userType', objContact.User__r?.User_Type__c);
+
             
             List<Object> docDataList = new List<Object>();
             for(Document__c objDoc :customerDocList){
@@ -374,7 +406,7 @@ public class BAWebServiceHelper {
         List<Object> installmentDataList = new List<Object>();
         List<Object> saleOrderOtherChargeDataList = new List<Object>();
 
-        Contact con = ContactService.getInstance().getContactById(customerId);
+        Contact con = String.isNotBlank(customerId) ? ContactService.getInstance().getContactById(customerId) : null;
         if(con == NULL ||  con.AccountId == NULL){
             return data;
         }
@@ -387,39 +419,71 @@ public class BAWebServiceHelper {
         List<InstallmentLines__c> objInstallmentLines = InstallmentLineService.getInstance().getInstallmentLinesBySalesOrderId(salesOrderId);
         Map<Id,InstallmentLines__c> objInstallmentLinesWithAllocationsMap = new Map<Id,InstallmentLines__c>(InstallmentLineService.getInstance().getInstallmentLinesNAllocationBySalesOrderId(salesOrderId));
         List<SalesOrderOtherCharges__c> objSalesOrderOtherCharges = SalesOrderOtherChargesService.getInstance().getActiveSalesOrderChargesBySalesOrderId(salesOrderId);
+        
+        BuildingSection__c objBuildingSection;
+        if(so.Unit__r?.BuildingSectionName__c != null){
+            List<BuildingSection__c> buildingSectionList = BuildingSectionService.getInstance().getBuildingSectionWithAllBankDetailsById(so.Unit__r.BuildingSectionName__c);
+            objBuildingSection = buildingSectionList.isEmpty() ? null : buildingSectionList[0];
+        }
+
+        Decimal admFeeClearedAmount = 0;
+        if(so.ADM_Fee_Included__c){
+            for(SalesOrderOtherCharges__c objSalesOrderOtherCharge :objSalesOrderOtherCharges){
+                if(objSalesOrderOtherCharge.TypeOfCharge__c == 'ADM Fee' && objSalesOrderOtherCharge.InvoicedAmount__c != null){
+                    admFeeClearedAmount += objSalesOrderOtherCharge.InvoicedAmount__c;
+                }
+            }
+        }
+
         for(InstallmentLines__c objInstallmentLine :objInstallmentLines){
-            Map<String, Object> soData = new Map<String, Object>();
-            soData.put('id',objInstallmentLine.Id);
-            soData.put('installment_number',objInstallmentLine.InstallmentNumber__c );
-            soData.put('type',objInstallmentLine.Type__c);
-            soData.put('percentage',objInstallmentLine.InstallmentPercentage__c);
-            soData.put('amount',objInstallmentLine.InstallmentAmount__c);
-            soData.put('paid_amount',objInstallmentLine.AmountReceived__c);
-            soData.put('due_amount',objInstallmentLine.PendingAmount__c);
-            soData.put('due_date',objInstallmentLine.Due_Date__c);
-            soData.put('status', objInstallmentLine.Status__c);
-            Boolean hasCheque = (objInstallmentLinesWithAllocationsMap != null && objInstallmentLinesWithAllocationsMap.containsKey(objInstallmentLine.Id) && objInstallmentLinesWithAllocationsMap.get(objInstallmentLine.Id).Receipt_Allocations__r != null && !objInstallmentLinesWithAllocationsMap.get(objInstallmentLine.Id).Receipt_Allocations__r.isEmpty());
-            soData.put('has_cheque', hasCheque);
-            Boolean proformaEligible = false;
-            if (objInstallmentLine.Due_Date__c != null && objInstallmentLine.Due_Date__c > Date.today().addDays(15)) {
-                proformaEligible = true;
-            }
-            soData.put('proforma_eligible', proformaEligible);
-            soData.put('has_invoice', (objInstallmentLine.Due_Date__c != null && objInstallmentLine.Due_Date__c < Date.today()));
+            if(!objInstallmentLine.IsAdhaLoanMilestone__c){
+                Map<String, Object> soData = new Map<String, Object>();
+                soData.put('id',objInstallmentLine.Id);
+                soData.put('installment_number',objInstallmentLine.InstallmentNumber__c );
+                soData.put('type',objInstallmentLine.Type__c);
+                soData.put('percentage',objInstallmentLine.InstallmentPercentage__c);
+                Decimal installmentAmount = objInstallmentLine.InstallmentAmount__c != null ? objInstallmentLine.InstallmentAmount__c : 0;
+                Decimal paidAmount = objInstallmentLine.ClearedAmount__c != null ? objInstallmentLine.ClearedAmount__c : 0;
+                if(objInstallmentLine.InstallmentNumber__c == 1){
+                    paidAmount += admFeeClearedAmount;
+                }
+                soData.put('amount', installmentAmount);
+                soData.put('paid_amount', paidAmount);
+                soData.put('due_amount', Math.max(installmentAmount - paidAmount, 0));
+                soData.put('due_date',objInstallmentLine.Due_Date__c);
+                soData.put('status', objInstallmentLine.Status__c);
+                Boolean hasCheque = (objInstallmentLinesWithAllocationsMap != null && objInstallmentLinesWithAllocationsMap.containsKey(objInstallmentLine.Id) && objInstallmentLinesWithAllocationsMap.get(objInstallmentLine.Id).Receipt_Allocations__r != null && !objInstallmentLinesWithAllocationsMap.get(objInstallmentLine.Id).Receipt_Allocations__r.isEmpty());
+                soData.put('has_cheque', hasCheque);
+                Boolean proformaEligible = false;
+                if (objInstallmentLine.Due_Date__c != null && objInstallmentLine.Due_Date__c > Date.today().addDays(15)) {
+                    proformaEligible = true;
+                }
+                soData.put('proforma_eligible', proformaEligible);
+                soData.put('has_invoice', (objInstallmentLine.Due_Date__c != null && objInstallmentLine.Due_Date__c < Date.today()));
             
-            String primaryMid = objInstallmentLine.SalesOrder__r?.Unit__r?.BuildingSectionName__r?.Primary_Account_Installment__r?.SalesMID__c;
-            String mid = primaryMid;
+                String primaryMid = objInstallmentLine.SalesOrder__r?.Unit__r?.BuildingSectionName__r?.Primary_Account_Installment__r?.SalesMID__c;
+                String mid = primaryMid;
 
-            if (objInstallmentLine.Type__c == 'Post Handover Installment') {
-                mid = objInstallmentLine.SalesOrder__r?.Unit__r?.BuildingSectionName__r?.PHPPAccountInstallment__r?.SalesMID__c;
-            }
-            else if (objInstallmentLine.Type__c == 'Installment' || objInstallmentLine.Type__c == 'Down Payment' || objInstallmentLine.Type__c == 'Handover') {
-                String virtualMid = objInstallmentLine.SalesOrder__r?.Unit__r?.VirtualAccountMID__c;
-                mid = String.isNotBlank(virtualMid) ? virtualMid : primaryMid;
-            }
+                if (objInstallmentLine.Type__c == 'Post Handover Installment') {
+                    mid = objInstallmentLine.SalesOrder__r?.Unit__r?.BuildingSectionName__r?.PHPPAccountInstallment__r?.SalesMID__c;
+                }
+                else if (objInstallmentLine.Type__c == 'Installment' || objInstallmentLine.Type__c == 'Down Payment' || objInstallmentLine.Type__c == 'Handover') {
+                    String virtualMid = objInstallmentLine.SalesOrder__r?.Unit__r?.VirtualAccountMID__c;
+                    mid = String.isNotBlank(virtualMid) ? virtualMid : primaryMid;
+                }
 
-            soData.put('mid',  mid);
-            installmentDataList.add(soData);
+                soData.put('mid',  mid);
+
+                BankAccount__c objInstallmentBankAccount = objBuildingSection?.Primary_Account_Installment__r;
+                if (objInstallmentLine.Type__c == HANDOVER_STR) {
+                    objInstallmentBankAccount = objBuildingSection?.HandoverAccountInstallment__r;
+                }
+                else if (objInstallmentLine.Type__c == POST_HANDOVER_INSTALLMENT_STR) {
+                    objInstallmentBankAccount = objBuildingSection?.PHPPAccountInstallment__r;
+                }
+                soData.put('bank_details', getBankDetailObj(objInstallmentBankAccount));
+                installmentDataList.add(soData);
+            }
         }
         
         for(SalesOrderOtherCharges__c objSalesOrderOtherCharge :objSalesOrderOtherCharges){
@@ -428,11 +492,13 @@ public class BAWebServiceHelper {
             soData.put('type',objSalesOrderOtherCharge.TypeOfCharge__c);
             soData.put('amount',objSalesOrderOtherCharge.Amount__c);
             soData.put('paid_amount',objSalesOrderOtherCharge.AmountReceived__c);
-            soData.put('due_amount',objSalesOrderOtherCharge.Amount__c);
+            soData.put('due_amount',objSalesOrderOtherCharge.PendingAmount__c);
             soData.put('due_date',objSalesOrderOtherCharge.Due_Date__c);
             soData.put('status', objSalesOrderOtherCharge.Status__c);
             soData.put('mid', objSalesOrderOtherCharge.SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.SalesMID__c);
             soData.put('has_invoice', (objSalesOrderOtherCharge.Due_Date__c != null && objSalesOrderOtherCharge.Due_Date__c < Date.today()));
+            BankAccount__c objOtherChargeBankAccount = objSalesOrderOtherCharge.TypeOfCharge__c == 'ADM Fee' ? objBuildingSection?.Primary_Account_ADM_Charges__r : objBuildingSection?.BounceChequeAccount__r;
+            soData.put('bank_details', getBankDetailObj(objOtherChargeBankAccount));
             saleOrderOtherChargeDataList.add(soData);
         }
         data.put('salesorder_id', salesOrderId);
@@ -444,6 +510,18 @@ public class BAWebServiceHelper {
         data.put('installments', installmentDataList);
         data.put('othercharges', saleOrderOtherChargeDataList);
         return data;
+    }
+
+    private Map<String, Object> getBankDetailObj(BankAccount__c objBankAccount) {
+        Map<String, Object> bankDetailObj = new Map<String, Object>();
+        if(objBankAccount != null){
+            bankDetailObj.put('bank_name', objBankAccount.BankNameCorporate__c);
+            bankDetailObj.put('beneficiary_name', objBankAccount.BeneficiaryNameCorporate__c);
+            bankDetailObj.put('account_number', objBankAccount.AccountNumberCorporate__c);
+            bankDetailObj.put('IBAN_number', objBankAccount.IBANNoCorporate__c);
+            bankDetailObj.put('swift_code', objBankAccount.SwiftCodeCorporate__c);
+        }
+        return bankDetailObj;
     }
     
     public Map<String, Object> downloadDocument(String documentType, Id parentId, Id customerId, Boolean sendAsEmail) {
@@ -471,7 +549,7 @@ public class BAWebServiceHelper {
                 documentId = cv.Id;
             }
         }else if(documentType == 'TITLE_DEED'){
-            List<Document__c> docsList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Title Deed');
+            List<Document__c> docsList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Title Deed' }, parentId.getSObjectType());
             if (!docsList.isEmpty()) {
                 List<ContentVersion> cvList = objContentService.getContentVersionsByCDIds(new Set<Id>{docsList[0].ContentDocumentId__c});
                 documentName =docsList[0].DocumentType__r.Type__c;
@@ -479,7 +557,7 @@ public class BAWebServiceHelper {
                 docExtnType = !cvList.isEmpty() ? cvList[0].FileType : '';
             }
         }else if(documentType == 'SPA'){
-            List<Document__c> docsList = objDocumentService.getDocumentByParentIdAndType(parentId, 'SPA - Signed');
+            List<Document__c> docsList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'SPA - Signed' }, parentId.getSObjectType());
             if (!docsList.isEmpty()) {
                 List<ContentVersion> cvList = objContentService.getContentVersionsByCDIds(new Set<Id>{docsList[0].ContentDocumentId__c});
                 documentName =docsList[0].DocumentType__r.Type__c;
@@ -491,7 +569,7 @@ public class BAWebServiceHelper {
         }else if(documentType == 'COMMUNITY_RECEIPT'){
             
         }else if(documentType == 'PASSPORT'){
-            List<Document__c> docsList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Passport');
+            List<Document__c> docsList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Passport' }, parentId.getSObjectType());
             if (!docsList.isEmpty()) {
                 List<ContentVersion> cvList = objContentService.getContentVersionsByCDIds(new Set<Id>{docsList[0].ContentDocumentId__c});
                 documentName =docsList[0].DocumentType__r.Type__c;
@@ -499,7 +577,7 @@ public class BAWebServiceHelper {
                 docExtnType = !cvList.isEmpty() ? cvList[0].FileType : '';
             }
         }else if(documentType == 'EID_FRONT'){
-            List<Document__c> docsList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Emirates ID Front');
+            List<Document__c> docsList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Emirates ID Front' }, parentId.getSObjectType());
             if (!docsList.isEmpty()) {
                 List<ContentVersion> cvList = objContentService.getContentVersionsByCDIds(new Set<Id>{docsList[0].ContentDocumentId__c});
                 documentName =docsList[0].DocumentType__r.Type__c;
@@ -507,7 +585,7 @@ public class BAWebServiceHelper {
                 docExtnType = !cvList.isEmpty() ? cvList[0].FileType : '';
             }      
         }else if(documentType == 'EID_BACK'){
-            List<Document__c> docsList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Emirates ID Back');
+            List<Document__c> docsList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Emirates ID Back' }, parentId.getSObjectType());
             if (!docsList.isEmpty()) {
                 List<ContentVersion> cvList = objContentService.getContentVersionsByCDIds(new Set<Id>{docsList[0].ContentDocumentId__c});
                 documentName =docsList[0].DocumentType__r.Type__c;
@@ -533,7 +611,7 @@ public class BAWebServiceHelper {
                 documentId = cv.Id;
             }
         }else if(documentType == 'FLOOR_PLAN'){
-            List<Document__c> docsList = objDocumentService.getDocumentBasedonType(parentId, 'Floor Plan');
+            List<Document__c> docsList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Floor Plan' }, parentId.getSObjectType());
             if (!docsList.isEmpty()) {
                 List<ContentVersion> cvList = objContentService.getContentVersionsByCDIds(new Set<Id>{docsList[0].ContentDocumentId__c});
                 documentName =docsList[0].Document_Name__c;
@@ -557,17 +635,17 @@ public class BAWebServiceHelper {
         if(documentType == 'PASSPORT'){
             List<Contact> conList = objContactService.getContactByIds(new List<Id>{customerId});
             if(!conList.isEmpty()){
-                objDocumentList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Passport');
+                objDocumentList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Passport' }, parentId.getSObjectType());
             }
         }else if(documentType == 'EID_FRONT'){
             List<Contact> conList = objContactService.getContactByIds(new List<Id>{customerId});
             if(!conList.isEmpty()){
-                objDocumentList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Emirates ID Front');
+                objDocumentList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Emirates ID Front' }, parentId.getSObjectType());
             }
         }else if(documentType == 'EID_BACK'){
             List<Contact> conList = objContactService.getContactByIds(new List<Id>{customerId});
             if(!conList.isEmpty()){
-                objDocumentList = objDocumentService.getDocumentByParentIdAndType(parentId, 'Emirates ID Back');
+                objDocumentList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ parentId }, new List<String>{ 'Emirates ID Back' }, parentId.getSObjectType());
             }
         }
         if(!objDocumentList.isEmpty()){
@@ -603,6 +681,7 @@ public class BAWebServiceHelper {
                     Map<String, Object> objMap = new Map<String, Object>();
                     objMap.put('Id', objServiceCatlog.Id);
                     objMap.put('Name', nameValue);
+                    objMap.put('isAvailableForADHACustomer', objServiceCatlog.IsAvailableForADHACustomer__c);
                     serviceCatalogList.add(objMap);
                 }
             }
@@ -614,7 +693,12 @@ public class BAWebServiceHelper {
     public Map<String, Object> getSRs(Id customerId) {
         Map<String, Object> data = new Map<String, Object>();
         CaseService objCaseService = CaseService.getInstance();
-        List<Case> objCaseList = objCaseService.getBloomAppCasesByCustomerId(new Set<Id>{customerId}, SUPER_APP_STR);
+        List<Case> objCaseList = new List<Case>();
+        if(customerId.getSObjectType() == Contact.SObjectType){
+            objCaseList = objCaseService.getBloomAppCasesByCustomerId(new Set<Id>{customerId}, SUPER_APP_STR);
+        }else if(customerId.getSObjectType() == Lead.SObjectType){
+            objCaseList = objCaseService.getBloomAppCasesByLeadId(new Set<Id>{customerId}, SUPER_APP_STR);
+        }
         List<Object> serviceRequestList = new List<Object>();
         for (Case caseObj : objCaseList) {
             Map<String, Object> objMap = new Map<String, Object>();
@@ -671,6 +755,11 @@ public class BAWebServiceHelper {
         if(String.isNotBlank(parentId)){
             objCase.Sales_Order__c = Id.valueOf(parentId).getSObjectType() == SalesOrder__c.SobjectType ? parentId : null;
             objCase.Unit__c = Id.valueOf(parentId).getSObjectType() == Unit__c.SobjectType ? parentId : null;
+            objCase.Lead__c = Id.valueOf(parentId).getSObjectType() == Lead.SobjectType ? parentId : null;
+            if(objCase.Lead__c != null){
+                Lead objLead = LeadService.getInstance().getLeadById(objCase.Lead__c);
+                objCase.SuppliedEmail = objLead.Email;
+            }
         }
         objCase = CaseService.getInstance().insertCase(objCase);
         data.put('srid', objCase.Id);
@@ -694,52 +783,57 @@ public class BAWebServiceHelper {
         return data;
     }
 
+    public Map<String, Object> getAuthorizedUAEPassLoginUser(String eid, String uuid, String phoneNumber, String email) {
 
-    public Map<String, Object> getAuthorizedUAEPassLoginUser(String eid, String uuid, String phoneNumber, String email){
-        
         Map<String, Object> data = new Map<String, Object>();
         data.put('isValid', false);
 
         List<Lead> leadList = LeadService.getInstance().getADHALeadByEID(eid);
-        
-        if(!leadList.isEmpty()){
+        List<Contact> contactList = ContactService.getInstance().getContactByEmiratesId(eid);
+        String userType = '';
 
+        if(!leadList.isEmpty()) {
             Lead objLead = leadList[0];
 
-            if(objLead.UUID__c != uuid){
+            if(objLead.UUID__c != uuid) {
                 objLead.UUID__c = uuid;
                 LeadService.getInstance().updateLead(objLead);
             }
-
-            data.put('uuid', uuid);
-            data.put('isValid', true);
-            return data;
+            userType = ADHA_CUSTOMER_STR;
         }
 
-        //if EID not found on lead check for the contact record
+        if(!contactList.isEmpty()) {
+            Contact objContact = contactList[0];
 
-        List<Contact> objContactList = new List<Contact>();
-        objContactList = ContactService.getInstance().getContactByEmiratesId(eid);
-
-        if(!objContactList.isEmpty()){
-
-            Contact objContact = objContactList[0];
-
-            if(objContact.User__c != null){
-
+            if(objContact.User__c != null && objContact.User__r != null) {
                 User__c objUser = objContact.User__r;
-                if (objUser.UUID__c != uuid) {
+                if(String.isNotBlank(objUser.User_Type__c)) {
+                    userType += (String.isNotBlank(userType) ? ';' : '') + objUser.User_Type__c;
+                }
+
+                if(objUser.UUID__c != uuid) {
                     objUser.UUID__c = uuid;
                     CustomUserService.getInstance().updateUser(objUser);
                 }
-                data.put('uuid', uuid);
-                data.put('isValid', true);
             }
         }
+
+        if(!leadList.isEmpty() || !contactList.isEmpty()) {
+            data.put('isValid', true);
+            data.put('uuid', uuid);
+            data.put('userType', userType);
+
+            if(!contactList.isEmpty()) {
+                data.put('customer_id', contactList[0].Id);
+            } else {
+                data.put('customer_id', leadList[0].Id);
+            }
+        }
+
         return data;
     }
-
-    public Map<String, Object> manageAppointment(String customerId, String appointmentSlotId, String actionType, String reason, String eventId){
+    
+    public Map<String, Object> manageAppointment(String customerId, String appointmentSlotId, String actionType, String reason, String eventId, String mode){
         
         Map<String, Object> data = new Map<String, Object>();
 
@@ -747,18 +841,18 @@ public class BAWebServiceHelper {
         AppointmentSlotService objAppointmentSlotService = AppointmentSlotService.getInstance();
         
         List<AppointmentSlot__c> appointmentSlots = new List<AppointmentSlot__c>();
-
+        
         if(actionType == SCHEDULED_STR && String.isNotBlank(appointmentSlotId)){
-
             appointmentSlots = objAppointmentSlotService.getAppointmentSlotsByIds(new Set<Id>{appointmentSlotId});
-            Event objEvent = objActivityService.createEventObj(customerId, appointmentSlotId, SCHEDULED_STR, appointmentSlots[0].StartDateTime__c, appointmentSlots[0].EndDateTime__c, MEETING_STR, APPOINTMENT_STR);
+            Event objEvent = objActivityService.createEventObj(customerId, appointmentSlotId, SCHEDULED_STR, appointmentSlots[0].StartDateTime__c, appointmentSlots[0].EndDateTime__c, MEETING_STR, APPOINTMENT_STR, mode);
+            objEvent.AppointmentType__c = APPOINTMENT_BOOKED_FROM_APP;
             objActivityService.insertEvents(new List<Event>{objEvent});
             
             data.put('event_id', objEvent.Id);
-
+            data.put('meeting_link', objEvent.MeetingLink__c);
+            
         }
-        else if(actionType == CANCELLED_STR && String.isNotBlank(eventId)){
-
+        else if(actionType == CANCELLED_STR && String.isNotBlank(eventId)){ 
             Event objEvent = new Event();
             objEvent.Id = eventId;
             objEvent.AppointmentStatus__c = CANCELLED_STR;
@@ -777,18 +871,13 @@ public class BAWebServiceHelper {
             objActivityService.updateEvents(new List<Event>{oldEvent});
 
             //new event
-            Event newEvent = objActivityService.createEventObj(customerId, appointmentSlotId, SCHEDULED_STR, appointmentSlots[0].StartDateTime__c, appointmentSlots[0].EndDateTime__c, MEETING_STR, APPOINTMENT_STR);
+            Event newEvent = objActivityService.createEventObj(customerId, appointmentSlotId, SCHEDULED_STR, appointmentSlots[0].StartDateTime__c, appointmentSlots[0].EndDateTime__c, MEETING_STR, APPOINTMENT_STR, mode);
+            newEvent.AppointmentType__c = APPOINTMENT_BOOKED_FROM_APP;
             objActivityService.insertEvents(new List<Event>{newEvent});
             data.put('event_id', newEvent.Id);
+            data.put('meeting_link', newEvent.MeetingLink__c);
         }
 
-        return data;
-    }
-
-    public Map<String, Object> sendDocumentForSignature(String documentType, Id parentId, Id customerId){
-        Map<String, Object> data = new Map<String, Object>();
-        data.put('doc_type', documentType);
-        data.put('resent_date_time', System.now());
         return data;
     }
 }

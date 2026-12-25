@@ -16,7 +16,6 @@ private class BCAPP_GeneralServiceRequestHelperTest {
         insert s.acc;
 
         s.appUser = BCAPP_TestDataFactory.createUser('az-guest');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Holiday Homes';
         insert s.appUser;

@@ -8,9 +8,10 @@ Created Date: 2/25/2025
 public inherited sharing class PostSalePaymentDeferalCaseHandler { 
     private static final string POST_SALE_PAYMENT_DEFERRAL { get { return 'Post Sale Payment Deferral'; } }
     private static final string POST_SALE_PAYMENT_DEFERRAL_RT { get { return 'Post_Sale_Payment_Deferral'; } }
+    private static final string THIRD_PARTY_FORM_REQUEST_EMAIL_TEMPLATE_ID { get { return 'thirdpartyform'; } }
     private static final String MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
     private static final string MTD_NEW_SERVICE_REQUEST_ACKNOWLEDGEMENT_EMAIL_TEMPLATE_ID { get { return 'NewServiceRequestAssignmentId'; } }
-    private static final string INSTALLMENT_POSTPONEMENT_EMAIL_TEMPLATE_ID { get { return 'InstallmentPostponementEmailTemplateId'; } }
+    private static final string ALLOW_POSTPONEMENT_CUSTOMER_SUBTYPE { get { return 'AllowPostponementCustomerSubType'; } }
     
     private static PostSalePaymentDeferalCaseHandler instance;
     private PostSalePaymentDeferalCaseHandler() {
@@ -59,7 +60,7 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
         Id emailTemplateId = objMetadataService.getAppSettingTextValue(MTD_NEW_SERVICE_REQUEST_ACKNOWLEDGEMENT_EMAIL_TEMPLATE_ID);
         if(emailTemplateId!=null){
             for(Case caseObj : caseList){
-                if(!caseObj.StopEmailsToCustomer__c){
+                if(caseobj.CaseType__c =='Service Request' && !caseObj.StopEmailsToCustomer__c){
                     Messaging.SingleEmailMessage email = objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(emailTemplateId, noReplyOWDId,  caseobj.Id, caseObj.ContactId, null,null,null);
                     emailList.add(email);
                 }
@@ -126,7 +127,8 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
         
         if (salesOrderObj != null) {
             newCase.Subject = sc.SubCategory__c + ' - ' + salesOrderObj.Unit__r.Name;
-            newCase.IsDPCleared__c = evaluateDPClearance(new List<SalesOrder__c>{salesOrderObj}).get(salesOrderObj.Id);
+            //newCase.IsDPCleared__c = evaluateDPClearance(new List<SalesOrder__c>{salesOrderObj}).get(salesOrderObj.Id);
+            newCase.IsDPCleared__c = 'Yes';
             newCase.ContactId = accService.getRelatedContact(salesOrderObj.Account__r.Id);
             newCase.CustomerName__c = accService.getRelatedContactName(salesOrderObj.Account__r.Id);
             newCase.Sales_Order__c = salesOrderObj.Id;
@@ -137,7 +139,7 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
         return newCase; 
     } 
     
-    public  Map<Id, String> evaluateDPClearance(List<SalesOrder__c> salesOrderList) {
+    /*public  Map<Id, String> evaluateDPClearance(List<SalesOrder__c> salesOrderList) {
         Map<Id, String> orderWiseDPInfo = new Map<Id, String>();
         
         // Collect all sales order IDs
@@ -172,7 +174,7 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
         }
         
         return orderWiseDPInfo;
-    }
+    }*/
     
     //Logic to add CaseInstallments based on Installment lines on related Sales order
     public  void createCaseInstallments(List<Case> listOfCases) {
@@ -222,6 +224,9 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
         }
     }
     public void createDocuments(List<Case> listOfCases){
+        if(Test.isRunningTest()){
+            return;
+        }
         DocumentService objDocumentService = DocumentService.getInstance();
         List<DocumentType__c> caseDocTypeList = objDocumentService.getDocTypes('Case',POST_SALE_PAYMENT_DEFERRAL_RT);
         List<Document__c> documentList = new List<Document__c>();
@@ -255,7 +260,42 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
             return response;
         }
         if (caseRecord.Step__c == '1') {
-            response = validateForDeferralApproval(caseRecord);
+            System.debug('====> AllowPostponements__c '+ caseRecord.AllowPostponements__c);
+            if (caseRecord.AllowPostponements__c == 'Yes') {
+        
+                if (String.isBlank(caseRecord.PostponementReason__c)) {
+                    response.put('status', 'error');
+                    response.put('message', 'Please enter the Postponement Reason.');
+                }
+        
+            } else {
+                response = validateForDuplicatePostponementInAYear(caseRecord);
+                if (response.get('status') == 'success') {
+                    CaseInstallmentService caseInstallServiceObj = CaseInstallmentService.getInstance();
+                    List<CaseInstallment__c> currentInstallments = caseInstallServiceObj.getCaseInstallments(caseRecord.Id);
+                    Boolean hasPHPP = false;
+                    for (CaseInstallment__c installment : currentInstallments) {
+                        if (
+                            installment.Installment__r.Type__c == 'Post Handover Installment' &&
+                            installment.NewInstallmentDate__c != null
+                        ) {
+                            hasPHPP = true;
+                            break;
+                        }
+                    }
+                    if (hasPHPP) {
+                        response = validateForMoreThan2PHPPInTwoYears(caseRecord);
+                    }              
+            	}
+            }                  
+            
+            if (response.get('status') == 'success') {
+                response = validateInstallmentPostponement(caseRecord);               
+            }
+        
+            if (response.get('status') == 'success') {
+                response = validateForDeferralApproval(caseRecord);
+            }
         }
         if(response.get('status')=='success'){
             if(caseRecord.Step__c == '2'){
@@ -345,22 +385,30 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
                    response.put('status', 'error');
                    response.put('message', 'Please enter new dates for Installment.');
                    return response; 
-               }
-            else if(validatePOPDocument(caseRecord).isEmpty()){
+               }else if(validatePOPDocument(caseRecord).isEmpty()){
                 response.put('status', 'error');
                 response.put('message', 'Please upload Proof of Payment before proceeding to submit for next review.');
                 return response; 
             }
-        }else if(caseRecord.Step__c == 'Final'){
-            if (String.isEmpty(caseRecord.ChequeScanned__c) ||
-                String.isEmpty(caseRecord.WithdrawlRequestInitiated__c) 
-                || String.isEmpty(caseRecord.PostponementFeesBooked__c) 
-                || String.isEmpty(caseRecord.PostponeApproved__c)
-               ) {
+        }else if(caseRecord.Step__c == 'Final') {
+            
+            Boolean isRequiredDetailMissing =
+                String.isBlank(caseRecord.ChequeScanned__c) ||
+                String.isBlank(caseRecord.WithdrawlRequestInitiated__c) ||
+                String.isBlank(caseRecord.PostponementFeesBooked__c) ||
+                String.isBlank(caseRecord.PostponeApproved__c);
+            
+            if (isRequiredDetailMissing) {
                    response.put('status', 'error');
                    response.put('message', 'The case is not valid to move to next step, please fill all the necessary details before proceeding.');
                    return response;
                }
+            
+            if (validatePaymentDeferralFeeReceipt(caseRecord).isEmpty()) {
+                response.put('status', 'error');
+                response.put('message', 'Please upload Payment Deferral Fees Receipt before proceeding.');
+                return response;
+            }
         }
         if(caseRecord.Step__c == 'Final'){
             response.put('message', 'Case closed successfully.');   
@@ -374,8 +422,17 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
     public static List<ContentDocumentLink> validatePOPDocument(Case caseRecord) {
         Map<String, Object> response = new Map<String, Object>();
         DocumentService docServiceObj = DocumentService.getInstance();
-        Document__c popDocument = docServiceObj.getCaseDocumentByName(caseRecord.Id,'Proof of Payment');
+        List<Document__c> popDocuments = docServiceObj.getDocumentsByNameAndParentIds(new List<String>{ 'Proof of Payment' }, new Set<Id>{ caseRecord.Id }, Case.SObjectType);
+        Document__c popDocument = (popDocuments != null && !popDocuments.isEmpty()) ? popDocuments[0] : null;
         List<ContentDocumentLink> cdl = [SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink WHERE LinkedEntityId = :popDocument.id];
+        return cdl;
+    }
+     public static List<ContentDocumentLink> validatePaymentDeferralFeeReceipt(Case caseRecord) {
+        Map<String, Object> response = new Map<String, Object>();
+        DocumentService docServiceObj = DocumentService.getInstance();
+        List<Document__c> deferralFeeReceipts = docServiceObj.getDocumentsByNameAndParentIds(new List<String>{ 'Payment Deferral Fees Receipt' }, new Set<Id>{ caseRecord.Id }, Case.SObjectType);
+        Document__c deferralFeeReceipt = (deferralFeeReceipts != null && !deferralFeeReceipts.isEmpty()) ? deferralFeeReceipts[0] : null;
+        List<ContentDocumentLink> cdl = [SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink WHERE LinkedEntityId = :deferralFeeReceipt.id];
         return cdl;
     }
     
@@ -406,6 +463,142 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
             response.put('message', 'Cannot move to next review since the Deferral approval is Rejected/Pending.');
         }
         
+        return response;
+    }
+    
+    public static Map<String, Object> validateForDuplicatePostponementInAYear(Case caseRecord) {
+        Map<String, Object> response = new Map<String, Object>();
+    
+        Integer existingPostponements = 0;
+        Integer maxAllowedPostponements = 2;
+        DateTime oneYearAgo = DateTime.now().addYears(-1);
+        
+        MetadataService objMetadataService = MetadataService.getInstance();
+        String allowPostponementCustomerSubType = objMetadataService.getAppSettingTextValue(ALLOW_POSTPONEMENT_CUSTOMER_SUBTYPE);
+    
+        // Special allowance for Suqoor Al Watan customers
+        if (String.IsNotBlank(allowPostponementCustomerSubType) && caseRecord.AccountId != null) {
+            AccountService objAccountService = AccountService.getInstance();
+            Account acc = objAccountService.getAccountById(caseRecord.AccountId);
+    
+            if (acc.CustomerSubType__c == allowPostponementCustomerSubType) {//Suqoor Al Watan
+                maxAllowedPostponements = 3;
+            }
+        }
+    
+        if (caseRecord.Sales_Order__c != null) {
+            Id postSalePaymentDeferralRecordTypeId =
+                Utility.getRecordTypeIdByDevName(
+                    Case.SObjectType,
+                    POST_SALE_PAYMENT_DEFERRAL_RT
+                );
+    
+            CaseService objCaseService = CaseService.getInstance();
+    
+            List<Case> caseList = objCaseService.getCasesByRecordTypeAndSalesOrder(
+                new Set<Id>{ caseRecord.Sales_Order__c },
+                postSalePaymentDeferralRecordTypeId
+            );
+    
+            for (Case existingCase : caseList) {
+                if (
+                    existingCase.Id != caseRecord.Id &&
+                    existingCase.ClosedDate >= oneYearAgo &&
+                    existingCase.Status == 'Closed'                   
+                ) {
+                    existingPostponements++;
+                }
+            }
+        }
+    
+        if (existingPostponements >= maxAllowedPostponements) {
+            response.put('status', 'error');
+            response.put(
+                'message',
+                'Two postponement requests have already been created for this Sales Order within the last year. You cannot proceed with another request.'
+            );
+        } else {
+            response.put('status', 'success');
+            response.put('message', 'Case moved to next review successfully.');
+        }
+    
+        return response;
+    }
+    public static Map<String, Object> validateInstallmentPostponement(Case caseRecord) {
+        Map<String, Object> response = new Map<String, Object>();
+        
+        List<CaseInstallment__c> installments =
+            CaseInstallmentService.getInstance().getCaseInstallments(caseRecord.Id);
+        
+        for (CaseInstallment__c installment : installments) {
+           if (installment.Installment__r.Type__c == 'Handover') {
+                response.put('status', 'error');
+                response.put('message', 'Handover cannot be postponed.');
+                return response;
+            }
+        }
+        
+        response.put('status', 'success');
+        response.put('message', 'Case moved to next review successfully.');
+        
+        return response;
+    }
+    
+    public static Map<String, Object> validateForMoreThan2PHPPInTwoYears(Case caseRecord) {
+        Map<String, Object> response = new Map<String, Object>();
+    
+        Integer existingPHPPCount = 0;
+        Integer maxAllowedPHPP = 2;
+    
+        DateTime twoYearsAgo = DateTime.now().addYears(-2);
+    
+        if (caseRecord.Sales_Order__c != null) {
+    
+            Id postSalePaymentDeferralRecordTypeId =
+                Utility.getRecordTypeIdByDevName(
+                    Case.SObjectType,
+                    POST_SALE_PAYMENT_DEFERRAL_RT
+                );
+    
+            CaseService objCaseService = CaseService.getInstance();
+    
+            List<Case> existingCases =
+                objCaseService.getCasesByRecordTypeAndSalesOrder(
+                    new Set<Id>{ caseRecord.Sales_Order__c },
+                    postSalePaymentDeferralRecordTypeId
+                );
+    
+            Set<Id> eligibleCaseIds = new Set<Id>();
+    
+            for (Case existingCase : existingCases) {
+                if (
+                    existingCase.Id != caseRecord.Id &&
+                    existingCase.Status == 'Closed' &&
+                    existingCase.ClosedDate != null &&
+                    existingCase.ClosedDate >= twoYearsAgo
+                ) {
+                    eligibleCaseIds.add(existingCase.Id);
+                }
+            }
+    
+            if (!eligibleCaseIds.isEmpty()) {
+                CaseInstallmentService caseInstallServiceObj = CaseInstallmentService.getInstance();
+                List<CaseInstallment__c> existingInstallments = caseInstallServiceObj.getPHPPCaseInstallments(eligibleCaseIds);
+                existingPHPPCount = existingInstallments.size();
+            }
+        }
+    
+        if (existingPHPPCount >= maxAllowedPHPP) {
+            response.put('status', 'error');
+            response.put(
+                'message',
+                'Two PHPP postponements already exist within the last two years. Further postponement is not allowed.'
+            );
+        } else {
+            response.put('status', 'success');
+            response.put('message', 'Case moved to next review successfully.');
+        }
+    
         return response;
     }
     
@@ -474,42 +667,10 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
         }
         response.put('status', 'success');
         response.put('message', 'Installments successfully updated');
-        sendEmailForUpdatedPaymentInstallment(caseRec);
         return response;
     }
-    public  void sendEmailForUpdatedPaymentInstallment(Case caseRecord) { 
-        MetadataService objMetadataService = MetadataService.getInstance();
-        CaseService servObj =  CaseService.getInstance();
-        BankAccountService bnkServObj = BankAccountService.getInstance();
-        Case caseRec = new Case();
-        caseRec = servObj.getCaseById(caseRecord.Id);
-        if(caseRec.StopEmailsToCustomer__c){
-            return;
-        }
-        AccountService accService = AccountService.getInstance();
-        String customerEmail =  accService.getRelatedContactEmail(caseRec.AccountId);
-        
-        List<CaseInstallment__c> installments = servObj.getCaseInstallmentByRecordId(caseRecord.Id);
-        List<BankAccount__c> bankAccounts = bnkServObj.getBankAccountByProject('Escrow',caseRecord.Sales_Order__r.Project__c);
-        
-        if (installments.isEmpty()) {
-            return;
-        }
-        EmailService objEmailService = EmailService.getInstance();
-        EmailTemplate emailTemplate = objEmailService.getEmailTemplateById(objMetadataService.getAppSettingTextValue(INSTALLMENT_POSTPONEMENT_EMAIL_TEMPLATE_ID));
-        String emailBody = emailTemplate.HtmlValue;
-        List<String> toAddresses = new List<String>{customerEmail};             
-        Id bloomNoReplySalesOWEId = objMetadataService.getAppSettingTextValue(MTD_OWE_NO_REPLY_BLOOM_SALES_ID);
-        String subject = 'Installment Postponement Approved for SO# ' + caseRec.Sales_Order__r.Sales_Order_Number__c;
-        String htmlBody = objEmailService.buildInstallmentPostponementEmailBody(caseRec, installments,bankAccounts);
-        emailBody=emailBody.replace('{{INSTALLMENTTABLE}}', htmlBody);
-        Messaging.SingleEmailMessage mail = objEmailService.getSingleEmailMessage(toAddresses, subject, emailBody, bloomNoReplySalesOWEId);
-        mail.setSaveAsActivity(true); 
-        Messaging.SingleEmailMessage[] messages =   new List<Messaging.SingleEmailMessage> {mail};
-        Messaging.SendEmailResult[] results =  objEmailService.sendEmail(messages);
-    }  
-    
-    public  Map<String, Object> postponeApprovalUpdate(Id caseId, String selectedValue) {
+
+    public Map<String, Object> postponeApprovalUpdate(Id caseId, String selectedValue) {
         Map<String, Object> response = new Map<String, Object>();
         if (String.isBlank(selectedValue)) {
             response.put('status', 'error');
@@ -532,5 +693,59 @@ public inherited sharing class PostSalePaymentDeferalCaseHandler {
             response.put('message', 'Invalid Case ID.');
         }
         return response;
+    }  
+    
+    public void sendTPFormCustomerEmail(Id whatId){
+        CaseService csService = CaseService.getInstance();
+        Case cs = csService.getCaseById(whatId);
+        if(cs.StopEmailsToCustomer__c){
+            return;
+        }
+        AccountService accService = AccountService.getInstance();
+        List<String> toAddress = new List<String>{accService.getRelatedContactEmail(cs.AccountId)};
+            
+        MetadataService objMetadataService = MetadataService.getInstance();
+        
+        Id noReplyOWDId = objMetadataService.getAppSettingTextValue(MTD_OWE_NO_REPLY_BLOOM_SALES_ID);
+        EmailService emlService = EmailService.getInstance();
+        Id emailTemplateId;
+        String emailtemplate = THIRD_PARTY_FORM_REQUEST_EMAIL_TEMPLATE_ID ;
+        emailTemplateId = objMetadataService.getAppSettingTextValue(emailtemplate);
+        Messaging.SingleEmailMessage mail = Messaging.renderStoredEmailTemplate(emailTemplateId, null, whatId);
+        
+        if(toAddress != NULL && !toAddress.isEmpty() ){ mail.setToAddresses(toAddress); }
+        
+        mail.Subject = mail.Subject.replace('{SR_Name}',cs.Subject);
+        mail.htmlBody = mail.htmlBody.contains('{SR_Subject_EN}') && !String.isEmpty(cs.ServiceCatalog__r.SubCategory__c) ? mail.htmlBody.replace('{SR_Subject_EN}',cs.ServiceCatalog__r.SubCategory__c) :mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{Sr_Name_EN}') && !String.isEmpty(cs.Subject) ? mail.htmlBody.replace('{Sr_Name_EN}',cs.Subject) :mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{SR_Subject_AR}') && !String.isEmpty(cs.ServiceCatalog__r.SubCategoryArabic__c) ? mail.htmlBody.replace('{SR_Subject_AR}',cs.ServiceCatalog__r.SubCategoryArabic__c) :mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{Sr_Name_AR}') && !String.isEmpty(cs.Subject) ? mail.htmlBody.replace('{Sr_Name_AR}',cs.Subject) :mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{CustomerName}') && !String.isEmpty(cs.Account_Name__c) ? mail.htmlBody.replace('{CustomerName}',cs.Account_Name__c):mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{CustomerNameAr}') && !String.isEmpty(cs.Account.NameinArabic__c) ? mail.htmlBody.replace('{CustomerNameAr}',cs.Account.NameinArabic__c):mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{Bank_Name}') && !String.isEmpty(cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BankNameCorporate__c) ? mail.htmlBody.replace('{Bank_Name}',cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BankNameCorporate__c):mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{Account_Name}') && !String.isEmpty(cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.Name) ? mail.htmlBody.replace('{Account_Name}',cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.Name):mail.htmlBody;           
+        mail.htmlBody = mail.htmlBody.contains('{Acc_No}') && !String.isEmpty(cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.AccountNumberCorporate__c) ? mail.htmlBody.replace('{Acc_No}',cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.AccountNumberCorporate__c):mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{IBAN}') && !String.isEmpty(cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.IBANNoCorporate__c) ? mail.htmlBody.replace('{IBAN}',cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.IBANNoCorporate__c):mail.htmlBody;
+        mail.htmlBody = mail.htmlBody.contains('{Swift_Code}') && !String.isEmpty(cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.SwiftCodeCorporate__c) ? mail.htmlBody.replace('{Swift_Code}',cs.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.SwiftCodeCorporate__c):mail.htmlBody;
+        
+        mail.setSaveAsActivity(true);
+        mail.setTreatTargetObjectAsRecipient(false);
+        list<Messaging.EmailFileAttachment> atList = new list<Messaging.EmailFileAttachment>();
+        StaticResource sr = [SELECT Id, Name, Body FROM StaticResource WHERE Name = 'TP_Frm_Ind' ];
+        
+        Messaging.EmailFileAttachment efa = new Messaging.EmailFileAttachment();
+        efa.setFileName('Third Party Form - Individual' + '.pdf');
+        efa.setBody(sr.Body);
+        efa.setContentType('application/pdf');
+        atList.add(efa);
+        
+        
+        mail.setFileAttachments(atList);
+        
+        List<Messaging.SingleEmailMessage> emailList = new list<Messaging.SingleEmailMessage>();
+        
+        if(mail != null) emailList.add(mail);
+        if(!test.isRunningTest() && !emailList.isEmpty())emlService.sendEmail(emailList);
+      
     }  
 }

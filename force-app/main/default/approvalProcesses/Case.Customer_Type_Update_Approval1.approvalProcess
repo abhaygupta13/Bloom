@@ -13,7 +13,7 @@
         <allowDelegate>false</allowDelegate>
         <assignedApprover>
             <approver>
-                <name>gchaudhary.clo@bloomholding.com</name>
+                <name>saburadi@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
@@ -21,7 +21,7 @@
         <label>CRM Approval</label>
         <name>CRM_Approval</name>
     </approvalStep>
-    <emailTemplate>unfiled$public/Case_Approval_Email_Template_1780641497132</emailTemplate>
+    <emailTemplate>unfiled$public/Case_Approval_Email_Template_1780898861636</emailTemplate>
     <enableMobileDeviceAccess>false</enableMobileDeviceAccess>
     <entryCriteria>
         <criteriaItems>
@@ -68,7 +68,7 @@
         <useApproverFieldOfRecordOwner>false</useApproverFieldOfRecordOwner>
         <userHierarchyField>Manager</userHierarchyField>
     </nextAutomatedApprover>
-    <processOrder>6</processOrder>
+    <processOrder>9</processOrder>
     <recordEditability>AdminOrCurrentApprover</recordEditability>
     <showApprovalHistory>false</showApprovalHistory>
 </ApprovalProcess>

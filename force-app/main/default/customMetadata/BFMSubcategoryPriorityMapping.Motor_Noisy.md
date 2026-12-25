@@ -4,7 +4,7 @@
     <protected>false</protected>
     <values>
         <field>Priority__c</field>
-        <value xsi:type="xsd:string">P3</value>
+        <value xsi:type="xsd:string">P2</value>
     </values>
     <values>
         <field>SubCategory__c</field>

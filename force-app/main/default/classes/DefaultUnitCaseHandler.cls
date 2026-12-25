@@ -145,7 +145,7 @@ public inherited sharing class DefaultUnitCaseHandler {
 
     public void updateDocumentsRecords(Id salesOrderId, Id caseRecId){
         DocumentService objDocumentService = DocumentService.getInstance();
-        List<Document__c> documentListToUpdate = objDocumentService.getAllSalesOrderDocuments(new List<Id>{salesOrderId});
+        List<Document__c> documentListToUpdate = objDocumentService.getDocumentsByParentIds(new Set<Id>{ salesOrderId }, SalesOrder__c.SObjectType);
         for(Document__c docRec : documentListToUpdate){
             docRec.Case__c = caseRecId;   
         }
@@ -159,7 +159,7 @@ public inherited sharing class DefaultUnitCaseHandler {
         for(Case caseRec : caseList){
             soIdToCaseMap.put(caseRec.Sales_Order__c, caseRec);
         }
-        List<Document__c> documentListToUpdate = objDocumentService.getAllSalesOrderDocuments(new List<Id>(soIdToCaseMap.keySet()));
+        List<Document__c> documentListToUpdate = objDocumentService.getDocumentsByParentIds(soIdToCaseMap.keySet(), SalesOrder__c.SObjectType);
         for(Document__c docRec : documentListToUpdate){
             docRec.Case__c = soIdToCaseMap.get(docRec.SalesOrder__c).Id;   
         }

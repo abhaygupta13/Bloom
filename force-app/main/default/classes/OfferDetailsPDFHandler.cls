@@ -11,6 +11,7 @@ Sr.No.  version              Date                Details
 ****************************************************************************************************************/
 
 public with sharing class OfferDetailsPDFHandler {
+    private static final String COMMUNITY_LOGO_FILE_NAME = 'Community Logo';
     public SalesOfferUtilityHandler.SalesOfferDetails offerDetails {get; set;}
     public string todayDate {get; set;}
     public string customerName {get; set;}
@@ -26,7 +27,9 @@ public with sharing class OfferDetailsPDFHandler {
     public decimal sqftExternal {get; set;}
     public decimal sqftGross {get; set;}
     public List<Opportunity> OppList { get; set; }
-    
+    public String logoBase64 { get; set; }
+    public String logoVersionId { get; set; }
+    public String logoContentType { get; set; }
     
     public OfferDetailsPDFHandler(){
         String currentUnit = ApexPages.currentPage().getParameters().get('currentUnit');
@@ -81,10 +84,17 @@ public with sharing class OfferDetailsPDFHandler {
             }
             
             todayDate = System.today().format();
-            Apexpages.currentPage().getHeaders().put('content-disposition', 'inline; filename='+'Offer-'+offerDetails.unitRecord.Name+'-'+customerName+'-'+todayDate+'.pdf');
+            String isDownload = ApexPages.currentPage().getParameters().get('isDownload');
+            String disposition = ('true'.equalsIgnoreCase(isDownload) || '1'.equals(isDownload)) ? 'attachment' : 'inline';
+            Apexpages.currentPage().getHeaders().put('content-disposition', disposition + '; filename='+'Offer-'+offerDetails.unitRecord.Name+'-'+(customerName != null ? customerName : 'ValuedCustomer')+'-'+todayDate+'.pdf');
             getBrochureLink(); //call function to get the brochure URL
             getOppDetails();
             getDocumentInfo();
+            Id UnitId = offerDetails.unitRecord.Id;
+            List<Unit__c> unitsForLogo  = [SELECT Id,Project__r.Community__c FROM Unit__c WHERE Id =: UnitId LIMIT 1];
+            if (!unitsForLogo.isEmpty() && unitsForLogo[0].Project__r != null && unitsForLogo[0].Project__r.Community__c != null) {
+                loadCommunityLogo(unitsForLogo[0].Project__r.Community__c);
+            }
         }
         
     }
@@ -102,7 +112,6 @@ public with sharing class OfferDetailsPDFHandler {
         if(unitList[0].AffectionPlanCVId__c!=null){
             affectionPlanLink  = '/sfc/servlet.shepherd/version/renditionDownload?rendition=ORIGINAL_Png&versionId='+unitList[0].AffectionPlanCVId__c;
         }
-        
     }
     
     
@@ -122,4 +131,29 @@ public with sharing class OfferDetailsPDFHandler {
         
     }
     
+    private void loadCommunityLogo(Id communityId) {
+        DocumentService objDocumentService = DocumentService.getInstance();
+        ContentService objContentService = ContentService.getInstance();
+        logoBase64 = null;
+        logoContentType = null;
+        if (communityId == null) return;
+        
+        try {
+            List<Document__c> docs = objDocumentService.getCommunityDocuments(communityId,COMMUNITY_LOGO_FILE_NAME);
+            if (docs.isEmpty()) return;
+            List<ContentVersion> cvs;
+            if (String.isNotBlank(docs[0].Content_Version_Id__c)) {
+                cvs = objContentService.getContentVersionByCVId(docs[0].Content_Version_Id__c);
+            }
+            if (cvs.isEmpty() || cvs[0].VersionData == null) return;
+            
+            logoBase64 = EncodingUtil.base64Encode(cvs[0].VersionData);
+            logoVersionId = cvs[0].Id;
+            String ext = String.isBlank(cvs[0].FileExtension) ? 'png' : cvs[0].FileExtension.toLowerCase();
+            logoContentType = (ext == 'jpg' || ext == 'jpeg') ? 'image/jpeg' : (ext == 'gif') ? 'image/gif' : 'image/png';
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Community logo load failed: ' + e.getMessage());
+            logoBase64 = null;
+        }
+    }
 }

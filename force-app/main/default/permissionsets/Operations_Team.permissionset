@@ -927,11 +927,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Contact.AnnualIncome__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>Contact.AssistantName</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2103,11 +2098,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>ReceiptAcknowledgement__c.Status__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>ReceiptAcknowledgement__c.Unit_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

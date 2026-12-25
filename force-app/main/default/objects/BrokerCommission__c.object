@@ -1033,12 +1033,12 @@
         <columns>Project__c</columns>
         <columns>SalesOrder__c</columns>
         <columns>Agency__c</columns>
-        <columns>CommissionSchedule__c</columns>
         <columns>CommissionAmount__c</columns>
         <columns>CommissionPercentage__c</columns>
         <columns>Status__c</columns>
         <columns>CREATED_DATE</columns>
         <columns>LAST_UPDATE</columns>
+        <columns>CREATEDBY_USER</columns>
         <filterScope>Everything</filterScope>
         <label>All Broker Commission</label>
     </listViews>
@@ -1090,6 +1090,7 @@
         <columns>SalesOrder__c</columns>
         <columns>InstallmentLine__c</columns>
         <columns>Agency__c</columns>
+        <columns>Status__c</columns>
         <columns>CommissionPercentage__c</columns>
         <columns>CommissionAmount__c</columns>
         <columns>IsFullPayment__c</columns>
@@ -1103,6 +1104,7 @@
         <label>Draft Broker Commissions</label>
         <sharedTo>
             <group>Broker_Mangement_Team</group>
+            <role>Operation_Excellence_Manager</role>
         </sharedTo>
     </listViews>
     <listViews>
@@ -1276,6 +1278,36 @@
         </sharedTo>
     </listViews>
     <listViews>
+        <fullName>Pending_for_Invoice_verification</fullName>
+        <columns>NAME</columns>
+        <columns>Project__c</columns>
+        <columns>SalesOrder__c</columns>
+        <columns>Agency__c</columns>
+        <columns>CommissionAmount__c</columns>
+        <columns>CommissionPercentage__c</columns>
+        <columns>Status__c</columns>
+        <columns>InvoiceVerified__c</columns>
+        <columns>CREATED_DATE</columns>
+        <columns>LAST_UPDATE</columns>
+        <columns>CREATEDBY_USER</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>InvoiceVerified__c</field>
+            <operation>equals</operation>
+            <value>0</value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operation>notEqual</operation>
+            <value>Paid,Cancelled</value>
+        </filters>
+        <label>Pending for Invoice verification</label>
+        <sharedTo>
+            <group>Broker_Mangement_Team</group>
+            <role>Operation_Excellence_Manager</role>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>Posted_Broker_Commissions</fullName>
         <columns>NAME</columns>
         <columns>SalesOrder__c</columns>
@@ -1297,9 +1329,52 @@
         </sharedTo>
     </listViews>
     <listViews>
-        <fullName>ReadyforFirstApprovalCommissions</fullName>
-        <booleanFilter>1 AND 2</booleanFilter>
+        <fullName>ReadyforFinalApprovalCommissions</fullName>
         <columns>NAME</columns>
+        <columns>Status__c</columns>
+        <columns>SalesOrder__c</columns>
+        <columns>InstallmentLine__c</columns>
+        <columns>Project__c</columns>
+        <columns>Agency__c</columns>
+        <columns>CommissionPercentage__c</columns>
+        <columns>CommissionAmount__c</columns>
+        <columns>IsFullPayment__c</columns>
+        <columns>VATPercentage__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>FinalApprovalStatus__c</field>
+            <operation>equals</operation>
+            <value>Not Approved</value>
+        </filters>
+        <filters>
+            <field>FirstApprovalStatus__c</field>
+            <operation>equals</operation>
+            <value>Approved</value>
+        </filters>
+        <filters>
+            <field>SecondApprovalStatus__c</field>
+            <operation>equals</operation>
+            <value>Approved</value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operation>notEqual</operation>
+            <value>Cancelled</value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operation>equals</operation>
+            <value>Posted</value>
+        </filters>
+        <label>Ready for Final Approval Commissions</label>
+        <sharedTo>
+            <group>Broker_Mangement_Team</group>
+        </sharedTo>
+    </listViews>
+    <listViews>
+        <fullName>ReadyforFirstApprovalCommissions</fullName>
+        <columns>NAME</columns>
+        <columns>Status__c</columns>
         <columns>SalesOrder__c</columns>
         <columns>InstallmentLine__c</columns>
         <columns>Agency__c</columns>
@@ -1321,7 +1396,50 @@
             <operation>equals</operation>
             <value>1</value>
         </filters>
+        <filters>
+            <field>Status__c</field>
+            <operation>notEqual</operation>
+            <value>Cancelled</value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operation>notEqual</operation>
+            <value>Paid</value>
+        </filters>
         <label>Ready for First Approval Commissions</label>
+        <sharedTo>
+            <group>Broker_Mangement_Team</group>
+        </sharedTo>
+    </listViews>
+    <listViews>
+        <fullName>ReadyforSecondApprovalCommissions</fullName>
+        <columns>NAME</columns>
+        <columns>Status__c</columns>
+        <columns>SalesOrder__c</columns>
+        <columns>InstallmentLine__c</columns>
+        <columns>Project__c</columns>
+        <columns>Agency__c</columns>
+        <columns>CommissionPercentage__c</columns>
+        <columns>CommissionAmount__c</columns>
+        <columns>IsFullPayment__c</columns>
+        <columns>VATPercentage__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>FirstApprovalStatus__c</field>
+            <operation>equals</operation>
+            <value>Approved</value>
+        </filters>
+        <filters>
+            <field>SecondApprovalStatus__c</field>
+            <operation>equals</operation>
+            <value>Not Approved</value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operation>notEqual</operation>
+            <value>Cancelled</value>
+        </filters>
+        <label>Ready for Second Approval Commissions</label>
         <sharedTo>
             <group>Broker_Mangement_Team</group>
         </sharedTo>
@@ -1426,32 +1544,5 @@
         <searchResultsAdditionalFields>LAST_UPDATE</searchResultsAdditionalFields>
     </searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
-    <validationRules>
-        <fullName>Commission_Percentgae_Amount_Required</fullName>
-        <active>false</active>
-        <description>To validate that either percentage or amount is populated.</description>
-        <errorConditionFormula>ISBLANK(CommissionAmount__c)   
-&amp;&amp;
-ISBLANK(CommissionPercentage__c)</errorConditionFormula>
-        <errorMessage>Please fill commission percentage or commission amount.</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>Commission_Percentgae_Amount_Restriction</fullName>
-        <active>false</active>
-        <description>To validate that the both the commission percentage and amount can not be populated.</description>
-        <errorConditionFormula>NOT(ISBLANK(CommissionAmount__c))   
-&amp;&amp;
-NOT(ISBLANK(CommissionPercentage__c))</errorConditionFormula>
-        <errorDisplayField>CommissionPercentage__c</errorDisplayField>
-        <errorMessage>Please fill either the commission percentage or commission amount.</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>Dates_Validation</fullName>
-        <active>false</active>
-        <description>For validating that the start date is before end date</description>
-        <errorConditionFormula>StartDate__c &gt; EndDate__c</errorConditionFormula>
-        <errorDisplayField>StartDate__c</errorDisplayField>
-        <errorMessage>Please provide start date before the end date of the commission setup.</errorMessage>
-    </validationRules>
     <visibility>Public</visibility>
 </CustomObject>

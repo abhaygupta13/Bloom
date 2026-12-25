@@ -17,7 +17,7 @@ public class BCAPP_AccessPermitHelper {
             BCAPP_WebServiceHelper.makeServerErrorResponse(returnValue);
             return;
         }
-        if(!String.isBlank(customer[0].Account__c)){
+        if (customer[0].User_Account__c != null) {
             Case accessPermit = new Case();
             try{
                 accessPermit.Access_Permit_Preferred_Date__c  =  utility.parseDate((String)reqData.get('preferredDate'));

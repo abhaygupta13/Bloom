@@ -7,9 +7,14 @@ TestClass   : SalesReceiptControllerTest
 -- History --
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version    ¯          Date                Details
-1.          V1.0              20/11/25           Initial Version 
+1.          V1.0              20/11/25           Initial Version
 ****************************************************************************************************************/
 public class SalesReceiptController {
+    private static final String COMMUNITY_LOGO_FILE_NAME = 'Community Logo';
+    public String logoBase64 { get; set; }
+    public String logoVersionId { get; set; }
+    public String logoContentType { get; set; }
+    public String salesOrderNumber { get; set; }
     
     public class ReceiptWrapper {
         public ReceiptAllocation__c receipt { get; set; }
@@ -23,8 +28,8 @@ public class SalesReceiptController {
         public ReceiptWrapper(ReceiptAllocation__c r,Boolean admFeeIncluded,Map<String, Decimal> admMap,String accountName) {
             receipt = r;
             Set<String> validStatuses = new Set<String>{ 'Cleared', 'Received' };
-                
-                installmentDueDateFormatted = Utility.formatDate(r.InstallmentLine__r != null ? r.InstallmentLine__r.Due_Date__c : null);
+            
+            installmentDueDateFormatted = Utility.formatDate(r.InstallmentLine__r != null ? r.InstallmentLine__r.Due_Date__c : null);
             
             Date rvDate = r.ReceiptAcknowledgement__r.MaturityDate__c;
             rvDateFormatted = Utility.formatDate(rvDate);
@@ -73,7 +78,7 @@ public class SalesReceiptController {
             installmentCollectedTotal = 0;
             otherChargesCollectedTotal = 0;
             installmentAmountTotal = 0;
-otherChargesAmountTotal = 0;
+            otherChargesAmountTotal = 0;
             
             Boolean admIncluded = Utility.getOrDefault(so.ADM_Fee_Included__c);
             Map<String, Decimal> admMap = new Map<String, Decimal>();
@@ -151,76 +156,107 @@ otherChargesAmountTotal = 0;
         
         if (!orders.isEmpty()) {
             salesOrderWrapperList.add(new SalesOrderWrapper(orders[0]));
+            salesOrderNumber = orders[0].Name;
+            String safeFileName = 'Receipt - ' + salesOrderNumber.replaceAll('[^a-zA-Z0-9._-]','_');
+            ApexPages.currentPage().getHeaders().put('Content-Disposition','inline; filename="' + safeFileName + '.pdf"');
+            
+            if(orders[0].Unit__r.Project__r.Community__c != null){
+                loadCommunityLogo(orders[0].Unit__r.Project__r.Community__c);
+            }
         }
     }
+
+    @AuraEnabled
     public static String generateAndAttachPdf(Id salesOrderId) {
-
-    if (salesOrderId == null) {
-        throw new AuraHandledException(
-            'Sales Order Id is required.'
-        );
-    }
-
-    PageReference pdfPage = Page.SalesReceiptPDFPage;
-
-    pdfPage.getParameters().put(
-        'id',
+        
+        if (salesOrderId == null) {
+            throw new AuraHandledException(
+                'Sales Order Id is required.'
+                );
+        }
+        
+        PageReference pdfPage = Page.SalesReceiptPDFPage;
+        
+        pdfPage.getParameters().put(
+            'id',
         salesOrderId
-    );
-
-    Blob pdfBlob;
-
-    if (Test.isRunningTest()) {
-        pdfBlob = Blob.valueOf('Test PDF Content');
-    } else {
-        pdfBlob = pdfPage.getContent();
-    }
-
-    SalesOrderService service =
-        SalesOrderService.getInstance();
-
-    List<Salesorder__c> salesOrders =
-        service.getSalesOrderWithInstallmentLinesReceiptAllocation(
-            salesOrderId
-        );
-
-    if (salesOrders.isEmpty()) {
-        throw new AuraHandledException(
-            'Sales Order not found.'
-        );
-    }
-
-    String soNumber = salesOrders[0].Name;
-
-    String receiptFileName =
-        'Receipt-Acknowledgment-' + soNumber;
-
-    ContentVersion cv = new ContentVersion();
-
-    cv.Title = receiptFileName;
-    cv.PathOnClient = receiptFileName + '.pdf';
-    cv.VersionData = pdfBlob;
-    cv.IsMajorVersion = true;
-
-    insert cv;
-
-    cv = [
+            );
+        
+        Blob pdfBlob;
+        
+        if (Test.isRunningTest()) {
+            pdfBlob = Blob.valueOf('Test PDF Content');
+        } else {
+            pdfBlob = pdfPage.getContent();
+        }
+        
+        SalesOrderService service = SalesOrderService.getInstance();
+        
+        List<Salesorder__c> salesOrders = service.getSalesOrderWithInstallmentLinesReceiptAllocation(salesOrderId);
+        
+        if (salesOrders.isEmpty()) {
+            throw new AuraHandledException(
+                'Sales Order not found.'
+                );
+        }
+        
+        String soNumber = salesOrders[0].Name;
+        
+        String receiptFileName =
+            'Receipt-Acknowledgment-' + soNumber;
+        
+        ContentVersion cv = new ContentVersion();
+        
+        cv.Title = receiptFileName;
+        cv.PathOnClient = receiptFileName + '.pdf';
+        cv.VersionData = pdfBlob;
+        cv.IsMajorVersion = true;
+        
+        insert cv;
+        
+        cv = [
         SELECT Id, ContentDocumentId
         FROM ContentVersion
         WHERE Id = :cv.Id
         LIMIT 1
     ];
+        
+        ContentDocumentLink cdl =
+            new ContentDocumentLink();
+        
+        cdl.ContentDocumentId = cv.ContentDocumentId;
+        cdl.LinkedEntityId = salesOrderId;
+        cdl.ShareType = 'V';
+        cdl.Visibility = 'AllUsers';
+        
+        insert cdl;
+        
+        return cv.Id;
+    }
 
-    ContentDocumentLink cdl =
-        new ContentDocumentLink();
-
-    cdl.ContentDocumentId = cv.ContentDocumentId;
-    cdl.LinkedEntityId = salesOrderId;
-    cdl.ShareType = 'V';
-    cdl.Visibility = 'AllUsers';
-
-    insert cdl;
-
-    return cv.Id;
-}
+    private void loadCommunityLogo(Id communityId) {
+        DocumentService objDocumentService = DocumentService.getInstance();
+        ContentService objContentService = ContentService.getInstance();
+        logoBase64 = null;
+        logoContentType = null;
+        if (communityId == null) return;
+        
+        try {
+            List<Document__c> docs = objDocumentService.getCommunityDocuments(communityId,COMMUNITY_LOGO_FILE_NAME);
+            if (docs.isEmpty()) return;
+            List<ContentVersion> cvs;
+            if (String.isNotBlank(docs[0].Content_Version_Id__c)) {
+                cvs = objContentService.getContentVersionByCVId(docs[0].Content_Version_Id__c);
+            }
+            if (cvs.isEmpty() || cvs[0].VersionData == null) return;
+            
+            logoBase64 = EncodingUtil.base64Encode(cvs[0].VersionData);
+            logoVersionId = cvs[0].Id;
+            String ext = String.isBlank(cvs[0].FileExtension) ? 'png' : cvs[0].FileExtension.toLowerCase();
+            logoContentType = (ext == 'jpg' || ext == 'jpeg') ? 'image/jpeg' : (ext == 'gif') ? 'image/gif' : 'image/png';
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Community logo load failed: ' + e.getMessage());
+            logoBase64 = null;
+        }
+    }
 }

@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Milestone_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Milestone_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -325,9 +325,9 @@
     <fields>
         <fullName>Payment_Milestonee__c</fullName>
         <label>Payment Milestone %</label>
-        <precision>5</precision>
+        <precision>18</precision>
         <required>false</required>
-        <scale>2</scale>
+        <scale>0</scale>
         <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
@@ -451,12 +451,6 @@
         <errorMessage>The milestone date must be later than the current milestone date if the status is delayed.</errorMessage>
     </validationRules>
     <validationRules>
-        <fullName>MIlestone_date_greaterthan_21_days</fullName>
-        <active>false</active>
-        <errorConditionFormula>AND(Milestone_Date__c &lt;  TODAY()  + 20,  ISCHANGED( Milestone_Status__c) ,  ISPICKVAL(Milestone_Status__c, &apos;Reached&apos;) )</errorConditionFormula>
-        <errorMessage>Milestone date should not be less than 21 days when status is reached</errorMessage>
-    </validationRules>
-    <validationRules>
         <fullName>Milestone_Status_Updation_with_profile</fullName>
         <active>true</active>
         <errorConditionFormula>AND(
@@ -465,12 +459,6 @@
    $User.Id  &lt;&gt;  $Label.MilestoneDelayedApprover 
 )</errorConditionFormula>
         <errorMessage>Only Finance Director can make status as delayed</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>Prevent_Milestone_status_to_update</fullName>
-        <active>false</active>
-        <errorConditionFormula>(ISPICKVAL (PriorValue( Milestone_Status__c ),&apos;Reached&apos;))&amp;&amp;(ISCHANGED(Milestone_Status__c))</errorConditionFormula>
-        <errorMessage>Once status is Reached Not able to update</errorMessage>
     </validationRules>
     <visibility>Public</visibility>
 </CustomObject>

@@ -41,7 +41,6 @@ public class VehicleRegistrationEmailBatch implements Database.Batchable<SObject
         for (Unit_Allocation__c alloc : scope) {
             newAccSet.add(alloc.Account__c);
         }
-        System.debug('--->>>newAccSet--->>>'+newAccSet);
         List<Account> accList = accService.getAccountsWithPrimrayContact(newAccSet);
         for (Account acc : accList) {
             String recipientId = '';
@@ -57,12 +56,13 @@ public class VehicleRegistrationEmailBatch implements Database.Batchable<SObject
             EmailTemplate vehicleRegistrationET = objEmailService.getEmailTemplateById(vehicleRegistrationEmailId);
             String registrationLink = baseURL + acc.Id;
             String emailBody = vehicleRegistrationET.HtmlValue;
-            emailBody = emailBody.replace('[Link]', '<a href="' + registrationLink + '">Click here</a>');
+            emailBody = emailBody.replace('[LinkEnglish]', '<a href="' + registrationLink + '">Click here to register.</a>');
+            emailBody = emailBody.replace('[LinkArabic]', '<a href="' + registrationLink + '">اضغط هنا للتسجيل.</a>');
             
             Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
             emails.add(objEmailService.getSingleEmailMessage(null, acc.Id, recipientId, vehicleRegistrationET.Subject, emailBody, noReplyBloomSalesOWDId));
         }
-		System.debug('--->>>emails isze--->>>'+emails.size());
+
         if (!emails.isEmpty()) {
             Messaging.SendEmailResult[] results = objEmailService.sendEmail(emails);
         }

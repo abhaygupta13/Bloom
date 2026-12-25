@@ -19,6 +19,7 @@ import bccButtonL from '@salesforce/label/c.bccButtonLabel';
 import sendNOCHeading from '@salesforce/label/c.sendNOCLWCHeading';
 import nocButtonL from '@salesforce/label/c.nocButtonLabel';
 import sendNOCMailToCustomer from '@salesforce/apex/HandoverController.sendNOCCHOEmail';
+import updateNoticeOfCompletionDate from '@salesforce/apex/HandoverController.updateNoticeOfCompletionDate';
 import sendCHOHeading from '@salesforce/label/c.sendCHOInviteHeading';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 
@@ -339,7 +340,8 @@ return;
     }
 }
 
-handleNOCCHOSubmit() {
+/*handleNOCCHOSubmit()
+ {
     if (this.selectedRecordCount > 20) {
 this.flags.isLoading = false;
 this._showToastMessage('Error', 'You cannot select more than 30 units at a time.', 'error');
@@ -437,6 +439,107 @@ return;
             this._showToastMessage('Error', errorMessages.join('\n'), 'error');
         }
         //}
+    }
+}*/
+
+handleNOCCHOSubmit() {
+    if (this.selectedRecordCount > 20) {
+        this.flags.isLoading = false;
+        this._showToastMessage('Error', 'You cannot select more than 20 units at a time.', 'error');
+        return;
+    }
+
+    if (this._isInputValid()) {
+        this.flags.isLoading = true;
+        let selectedIds = [];
+        let customerEmailNotFound = [];
+        let projectIdsSet = new Set();
+        let salesOrderIdsSet = new Set();
+        let SOADocNotFound = [];
+        let selectedRows = this.template.querySelector('lightning-datatable').getSelectedRows();
+
+        if (!selectedRows || selectedRows.length === 0) {
+            this.flags.isLoading = false;
+            this._showToastMessage('Error', this.label.selectAtleastOneRecord, 'error');
+            return;
+        }
+
+        selectedRows.forEach((row) => {
+            if (!row.handoverCustomerEmail) {
+                customerEmailNotFound.push(row.handoverName);
+            } else if (!row.SOADocId) {
+                SOADocNotFound.push(row.handoverName);
+            } else {
+                selectedIds.push(row.Id);
+                if (row.ProjectId) {
+                    projectIdsSet.add(row.ProjectId);
+                }
+                if (row.salesorder) {
+                    salesOrderIdsSet.add(row.salesorder);
+                }
+            }
+        });
+
+        if (customerEmailNotFound.length > 0 || SOADocNotFound.length > 0) {
+            this.flags.isLoading = false;
+            if (customerEmailNotFound.length > 0) {
+                this._showToastMessage('Error', 'Customer Email not found for: ' + customerEmailNotFound.join(', '), 'error');
+            }
+            if (SOADocNotFound.length > 0) {
+                this._showToastMessage('Error', 'Please add SOA Document for: ' + SOADocNotFound.join(', '), 'error');
+            }
+            return;
+        }
+
+        if (projectIdsSet.size > 1) {
+            this.flags.isLoading = false;
+            this._showToastMessage('Error', 'All selected records must belong to the same Project.', 'error');
+            return;
+        }
+
+        const singleProjectId = projectIdsSet.values().next().value || null;
+        const salesorderIdsList = Array.from(salesOrderIdsSet);
+
+        if (selectedIds.length > 0) {
+            // Step 1 (Synchronous Transaction 1): Commit Notice_of_Completion_Date__c & Installment RevisedDate__c
+           
+            updateNoticeOfCompletionDate({ recordIds: selectedIds })
+    .then(isUpdated => {
+      
+        // Step 2 (Synchronous Transaction 2): Generate SOA with committed RevisedDate__c & send email
+        return sendNOCMailToCustomer({
+            recordIds: selectedIds,
+            ProjectId: singleProjectId,
+            salesorderIds: salesorderIdsList
+        });
+    })
+    .then(result => {
+        if (result && !result.toLowerCase().includes('error')) {
+            this._showToastMessage('Success', result, 'success');
+
+            // 1. Clear table selection
+            this.template.querySelector('lightning-datatable').selectedRows = [];
+
+            // 2. Notify Lightning Data Service cache
+            selectedIds.forEach(recordId => {
+                notifyRecordUpdateAvailable([{ recordId: recordId }]);
+            });
+
+            // 3. Refresh table data
+            this.handleSearchClick();
+        }
+    })
+    .catch(error => {
+        console.error('Error in NOC/CHO submission: ', error);
+        const errMsg = error?.body?.message || error?.message || 'An unexpected error occurred while sending notice emails.';
+        this._showToastMessage('Error', errMsg, 'error');
+    })
+    .finally(() => {
+        this.flags.isLoading = false;
+    });
+        } else {
+            this.flags.isLoading = false;
+        }
     }
 }
 

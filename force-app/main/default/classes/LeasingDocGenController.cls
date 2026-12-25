@@ -19,6 +19,8 @@ public class LeasingDocGenController {
     private static final string LEASING_SIGNING_EMAIL_TEMPLATE_ID { get { return 'LeasingOrderInitiatedEmailTemplateId'; } }
     private static final string MTD_OWE_NO_REPLY_SALES_IT_ID { get { return 'NoReplySalesIT'; } }
     private static final string BLOOM_NO_REPLY_LEASING_OW_EMAIL_ID { get { return 'BloomNoReplyLeasingOWEmailId'; } }
+    private static final string LEASE_LANDLORD_MESSAGE_NAME { get { return 'LeaseLandlordMessageName'; } }
+    private static final string LEASE_LANDLORD_MESSAGE_EMAIL { get { return 'LeaseLandlordMessageEmail'; } }
     
     
     @AuraEnabled
@@ -34,13 +36,14 @@ public class LeasingDocGenController {
             if(recordId != null && recordId.getSObjectType() == LeasingOrder__c.SObjectType){
                 LeasingOrderService leaseOrderService = LeasingOrderService.getInstance();
                 Leasingorder__c lo = leaseOrderService.getLeasingOrderById(recordId);
-                if(lo.MasterLeasingOrder__c != null){
+                if(lo.MasterLeasingOrder__c != null && documentName != 'Leasing Exit Letter' && documentName != 'Move Out Request Form' && documentName != 'Retail Lease Agreement'){
                     DocumentType__c doctype = [Select Id, DeliveryOption__c, DocGenPackage__c from Documenttype__c where ObjectType__c = 'LeasingOrder__c' and Type__c='Leasing Contract' and Customer_Type__c= null];
                     deliveryOptionId = doctype.DeliveryOption__c;
+                    System.debug('DocumentType__c :- ' + doctype);
                     templateId = doctype.DocGenPackage__c;
                 }
                 DocumentService docService = DocumentService.getInstance();
-                List<Document__c> docList = docService.getRequiredLeasingOrderDocument(recordId,documentName);
+                List<Document__c> docList = docService.getDocumentsByNameAndParentIds(new List<String>{ documentName }, new Set<Id>{ recordId }, LeasingOrder__c.SObjectType);
                 System.debug('47 generateDocument docList size :- ' + (docList != null ? docList.size() : 0));
                 if(docList != NULL && docList.size() > 0){
                     leaseOrderService.updateLeasingOrderswithOutTrigger(new List<LeasingOrder__c>{new LeasingOrder__c(Id = recordId, Drawloop_Next__c = '')});
@@ -57,7 +60,7 @@ public class LeasingDocGenController {
                 System.debug('59 generateDocument Receipt');
                 LeasingReceiptAcknowledgementService leaseOrderService = LeasingReceiptAcknowledgementService.getInstance();
                 DocumentService docService = DocumentService.getInstance();
-                List<Document__c> docList = docService.getRequiredLeasingReceiptAckDocument(recordId,documentName);
+                List<Document__c> docList = docService.getDocumentsByNameAndParentIds(new List<String>{ documentName }, new Set<Id>{ recordId }, LeasingReceiptAcknowledgment__c.SObjectType);
                 System.debug('63 generateDocument docList size :- ' + (docList != null ? docList.size() : 0));
                 if(docList != NULL && docList.size() > 0){
                     leaseOrderService.updateReceiptACknowledgementsWithoutTrigger(new List<LeasingReceiptAcknowledgment__c>{new LeasingReceiptAcknowledgment__c(Id = recordId, Drawloop_Next__c = '')});
@@ -98,7 +101,16 @@ public class LeasingDocGenController {
     @AuraEnabled
     public static void sendForSignature(LeasingOrder__c leasingOrderRec, DocumentType__c documentTypeRecord) {
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> doclist = docService.getRequiredLeasingOrderDocument(leasingOrderRec.Id,documentTypeRecord.Type__c);
+        List<Document__c> doclist = docService.getDocumentsByNameAndParentIds(new List<String>{ documentTypeRecord.Type__c }, new Set<Id>{ leasingOrderRec.Id }, LeasingOrder__c.SObjectType);
+        if (doclist == null || doclist.isEmpty()) {
+            if (!System.isFuture() && !System.isBatch()) {
+                String msg = documentTypeRecord.Type__c + ' document record not found. Please generate the document first.';
+                AuraHandledException ex = new AuraHandledException(msg);
+                ex.setMessage(msg);
+                throw ex;
+            }
+            return;
+        }
         String docusignenvid = documentTypeRecord.Docusign_Envelope_Template__r?.dfsle__DocuSignId__c; //dtRec.Docusign_Envelope__c; //dtRec.Docusign_Envelope_Template__c;
         Id documentRecId = doclist[0].Id; 
         Id leasingOrderid = leasingOrderRec.Id;
@@ -107,6 +119,23 @@ public class LeasingDocGenController {
         String emailSubject = 'Documents for your Signature |'+' '+PropertyName+'-'+unitNumber+'|'+doclist[0].Document_Name__c;
         string docoutputname = documentTypeRecord.Document_Output_Name__c;
         string descrip = documentTypeRecord.Document_Digital_Name__c; // Needs to be changed.
+        
+        // UI Validation: Verify attached document exists before attempting signature dispatch
+        if (!System.isFuture() && !System.isBatch() && !Trigger.isExecuting) {
+            Boolean isRetailDoc = String.isNotBlank(docoutputname) && docoutputname.containsIgnoreCase('Retail Lease Agreement');
+            String titlePattern = isRetailDoc ? '%Retail Lease Agreement%' : (documentTypeRecord.Type__c == 'Leasing Offer' ? '%Offer Letter%' : '%Leasing Contract.pdf');
+            
+            ContentDocumentLink attachedLink = ContentDocumentLinkService.getLatestContentDocumentLinkByRecordAndTitle(documentRecId, titlePattern);
+            if (attachedLink == null && titlePattern.endsWith('.pdf')) {
+                attachedLink = ContentDocumentLinkService.getLatestContentDocumentLinkByRecordAndTitle(documentRecId, '%Leasing Contract%');
+            }
+            if (attachedLink == null) {
+                String errorMsg = documentTypeRecord.Type__c + ' document not found. Please generate the document first. If you have already generated it, please wait a few moments for the file to finish attaching and try again.';
+                AuraHandledException ex = new AuraHandledException(errorMsg);
+                ex.setMessage(errorMsg);
+                throw ex;
+            }
+        }
         
         if(documentTypeRecord.Type__c == 'Leasing Offer'){
             sendLeasingEnvelope(docusignenvid,descrip,documentRecId,leasingOrderid,docoutputname,emailSubject); 
@@ -121,6 +150,8 @@ public class LeasingDocGenController {
                 sendLeasingContractEnvelopeFuture(docusignenvid,descrip,documentRecId,leasingOrderid,docoutputname,emailSubject); 
             }
             
+        }else if(documentTypeRecord.Type__c == 'Retail Lease Agreement'){
+            sendLeasingContractEnvelopeFuture(docusignenvid,descrip,documentRecId,leasingOrderid,docoutputname,emailSubject);
         }
     }
     
@@ -157,15 +188,28 @@ public class LeasingDocGenController {
             myTemplateId, // templateId in dfsle.UUID format
             description); // name of the template
         
-        ContentDocumentLink cdl = [select id, ContentDocument.title, ContentDocumentId 
-                                   from ContentDocumentLink where 
-                                   LinkedEntityId = :recordId and 
-                                   ContentDocument.Title like '%Offer Letter'
-                                   Order by SystemModstamp desc LIMIT 1];
+        ContentDocumentLink cdl = ContentDocumentLinkService.getLatestContentDocumentLinkByRecordAndTitle(recordId, '%Offer Letter%');
+        if (cdl == null) {
+            System.debug(LoggingLevel.ERROR, 'sendLeasingEnvelope: No Offer Letter document found for recordId=' + recordId);
+            update new LeasingOrder__c(
+                Id = leasingOrderId,
+                IntegrationStatus__c = 'Failed',
+                IntegrationMessage__c = 'DocuSign Error: Offer Letter PDF file not found attached to record.'
+            );
+            return;
+        }
         
         Id myDocumentId = Id.valueOf(cdl.ContentDocumentId);
-        
-        ContentVersion cv = [SELECT FileType, Title, ContentDocumentId From ContentVersion where ContentDocumentId = :myDocumentId LIMIT 1];
+        ContentVersion cv = ContentDocumentLinkService.getLatestContentVersionByDocId(myDocumentId);
+        if (cv == null) {
+            System.debug(LoggingLevel.ERROR, 'sendLeasingEnvelope: ContentVersion not found for ContentDocumentId=' + myDocumentId);
+            update new LeasingOrder__c(
+                Id = leasingOrderId,
+                IntegrationStatus__c = 'Failed',
+                IntegrationMessage__c = 'DocuSign Error: ContentVersion not found for Offer Letter.'
+            );
+            return;
+        }
         
         myDocument.withReplacement(dfsle.Document.fromFile(cv));
         myEnvelope = myEnvelope.withDocuments(new List<dfsle.Document> { myDocument });
@@ -478,15 +522,35 @@ public class LeasingDocGenController {
             myTemplateId, // templateId in dfsle.UUID format
             description); // name of the template
         
-        ContentDocumentLink cdl = [select id, ContentDocument.title, ContentDocumentId 
-                                   from ContentDocumentLink where 
-                                   LinkedEntityId = :recordId and 
-                                   ContentDocument.Title like '%Leasing Contract.pdf'
-                                   Order by SystemModstamp desc LIMIT 1];
+        Boolean isRetailFile = String.isNotBlank(documentoutputname) && documentoutputname.containsIgnoreCase('Retail Lease Agreement');
+        String fileLike = isRetailFile ? '%Retail Lease Agreement%' : '%Leasing Contract.pdf';
+        
+        ContentDocumentLink cdl = ContentDocumentLinkService.getLatestContentDocumentLinkByRecordAndTitle(recordId, fileLike);
+        if (cdl == null && !isRetailFile) {
+            cdl = ContentDocumentLinkService.getLatestContentDocumentLinkByRecordAndTitle(recordId, '%Leasing Contract%');
+        }
+        
+        if (cdl == null) {
+            System.debug(LoggingLevel.ERROR, 'sendLeasingContractEnvelope: No contract document found for recordId=' + recordId + ' with pattern ' + fileLike);
+            update new LeasingOrder__c(
+                Id = leasingOrderId,
+                IntegrationStatus__c = 'Failed',
+                IntegrationMessage__c = 'DocuSign Error: Contract PDF file not found attached to record.'
+            );
+            return;
+        }
         
         Id myDocumentId = Id.valueOf(cdl.ContentDocumentId);
-        
-        ContentVersion cv = [SELECT FileType, Title, ContentDocumentId From ContentVersion where ContentDocumentId = :myDocumentId LIMIT 1];
+        ContentVersion cv = ContentDocumentLinkService.getLatestContentVersionByDocId(myDocumentId);
+        if (cv == null) {
+            System.debug(LoggingLevel.ERROR, 'sendLeasingContractEnvelope: ContentVersion not found for ContentDocumentId=' + myDocumentId);
+            update new LeasingOrder__c(
+                Id = leasingOrderId,
+                IntegrationStatus__c = 'Failed',
+                IntegrationMessage__c = 'DocuSign Error: ContentVersion not found for contract file.'
+            );
+            return;
+        }
         
         myDocument.withReplacement(dfsle.Document.fromFile(cv));
         myEnvelope = myEnvelope.withDocuments(new List<dfsle.Document> { myDocument });
@@ -509,6 +573,9 @@ public class LeasingDocGenController {
         String TenantEmail;
         String Tenantmobilenum ;
         List<dfsle.Recipient> allrecipients = new List<dfsle.Recipient> () ;
+        Boolean isRetail = String.isNotBlank(documentoutputname) && documentoutputname.containsIgnoreCase('Retail Lease Agreement');
+        String tenantSignAnchor = isRetail ? 'TenantSignDocgen' : 'LeasingCustomerSign';
+        String managerSignAnchor = isRetail ? 'LandlordSignDocgen' : 'LeasingManagerSign';
         LeasingOrder__c contract = LeasingOrderService.getInstance().getLeasingOrderById(recordId);
         
         if(contract.Account__r.IsPersonAccount){
@@ -527,7 +594,7 @@ public class LeasingDocGenController {
             .withScale(1) // 1.5 scale
             .withRequired(true) // Signing mandatory
             .withAnchor(new dfsle.Tab.Anchor(
-                'LeasingCustomerSign', // Anchor string
+                tenantSignAnchor, // Anchor string
                 false, // Do not allow white space in anchor string
                 false, // Anchor string is not case sensitive
                 'left', // Horizontal alignment in relation to the anchor text
@@ -645,7 +712,7 @@ public class LeasingDocGenController {
             TenantName,
             TenantEmail,
             Tenantmobilenum , 
-            'LeasingCustomerSign',
+            tenantSignAnchor,
             null)
             .withTabs(occupantTabs).withRoutingOrder(1);
         
@@ -654,7 +721,7 @@ public class LeasingDocGenController {
             .withScale(1) // 1.5 scale
             .withRequired(true) // Signing mandatory
             .withAnchor(new dfsle.Tab.Anchor(
-                'LeasingManagerSign', // Anchor string
+                managerSignAnchor, // Anchor string
                 false, // Do not allow white space in anchor string
                 false, // Anchor string is not case sensitive
                 'left', // Horizontal alignment in relation to the anchor text
@@ -679,13 +746,13 @@ public class LeasingDocGenController {
             null).withType(dfsle.Recipient.TYPE_CARBON_COPY)  
             .withRoutingOrder(3);
         
-        String leasingMangerName = MetadataService.getInstance().getAppSettingTextValue(LEASING_MANAGER_DOCSIGN_NAME);
-        String leasingManagerEmail = MetadataService.getInstance().getAppSettingTextValue(LEASING_MANAGER_DOCSIGN_EMAIL);
+        String leasingMangerName = MetadataService.getInstance().getAppSettingTextValue(isRetail ? LEASE_LANDLORD_MESSAGE_NAME : LEASING_MANAGER_DOCSIGN_NAME);
+        String leasingManagerEmail = MetadataService.getInstance().getAppSettingTextValue(isRetail ? LEASE_LANDLORD_MESSAGE_EMAIL : LEASING_MANAGER_DOCSIGN_EMAIL);
         dfsle.Recipient leasingManagerRecipient = dfsle.Recipient.fromSource(
             leasingMangerName,
             leasingManagerEmail,
             '0000000000', 
-            'LeasingManagerSign',
+            managerSignAnchor,
             null)
             .withTabs(new List<dfsle.Tab> {
                 leasingManagerSignHereTab

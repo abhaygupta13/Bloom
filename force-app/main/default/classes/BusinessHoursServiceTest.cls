@@ -39,19 +39,8 @@ private class BusinessHoursServiceTest {
         List<BusinessHours> bHours = service.getBusinessHoursByName('BloomBrokerBusinessHours');
         Test.stopTest();
     }
-    //PRASHANT
-    @isTest
-    static void testGetEndOfDayByBusinessHoursIds() {
-        Id defaultBHId = MetadataService.getInstance().getAppSettingTextValue('DefaultBusinessHoursId');
-        Set<Id> busHourIds = new Set<Id>{defaultBHId};
-            // Call method under test
-            BusinessHoursService service = BusinessHoursService.getInstance();
-        Test.startTest();
-        Map<Id, Datetime> busHoursIdToEndOfDayMap = service.getEndOfDayByBusinessHoursIds(busHourIds);
-        Test.stopTest();
-    }
-    //Prashant
-    @isTest
+    //prashant
+     @isTest
     static void testCalculateWorkingDaysSpent() {
         
         BusinessHours testBusinessHours = [SELECT Id FROM BusinessHours WHERE IsDefault = true LIMIT 1];
@@ -68,5 +57,26 @@ private class BusinessHoursServiceTest {
         System.assertEquals(1, workingDays);
         System.assertEquals(0, nullResult);
     }
-    
+
+    @isTest
+    static void testLeadSLABusinessHourMethods() {
+        BusinessHours testBusinessHours = [SELECT Id FROM BusinessHours WHERE IsDefault = true LIMIT 1];
+        BusinessHoursService service = BusinessHoursService.getInstance();
+        Datetime slaDateTime = BusinessHours.add(testBusinessHours.Id, Datetime.now(), 3 * 60 * 60 * 1000L);
+
+        Test.startTest();
+        Map<Id, Datetime> endOfDayMap = service.getEndOfDayByBusinessHoursIds(new Set<Id>{testBusinessHours.Id});
+        Map<Id, Datetime> emptyMap = service.getEndOfDayByBusinessHoursIds(new Set<Id>());
+        Datetime reminderTime = service.getBusinessReminderTime(testBusinessHours.Id, slaDateTime, -1);
+        Datetime nullReminder = service.getBusinessReminderTime(null, slaDateTime, -1);
+        Boolean exceeded = service.hasExceededNoOfHour(testBusinessHours.Id, Datetime.now().addDays(-10), 1);
+        Boolean notExceeded = service.hasExceededNoOfHour(null, Datetime.now(), 1);
+        Test.stopTest();
+
+        System.assert(emptyMap.isEmpty(), 'Empty input should return empty map');
+        System.assertNotEquals(null, reminderTime, 'Reminder time should be calculated');
+        System.assertEquals(null, nullReminder, 'Reminder time should be null without Business Hours');
+        System.assertEquals(true, exceeded, 'Ten days ago should exceed one business hour');
+        System.assertEquals(false, notExceeded, 'Should be false without Business Hours');
+    }
 }

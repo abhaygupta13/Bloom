@@ -11,6 +11,7 @@ public class LeasingOtherChargesTriggerHandler implements ITriggerHandler{
     public void beforeInsert(List<sObject> newList) {
         LeasingOtherChargesTriggerHelper.beforeInsertActions((List<LeasingOrdersOtherCharges__c>) newList);
         LeasingOtherChargesTriggerHelper.applyVatOnCreate((List<LeasingOrdersOtherCharges__c>) newList);
+        LeasingOtherChargesTriggerHelper.validateDuplicateOtherCharges((List<LeasingOrdersOtherCharges__c>) newList);
     }
     
     public void afterInsert(List<sObject> newList , Map<Id, sObject> newMap) {
@@ -20,6 +21,7 @@ public class LeasingOtherChargesTriggerHandler implements ITriggerHandler{
     
     public void beforeUpdate(List<sObject> newList, Map<Id, sObject> newMap, List<sObject> oldList, Map<Id, sObject> oldMap) {
         LeasingOtherChargesTriggerHelper.beforeFieldUpdates((List<LeasingOrdersOtherCharges__c>)newList,(Map<Id,LeasingOrdersOtherCharges__c>)oldMap);
+        LeasingOtherChargesTriggerHelper.validateDuplicateOtherCharges((List<LeasingOrdersOtherCharges__c>) newList,(Map<Id, LeasingOrdersOtherCharges__c>) oldMap);
     }
     
     public void afterUpdate(List<sObject> newList, Map<Id, sObject> newMap,  List<sObject> oldList, Map<Id, sObject> oldMap) {

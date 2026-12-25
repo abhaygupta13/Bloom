@@ -219,11 +219,6 @@
         <unique>false</unique>
     </fields>
     <label>Required Item</label>
-    <listViews>
-        <fullName>All</fullName>
-        <filterScope>Everything</filterScope>
-        <label>All</label>
-    </listViews>
     <nameField>
         <displayFormat>RI-{00000}</displayFormat>
         <label>Required Item Name</label>

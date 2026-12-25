@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Project_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Project_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -151,9 +151,11 @@
     <compactLayouts>
         <fullName>Project_Compact_Layout</fullName>
         <fields>Name</fields>
-        <fields>CommunityName__c</fields>
-        <fields>ProjectNameArabic__c</fields>
-        <fields>CommunityNameArabic__c</fields>
+        <fields>Community__c</fields>
+        <fields>Company__c</fields>
+        <fields>Leasing_Company__c</fields>
+        <fields>RegistrationStatus__c</fields>
+        <fields>ProjectRegistrationNumber__c</fields>
         <label>Project Compact Layout</label>
     </compactLayouts>
     <deploymentStatus>Deployed</deploymentStatus>
@@ -174,7 +176,7 @@
         <label>ADDC Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -196,7 +198,7 @@
         <label>ADM Admin Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -207,7 +209,7 @@
         <label>ADM Fee Condition Type</label>
         <length>100</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -219,7 +221,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -230,7 +232,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -240,7 +242,7 @@
         <label>AccountManagerEmail</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -260,9 +262,16 @@
         <fullName>Additional_Terms_Conds__c</fullName>
         <label>Additional Terms Conds</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
+    </fields>
+    <fields>
+        <fullName>Address__c</fullName>
+        <label>Address</label>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Address</type>
     </fields>
     <fields>
         <fullName>AdminChargesCondType__c</fullName>
@@ -270,7 +279,7 @@
         <label>Admin Charges Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -281,7 +290,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -289,7 +298,7 @@
         <fullName>Amenities__c</fullName>
         <label>Amenities</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>MultiselectPicklist</type>
         <valueSet>
@@ -341,6 +350,81 @@
                     <default>false</default>
                     <label>Children Play Area</label>
                 </value>
+                <value>
+                    <fullName>20,000 sqm of Retail and F&amp;B</fullName>
+                    <default>false</default>
+                    <label>20,000 sqm of Retail and F&amp;B</label>
+                </value>
+                <value>
+                    <fullName>Central Lake with Abundant Greenery</fullName>
+                    <default>false</default>
+                    <label>Central Lake with Abundant Greenery</label>
+                </value>
+                <value>
+                    <fullName>Cycling Tracks</fullName>
+                    <default>false</default>
+                    <label>Cycling Tracks</label>
+                </value>
+                <value>
+                    <fullName>Gated Community 24-Hour Security Service</fullName>
+                    <default>false</default>
+                    <label>Gated Community 24-Hour Security Service</label>
+                </value>
+                <value>
+                    <fullName>Kids’ Outdoor and Indoor Play Area</fullName>
+                    <default>false</default>
+                    <label>Kids’ Outdoor and Indoor Play Area</label>
+                </value>
+                <value>
+                    <fullName>Nursery</fullName>
+                    <default>false</default>
+                    <label>Nursery</label>
+                </value>
+                <value>
+                    <fullName>Parking Space</fullName>
+                    <default>false</default>
+                    <label>Parking Space</label>
+                </value>
+                <value>
+                    <fullName>Serene Lake View</fullName>
+                    <default>false</default>
+                    <label>Serene Lake View</label>
+                </value>
+                <value>
+                    <fullName>State-Of-The-Art Gymnasium with Sauna</fullName>
+                    <default>false</default>
+                    <label>State-Of-The-Art Gymnasium with Sauna</label>
+                </value>
+                <value>
+                    <fullName>Swimming Pools with Kids&apos; Areas</fullName>
+                    <default>false</default>
+                    <label>Swimming Pools with Kids&apos; Areas</label>
+                </value>
+                <value>
+                    <fullName>Veterinary Services</fullName>
+                    <default>false</default>
+                    <label>Veterinary Services</label>
+                </value>
+                <value>
+                    <fullName>Walking and Jogging Tracks</fullName>
+                    <default>false</default>
+                    <label>Walking and Jogging Tracks</label>
+                </value>
+                <value>
+                    <fullName>Worship Places</fullName>
+                    <default>false</default>
+                    <label>Worship Places</label>
+                </value>
+                <value>
+                    <fullName>Central Plaza for Events &amp; Activations</fullName>
+                    <default>false</default>
+                    <label>Central Plaza for Events &amp; Activations</label>
+                </value>
+                <value>
+                    <fullName>Medical Clinic</fullName>
+                    <default>false</default>
+                    <label>Medical Clinic</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
         <visibleLines>3</visibleLines>
@@ -349,7 +433,7 @@
         <fullName>ApplyADRECBrokerCommissionPolicy__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Apply ADREC Broker Commission Policy</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -357,7 +441,7 @@
         <fullName>Authorization_Date__c</fullName>
         <label>Authorization Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -365,7 +449,7 @@
         <fullName>AvailableForCommunityApp__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Available for Community Ap</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -377,7 +461,7 @@
         <relationshipLabel>Projects</relationshipLabel>
         <relationshipName>Projects</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -387,7 +471,7 @@
         <label>Bank Account Number</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -398,7 +482,7 @@
         <label>Bank IBAN</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -409,7 +493,7 @@
         <label>Bank Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -420,7 +504,7 @@
         <label>Beneficiary Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -442,7 +526,7 @@
         <label>Bloom Logo Content Document Id</label>
         <length>20</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -453,7 +537,7 @@
         <label>Bloom Phone Arabic</label>
         <length>30</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -494,7 +578,7 @@
         <label>Bounce Cheque Fee ERP Condition</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -515,7 +599,7 @@
         <fullName>BounceChequeFeeVATApplicable__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Bounce Cheque Fee VAT Applicable</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -537,7 +621,7 @@
         <label>Cheque Bounce Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -581,7 +665,7 @@
         <label>Cheque Withdrawal Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -593,7 +677,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -602,7 +686,7 @@
         <fullName>ChequesUnavailable__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Cheques Unavailable</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -660,7 +744,7 @@
         <fullName>Comment__c</fullName>
         <label>Comment</label>
         <length>32768</length>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -700,6 +784,14 @@
         </valueSet>
     </fields>
     <fields>
+        <fullName>CommunityServiceChargeStartDate__c</fullName>
+        <label>Community Service Charge Start Date</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
+    </fields>
+    <fields>
         <fullName>Community_Image_Url__c</fullName>
         <externalId>false</externalId>
         <label>Community Image Url</label>
@@ -718,14 +810,14 @@
         <relationshipLabel>Projects</relationshipLabel>
         <relationshipName>Projects</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
     <fields>
         <fullName>Company__c</fullName>
         <deleteConstraint>SetNull</deleteConstraint>
-        <label>Company</label>
+        <label>Sales Company</label>
         <referenceTo>Company__c</referenceTo>
         <relationshipLabel>Projects</relationshipLabel>
         <relationshipName>Projects</relationshipName>
@@ -812,7 +904,7 @@
         <externalId>false</externalId>
         <label>Customer communication cc Email address</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -847,7 +939,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -858,7 +950,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -878,7 +970,7 @@
         <fullName>Description__c</fullName>
         <label>Description</label>
         <length>1000</length>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -900,7 +992,7 @@
         <label>Developer Registration No</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -919,7 +1011,7 @@
         <label>District Code</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -941,7 +1033,7 @@
         <label>District Name EN</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -978,7 +1070,7 @@
         <fullName>EnableLPFInternalNotification__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Enable LPF Internal Notification</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -994,7 +1086,7 @@
         <fullName>EnableSalesInvoicePosting__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Enable Sales Invoice Posting</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1010,7 +1102,7 @@
         <fullName>Enabling_Contractor_Appointed__c</fullName>
         <label>Enabling Contractor Appointed</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1053,7 +1145,7 @@
         <fullName>Enabling_Works__c</fullName>
         <label>Enabling Works Contractor</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1082,7 +1174,7 @@
         <fullName>EndDate__c</fullName>
         <label>End Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1298,7 +1390,7 @@
         <label>Hassantuk Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1316,10 +1408,19 @@
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>IsADHAProject__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>only for Adha project</description>
+        <label>Is ADHA Project</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
         <fullName>IsActive__c</fullName>
         <formula>(EndDate__c &gt;= Today()  ||  ISBLANK(EndDate__c ) )&amp;&amp; (StartDate__c &lt;=Today()  ||  ISBLANK(StartDate__c ))</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>Is Active</label>
+        <label>Active</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -1327,8 +1428,16 @@
     <fields>
         <fullName>IsAvailableForBroker__c</fullName>
         <defaultValue>false</defaultValue>
-        <label>Is Available For Broker</label>
+        <label>Available For Broker</label>
         <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>IsAvailableForCommunity__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Available For Community</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1336,7 +1445,7 @@
         <fullName>IsAvailableForFacilitiesManagement__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Available for Facilities Management</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1344,7 +1453,7 @@
         <fullName>IsAvailableForLeasing__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Available for Leasing</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1352,7 +1461,7 @@
         <fullName>IsAvailableForSales__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Available for Sales</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1360,6 +1469,22 @@
         <fullName>IsByPassHOStatus__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Is By Pass HO Status</label>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>IsCompleted__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Is Completed</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>IsOnlinePaymentEnabled__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Online Payment Enabled</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -1420,7 +1545,7 @@
         <fullName>LastProjectRegEmailReminder__c</fullName>
         <label>Last Project Reg Email Reminder</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1439,7 +1564,7 @@
         <fullName>LatePaymentFeeCalculationStartDate__c</fullName>
         <label>Late Payment Fee Calculation Start Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1457,7 +1582,7 @@
         <fullName>LaunchEndDate__c</fullName>
         <label>Launch End Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1475,7 +1600,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1499,7 +1624,7 @@
         <relationshipLabel>Projects</relationshipLabel>
         <relationshipName>Projects</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1509,7 +1634,7 @@
         <label>Leasing Municipality Area</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1520,20 +1645,14 @@
         <label>Leasing Project Manager</label>
         <lookupFilter>
             <active>true</active>
-            <booleanFilter>1 OR 2 OR 3</booleanFilter>
-            <errorMessage>Please select leasing user.</errorMessage>
+            <booleanFilter>1 OR 2</booleanFilter>
             <filterItems>
-                <field>User.ProfileName__c</field>
-                <operation>equals</operation>
+                <field>User.Profile.Name</field>
+                <operation>contains</operation>
                 <value>Leasing</value>
             </filterItems>
             <filterItems>
                 <field>$Profile.Name</field>
-                <operation>contains</operation>
-                <value>Administrator</value>
-            </filterItems>
-            <filterItems>
-                <field>User.ProfileName__c</field>
                 <operation>contains</operation>
                 <value>Administrator</value>
             </filterItems>
@@ -1552,7 +1671,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1582,7 +1701,7 @@
         <fullName>ListofFinishes__c</fullName>
         <label>ListofFinishes</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -1598,10 +1717,21 @@
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>MainDeveloperNumber__c</fullName>
+        <externalId>false</externalId>
+        <label>Main Developer #</label>
+        <length>50</length>
+        <required>false</required>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
         <fullName>Main_Contractor_Date__c</fullName>
         <label>Main Contractor Commencement Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1620,7 +1750,7 @@
         <fullName>Main_Contractor__c</fullName>
         <label>Main Contractor</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1689,7 +1819,7 @@
         <label>Master Developer Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1708,7 +1838,7 @@
         <label>Merged Paid Installment Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1730,7 +1860,7 @@
         <label>Mortgage Fees Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1751,7 +1881,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1771,7 +1901,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1792,7 +1922,7 @@
         <label>Municipality Name AR</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1814,7 +1944,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -1834,7 +1964,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1854,7 +1984,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1874,7 +2004,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -1894,7 +2024,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1914,7 +2044,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1935,7 +2065,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1968,7 +2098,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1990,7 +2120,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2006,7 +2136,7 @@
         <fullName>PostLaunchEndDate__c</fullName>
         <label>Post-Launch End Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2022,7 +2152,7 @@
         <fullName>PreLaunchEndDate__c</fullName>
         <label>Pre-Launch End Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2038,7 +2168,7 @@
         <fullName>Premium_Finish__c</fullName>
         <label>Premium Finish</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -2059,7 +2189,7 @@
         <label>Project Logo Content Document Id</label>
         <length>20</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2069,10 +2199,10 @@
         <description>Field to manage project name.</description>
         <externalId>false</externalId>
         <inlineHelpText>Field to manage project name.</inlineHelpText>
-        <label>Project Name(Arabic)</label>
+        <label>Project Arabic Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2081,7 +2211,7 @@
         <fullName>ProjectRegistrationDate__c</fullName>
         <label>Project Registration Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2127,7 +2257,7 @@
         <label>Project Number</label>
         <length>20</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2138,7 +2268,7 @@
         <label>Project’s Developer Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2160,7 +2290,7 @@
         <label>PropertyEnrollmentUnderTawtheeqCondType</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2182,7 +2312,7 @@
         <label>Recovery Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2203,9 +2333,33 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
+    </fields>
+    <fields>
+        <fullName>RegistrationStatus__c</fullName>
+        <label>Registration Status</label>
+        <required>false</required>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Registered</fullName>
+                    <default>false</default>
+                    <label>Registered</label>
+                </value>
+                <value>
+                    <fullName>Not Registered</fullName>
+                    <default>false</default>
+                    <label>Not Registered</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
     </fields>
     <fields>
         <fullName>Registration__c</fullName>
@@ -2234,7 +2388,7 @@
         <fullName>Representation_Type__c</fullName>
         <label>Representation Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2281,7 +2435,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2302,7 +2456,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2322,7 +2476,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2342,7 +2496,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2362,7 +2516,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2382,7 +2536,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2402,7 +2556,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2422,7 +2576,7 @@
         <precision>16</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2442,7 +2596,7 @@
         <label>Road Id</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2464,7 +2618,7 @@
         <label>SAP Entity Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2481,24 +2635,13 @@
         <unique>false</unique>
     </fields>
     <fields>
-        <fullName>SalesorderRebateConditionType__c</fullName>
-        <externalId>false</externalId>
-        <label>Salesorder Rebate Condition Type</label>
-        <length>40</length>
-        <required>false</required>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Text</type>
-        <unique>false</unique>
-    </fields>
-    <fields>
         <fullName>SecondPaymentReminder__c</fullName>
         <externalId>false</externalId>
         <label>Second Payment Reminder</label>
         <precision>2</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -2530,7 +2673,7 @@
         <label>Seller Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2541,7 +2684,7 @@
         <label>Seller&apos;s Representative</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2550,6 +2693,22 @@
         <fullName>SendDefaultNotice__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Send Default Notice</label>
+        <trackHistory>true</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SendInstallmentPaymentReminder__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Send Installment Payment Reminder</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SendPHPPPaymentReminder__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Send PHPP Payment Reminder</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -2582,23 +2741,15 @@
         <fullName>StartDate__c</fullName>
         <label>Start Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
-    </fields>
-    <fields>
-        <fullName>StopThirdHandoverAppointmentReminder__c</fullName>
-        <defaultValue>false</defaultValue>
-        <label>Stop Third Handover Appointment Reminder</label>
-        <trackHistory>false</trackHistory>
-        <trackTrending>false</trackTrending>
-        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>Strata_Mgmt_Arabic_Stmt__c</fullName>
         <label>Strata Mgmt Arabic Stmt</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -2606,7 +2757,7 @@
         <fullName>Strata_Mgmt_English_Stmt__c</fullName>
         <label>Strata Mgmt English Stmt</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -2616,7 +2767,7 @@
         <label>Swift Code</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2627,7 +2778,7 @@
         <label>Tamm Fee Condition Type</label>
         <length>30</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2639,7 +2790,7 @@
         <label>Technology Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2662,7 +2813,7 @@
         <precision>2</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -2674,7 +2825,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -2696,7 +2847,7 @@
         <precision>17</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2706,7 +2857,7 @@
         <label>UAE Pass Fee Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2717,7 +2868,7 @@
         <label>Unit Cancellation Fees Condition Type</label>
         <length>40</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -2726,7 +2877,7 @@
         <fullName>Upgrade_Finish__c</fullName>
         <label>Upgrade Finish</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -2736,7 +2887,7 @@
         <precision>5</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -2745,7 +2896,7 @@
         <description>To capture the Video Link</description>
         <label>Video Link</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -2754,7 +2905,7 @@
         <description>To capture the Virtual Tour URL</description>
         <label>Virtual Tour</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Url</type>
     </fields>
@@ -2774,7 +2925,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2782,7 +2933,7 @@
         <fullName>isEnabledMIP__c</fullName>
         <defaultValue>false</defaultValue>
         <label>isEnabledMIP</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2790,7 +2941,7 @@
         <fullName>isHandoverAvailable__c</fullName>
         <defaultValue>false</defaultValue>
         <label>is Handover Available</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>

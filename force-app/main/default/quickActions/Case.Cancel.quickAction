@@ -22,6 +22,5 @@
         </quickActionLayoutColumns>
         <quickActionLayoutColumns/>
     </quickActionLayout>
-    <successMessage>Case cancelled successfully!</successMessage>
     <type>Update</type>
 </QuickAction>

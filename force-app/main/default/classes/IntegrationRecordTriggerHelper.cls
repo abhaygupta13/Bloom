@@ -4,6 +4,10 @@ Author      : Vikas Baliyan
 Description : Integration Record Trigger Helper
 Test Class  : IntegrationRecordTriggerHelperTest
 Created Date: 12 DEC 2024 
+*****************************************************************************************
+* Version       Author      Date             Comment                                                                       
+* 1.0           Vikas       12DEC2024        Initial draft 
+* 2.0           Dhanraj     23AUG2026        Implemented additional parameters to handle Account SAP Integration
 *****************************************************************************************/
 
 public without sharing class IntegrationRecordTriggerHelper {
@@ -48,10 +52,21 @@ public without sharing class IntegrationRecordTriggerHelper {
             paramsMap.put('Param32',record.Param32__c);
             paramsMap.put('Param33',record.Param33__c);
             paramsMap.put('Param34',record.Param34__c);
+            paramsMap.put('Param35',record.Param35__c);
+            paramsMap.put('Param36',record.Param36__c);
+            paramsMap.put('Param37',record.Param37__c);
+            paramsMap.put('Param38',record.Param38__c);
+            paramsMap.put('Param39',record.Param39__c);
+            paramsMap.put('Param40',record.Param40__c);
+            paramsMap.put('Param41',record.Param41__c);
+            paramsMap.put('Param42',record.Param42__c);
+            paramsMap.put('Param43',record.Param43__c);
+            paramsMap.put('Param44',record.Param44__c);
+            paramsMap.put('Param45',record.Param45__c);
             paramsMap.put('LongTextParam1',record.LongTextParam1__c);
             paramsMap.put('LongTextParam2',record.LongTextParam2__c);
             IntegrationEvent__e eventInstance = objIntegrationService.getIntegrationEvent(
-                record.Type__c,
+                 record.Type__c,
                 record.Action__c,
                 record.ObjectAPIName__c,
                 record.SubAction__c,
@@ -64,17 +79,6 @@ public without sharing class IntegrationRecordTriggerHelper {
         //publish the event
         if(!eventToPublish.isEmpty()){
             List<Database.SaveResult> results = EventBus.publish(eventToPublish);
-            //Debug each publish result
-            for (Integer i = 0; i < results.size(); i++) {
-                Database.SaveResult sr = results[i];
-                if (sr.isSuccess()) {
-                    System.debug('Event Published Successfully: ' + eventToPublish[i]);
-                } else {
-                    for (Database.Error err : sr.getErrors()) {
-                        System.debug('Failed to Publish Event: ' + eventToPublish[i] + ' | Error: ' + err.getStatusCode() + ' - ' + err.getMessage());
-                    }
-                }
-            }
         }
     }
 }

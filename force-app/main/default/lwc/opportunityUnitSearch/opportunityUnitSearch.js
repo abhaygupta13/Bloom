@@ -174,11 +174,12 @@ export default class OpportunityUnitSearch extends NavigationMixin(LightningElem
     @track selectedRowCount = 0;
     @track hasError;
     OppBookingTimerStartFrom
-    @track showReqExtendTimeBtn=true;
+    @track showReqExtendTimeBtn = true;
+    @track selectedUnitModel = '';
+    @track selectedBedrooms = '';
+    @track selectedUnitNumber = '';
+    isUnitDisabled = false;
 
-
-
-  
 
     /* Default methods */
     connectedCallback() {
@@ -1359,7 +1360,10 @@ export default class OpportunityUnitSearch extends NavigationMixin(LightningElem
 
                     // console.log(this.sObjectRecord.Project__c);
                     // console.log(data[i].label);
-                    if (this.sObjectRecord && this.sObjectRecord.Project__c && data[i].label == this.sObjectRecord.Project__c) {
+                    
+
+                    if (this.sObjectRecord && this.sObjectRecord.Project__c && data[i].label == this.sObjectRecord.Project__c ||
+                     this.sObjectRecordType == 'Opportunity' && this.sObjectRecord.Unit__c != null && data[i].label == this.sObjectRecord.Unit__r.Project__r.Name) {
                         console.log('Log: calling populateprojects');
                         this.selectedProject = data[i].value;
                         break;
@@ -1643,7 +1647,11 @@ export default class OpportunityUnitSearch extends NavigationMixin(LightningElem
         this.isLoading = true;
         this.selectedProject = event.detail.value;
         this.unitDataTable = undefined;
-        //this.selectedUnits={};
+        this.selectedUnits = {};
+        this.selectedUnitModel = '';
+        this.selectedBedrooms = '';
+        this.selectedUnitNumber = '';
+
         console.log('Log: call populateBuildings');
         this.populateBuildings();
         console.log('Log: call populateBuildings done');
@@ -1698,6 +1706,44 @@ export default class OpportunityUnitSearch extends NavigationMixin(LightningElem
 
         }
         this.unitDataTable = filteredData;
+        if (this.unitDataTable.length === 1 && this.sObjectRecordType == 'Opportunity' && this.sObjectRecord.Unit__c != null) {
+            this.isUnitDisabled = true;
+
+            const unit = this.unitDataTable[0].unitDetails;
+            console.log('Only one record found -->', this.unitDataTable[0]);
+            this.selectedUnitModel = unit.UnitModel__c;
+            this.selectedBedrooms = unit.NumberOfBedrooms__c;
+            this.selectedUnitNumber = unit.Name;
+
+            this.unitDataTable = this.unitDataTable.map(item => ({
+                ...item,
+                isSelected: true,
+                selectionStatus: true
+            }));
+
+            if (!this.selectedUnits[unit.Id] || !this.selectedUnits[unit.Id].selectionStatus) {
+                this.selectedRowCount++;
+                this.UnitIdList = [...this.UnitIdList, unit.Id];
+            }
+
+            this.selectedUnits[unit.Id] = {
+                selectionStatus: true,
+                unitId: unit.Id,
+                finishingtypeValue: 'Standard Price',
+                admincludedfee: unit.ADM_Fee_Included__c,
+                unitName: unit.Name,
+                ProjectName: unit.ProjectName__c,
+                sCWaiverFee: unit.AnticipatedServiceCharges__c,
+                pMFee: unit.BuildingSectionName__r ? unit.BuildingSectionName__r.PropertyManagementFee__c : undefined,
+                unitPrice: unit.SellingPrice__c,
+                unittype: unit.UnitType__c,
+                totalrooms: unit.TotalRooms__c,
+                saleablearea: unit.SaleableArea__c,
+                measuredarea: unit.MeasuredArea__c,
+                dataInstallmentLineChanges: [],
+                salesOfferDetails: undefined
+            };
+        }
         console.log('Log: inside handleFilterChange assigned unitdatatable');
         //return filteredData;
     }
@@ -2331,6 +2377,12 @@ console.log('fullUrl'+this.fullUrl);
         this.selectedUnits[currentUnit] = pd;
     }
     selectedPaymentCalculatedJS;
+    get payablePriceDisplay() {
+        if (this.selectedPaymentCalculatedJS && this.selectedPaymentCalculatedJS.adhaTopUpAmount != null) {
+            return this.selectedPaymentCalculatedJS.adhaTopUpAmount;
+        }
+        return this.selectedPaymentCalculatedJS ? this.selectedPaymentCalculatedJS.netSalesPrice : null;
+    }
     handleReserveChoice(event) {
         this.currentUnit = event.target.value;
         var currentUnit = event.target.dataset.unitId;
@@ -2386,77 +2438,6 @@ console.log('fullUrl'+this.fullUrl);
                  }
              }
          }*/
-    let selectedPaymentPlanType = '';
-    let selectedUnitCount = 0;
-
-    for (var key in this.selectedUnits) {
-
-        if (this.selectedUnits[key].selectionStatus) {
-
-            selectedUnitCount++;
-
-            if (
-                this.selectedUnits[key].salesOfferDetails &&
-                this.selectedUnits[key].salesOfferDetails
-                    .applicablePaymentPlansCalculated
-            ) {
-
-                for (
-                    let i = 0;
-                    i < this.selectedUnits[key]
-                        .salesOfferDetails
-                        .applicablePaymentPlansCalculated.length;
-                    i++
-                ) {
-
-                    const paymentPlan =
-                        this.selectedUnits[key]
-                            .salesOfferDetails
-                            .applicablePaymentPlansCalculated[i];
-
-                    if (
-                        paymentPlan.paymentPlanDetails &&
-                        paymentPlan.paymentPlanDetails.Id &&
-                        paymentPlan.isSelected
-                    ) {
-
-                        selectedPaymentPlanType =
-                            paymentPlan.paymentPlanDetails
-                                .CustomerSubType__c;
-
-                        console.log(
-                            'Selected Payment Type:',
-                            selectedPaymentPlanType
-                        );
-
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    console.log('Selected Unit Count:', selectedUnitCount);
-
-    // Validation
-    if (
-        selectedPaymentPlanType &&
-        selectedPaymentPlanType.trim().toLowerCase() === 'bulk' &&
-        selectedUnitCount === 1
-    ) {
-
-        const evt = new ShowToastEvent({
-            title: 'Validation Error',
-            message:
-                'Bulk Payment Plan can only be selected for multiple units.',
-            variant: 'error'
-        });
-
-        this.dispatchEvent(evt);
-        this.isLoading = false;
-        return;
-    }
-
         this.reserveSelectedUnit();
         //commented by Sreelakshmi SK
         /* const {base64, filename, recordId} = this.fileData

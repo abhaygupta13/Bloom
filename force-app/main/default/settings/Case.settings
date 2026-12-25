@@ -39,6 +39,7 @@
             <casePriority>Medium</casePriority>
             <createTask>false</createTask>
             <emailAddress>service@bfm.ae</emailAddress>
+            <emailServicesAddress>service@t-tcizg48fxqe9xqx9qvrxanih3pvebj9hbr1ma5futcar08ps4.8d-5ajdmeag.are6.case.salesforce.com</emailServicesAddress>
             <isPermsetControlled>false</isPermsetControlled>
             <isVerified>true</isVerified>
             <newEntityRecordType>Case.BFMServiceRequest</newEntityRecordType>
@@ -75,7 +76,7 @@
     <rtaCaseComment>false</rtaCaseComment>
     <showEmailAttachmentsInCaseAttachmentsRL>true</showEmailAttachmentsInCaseAttachmentsRL>
     <systemUserEmail>automatedcase@00d8d000005ajdmeag.ext</systemUserEmail>
-    <useSystemEmailAddress>true</useSystemEmailAddress>
+    <useSystemEmailAddress>false</useSystemEmailAddress>
     <useSystemUserAsDefaultCaseUser>false</useSystemUserAsDefaultCaseUser>
     <visibleInCssCheckbox>false</visibleInCssCheckbox>
     <webToCase>

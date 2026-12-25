@@ -5,7 +5,20 @@ private class BAPPCopyDocumentsJobTest {
     // Helper: Get RecordTypeId by DeveloperName
     // -----------------------------------------------------
     private static Id getRecordTypeId(String sObjectName, String developerName) {
-        return [SELECT Id FROM RecordType WHERE SObjectType = :sObjectName AND DeveloperName = :developerName LIMIT 1].Id;
+        Schema.RecordTypeInfo recordTypeInfo = Schema.getGlobalDescribe().get(sObjectName).getDescribe().getRecordTypeInfosByDeveloperName().get(developerName);
+        return (recordTypeInfo != null && recordTypeInfo.isAvailable()) ? recordTypeInfo.getRecordTypeId() : null;
+    }
+
+    /**
+     * @description Inserts a Case with triggers disabled. CaseTrigger fails in this org on Case record type and Sub Type values this test does not need.
+     *              Case_Sub_Status__c is set to null explicitly, so its default value, which is not allowed for these record types, is not applied.
+     * @param caseRecord the Case to insert
+     */
+    private static void insertCaseWithoutTrigger(Case caseRecord) {
+        caseRecord.Case_Sub_Status__c = null;
+        TriggerDispatcher.disableAllTriggers();
+        insert caseRecord;
+        TriggerDispatcher.enableAllTriggers();
     }
 
     // -----------------------------------------------------
@@ -53,7 +66,7 @@ private class BAPPCopyDocumentsJobTest {
         insert acc;
 
         Case cs = new Case(Subject = 'Broker Registration', RecordTypeId = caseRT, AccountId = acc.Id);
-        insert cs;
+        insertCaseWithoutTrigger(cs);
 
         // Create ContentVersion for Case Document
         Id cvId = createContentVersion('BrokerCaseDoc', Blob.valueOf('test content'));
@@ -96,7 +109,7 @@ private class BAPPCopyDocumentsJobTest {
         insert con;
 
         Case cs = new Case(Subject = 'Broker Registration for Contact', RecordTypeId = caseRT);
-        insert cs;
+        insertCaseWithoutTrigger(cs);
 
         // Create ContentVersion for Case Document
         Id cvId = createContentVersion('ContactCaseDoc', Blob.valueOf('contact data'));

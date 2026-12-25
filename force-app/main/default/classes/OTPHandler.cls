@@ -285,7 +285,7 @@ public class OTPHandler {
                     otpData.OTPCodeExpiration__c = DateTime.now().addMinutes(otpExpirationMinutes);
                     otpData.CommunicationType__c = commType;
                     otpData.ProcessType__c	= processType;
-                    otpData.Account__c = userByContactIdOrEmailId.Account__c;
+                    otpData.Account__c = userByContactIdOrEmailId.User_Account__c;
                     otpData.Contact__c = userByContactIdOrEmailId.Contact__c;
                     otpData.Verified__c = false;
                     OTP__c insertedOTPRecord = objOTPService.createOTPRecord(otpData);

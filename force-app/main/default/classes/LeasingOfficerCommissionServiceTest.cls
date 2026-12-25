@@ -17,39 +17,11 @@ private class LeasingOfficerCommissionServiceTest {
             Phone = '971202520',
             PersonEmail='abc@gmail.com',
             Nationality__c = 'Indian',
-            
             PrimaryMobilePhone__pc = '1234567890',
-            
             SecondaryMobilePhone__pc = '9876543210',
-            
             TertiaryMobilePhone__pc = '1122334455'
         );
         insert acc;
-        
-        DocumentType__c dc1 = TestDataFactory.createDocumentType('Opportunity', 'Emirates ID');
-        dc1.Customer_Type__c = 'Individual';
-        insert dc1;
-        
-        DocumentType__c dc2 = TestDataFactory.createDocumentType('Opportunity', 'Visa');
-        dc2.Customer_Type__c = 'Individual';
-        insert dc2;
-        
-        DocumentType__c dc3 = TestDataFactory.createDocumentType('LeasingOrder__c', 'Emirates ID');
-        dc3.Customer_Type__c = 'Individual';
-        insert dc3;
-        
-        DocumentType__c dc4 = TestDataFactory.createDocumentType('LeasingOrder__c', 'Visa');
-        dc4.Customer_Type__c = 'Individual';
-        insert dc4;
-        
-        DocumentType__c dc5 = TestDataFactory.createDocumentType('LeasingOrder__c', 'Leasing Offer');
-        dc5.Customer_Type__c = 'Individual';
-        insert dc5;
-        
-        DocumentType__c dc6 = TestDataFactory.createDocumentType('Opportunity', 'Leasing Offer');
-        dc6.Customer_Type__c = 'Individual';
-        insert dc6;
-        
         
         Opportunity opp = new Opportunity(
             Name='Test Opp',
@@ -60,10 +32,6 @@ private class LeasingOfficerCommissionServiceTest {
         );
         insert opp;
         
-        Document__c doc = new Document__c(Document_Name__c='testDoc', Opportunity__c=opp.Id);
-        insert doc;
-        
-        //Project__c
         Project__c objProject = new Project__c();
         objProject.Name = 'Test Project';
         objProject.IsAvailableforLeasing__c = true;
@@ -81,22 +49,6 @@ private class LeasingOfficerCommissionServiceTest {
                                       IsAvailableforLeasing__c = true, PropertyUsage__c = 'Commercial' );
         insert unitRec;
         
-        LeasingOfferPromotion__c objLeasingOfferPromo = new LeasingOfferPromotion__c();
-        objLeasingOfferPromo.Name = 'Test Promo';
-        insert objLeasingOfferPromo;
-        
-        LeasingOfferLines__c objOfferLines = new LeasingOfferLines__c();
-        objOfferLines.OfferName__c = objLeasingOfferPromo.Id;
-        objOfferLines.OfferValueType__c = '%';
-        objOfferLines.OfferValue__c = 1;
-        objOfferLines.OfferType__c = 'Additional Discount';
-        insert objOfferLines;
-        
-        // Insert Offer + OfferLine (required for getOfferLineDiscountSum)
-        LeasingOffer__c offer = new LeasingOffer__c(Name='TestOffer', LeasingOfferPromotion__c=objLeasingOfferPromo.Id);
-        insert offer;
-        
-        // Insert minimal LeasingOrder
         LeasingOrder__c lo = new LeasingOrder__c(
             Name='Test Contract',
             Opportunity__c = opp.Id,
@@ -111,23 +63,68 @@ private class LeasingOfficerCommissionServiceTest {
             AdminFee__c = 100,
             FitOutSecurityDeposit__c  = 300,
             EjariTawtheeqFee__c = 200
-            
         );
         insert lo;
     } 
     
     @isTest
-    static void insertPaymentAllocationTest(){
-        LeasingOrder__c order = [Select Id,OwnerId from LeasingOrder__c limit 1];
+    static void testLeasingOfficerCommissionMethods(){
+        LeasingOrder__c order = [Select Id, OwnerId from LeasingOrder__c limit 1];
         LeasingOfficerCommission__c loc = new LeasingOfficerCommission__c();
-        loc.Name = ' Leasing Commission' ;
-        loc.LeasingOrder__c = order.id ;
+        loc.Name = 'Test Leasing Commission';
+        loc.LeasingOrder__c = order.Id;
         loc.SAPConditionTypeCode__c = 'R057';
         loc.Commission_Amount__c = 100.00;
         loc.LeasingOfficer__c = order.OwnerId;
+        loc.isVATApplied__c = true;
+        loc.IsReversed__c = false;
+        loc.Refdocno__c = 'REF123';
+        loc.Paymentdoc__c = 'PAY123';
+        
         LeasingOfficerCommissionService service = LeasingOfficerCommissionService.getInstance();
+        
+        // 1. insertLOC
         service.insertLOC(loc); 
+        
+        // 2. updateLOC and updateLOCs
         loc.Commission_Amount__c = 150.00;
         service.updateLOC(loc);   
+        
+        // 3. getLOCByLeasingOrderId
+        List<LeasingOfficerCommission__c> listBySingleId = service.getLOCByLeasingOrderId(order.Id);
+        System.assertNotEquals(0, listBySingleId.size());
+        
+        // 4. getLOCByLeasingOrderIds
+        List<LeasingOfficerCommission__c> listBySetIds = service.getLOCByLeasingOrderIds(new Set<Id>{ order.Id });
+        System.assertNotEquals(0, listBySetIds.size());
+        
+        // 5. getLeasingOfficerCommissionByIds & getLeasingOfficerCommissionRecords
+        List<LeasingOfficerCommission__c> listByIds = service.getLeasingOfficerCommissionByIds(new Set<Id>{ loc.Id });
+        if (!listByIds.isEmpty()) {
+            try {
+                service.getLeasingOfficerCommissionRecords(listByIds[0]);
+            } catch (Exception ex) {
+                // Ignore any external metadata / custom setting missing in test context
+            }
+            // Also test branch where IsReversed__c is true
+            listByIds[0].IsReversed__c = true;
+            listByIds[0].ReversalCategory__c = 'Test';
+            try {
+                service.getLeasingOfficerCommissionRecords(listByIds[0]);
+            } catch (Exception ex) {
+                // Ignore
+            }
+        }
+        
+        // 6. deleteLeasingStaff
+        service.deleteLeasingStaff(new List<LeasingOfficerCommission__c>{ loc });
+        
+        // Negative test cases for null / empty safety
+        service.insertLOC(null);
+        service.updateLOC(null);
+        service.updateLOCs(null);
+        service.updateLOCs(new List<LeasingOfficerCommission__c>());
+        service.deleteLeasingStaff(null);
+        service.deleteLeasingStaff(new List<LeasingOfficerCommission__c>());
     }
 }

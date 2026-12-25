@@ -145,7 +145,7 @@
                         <valueListItems>
                             <value>BrokerApplication__c.Start_Review</value>
                             <visibilityRule>
-                                <booleanFilter>(1 AND 2) OR 3</booleanFilter>
+                                <booleanFilter>(1 AND (2 OR 4)) OR 3</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.ApprovalStatus__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -161,12 +161,17 @@
                                     <operator>EQUAL</operator>
                                     <rightValue>System Administrator</rightValue>
                                 </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.BrokerApplicationActionAccess}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>BrokerApplication__c.Send_To_BL</value>
                             <visibilityRule>
-                                <booleanFilter>(1 AND (2 OR 6 OR 7) AND 3 AND 5) OR 4</booleanFilter>
+                                <booleanFilter>(1 AND (2 OR 6 OR 7) AND (3 OR 8) AND 5) OR 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.TypeofEstablishment__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -201,6 +206,11 @@
                                     <leftValue>{!Record.ApprovalStatus__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>RFI</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.BrokerApplicationActionAccess}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -243,7 +253,7 @@
                         <valueListItems>
                             <value>BrokerApplication__c.Sign_Documents</value>
                             <visibilityRule>
-                                <booleanFilter>(1 AND (2 OR 3 OR 5 OR 6 OR 7)) OR 4</booleanFilter>
+                                <booleanFilter>((1 OR 10) AND (2 OR 3 OR 5 OR 6 OR 7 OR 9)) OR (4 OR 8)</booleanFilter>
                                 <criteria>
                                     <leftValue>{!$User.Title}</leftValue>
                                     <operator>CONTAINS</operator>
@@ -278,6 +288,21 @@
                                     <leftValue>{!Record.ApprovalStatus__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>RFI</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Support Administrator</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.ApprovalStatus__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Approved</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.BrokerApplicationActionAccess}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -330,7 +355,7 @@
                         <valueListItems>
                             <value>BrokerApplication__c.Start_Review</value>
                             <visibilityRule>
-                                <booleanFilter>(1 AND 2) OR 3</booleanFilter>
+                                <booleanFilter>(1 AND (2 OR 4)) OR 3</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.ApprovalStatus__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -345,6 +370,11 @@
                                     <leftValue>{!$User.Profile.Name}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>System Administrator</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.BrokerApplicationActionAccess}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -387,7 +417,7 @@
                         <valueListItems>
                             <value>BrokerApplication__c.Sign_Documents</value>
                             <visibilityRule>
-                                <booleanFilter>(1 AND (2 OR 3 OR 5 OR 6)) OR 4</booleanFilter>
+                                <booleanFilter>((1 OR 7) AND (2 OR 3 OR 5 OR 6)) OR 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!$User.Title}</leftValue>
                                     <operator>CONTAINS</operator>
@@ -417,6 +447,11 @@
                                     <leftValue>{!Record.ApprovalStatus__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Rejected</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.BrokerApplicationActionAccess}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -1136,7 +1171,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.AgreementInitiationdate__c</fieldItem>
                 <identifier>RecordAgreementInitiationdate_cField2</identifier>
@@ -1202,16 +1237,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.CreatedById</fieldItem>
                 <identifier>RecordCreatedByIdField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.OwnerId</fieldItem>
-                <identifier>RecordOwnerIdField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-3aeeba5d-6a42-46ae-b1be-3f4c658af0aa</name>

@@ -81,6 +81,10 @@ public class CRMComplaintRequestHandler {
             response.put('message', 'Invalid Case ID.');
             return response;
         }
+        response = checkRequiredFields(caseRecord);
+        if (response.get('status') == 'error') {
+            return response;
+        }
                
         if(response.get('status') == 'success'){
        //     caseRecord.Step__c = '2';
@@ -88,14 +92,24 @@ public class CRMComplaintRequestHandler {
        List<Task> prevTask = activityService.fetchOpenTaskForCase(caseRecord);
        activityService.closeTasks(prevTask);
              ServiceRequestTaskHandler.getInstance().createNewAndCloseCurrentTask(new List<Case>{caseRecord}); 
-            AssignmentRuleHandler.crmComplaintCaseAssignment(new List<Id>{caseRecord.Id});
+          
         }
         
-        if (response.get('status') == 'error') {
-            return response;
-        }
         return response;
     }
+     public Map<String, Object> checkRequiredFields(Case caseRecord) {
+        Map<String, Object> response = new Map<String, Object>();
+       
+        if(caseRecord.Step__c == '1'){
+            if (String.isEmpty(caseRecord.SR_Complaint_Related_To__c)) {
+                   response.put('status', 'error');
+                   response.put('message', 'The case is not valid to move to next step, please fill all the necessary details before proceeding.');
+                   return response;
+               }
+        }
+        response.put('status', 'success');
+        return response;
+     }
     
  public void sendComplaintClosureEmails(List<Case> caseList) {
 

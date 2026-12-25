@@ -43,7 +43,6 @@ private class BCAPP_AmenitiesAPITest {
         insert s.acc;
 
         s.appUser = BCAPP_TestDataFactory.createUser('az-amenity-api');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Owner';
         insert s.appUser;

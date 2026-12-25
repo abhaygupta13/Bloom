@@ -3,8 +3,8 @@
     <excludeButtons>AddWorkPlans</excludeButtons>
     <excludeButtons>Clone</excludeButtons>
     <excludeButtons>GenerateDocument</excludeButtons>
+    <excludeButtons>GenerateKnowledge</excludeButtons>
     <excludeButtons>GenerateWorkPlans</excludeButtons>
-    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>Submit</excludeButtons>
     <excludeButtons>XClean</excludeButtons>
     <layoutSections>
@@ -290,6 +290,9 @@
             <quickActionName>FSL__Book_Appointment</quickActionName>
         </quickActionListItems>
     </quickActionList>
+    <relatedLists>
+        <relatedList>RelatedEntityHistoryList</relatedList>
+    </relatedLists>
     <relatedLists>
         <fields>Name</fields>
         <fields>WorkType</fields>

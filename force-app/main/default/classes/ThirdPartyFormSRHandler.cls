@@ -156,11 +156,12 @@ public inherited sharing class ThirdPartyFormSRHandler {
         Map<String, Object> response = new Map<String, Object>();
         
         if(caseRecord.Step__c == '1'){
-            if(String.isEmpty(caseRecord.TPFType__c)){
+            //Commented as per requirement on SR-17237
+            /*if(String.isEmpty(caseRecord.TPFType__c)){
                 response.put('status', 'error');
                 response.put('message', 'Please send third party form to the Customer.');
                 return response;
-            }
+            }*/
             if (String.isEmpty(caseRecord.DocumentsVerifiedUploaded__c) || caseRecord.DocumentsVerifiedUploaded__c == 'No') {
                    response.put('status', 'error');
                    response.put('message', 'The case is not valid to move to the next step. Required documents must be verified and uploaded.');
@@ -199,7 +200,7 @@ public inherited sharing class ThirdPartyFormSRHandler {
     public static Map<String, Object> validateDocs(Case caseRecord){
         Map<String, Object> response = new Map<String, Object>();
         DocumentService docService = DocumentService.getInstance();
-        for(Document__c doc : docService.getCaseDocumentsByName(caseRecord.id,new Set<String>{'Third Party EID','Third Party Form'})){
+        for(Document__c doc : docService.getDocumentsByNameAndParentIds(new List<String>{'Third Party EID','Third Party Form'}, new Set<Id>{ caseRecord.id }, Case.SObjectType)){
             if(doc.ContentDocumentId__c == Null){
                 response.put('status', 'error');
                 response.put('message', 'Please upload '+ doc.Document_Name__c +' before proceeding to submit for next review.');
@@ -212,7 +213,7 @@ public inherited sharing class ThirdPartyFormSRHandler {
     public void autoCreateDocument(List<Case> listOfCases, Id salesOrderId){
         DocumentService objDocumentService = DocumentService.getInstance();
         List<Document__c> documentUpdateList = new List<Document__c>();
-        for(Document__c doc : objDocumentService.getCaseDocumentsByName(listOfCases[0].id,new Set<String>{'SOA','Payment Receipt'})){
+        for(Document__c doc : objDocumentService.getDocumentsByNameAndParentIds(new List<String>{'SOA','Payment Receipt'}, new Set<Id>{ listOfCases[0].id }, Case.SObjectType)){
             String contentVersionId;
             String contentDocumentId;
             String docType = doc.Document_Name__c == 'SOA' ? 'generateStatement' : 'generateReceipt';

@@ -20,6 +20,8 @@ public without sharing class HandoverTriggerHelper {
     private static final String Task_Subject = 'Please generate the Bank NOC for Unit';
     private static final String STATUS_IN_PROGRESS = 'In Progress';
     private static final String STATUS_COMPLETED = 'Completed';
+     private static final String STATUS_HANDOVER_COMPLETED = 'Handover Completed';
+    private static final String STATUS_NEW = 'New';
     private static final String Please_assign_the_handover_to_Treasury_Team = 'Please assign the handover to Treasury Team';
     private static final String Task_SubjectForDeveloperNOC = 'Please Upload the Developer NOC for Unit';
     private static final String UNIT_TYPE_APARTMENT = 'Apartment';
@@ -142,11 +144,11 @@ public without sharing class HandoverTriggerHelper {
                     objHandover.Sales_Order__c = objUnitMap.get(objHandover.Unit__c).Active_Sales_Order__c;
                     objHandover.Project__c = objUnitMap.get(objHandover.Unit__c).Project__c;
                     objHandover.Handover_Phase__c = objUnitMap.get(objHandover.Unit__c).HandoverPhase__c;
-                    objHandover.ServiceCatalog__c = serviceCatalogList[0].Id;
+                    objHandover.ServiceCatalog__c = serviceCatalogList != null && !serviceCatalogList.isEmpty() ? serviceCatalogList[0].Id : null;
                 }
                 if(objHandover.Sales_Order__c == NULL){
                     objHandover.Sub_Status__c = 'QA Snagging';
-                    objHandover.ServiceCatalog__c = serviceCatalogList[0].Id;
+                    objHandover.ServiceCatalog__c = serviceCatalogList != null && !serviceCatalogList.isEmpty() ? serviceCatalogList[0].Id : null;
                 }
             }
         }
@@ -168,8 +170,27 @@ public without sharing class HandoverTriggerHelper {
         
         Map<Id, Id> salesDocToHandoverDocMap = new Map<Id, Id>();
         
-        Map<Id, Map<String, Document__c>> salesOrderIdToDocumentTypeMap = objDocumentService.getDocumentsByParentIds(salesOrderIds, SalesOrder__c.SobjectType);
-        Map<Id, Map<String, Document__c>> handoverIdToDocumentTypeMap = objDocumentService.getDocumentsByParentIds(handoverIds, Handover__c.SobjectType);
+        Map<Id, Map<String, Document__c>> salesOrderIdToDocumentTypeMap = new Map<Id, Map<String, Document__c>>();
+        for (Document__c objDocument : objDocumentService.getDocumentsByParentIds(salesOrderIds, SalesOrder__c.SObjectType)) {
+            if (!salesOrderIdToDocumentTypeMap.containsKey(objDocument.SalesOrder__c)) {
+                salesOrderIdToDocumentTypeMap.put(objDocument.SalesOrder__c, new Map<String, Document__c>());
+            }
+            Map<String, Document__c> salesOrderDocumentMap = salesOrderIdToDocumentTypeMap.get(objDocument.SalesOrder__c);
+            if (!salesOrderDocumentMap.containsKey(objDocument.DocumentType__r.Type__c)) {
+                salesOrderDocumentMap.put(objDocument.DocumentType__r.Type__c, objDocument);
+            }
+        }
+        
+        Map<Id, Map<String, Document__c>> handoverIdToDocumentTypeMap = new Map<Id, Map<String, Document__c>>();
+        for (Document__c objDocument : objDocumentService.getDocumentsByParentIds(handoverIds, Handover__c.SObjectType)) {
+            if (!handoverIdToDocumentTypeMap.containsKey(objDocument.Handover__c)) {
+                handoverIdToDocumentTypeMap.put(objDocument.Handover__c, new Map<String, Document__c>());
+            }
+            Map<String, Document__c> handoverDocumentMap = handoverIdToDocumentTypeMap.get(objDocument.Handover__c);
+            if (!handoverDocumentMap.containsKey(objDocument.DocumentType__r.Type__c)) {
+                handoverDocumentMap.put(objDocument.DocumentType__r.Type__c, objDocument);
+            }
+        }
         
         List<ContentDocumentLink> cdLinkList = new List<ContentDocumentLink>();
         
@@ -297,33 +318,8 @@ public without sharing class HandoverTriggerHelper {
         objDocumentService.insertDocuments(documentList);   
     }
     
-  /*  public static void deleteCancellationEvent(Map<Id, Handover__c> newHOMap, Map<Id, Handover__c> oldHOMap){
-        ActivityService handoverActivityService = ActivityService.getInstance();
-        Set<Id> whatId = newHOMap.keySet();
-        Map<Id, Event> eventMap = new Map<Id, Event>();
-        List<Event> eventToDelete = new  List<Event>();
-        List<Event> eventList = handoverActivityService.getEventByWhatId(whatId);// add new
-        for (Event evt : eventList) {
-            if (evt.WhatId != null) {
-                eventMap.put(evt.WhatId, evt);
-            }
-        }
-        if (eventMap != null && !eventMap.isEmpty()) {
-            for(Handover__c HOObj : newHOMap.values()){
-                if(HOObj.Orientation_Appointment_Status__c == Orientation_Appointment_Status_Cancelled && HOObj.Orientation_Appointment_Status__c != oldHOMap.get(HOObj.Id).Orientation_Appointment_Status__c){
-                       if(eventMap.containsKey(HOObj.Id)){
-                           eventToDelete.add(eventMap.get(HOObj.Id));  
-                       }
-                   }
-            }
-        }
-       
-            handoverActivityService.deleteEvents(eventToDelete);
-            
-         
-    }*/
     
-    public static void deleteCancellationEvent(Map<Id, Handover__c> newHOMap, Map<Id, Handover__c> oldHOMap) {
+       public static void deleteCancellationEvent(Map<Id, Handover__c> newHOMap, Map<Id, Handover__c> oldHOMap) {
     Set<Id> cancelledHandoverIds = new Set<Id>();
     Set<Id> phaseIds = new Set<Id>();
 
@@ -508,49 +504,59 @@ public without sharing class HandoverTriggerHelper {
             if (oldHOMap.get(objHandover.Id).Is_Property_keys_given__c != objHandover.Is_Property_keys_given__c) {
                 objUnitList.add(new Unit__c(Id = objHandover.Unit__c, Is_Property_keys_given__c = objHandover.Is_Property_keys_given__c));
             }
-            /* if (oldHOMap.get(objHandover.Id).Key_Handed_Over_Date__c != objHandover.Key_Handed_Over_Date__c) {
-                objUnitList.add(new Unit__c(Id = objHandover.Unit__c,KeyHandoverDate__c = objHandover.Key_Handed_Over_Date__c));
-            } */
+            
         }
         objUnitService.updateUnitsWithoutTrigger(objUnitList);
     }
-    
-    public static void updateHoAgentAssignedUser(Map<Id, Handover__c> oldHOMap, List<Handover__c> newHOList) {
-        HandoverService objHandoverService = HandoverService.getInstance();
-        
-        Set<Id> handoverIds = new Set<Id>();
-        List<Handover__c> handoverUpdateList = new List<Handover__c>();
-        
+     public static void updateCutOffDateOnSO(Map<Id, Handover__c> oldHOMap, List<Handover__c> newHOList) {
+        List<SalesOrder__c> salesorderList = new List<SalesOrder__c>();
+        SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
         for (Handover__c objHandover : newHOList) {
-            System.debug('newHOList ::::: '+ newHOList);
-            System.debug('oldHOMap ::::: '+ oldHOMap);
-            if (!oldHOMap.isEmpty() && oldHOMap.get(objHandover.Id).Sub_Status__c != objHandover.Sub_Status__c && objHandover.Sub_Status__c == HANDOVER_SUB_STATUS_QA_DE_SNAGGING) {
-                handoverIds.add(objHandover.Id);
-            } else if(oldHOMap.isEmpty() && (objHandover.Sub_Status__c == HANDOVER_STATUS_QA_Snagging || objHandover.Sub_Status__c == HANDOVER_SUB_STATUS_QA_DE_SNAGGING)){
-                handoverIds.add(objHandover.Id);
-            }
-        }
-        System.debug('handoverIds ::::: '+ handoverIds);
-        if (!handoverIds.isEmpty()) {
-            for (Handover__c objHandover : objHandoverService.getHandoverByIds(handoverIds)) {
-                if (objHandover.Unit__c != null && objHandover.HO_Agent_Assigned_User__c == null) {
-                    if(objHandover.Unit__r.HO_Agent__c!=null){
-                        objHandover.HO_Agent_Assigned_User__c = objHandover.Unit__r.HO_Agent__c;  
-                        objHandover.OwnerId = objHandover.Unit__r.HO_Agent__c;
-                    }
-                    //handoverUpdateList.add(objHandover);
-                }
-                if (objHandover.CRM_Team_Assigned_User__c == null) {
-                   //   AssignmentRuleHandler.crmHandoverAssignment(new List<Handover__c>{objHandover});
-                    HandoverRoundRobin.handoverRRAssignmentToTeam(new List<Handover__c>{objHandover}, Constants.TEAM_CRM);                     
-                }
-                
+            if (oldHOMap.get(objHandover.Id).Cutoff_Date__c != objHandover.Cutoff_Date__c) {
+            salesorderList.add(new Salesorder__c(Id = objHandover.Sales_Order__c, Cutoff_Date__c = objHandover.Cutoff_Date__c));
             }
             
         }
-        //objHandoverService.updateHandoversWithoutTrigger(handoverUpdateList);
+        objSalesOrderService.updateSalesOrdersWithoutTrigger(salesorderList);
     }
     
+    
+     public static void updateHoAgentAssignedUser(Map<Id, Handover__c> oldHOMap, List<Handover__c> newHOList) {
+        HandoverService objHandoverService = HandoverService.getInstance(); 
+        
+        Map<Id, Handover__c> statusChangedHandoversMap = new Map<Id, Handover__c>();
+        for (Handover__c objHandover : newHOList) {
+            if (oldHOMap != null && !oldHOMap.isEmpty() && oldHOMap.get(objHandover.Id).Sub_Status__c != objHandover.Sub_Status__c && objHandover.Sub_Status__c == HANDOVER_SUB_STATUS_QA_DE_SNAGGING) {
+                statusChangedHandoversMap.put(objHandover.Id, objHandover);
+                
+            } else if((oldHOMap == null || oldHOMap.isEmpty()) && (objHandover.Sub_Status__c == HANDOVER_STATUS_QA_Snagging || objHandover.Sub_Status__c == HANDOVER_SUB_STATUS_QA_DE_SNAGGING)){
+                statusChangedHandoversMap.put(objHandover.Id, objHandover);
+            }
+        }
+        
+        List<Handover__c> handoversToAssignCRMUserList = new List<Handover__c>();
+        if (!statusChangedHandoversMap.keySet().isEmpty()) {
+            Map<Id, Handover__c> detailedHandoverMap = new Map<Id, Handover__c>(objHandoverService.getHandoverByIds(statusChangedHandoversMap.keySet()));
+            
+            for (Handover__c objHandover : statusChangedHandoversMap.values()) {
+                if (objHandover.Unit__c != null && objHandover.HO_Agent_Assigned_User__c == null) {
+                    if(detailedHandoverMap.get(objHandover.Id) != null && detailedHandoverMap.get(objHandover.Id).Unit__r.HO_Agent__c != null) {
+                        objHandover.HO_Agent_Assigned_User__c = detailedHandoverMap.get(objHandover.Id).Unit__r.HO_Agent__c;  
+                        objHandover.OwnerId = detailedHandoverMap.get(objHandover.Id).Unit__r.HO_Agent__c;
+                    }
+                } 
+                
+                if (objHandover.CRM_Team_Assigned_User__c == null) {
+                    handoversToAssignCRMUserList.add(objHandover);
+                }
+            }
+            
+            if(!handoversToAssignCRMUserList.isEmpty()) {
+                AssignmentRuleHandler.crmHandoverAssignment(handoversToAssignCRMUserList);
+            }
+        }
+    }
+        
     public static void updateContactId(List<Handover__c> newList, Map<Id, Handover__c> oldMap) {
          AccountService objAccountService = AccountService.getInstance();
         Set<Id> accIds = new Set<Id>();
@@ -644,7 +650,7 @@ public without sharing class HandoverTriggerHelper {
 
     public static void notifyCustomers(List<Handover__c> newList, Map<Id, Handover__c> oldMap){
         List<Handover__c> handoverRecordsToUpdate = new List<Handover__c>();
-         HandoverPhaseService objHandoverPhaseService = HandoverPhaseService.getInstance();
+        HandoverPhaseService objHandoverPhaseService = HandoverPhaseService.getInstance();
        
         Set<Id> phaseIds = new Set<Id>();
         for (Handover__c hoRec : newList) {
@@ -655,7 +661,6 @@ public without sharing class HandoverTriggerHelper {
         Map<Id, HandoverPhase__c> phaseMap = new Map<Id,HandoverPhase__c>();
         phaseMap = new Map<Id, HandoverPhase__c>(objHandoverPhaseService.getHandoverPhaseInfo(phaseIds));
         
-        
         for (Handover__c hoRec : newList) {
               HandoverPhase__c handoverPhase = phaseMap.get(hoRec.Handover_Phase__c);
             if(handoverPhase==null) continue;
@@ -664,9 +669,12 @@ public without sharing class HandoverTriggerHelper {
             
                switch on hoRec.Sub_Status__c {
                 
-                when  'Handover Signing Document (KHO) Appointment' {
+                when  'Transfer Utilities' {
                     if (!hoRec.KeyHandoverInvitationSent__c && String.isNotBlank(handoverPhase.KeyHandoverInvitationEmailTempId__c)) {
                         SendEmailInvocable.sendEmail(handoverPhase.KeyHandoverInvitationEmailTempId__c, hoRec.Id);
+                    }
+                     if (!hoRec.TitleDeedIssuedEmailSent__c && String.isNotBlank(handoverPhase.HOTitleDeedIssuedEmailTemplate__c)) {
+                        SendEmailInvocable.sendEmail(handoverPhase.HOTitleDeedIssuedEmailTemplate__c, hoRec.Id);
                     }
                 }
                    when 'Register Title Deed' {
@@ -679,15 +687,20 @@ public without sharing class HandoverTriggerHelper {
                         handoverRecordsToUpdate.add(handoverRecord);
                     }
                 }
-                   when 'Transfer Utilities', 'Mortgage Cheque Clearance' {
+                   when  'Mortgage Cheque Clearance' {
                     if (!hoRec.TitleDeedIssuedEmailSent__c && String.isNotBlank(handoverPhase.HOTitleDeedIssuedEmailTemplate__c)) {
                         SendEmailInvocable.sendEmail(handoverPhase.HOTitleDeedIssuedEmailTemplate__c, hoRec.Id);
                     }
-                        if (!hoRec.KeyHandoverInvitationSent__c && String.isNotBlank(handoverPhase.KeyHandoverInvitationEmailTempId__c)) {
-                        SendEmailInvocable.sendEmail(handoverPhase.KeyHandoverInvitationEmailTempId__c, hoRec.Id);
+                      
+                }
+                   when 'Handover Signing Document (KHO) Appointment' {
+                    if (!hoRec.TitleDeedIssuedEmailSent__c && String.isNotBlank(handoverPhase.HOTitleDeedIssuedEmailTemplate__c)) {
+                        SendEmailInvocable.sendEmail(handoverPhase.HOTitleDeedIssuedEmailTemplate__c, hoRec.Id);
                     }
+                       
                 }
                    when 'Handover Signing Document' {
+                       
                     if (!hoRec.IsHandoverSigningInvitationSent__c && String.isNotBlank(handoverPhase.SignHoDOCInvitationTempId__c)) {
                         SendEmailInvocable.sendEmail(handoverPhase.SignHoDOCInvitationTempId__c, hoRec.Id);
                     }
@@ -697,31 +710,10 @@ public without sharing class HandoverTriggerHelper {
                         SendEmailInvocable.sendEmail(handoverPhase.HOCongratulationEmailTempId__c, hoRec.Id);
                     }
                 }
-                when 'CHO Snagging Completed', 'CHO De-Snagging' {
-                    if (!hoRec.PropertyHomeOrientationReport_Sent__c && 
-                        hoRec.Customer_Availability_for_CHO__c == 'Customer Available' && 
-                        String.isNotBlank(handoverPhase.CHOAttendedbyCustomerEmailTempId__c)) {
-
-                        SendEmailInvocable.sendEmail(handoverPhase.CHOAttendedbyCustomerEmailTempId__c, hoRec.Id);
-
-                    } else if (!hoRec.PropertyHomeOrientationByBloom__c && 
-                               hoRec.Customer_Availability_for_CHO__c == 'Customer Delegate to BLoom' && 
-                               String.isNotBlank(handoverPhase.ChoCustomerNotattendedEmailTempId__c)) {
-
-                        SendEmailInvocable.sendEmail(handoverPhase.ChoCustomerNotattendedEmailTempId__c, hoRec.Id);
-
-                    } else if (!hoRec.PropertyHomeOrientationWOCustomer__c && 
-                               hoRec.Customer_Availability_for_CHO__c == 'Customer Not available' && 
-                               String.isNotBlank(handoverPhase.HomeOrientationByBloomEmailTempId__c)) {
-
-                        SendEmailInvocable.sendEmail(handoverPhase.HomeOrientationByBloomEmailTempId__c, hoRec.Id);
-                    }
-                }
+                
             }
         }
     
-
-
     HandoverService handoverServiceObj = HandoverService.getInstance();
    
         handoverServiceObj.updateHandovers(handoverRecordsToUpdate);
@@ -777,42 +769,68 @@ public without sharing class HandoverTriggerHelper {
         }
         objSalesOrderService.updateSalesOrdersWithoutTrigger(salesOrdersToUpdate);
     }
-
-    public static void updateServiceChargeDatesOnSalesOrder(Map<Id, Handover__c> oldHOMap, List<Handover__c> newHOList){
-        Set<Id> projectIdSet = new Set<Id>();
-        Set<Id> salesOrderIdSet = new Set<Id>();
-        for(Handover__c ho : newHOList){
-            if(ho.Notice_of_Completion_Date__c != null && ho.Sales_Order__c != NULL && ((oldHOMap != NULL && (oldHOMap.get(ho.Id).Notice_of_Completion_Date__c != ho.Notice_of_Completion_Date__c || oldHOMap.get(ho.Id).Sales_Order__c != ho.Sales_Order__c)) || (oldHOMap == NULL))){
-                projectIdSet.add(ho.Project__c);
-                salesOrderIdSet.add(ho.Sales_Order__c);
+      public static void updateStatus(List<Handover__c> newList, Map<Id, Handover__c> oldMap) {
+        for (Handover__c ho : newList) {
+            if (oldMap == null || ho.Sub_Status__c != oldMap.get(ho.Id).Sub_Status__c) {
+                if (ho.Sub_Status__c == null) {
+                    ho.Status__c = null;
+                } else if (ho.Sub_Status__c == STATUS_NEW) {
+                    ho.Status__c = STATUS_NEW;
+                } else if (ho.Sub_Status__c == STATUS_HANDOVER_COMPLETED) {
+                    ho.Status__c = STATUS_COMPLETED;
+                } else {
+                    ho.Status__c = STATUS_IN_PROGRESS;
+                }
+            }
+        }
+    }
+       public static void updateHassantukFeesCollection (List<Handover__c> newHOList, Map<Id, Handover__c> oldHOMap){
+       HandoverService ObjhandoverService = HandoverService.getInstance();
+        set<id>handoverIds = new set<id>();
+        for(Handover__c ho:newHOList){
+           if(ho.HassantukStartDate__c!=oldHOMap.get(ho.id).HassantukStartDate__c ||ho.NOC_Date__c!=oldHOMap.get(ho.id).NOC_Date__c ){
+             handoverIds.add(ho.id);
             }
         }
         
-        ProjectService projectServiceInstance = ProjectService.getInstance();
-        Map<Id, Project__c> projectMap = projectServiceInstance.getProjectsByIdsMap(projectIdSet);
-        SalesOrderService salesOrderServiceInstance = SalesOrderService.getInstance();
-        Map<Id, SalesOrder__c> salesOrderMap = salesOrderServiceInstance.getSalesOrdersMap(salesOrderIdSet);
-        
-        
-        for(Handover__c ho : newHOList){
-            if(salesOrderMap != NULL && salesOrderMap.containsKey(ho.Sales_Order__c)){
-                SalesOrder__c salesOrderTempRec = salesOrderMap.get(ho.Sales_Order__c);
-                if(!salesOrderTempRec.Resale__c && salesOrderTempRec.Service_Charges_Waiver_No_of_Years__c != NULL && salesOrderTempRec.Service_Charges_Waiver_No_of_Years__c > 0){
-                    if(projectMap != NULL && projectMap.containsKey(ho.Project__c) && projectMap.get(ho.Project__c).HandoverNoticeCalculationDays__c != NULL ){
-                        salesOrderMap.get(ho.Sales_Order__c).ServiceChargesWaiverStartDate__c = ho.Notice_of_Completion_Date__c.addDays((Integer) Math.round(projectMap.get(ho.Project__c).HandoverNoticeCalculationDays__c));
-                        salesOrderMap.get(ho.Sales_Order__c).ServiceChargesWaiverEndDate__c = salesOrderTempRec.ServiceChargesWaiverStartDate__c.addDays((Integer) Math.round(salesOrderTempRec.Service_Charges_Waiver_No_of_Years__c*365));
-                        salesOrderMap.get(ho.Sales_Order__c).ServiceChargeStartDate__c = salesOrderTempRec.ServiceChargesWaiverEndDate__c.addDays(1);
-                    }
-                } else {
-                    if(projectMap != NULL && projectMap.containsKey(ho.Project__c) && projectMap.get(ho.Project__c).HandoverNoticeCalculationDays__c != NULL){
-                        salesOrderMap.get(ho.Sales_Order__c).ServiceChargeStartDate__c = ho.Notice_of_Completion_Date__c.addDays((Integer) Math.round(projectMap.get(ho.Project__c).HandoverNoticeCalculationDays__c));
-                    }
+        List<Handover__c>handoverList = ObjhandoverService.getHandoverByIds(handoverIds);
+        List<handover__c>tobeUdpteHandoverlist = new list<handover__c>();
+       integer numberofDays;
+      
+        if(!handoverList.isEmpty()){
+        for(handover__c ho:handoverList){
+            if(ho.Handover_Phase__r.HassantukCalculaitonrequired__c){
+                 if(ho.Hassantuk_end_date__c> ho.NOC_Date__c && ho.NOC_Date__c!=null){
+                  numberOfDays = ho.NOC_Date__c.daysBetween(ho.Hassantuk_end_date__c);
+                  ho.Hassantuk_Fees__c = math.round(((ho.Handover_Phase__r.Hassantuk_Per_Year_Fee__c)/365)*numberOfDays);
+            }
+                else if(ho.Hassantuk_end_date__c<ho.NOC_Date__c && ho.NOC_Date__c!=null){
+                  Date hasstantukRenewalDate = ho.Hassantuk_end_date__c.addDays(365);
+                  numberOfDays = ho.NOC_Date__c.daysBetween(hasstantukRenewalDate);
+                     ho.Hassantuk_Fees__c= math.round(((ho.Handover_Phase__r.Hassantuk_Per_Year_Fee__c)/365)*numberOfDays);
+                    
+                    if(numberOfDays<90 && ho.Payment_Type__c=='PHPP'){
+                       ho.Hassantuk_Fees__c = math.round(((ho.Handover_Phase__r.Hassantuk_Per_Year_Fee__c)/365)*numberOfDays+1000);
+                     
+                    }else if( ho.Hassantuk_Fees__c>900 && ho.Payment_Type__c!='PHPP'){
+                         ho.Hassantuk_Fees__c = 0;
+                    } 
+                        
                 }
+                else if(ho.Hassantuk_end_date__c==ho.NOC_Date__c && ho.NOC_Date__c!=null){
+                 ho.Hassantuk_Fees__c = 1000;
+            
+             }
+        }
+            tobeUdpteHandoverlist.add(ho);
                 
             }
-        }
-        System.debug('newHOList ::::: '+ newHOList);
-        salesOrderServiceInstance.updateSalesOrdersWithoutTrigger(salesOrderMap.values());
+           
+           ObjhandoverService.updateHandoversWithoutTrigger(tobeUdpteHandoverlist);
+              
     }
+        
+
+}
 
 }

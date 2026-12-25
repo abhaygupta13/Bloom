@@ -101,56 +101,78 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.SAPRetailContractTypeCode__c</fieldItem>
+                <identifier>RecordSAPRetailContractTypeCode_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.SAPContractTypeCode__c</fieldItem>
                 <identifier>RecordSAPContractTypeCode_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.BankAccountName__c</fieldItem>
                 <identifier>RecordBankAccountName__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.BankAccountNumber__c</fieldItem>
                 <identifier>RecordBankAccountNumber__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.BankName__c</fieldItem>
                 <identifier>RecordBankName__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.IBAN__c</fieldItem>
                 <identifier>RecordIBAN__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.SWIFTCode__c</fieldItem>
                 <identifier>RecordSWIFTCode__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.CompanyVATRegistrationNumber__c</fieldItem>
                 <identifier>RecordCompanyVATRegistrationNumber__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.SAPRentfreeConditionType__c</fieldItem>
-                <identifier>RecordSAPRentfreeConditionType__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.SAPRetailContractTypeCode__c</fieldItem>
-                <identifier>RecordSAPRetailContractTypeCode__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-449b5a55-15e7-4d8b-a319-418934b426a1</name>

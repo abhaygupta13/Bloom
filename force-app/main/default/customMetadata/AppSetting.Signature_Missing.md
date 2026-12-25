@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">الشيك لا يحمل توقيع العميل</value>
+        <value xsi:type="xsd:string">عدم وجود توقيع على الشيك</value>
     </values>
 </CustomMetadata>

@@ -181,7 +181,7 @@ global class BCAPP_WebServiceHelper {
                 }
                 CaseService cService = CaseService.getInstance();
                 List<case> lstCases = cService.getrelatedCaseToAccount(
-                    customer[0].Account__c,
+                    customer[0].User_Account__c,
                     filter
                 );
                 List<object> lstAllRec = new List<object>();
@@ -209,7 +209,7 @@ global class BCAPP_WebServiceHelper {
                     FROM Unit_Allocation__c
                     WHERE
                     Is_Favourite_Unit__c = TRUE
-                    AND Account__c = :customer[0].Account__c
+                    AND Account__c = :customer[0].User_Account__c
                 ]) {
                     Map<string, object> mapCases = new Map<string, object>();
                     mapCases.put('StartDate', rec.Start_Date__c);
@@ -530,13 +530,12 @@ global class BCAPP_WebServiceHelper {
                 customer[0].Forget_Password_Request_OTP__c = null;
                 update customer[0];
             }
-            accountId = customer[0].Account__c;
+            accountId = customer[0].User_Account__c;
             // Fetch records from Service Catalog
             if (!customer.isEmpty()) {
                 User__c mapUser = new User__c();
                 if (!String.isBlank(email)) {
                     mapUser.put('Email__c', email);
-                     MicrosoftAzureB2CUtility.updateUser(customer[0]);
                 }
                 if (!String.isBlank(mobileNumber)) {
                     mapUser.put('Mobile_Number__c', mobileNumber);
@@ -855,24 +854,6 @@ makeServerErrorResponse(result);
         return false;
     }
     
-    /*  public static void updatePassword(String reqInput){
-Map<String,Object>  result = new Map<String,Object>();
-try{
-HttpResponse response=     MicrosoftAzureB2CUtility.updatePassword(reqInput);
-if (response.getStatusCode() == 204) {
-result.put('data','Password Updated Successfully');  
-makeSuccessResponse(result);
-}
-else{
-result.put('errorMessage', 'Internal Error');
-makeServerErrorResponse(result);
-}
-}catch(Exception e){
-result.put('errorMessage', e.getMessage());
-makeServerErrorResponse(result);
-}
-}*/
-    
     public static void validateEmailOTPTemp(String reqInput) {
         Map<String, Object> result = new Map<String, Object>();
         try {
@@ -995,7 +976,6 @@ makeServerErrorResponse(result);
                             contactRecord.Email = customer[0].Request_for_Email_Amendment__c;
                             update contactRecord;
                         }
-                       // MicrosoftAzureB2CUtility.updateUser(customer[0]);
                     }
                 } else {
                     result.put('errorMessage', 'The OTP you entered is incorrect. Please check and try again.');
@@ -1008,12 +988,6 @@ makeServerErrorResponse(result);
             result.put('errorMessage', e.getMessage());
             makeServerErrorResponse(result);
         }
-    }
-    
-    
-    @future(callout=true)
-    public static void updateUser(string email, string principalId) {
-        // MicrosoftAzureB2CUtility.updateUser(email,principalId);
     }
     
     public static void sendOTPToVerifyEmailTemp(String reqInput) {
@@ -1248,7 +1222,7 @@ makeServerErrorResponse(result);
                 Customer_Feedback__c feedbackRec = new Customer_Feedback__c();
                 feedbackRec.Rating__c = rating;
                 feedbackRec.Feedback__c = feedback;
-                feedbackRec.Account__c = customer[0].Account__c;
+                feedbackRec.Account__c = customer[0].User_Account__c;
                 insert feedbackRec;
                 result.put('message', 'Request has been successfully created.');
                 //[select id,Name from Customer_Feedback__c where id=:feedbackRec.id][0].Name
@@ -1450,14 +1424,13 @@ makeServerErrorResponse(result);
                 }
                 Map<String, ContentDistribution> existingDocs;
                 if (!linkEntityIds.isEmpty()) {
-                    existingDocs = utility.getFileUrls(			// get file url 
-                        new List<Id>(linkEntityIds.keySet())  
+                    existingDocs = utility.getFileUrls(
+                        new List<Id>(linkEntityIds.keySet())
                     );
                 }
                 
                 for (BCAPP_WrapperUtility.RequiredDocuments docs : requiredDocs) {
                     if (catalogIds.containsKey(docs.sCatalogDocId)) {
-                        
                         if (
                             existingDocs != null &&
                             existingDocs.get(catalogIds.get(docs.sCatalogDocId)) != null &&
@@ -1465,7 +1438,7 @@ makeServerErrorResponse(result);
                             .ContentDownloadUrl != null
                         ) {
                             docs.url = existingDocs.get(catalogIds.get(docs.sCatalogDocId))
-                                .ContentDownloadUrl;								
+                                .ContentDownloadUrl;
                         }
                         if (
                             existingDocs != null &&
@@ -1484,8 +1457,6 @@ makeServerErrorResponse(result);
                 // result.put('data',requestData);
                 makeSuccessResponse(result);
             }
-            	
-                    
         } catch (Exception e) {
             result.put('errorMessage', e.getMessage());
             makeServerErrorResponse(result);
@@ -1566,7 +1537,7 @@ makeServerErrorResponse(result);
                 }
                 
                 List<case> lstCases = cService.getrelatedCaseToAccount(
-                    customer[0].Account__c,
+                    customer[0].User_Account__c,
                     filter
                 );
                 List<object> lstAllRec = new List<object>();
@@ -1627,7 +1598,7 @@ makeServerErrorResponse(result);
                 }
                 CustomerDocumentService cdService = new CustomerDocumentService();
                 List<Customer_Document__c> customerDocuments = cdService.getDocumentsRelatedToAccount(
-                    customer[0].Account__c
+                    customer[0].User_Account__c
                 );
                 Set<Id> customerDocumentIds = new Set<Id>();
                 for (Customer_Document__c doc : customerDocuments) {
@@ -1647,16 +1618,13 @@ makeServerErrorResponse(result);
                         contentDocumentIds
                     );
                     Map<Id, ContentVersion> contentVersionMap = new Map<Id, ContentVersion>();
-                    Map<Id, String> mapPublicLink = new Map<Id, String>(); 
-                    //List<ContentDistribution> lstId = new List<ContentDistribution>(); // creating cd object
+                    Map<Id, String> mapPublicLink = new Map<Id, String>();
                     System.debug('###$$##' + contentVersions);
-                    
                     for (ContentVersion version : contentVersions) {
-                       
+                        
                         contentVersionMap.put(version.ContentDocumentId, version);
                         mapPublicLink.put(version.Id, DOC_AVAILABLE);
                     }
-                    
                     // Prepare the response
                     System.debug('#####' + mapPublicLink);
                     // Iterate over customer documents and prepare the response
@@ -1944,11 +1912,9 @@ else{*/
                 User_Service uService = new User_Service();
                 User__c userRecord = new User__c();
                 userRecord.Email__c = email;
-                userRecord.Username__c = email;
                 userRecord.Is_Azure_Active__c = true;
                 userRecord.User_Type__c = userType;
                 uService.createUser(userRecord);
-                MicrosoftAzureB2CUtility.createUser(userRecord);
                 Map<String, Object> result = new Map<String, Object>();
                 Map<String, Object> responseUser = new Map<String, Object>();
                 
@@ -2020,34 +1986,6 @@ else{*/
             if (String.isEmpty(principalId)) {
                 returnValue.put('errorMessage', 'PrincipalId is not provided');
                 makeServerErrorResponse(returnValue);
-            } else {
-                HttpResponse responseAPI = MicrosoftAzureB2CUtility.deactivateUser(
-                    null,
-                    principalId
-                );
-              /*  if (responseAPI.getStatusCode() == 204) {
-                    string jsonString = responseAPI.getbody();
-                    Map<String, Object> result = new Map<String, Object>();
-                    Map<String, Object> responseUser = new Map<String, Object>();
-                    responseUser.put('userPrincipalName', principalId);
-                    result.put('data', responseUser);
-                    result.put('success', true);
-                    makeSuccessResponse(result);
-                    
-                    System.debug('User created successfully: ' + responseAPI.getBody());
-                } else {
-                    System.debug(
-                        'Error creating user: ' +
-                        responseAPI.getStatusCode() +
-                        ' - ' +
-                        responseAPI.getBody()
-                    );
-                    returnValue.put(
-                        'errorMessage',
-                        responseAPI.getStatusCode() + ' - ' + responseAPI.getBody()
-                    );
-                    makeServerErrorResponse(returnValue);
-                }*/
             }
         } catch (Exception e) {
             returnValue.put('errorMessage', e.getMessage());

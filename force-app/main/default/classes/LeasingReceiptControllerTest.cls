@@ -18,7 +18,8 @@ public class LeasingReceiptControllerTest {
         );
         insert proj;
         Unit__c unitRec = new Unit__c(
-            Name = 'Unit 101'
+            Name = 'Unit 101',
+            SAP_Unit_Number__c = 'SAPU101'
         );
         insert unitRec;
         LeasingOrder__c orderRec = new LeasingOrder__c(
@@ -62,11 +63,14 @@ public class LeasingReceiptControllerTest {
     @isTest
     static void testLoadData() {
         LeasingOrder__c orderRec = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+        orderRec.AllowPDCAsAdvance__c = true;
+        update orderRec;
 
         Test.startTest();
         LeasingReceiptController.ReceiptWrapper result =
             LeasingReceiptController.loadData(orderRec.Id);
         Test.stopTest();
+        System.assertEquals(true, result.allowPdcAsAdvance);
     }
 
     @isTest

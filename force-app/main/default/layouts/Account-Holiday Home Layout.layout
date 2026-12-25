@@ -52,7 +52,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>BPType__c</field>
+                <field>IsCommunity__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>IsSegmentationExcluded__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>

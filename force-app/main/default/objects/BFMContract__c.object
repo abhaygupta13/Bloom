@@ -273,6 +273,11 @@
                     <default>false</default>
                     <label>4</label>
                 </value>
+                <value>
+                    <fullName>Studio</fullName>
+                    <default>false</default>
+                    <label>Studio</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -781,6 +786,26 @@
                     <fullName>2PPM+1WC</fullName>
                     <default>false</default>
                     <label>2PPM+1WC</label>
+                </value>
+                <value>
+                    <fullName>4PPM+1PC+1WT</fullName>
+                    <default>false</default>
+                    <label>4PPM+1PC+1WT</label>
+                </value>
+                <value>
+                    <fullName>2 PPM + 1 WT + 1 PC + 1 Fogging Treatment</fullName>
+                    <default>false</default>
+                    <label>2 PPM + 1 WT + 1 PC + 1 Fogging Treatment</label>
+                </value>
+                <value>
+                    <fullName>2</fullName>
+                    <default>false</default>
+                    <label>2</label>
+                </value>
+                <value>
+                    <fullName>1</fullName>
+                    <default>false</default>
+                    <label>1</label>
                 </value>
             </valueSetDefinition>
         </valueSet>

@@ -4,6 +4,9 @@ import { CloseActionScreenEvent } from 'lightning/actions';
 import getLeasingOrder from '@salesforce/apex/LeasingOrderController.getLeasingOrder';
 import terminateLease from '@salesforce/apex/LeasingOrderController.terminateLease';
 import { refreshApex } from '@salesforce/apex';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import LEASING_ORDER_OBJECT from '@salesforce/schema/LeasingOrder__c';
+import TERMINATION_TYPE_FIELD from '@salesforce/schema/LeasingOrder__c.TerminationType__c';
 
 export default class LeaseTerminationArchive extends LightningElement {
     @api recordId;
@@ -38,26 +41,32 @@ export default class LeaseTerminationArchive extends LightningElement {
     //     { label: 'Utility', value: 'Utility' }
     // ];
 
-    get terminationTypeOptions() {
-        return [
-           
-            { label: 'Break- Lease', value: 'Break- Lease' },
-            { label: 'No reason given', value: 'No reason given' },
-            { label: 'Low budget', value: 'Low budget' },
-            { label: 'Restricted use', value: 'Restricted use' },
-            { label: 'Legal case', value: 'Legal case' },
-            { label: 'Relocation', value: 'Relocation' },
-            { label: 'Leaving Country', value: 'Leaving Country' },
-            { label: 'Unit upgrade', value: 'Unit upgrade' },
-            { label: 'Downsizing', value: 'Downsizing' },
-            { label: 'End of contract', value: 'End of contract' },
-            { label: 'Financial reason', value: 'Financial reason' },
-            { label: 'Maintenance issue', value: 'Maintenance issue' },
-            { label: 'Parking issue', value: 'Parking issue' },
-            { label: 'Lack of Facilities (Gym, play', value: 'Lack of Facilities (Gym, play' },
-            { label: 'Job lost (termination)', value: 'Job lost (termination)' }
-        ];
+    @track terminationTypeOptions = [];
+recordTypeId;
+
+@wire(getObjectInfo, { objectApiName: LEASING_ORDER_OBJECT })
+wiredObjectInfo({ data, error }) {
+    if (data && !this.recordTypeId) {
+        this.recordTypeId = data.defaultRecordTypeId;
+    } else if (error) {
+        this.showToast('Error', 'Unable to load Leasing Order information.', 'error');
     }
+}
+
+@wire(getPicklistValues, {
+    recordTypeId: '$recordTypeId',
+    fieldApiName: TERMINATION_TYPE_FIELD
+})
+wiredTerminationTypes({ data, error }) {
+    if (data) {
+        this.terminationTypeOptions = data.values.map(item => ({
+            label: item.label,
+            value: item.value
+        }));
+    } else if (error) {
+        this.showToast('Error', 'Unable to load Termination Type values.', 'error');
+    }
+}
     get terminationIntimatedByOptions() {
         return [
             { label: 'Tenant', value: 'Tenant' },
@@ -82,17 +91,18 @@ export default class LeaseTerminationArchive extends LightningElement {
             "Notice penalty - Residential"
         ]
     };
-   
-    // Load the Leasing Order record
-    @wire(getLeasingOrder, { recordId: '$recordId' })
-    wiredOrder({ data, error }) {
-        if (data) {
-            this.leasingOrder = { ...data };
 
-        } else if (error) {
-            this.showToast('Error', error.body.message, 'error');
-        }
+    @wire(getLeasingOrder, { recordId: '$recordId' })
+wiredOrder({ data, error }) {
+    if (data) {
+        this.leasingOrder = { ...data };
+
+        this.terminationType = data.TerminationType__c || '';
+
+    } else if (error) {
+        this.showToast('Error', error.body.message, 'error');
     }
+}
 
     get nameOptions() {
         return Object.keys(this.chargeCategoryMap).map(key => ({
@@ -322,14 +332,19 @@ if (isRefundTypeValid) {
 
         try {
             
-            await terminateLease({
-                leasingOrder: this.leasingOrder,
-                otherCharges: this.charges.map(c => ({
-                    Type__c: c.Name,
-                    SubCategory__c: c.Subcategory,
-                    ChargeAmount__c: c.Amount
-                }))
-            });
+          
+const validCharges = this.charges
+    .filter(c => c.Name && c.Subcategory)
+    .map(c => ({
+        Type__c: c.Name,
+        SubCategory__c: c.Subcategory,
+        ChargeAmount__c: c.Amount
+    }));
+
+await terminateLease({
+    leasingOrder: this.leasingOrder,
+    otherCharges: validCharges
+});
              await refreshApex(this.leasingOrder);
             this.showToast('Success', 'Lease terminated and charges added successfully.', 'success');
              

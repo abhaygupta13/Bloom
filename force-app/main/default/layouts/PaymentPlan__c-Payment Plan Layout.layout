@@ -71,7 +71,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>ApprovalStatus__c</field>
+                <field>ResalePercentage__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>LaunchType__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>

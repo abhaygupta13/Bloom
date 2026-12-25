@@ -4,22 +4,40 @@ Author      : Vikas Baliyan
 Description : Commission Controller
 Test Class  : 
 Created Date: 15 Dec 2024 
+------------------------------------------------------------------------------------------
+-- History --
+------------------------------------------------------------------------------------------
+Sr.No.  version              Date                Details
 *****************************************************************************************/
 public without sharing class BrokerCommissionController {
     
     private static final string INVOICE_ATTACHMENT_EMAIL_TEMPLATE_ID { get { return 'CommissionInvoiceAttachmentTempId'; } }
     private static final string BLOOM_NO_REPLY_SALES_OW_EMAIL_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
     private static final string MTD_BROKER_COMMISSION_DOC_MERGE_ORDER { get { return 'BrokerCommissionDocsMergeOrder'; } }
-    
+    private static final string MTD_BC_BROKER_CONTACT_ROLE_VALUE { get { return 'BrokerCommissionBrokerContactRoleValue'; } }
     
     @AuraEnabled(cacheable=true)
     public static List<Contact> getRelatedContacts(Id recordId){
         try {
             ContactService objContactService = ContactService.getInstance();
             BrokerCommissionService objBrokerCommissionServ = BrokerCommissionService.getInstance();
+            MetadataService objMetadataService = MetadataService.getInstance();
             BrokerCommission__c broker = objBrokerCommissionServ.getBrokerCommissionById(recordId);
-            List<Contact> conList = objContactService.getContactByAccountId(broker.Agency__c);
-            return conList;
+            List<Contact> contacts = new List<Contact>();
+            String brokerContactRole = objMetadataService.getAppSettingTextValue(MTD_BC_BROKER_CONTACT_ROLE_VALUE);
+            List<String> brokerContactRoleValueList = brokerContactRole.split(',');
+            List<Contact> conList = objContactService.getActiveBrokerContactByAccountId(broker.Agency__c);
+            for(Contact con : conList){
+                if (con.BrokerContactRole__c != null) {
+                    for (String role : brokerContactRoleValueList) {
+                        if (con.BrokerContactRole__c.split(';').contains(role)) {
+                            contacts.add(con);
+                            break;
+                        }
+                    }
+                }
+            }
+            return contacts;
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
@@ -47,7 +65,8 @@ public without sharing class BrokerCommissionController {
                 }
                 
                 //Fetch Document record
-                List<Document__c> docList = docService.getBrokerCommissionDocuments(recordId, Constants.GENERATED_INVOICE);
+
+                List<Document__c> docList = docService.getDocumentsByNameAndParentIds(new List<String>{ Constants.GENERATED_INVOICE }, new Set<Id>{ recordId }, BrokerCommission__c.SObjectType);
                 // Fetch content document link
                 List<ContentDocumentLink> cdLinkList = contentService.getContentDocumentLinkByEntityId(docList[0].Id);
                 // Fetch content version
@@ -104,17 +123,17 @@ public without sharing class BrokerCommissionController {
             DocumentService docService = DocumentService.getInstance();
             
             // fetch broker commission documents
-            List<Document__c> documentList = DocumentService.getDocuments(recordId);
+            List<Document__c> documentList = docService.getDocumentsByParentIds(new Set<Id>{ (Id) recordId }, BrokerCommission__c.SObjectType);
             
             Map<Id, String> mapOfContentDocIdAndDocName = new Map<Id, String>();
             BrokerCommission__c bc = objBrokerCommissionServ.getBrokerCommissionById(recordId);
             //fetch broker agency documents
             if(bc.Agency__c != null){
-                documentList.addAll(DocumentService.getDocuments(bc.Agency__c));
+                documentList.addAll(docService.getDocumentsByParentIds(new Set<Id>{ bc.Agency__c }, Account.SObjectType));
             }
             if(bc.SalesOrder__c != null){
-                documentList.addAll(docService.getSalesOrderDocumentsByName(new List<String>{bc.SalesOrder__c}, 'Booking Form - Signed'));
-                documentList.addAll(docService.getSalesOrderDocumentsByName(new List<String>{bc.SalesOrder__c}, 'Broker Acknowledgement Form'));
+
+                documentList.addAll(docService.getDocumentsByNameAndParentIds(new List<String>{ 'Booking Form - Signed', 'Broker Acknowledgement Form' }, new Set<Id>{ bc.SalesOrder__c }, SalesOrder__c.SObjectType));
             }
             Set<String> documentNameSet = new Set<String>{'Broker Shared Invoice','Broker Form','Trade License','Rera Certificate','Bank confirmation letter','Booking Form - Signed','Broker Acknowledgement Form'};
             if(bc.Agency__r.Is_VAT_Registered__c == 'Yes'){
@@ -197,12 +216,13 @@ public without sharing class BrokerCommissionController {
             Map<String, String> brokerIDToDocId = new Map<String, String>();
             sp = Database.setSavePoint();
             if(bcList != null){
-                for(Document__c doc : objDocumentService.getBrokerCommissionDocuments(bcList, docType)){
+                for(Document__c doc : objDocumentService.getDocumentsByParentIdsAndDocumentType(new Map<Id, BrokerCommission__c>(bcList).keySet(), new List<String>{ docType }, BrokerCommission__c.SObjectType)){
                     brokerIDToDocId.put(doc.BrokerCommission__c , doc.Id);
                 }
             }
             else{
-                for(Document__c doc : objDocumentService.getBrokerCommissionDocuments(recordId, docType)){
+
+                for(Document__c doc : objDocumentService.getDocumentsByNameAndParentIds(new List<String>{ docType }, new Set<Id>{ (Id) recordId }, BrokerCommission__c.SObjectType)){
                     brokerIDToDocId.put(doc.BrokerCommission__c , doc.Id);
                 }
             }
@@ -234,7 +254,7 @@ public without sharing class BrokerCommissionController {
         DocumentService objDocumentService = DocumentService.getInstance();
         Document__c objDocument = objDocumentService.getDocumentById(documentId);
         if(String.isNotBlank(objDocument.ContentDocumentId__c)){
-            objDocumentService.deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
+            ContentService.getInstance().deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
         }
         objDocument.ContentDocumentId__c = contentDocId;
         return objDocument;

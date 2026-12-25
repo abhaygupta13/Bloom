@@ -416,6 +416,11 @@
             <field>TotalRebateAmount__c</field>
             <table>InstallmentLines__c</table>
         </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Revisedateformatted__c</field>
+            <table>InstallmentLines__c</table>
+        </columns>
         <masterLabel>Installment Lines</masterLabel>
     </sections>
 </ReportType>

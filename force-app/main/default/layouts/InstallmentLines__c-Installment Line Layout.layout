@@ -159,6 +159,10 @@
                 <behavior>Edit</behavior>
                 <field>TotalRebateAmount__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Revisedateformatted__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -266,8 +270,7 @@
         <relatedList>ReceiptAllocation__c.InstallmentLine__c</relatedList>
     </relatedLists>
     <relatedLists>
-        <fields>NAME</fields>
-        <relatedList>LatePaymentFee__c.InstallmentLine__c</relatedList>
+        <relatedList>RelatedFileList</relatedList>
     </relatedLists>
     <relatedLists>
         <relatedList>RelatedEntityHistoryList</relatedList>
@@ -292,10 +295,6 @@
     <relatedLists>
         <fields>NAME</fields>
         <relatedList>SMSTransaction__c.Installment_Line__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>NAME</fields>
-        <relatedList>SalesOrderRebate__c.InstallmentLine__c</relatedList>
     </relatedLists>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>

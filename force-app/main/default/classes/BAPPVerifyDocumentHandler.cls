@@ -52,7 +52,14 @@ public with sharing class BAPPVerifyDocumentHandler {
             }
 
             // ==== Fetch Document ====
-            Document__c doc = DocumentService.getInstance().getDocumentByIdBAPP(req.documentId);
+            // Commented by Mayank 02Nov2026: replaced with the merged DocumentService method below.
+            // Document__c doc = DocumentService.getInstance().getDocumentByIdBAPP(req.documentId);
+            Document__c doc;
+            try {
+                doc = DocumentService.getInstance().getDocumentById(req.documentId);
+            } catch (QueryException qe) {
+                doc = null;
+            }
             if (doc == null) {
                 sendErrorResponse('Document not found', null, 404);
                 return;

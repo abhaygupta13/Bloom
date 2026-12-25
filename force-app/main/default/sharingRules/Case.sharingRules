@@ -51,6 +51,45 @@
         <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
     <sharingCriteriaRules>
+        <fullName>Broker_Mangement_Team</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Broker Mangement Team</label>
+        <sharedTo>
+            <group>Broker_Mangement_Team</group>
+        </sharedTo>
+        <booleanFilter>1 OR 2 OR 3</booleanFilter>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Broker Agency Details UpdateOld,Broker Agent Details Update,Broker General Services,Broker Registration</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Broker Agent Registration And Update,Broker Agency Details Update,Broker Agreement Renewal,Broker Commission Issue,Broker General Service Request</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Other Service Request,Delayed Commission Payment,Incorrect Commission Amount,Open House Request</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Case_Sharing_With_Contact_Center_Team</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Case Sharing With Contact Center Team</label>
+        <sharedTo>
+            <group>Contact_Center_Team_Group</group>
+        </sharedTo>
+        <criteriaItems>
+            <field>CaseNumber</field>
+            <operation>notEqual</operation>
+            <value></value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
         <fullName>Park_View_Community_Sharing</fullName>
         <accessLevel>Edit</accessLevel>
         <label>Park View Community Sharing</label>

@@ -29,6 +29,8 @@ public class ContactTriggerHelper {
         Id brokerContactRecordTypeId = Utility.getRecordTypeIdByDevName(Contact.SObjectType, CONTACT_RT_DEV_NAME_BROKER);
         
         // Filter to only Broker RecordType
+        
+        // Collect all Contact Ids
         Set<Id> contactIds = new Set<Id>();
         for (Contact con : newList) {
             if (con.RecordTypeId == brokerContactRecordTypeId) {
@@ -45,7 +47,7 @@ public class ContactTriggerHelper {
         // Query existing documents for these contacts
         Map<String, Document__c> existingDocsMap = new Map<String, Document__c>();
         Set<String> processedDocKeys = new Set<String>();
-        for (Document__c doc : DocumentService.getInstance().getDocumentByContactIds(contactIds)) {
+        for (Document__c doc : DocumentService.getInstance().getDocumentsByParentIds(contactIds, Contact.SObjectType)) {
             String key = doc.Contact__c + '-' + doc.DocumentType__c;
             existingDocsMap.put(key, doc);
         }
@@ -62,33 +64,6 @@ public class ContactTriggerHelper {
                         contactRoles.add(role.trim());
                     }
                     
-                    /*for (DocumentType__c dt : contactDocTypeList) {
-if (String.isBlank(dt.BrokerContactRole__c)) {
-continue; // skip doc types that don't define a role
-}
-
-Set<String> docRoles = new Set<String>();
-for (String role : dt.BrokerContactRole__c.split(';')) {
-docRoles.add(role.trim());
-}
-
-Set<String> intersection = new Set<String>(contactRoles);
-intersection.retainAll(docRoles);
-
-if (!intersection.isEmpty() &&
-String.valueOf(dt.TypeOfEstablishment__c) == String.valueOf(con.TypeOfEstablishment__c)) {
-
-String key = con.Id + '-' + dt.Id;
-
-if (!existingDocsMap.containsKey(key)) { // <-- prevent duplicates
-documentList.add(new Document__c(
-Contact__c = con.Id,
-DocumentType__c = dt.Id,
-Document_Name__c = dt.Type__c
-));
-}
-}
-}*/
                     for (DocumentType__c dt : contactDocTypeList) {
                         
                         if (String.isBlank(dt.BrokerContactRole__c)) {
@@ -221,7 +196,7 @@ Document_Name__c = dt.Type__c
                                            newCon.IsActive__c != oldCon.IsActive__c)
                ) {
                    
-                   User__c objUser = new User__c(Id = newCon.User__c, IsSendToAB2C__c = true, Mobile_Number__c = newCon.MobilePhone, Username__c = newCon.Email, Email__c = newCon.Email);
+                   User__c objUser = new User__c(Id = newCon.User__c, IsSendToAB2C__c = true, Mobile_Number__c = newCon.MobilePhone, Email__c = newCon.Email);
                    List<String> nameParts = new List<String>();
                    if (String.isNotBlank(newCon.FirstName)) nameParts.add(newCon.FirstName);
                    if (String.isNotBlank(newCon.MiddleName)) nameParts.add(newCon.MiddleName);
@@ -270,9 +245,7 @@ Document_Name__c = dt.Type__c
                     azureUser.Is_Azure_Active__c = true;
                     azureUser.isActive__c = true;
                     azureUser.Mobile_Number__c = con.MobilePhone;
-                    azureUser.Username__c = con.Email;
                     azureUser.User_Type__c = 'Broker Agent';
-                    azureUser.Name__c = fullName;
                     
                     userToInsert.add(azureUser);
                 }  
@@ -287,7 +260,6 @@ Document_Name__c = dt.Type__c
             
         }
     }
-    
     
     public static void updateCaseWithContactLookup(List<Contact> newList) {
         if (newList == null || newList.isEmpty()) return;
@@ -351,6 +323,7 @@ Document_Name__c = dt.Type__c
             createDocuments(updatedContacts);
         }
     }
+    
     // Rushikesh: Reset IsSendEmail__c flag at the end of the day
     public static void resetIsSendMail() {
         List<Contact> contactsToReset = [SELECT Id, IsSendEmail__c 
@@ -361,63 +334,6 @@ Document_Name__c = dt.Type__c
         }
         if (!contactsToReset.isEmpty()) update contactsToReset;
     }
-    
-    /*public static void syncCaseDocumentsToContact(List<Contact> newList, Map<Id, Contact> oldMap, Set<Id> validCaseIds) {
-Set<Id> contactIds = new Set<Id>();
-DocumentService objDocService = DocumentService.getInstance();
-
-for (Contact con : newList) {
-if (con.CaseId__c != null && validCaseIds.contains(con.CaseId__c)) {
-contactIds.add(con.Id);
-}
-}
-
-if (contactIds.isEmpty()) return;
-
-Map<Id, Map<String, Document__c>> contactDocsMap = new Map<Id, Map<String, Document__c>>();
-for (Document__c doc : objDocService.getDocumentByContactIds(contactIds)) {
-
-if (!contactDocsMap.containsKey(doc.Contact__c)) {
-contactDocsMap.put(doc.Contact__c, new Map<String, Document__c>());
-}
-contactDocsMap.get(doc.Contact__c).put(doc.Document_Name__c, doc);
-}
-
-Map<Id, Map<String, Document__c>> caseDocsMap = new Map<Id, Map<String, Document__c>>();
-for (Document__c doc : objDocService.getCaseDocuments(validCaseIds)) {
-
-if (doc.Case__c == null) continue;
-if (!caseDocsMap.containsKey(doc.Case__c)) {
-caseDocsMap.put(doc.Case__c, new Map<String, Document__c>());
-}
-caseDocsMap.get(doc.Case__c).put(doc.Document_Name__c, doc);
-}
-
-List<Document__c> docsToUpdate = new List<Document__c>();
-
-for (Contact con : newList) {
-if (!validCaseIds.contains(con.CaseId__c)) continue;
-Map<String, Document__c> contactDocs = contactDocsMap.get(con.Id);
-Map<String, Document__c> caseDocs = caseDocsMap.get(con.CaseId__c);
-
-if (contactDocs == null || caseDocs == null) continue;
-
-for (String docName : caseDocs.keySet()) {
-
-Document__c contactDoc = contactDocs.get(docName);
-if (contactDoc == null) continue;
-
-Document__c caseDoc = caseDocs.get(docName);
-
-if (contactDoc.Content_Version_Id__c != caseDoc.Content_Version_Id__c) {
-contactDoc.ContentDocumentId__c = caseDoc.ContentDocumentId__c;
-contactDoc.Content_Version_Id__c = caseDoc.Content_Version_Id__c;
-docsToUpdate.add(contactDoc);
-}
-}
-}
-objDocService.updateDocuments(docsToUpdate);
-}*/
     
     public static void syncDocumentsToContact(List<Contact> newList,Set<Id> parentIds,String syncType){
         Set<Id> contactIds = new Set<Id>();
@@ -431,7 +347,7 @@ objDocService.updateDocuments(docsToUpdate);
         for (DocumentType__c docType : contactDocTypeList) {
             contactDocTypeMap.put(docType.Type__c, docType.Id);
         }
-
+        
         
         // Collect contact ids
         for (Contact con : newList) {
@@ -452,7 +368,7 @@ objDocService.updateDocuments(docsToUpdate);
         // Contact documents
         Map<Id, Map<String, Document__c>> contactDocsMap = new Map<Id, Map<String, Document__c>>();
         
-        for (Document__c doc : objDocService.getDocumentByContactIds(contactIds)) {
+        for (Document__c doc : objDocService.getDocumentsByParentIds(contactIds, Contact.SObjectType)) {
             
             if (!contactDocsMap.containsKey(doc.Contact__c)){
                 contactDocsMap.put(doc.Contact__c, new Map<String, Document__c>());
@@ -467,9 +383,9 @@ objDocService.updateDocuments(docsToUpdate);
         List<Document__c> parentDocs = new List<Document__c>();
         
         if (syncType == 'CASE') {
-            parentDocs = objDocService.getCaseDocuments(parentIds);
+            parentDocs = objDocService.getDocumentsByParentIds(parentIds, Case.SObjectType);
         } else if (syncType == 'APPLICANT') {
-            parentDocs = objDocService.getDocumentsByBrokerApplicantIds(parentIds);
+            parentDocs = objDocService.getDocumentsByParentIds(parentIds, BrokerApplicant__c.SObjectType);
         }
         
         for (Document__c doc : parentDocs) {
@@ -532,13 +448,13 @@ objDocService.updateDocuments(docsToUpdate);
                     docsToInsert.add(newDoc);
                     continue;
                 }
-                                
+                
                 if (contactDoc.Content_Version_Id__c != parentDoc.Content_Version_Id__c && parentDoc.Content_Version_Id__c !=null &&
                     parentDoc.ContentDocumentId__c !=null) {
-                    contactDoc.ContentDocumentId__c = parentDoc.ContentDocumentId__c;
-                    contactDoc.Content_Version_Id__c = parentDoc.Content_Version_Id__c;
-                    docsToUpdate.add(contactDoc);
-                }
+                        contactDoc.ContentDocumentId__c = parentDoc.ContentDocumentId__c;
+                        contactDoc.Content_Version_Id__c = parentDoc.Content_Version_Id__c;
+                        docsToUpdate.add(contactDoc);
+                    }
             }
         }
         
@@ -549,7 +465,8 @@ objDocService.updateDocuments(docsToUpdate);
             objDocService.insertDocuments(docsToInsert);
         }
     }
-    public static void handleAfterUpdateFieldUpdates(List<Contact> newList, Map<Id, Contact> oldMap){
+    
+    public static void handleBrokerAfterUpdateFieldUpdates(List<Contact> newList, Map<Id, Contact> oldMap){
         Date currentDate = System.today();
         List<Contact> contactsToUpdate = new List<Contact>();
         MetadataService objMetadataService = MetadataService.getInstance();
@@ -578,7 +495,6 @@ objDocService.updateDocuments(docsToUpdate);
             Contact oldCon = oldMap.get(newCon.Id);
             
             if (newCon.Blacklisted__c == false && newCon.TerminationApprovalStatus__c == 'Approved' && newCon.ApprovalStatus__c == 'Approved By Executive Sales Director' && oldCon.TerminationApprovalStatus__c != newCon.TerminationApprovalStatus__c && newCon.Broker_Restriction_Type__c == 'Terminate') {
-                System.debug('Termination condition matched for Contact Id: ' + newCon.Id);
                 
                 List<BrokerCommission__c> pendingCommissions = pendingCommissionMap.containsKey(newCon.Id) ? pendingCommissionMap.get(newCon.Id) : new List<BrokerCommission__c>();
                 
@@ -609,11 +525,10 @@ objDocService.updateDocuments(docsToUpdate);
                 Boolean isPassportExpiryDateUpdate = newCon.PassportExpiryDate__c != oldCon.PassportExpiryDate__c;
                 Boolean isPassportExpiryFutureDate = newCon.PassportExpiryDate__c != null && newCon.PassportExpiryDate__c > currentDate;
                 Boolean isNationalIdExpiryFutureDate = newCon.EID_Expiry_Date__c != null && newCon.EID_Expiry_Date__c > currentDate;
-
+                
                 if(newCon.EID_Expiry_Date__c != null && newCon.PassportExpiryDate__c != null){
                     if((isNationalIdExpiryDateUpdate || isPassportExpiryDateUpdate) && isPassportExpiryFutureDate && isNationalIdExpiryFutureDate){
                         contactsToUpdate.add(new Contact(Id = newCon.Id, IsSuspended__c = false,IsActive__c = true));
-                        system.debug('newContest-->'+newCon);
                     }
                 }
                 if(newCon.EID_Expiry_Date__c != null && newCon.PassportExpiryDate__c == null){
@@ -628,8 +543,6 @@ objDocService.updateDocuments(docsToUpdate);
                 }
             }
         }
-        
-        
         ContactService.updateExistingContacts(contactsToUpdate);
         objEmailService.sendEmail(emailList);
     }

@@ -153,6 +153,8 @@ public with sharing class SalesOfferUtilityHandler {
         @AuraEnabled
         public Decimal netSalesPrice {get; set;}
         @AuraEnabled
+        public Decimal adhaTopUpAmount {get; set;}
+        @AuraEnabled
         public Decimal netSalesPriceExcluwaiver {get; set;}
         @AuraEnabled
         public Decimal rebateAmount {get; set;}
@@ -201,31 +203,57 @@ public with sharing class SalesOfferUtilityHandler {
         @AuraEnabled
         public list<PaymentInstallmentWrapper> installmentDetails {get; set;}
         public PaymentPlanWrapper(){}
-        public PaymentPlanWrapper(PaymentPlan__c tempRec , Decimal sellingPrice){
-            isSelected=(tempRec.StandardFlag__c!=null && tempRec.StandardFlag__c.equalsIgnoreCase('YES'));   //Constant Constants.YES replaced 
+        public PaymentPlanWrapper(PaymentPlan__c tempRec , Decimal sellingPrice,Decimal loanAmount){
+            this(tempRec, sellingPrice, false, null);
+        }
+        public PaymentPlanWrapper(PaymentPlan__c tempRec , Decimal sellingPrice, Boolean isADHA,Decimal loanAmount){
+            isSelected=(tempRec.StandardFlag__c!=null && tempRec.StandardFlag__c.equalsIgnoreCase('YES'));   //Constant Constants.YES replaced
             paymentPlanDetails=tempRec;
             installmentDetails=new list<PaymentInstallmentWrapper>();
+            if(isADHA){
+                adhaTopUpAmount = (sellingPrice!=null && loanAmount!=null && sellingPrice > loanAmount) ? (sellingPrice - loanAmount).setScale(2) : 0;
+            }
             for(PaymentInstallments__c tempInstallmentRec: tempRec.PaymentInstallments__r){
-                installmentDetails.add(new PaymentInstallmentWrapper( tempInstallmentRec ,sellingPrice));
+                installmentDetails.add(new PaymentInstallmentWrapper( tempInstallmentRec ,sellingPrice, isADHA, loanAmount));
             }
         }
-    } 
-    
+    }
+
     public with sharing class PaymentInstallmentWrapper{
         @AuraEnabled
         public decimal totalValue {get; set;}
         @AuraEnabled
         public PaymentInstallments__c installmentRecord {get; set;}
-        public PaymentInstallmentWrapper(PaymentInstallments__c tempRec , Decimal sellingPrice){
-            tempRec.InstallmentDate__c = ((tempRec.InstallmentDate__c!=null && tempRec.InstallmentDate__c < system.today() ) || tempRec.InstallmentNumber__c == 1) ? system.today(): tempRec.InstallmentDate__c;
-            installmentRecord=tempRec;
-            
-            totalValue = (tempRec.InstallmentPercentage__c!=null && sellingPrice!=null ) ? ((tempRec.InstallmentPercentage__c/100) * sellingPrice) : sellingPrice;
-            
-            totalValue = totalValue.setScale(2);
-            
+        public PaymentInstallmentWrapper(PaymentInstallments__c tempRec , Decimal sellingPrice,Decimal loanAmount){
+            this(tempRec, sellingPrice, false, null);
         }
-        
+
+        public PaymentInstallmentWrapper(PaymentInstallments__c tempRec , Decimal sellingPrice, Boolean isADHA, Decimal loanAmount){
+            Boolean isAdhaLoanMilestone = isADHA && tempRec.IsAdhaLoanMilestone__c == true;
+            if(isADHA){
+                if(tempRec.InstallmentNumber__c == 1){
+                    Decimal adhaTopUp = (sellingPrice!=null && loanAmount!=null && sellingPrice > loanAmount) ? (sellingPrice - loanAmount) : 0;
+                    totalValue = adhaTopUp * 0.15;
+                    tempRec.InstallmentDate__c = System.today();
+                    tempRec.InstallmentPercentage__c = ((totalValue / sellingPrice) * 100).setScale(2);
+                }
+                else if(isAdhaLoanMilestone){
+                    totalValue = (loanAmount!=null && sellingPrice!=null && loanAmount > sellingPrice) ? sellingPrice : loanAmount ;
+                    tempRec.InstallmentPercentage__c = ((totalValue / sellingPrice) * 100).setScale(2);
+                    tempRec.InstallmentDate__c = System.today();
+                }
+                else{
+                    totalValue = 0;
+                    tempRec.InstallmentPercentage__c = 0;
+                }
+            }
+            else{
+                tempRec.InstallmentDate__c = ((tempRec.DueDate__c !=null && tempRec.DueDate__c < system.today() ) || tempRec.InstallmentNumber__c == 1) ? system.today(): tempRec.DueDate__c;
+                totalValue = (tempRec.InstallmentPercentage__c!=null && sellingPrice!=null ) ? ((tempRec.InstallmentPercentage__c/100) * sellingPrice) : sellingPrice;
+            }
+            installmentRecord=tempRec;
+        }
+
     }
     
     public static map<id,SalesOfferDetails> generateSalesOfferMap(map<Id,Id> unitIdToOffer,map<Id,boolean> unitToMultiPurposeAmountApplicableMap,map<Id,set<Id>> unitToSelectedPaymentPlanMap, map<Id,ID> selectedDesignMap ,Id opportunityOrLedId,Integer SelectedUnitCount,Map<id,String>unitIdToFinishtypeOption,Map<Id,Boolean>unitIdToAdmFeeIncluded ){
@@ -257,8 +285,12 @@ public with sharing class SalesOfferUtilityHandler {
             }
         }
         map<id,List<map<string,string>>> relatedDesignOptions = new map<id,List<map<string,string>>>();
+        Boolean isADHA = false;
+        Decimal loanAmount;
         if(opportunityOrLedId.getsobjecttype() == Opportunity.sobjecttype){
             opportunityMap = OpportunityService.getOpportunityDetailsMapbyId(opportunityOrLedId);
+            isADHA = opportunityMap.containsKey(opportunityOrLedId) && String.isNotBlank(opportunityMap.get(opportunityOrLedId).ADHAApplicationNumber__c);
+            loanAmount = opportunityMap.get(opportunityOrLedId).LoanAmount__c;
         }else if(opportunityOrLedId.getsobjecttype() == Lead.sobjecttype){
             leadMap = OpportunityService.getLeadDetailsMapbyId(opportunityOrLedId);
         }
@@ -538,7 +570,10 @@ public with sharing class SalesOfferUtilityHandler {
                 for(Id tempPaymentId : buildingToPaymentPlanIdsMap.get(salesOfferObj.unitRecord.BuildingSectionName__c)){
                     // String description=[select id,Description__c from PaymentPlan__c where id=:tempPaymentId].Description__c;
                     //System.debug('description'+description.size());
-                    if(salesOfferObj.opportunityRecord!=null && allRelatedPaymentPlans.get(tempPaymentId).CustomerSubType__c!=null && salesOfferObj.opportunityRecord.Account.CustomerSubType__c != allRelatedPaymentPlans.get(tempPaymentId).CustomerSubType__c){
+                    if(!isADHA && salesOfferObj.opportunityRecord!=null && allRelatedPaymentPlans.get(tempPaymentId).CustomerSubType__c!=null && salesOfferObj.opportunityRecord.Account.CustomerSubType__c != allRelatedPaymentPlans.get(tempPaymentId).CustomerSubType__c){
+                        continue;
+                    }
+                    if(isADHA && salesOfferObj.opportunityRecord!=null && String.isNotBlank(salesOfferObj.opportunityRecord.TopUpAmountPaymentMethod__c) && !salesOfferObj.opportunityRecord.TopUpAmountPaymentMethod__c.trim().equalsIgnoreCase(allRelatedPaymentPlans.get(tempPaymentId).PaymentPlanType__c)){
                         continue;
                     }
                     boolean isAvailablePlan=false;
@@ -562,7 +597,7 @@ public with sharing class SalesOfferUtilityHandler {
                         System.debug('maxUnitPaymentPlan'+maxUnitPaymentPlan);
                         if(maxUnitPaymentPlan!=null && minUnitPaymentPlan!=null && maxUnitPaymentPlan>=SelectedUnitCount && minUnitPaymentPlan<=SelectedUnitCount ){
                             salesOfferObj.availablePaymentPlans.add(new map<string,string>{'label' =>allRelatedPaymentPlans.get(tempPaymentId).Name , 'value' => allRelatedPaymentPlans.get(tempPaymentId).Id});
-                        isAvailablePlan=true;
+                            isAvailablePlan=true;
                         }
                         
                         if(allRelatedPaymentPlans.get(tempPaymentId).StandardFlag__c!=null && allRelatedPaymentPlans.get(tempPaymentId).StandardFlag__c == 'Yes'){ //Constant Constants.YES replaced 
@@ -661,7 +696,7 @@ public with sharing class SalesOfferUtilityHandler {
                    
                     decimal premiumAmmount = (offerlevelPremium).setScale(2);
                     if(allRelatedPaymentPlans.containsKey(tempPaymentId)){
-                        tempPaymentPlanRec = new PaymentPlanWrapper( allRelatedPaymentPlans.get(tempPaymentId) ,totalDiscountedPrice.setScale(2));
+                        tempPaymentPlanRec = new PaymentPlanWrapper( allRelatedPaymentPlans.get(tempPaymentId) ,totalDiscountedPrice.setScale(2), isADHA, loanAmount);
                     }
                     if(tempPaymentPlanRec != null && unitToSelectedPaymentPlanMap!=null && unitToSelectedPaymentPlanMap.containsKey(unitID) && unitToSelectedPaymentPlanMap.get(unitID)!=null ){
                         tempPaymentPlanRec.isSelected= unitToSelectedPaymentPlanMap.get(unitID).contains(tempPaymentId);

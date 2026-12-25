@@ -16,6 +16,8 @@ public inherited sharing class ANPRHandler {
     private static final String VEHICLE_REGISTRATION_REJECTED_EMAIL_TEMPID { get { return 'VehicleRegistrationRejectedTempId'; } }
     private static final String TITLE_DEED_DOCUMENT_STR { get { return 'Title Deed Document'; } }
     private static final String TAWTHEEQ_EJARI_DOCUMENT_STR { get { return 'Tawtheeq /Ejari Document'; } }
+    private static final String MULKIYA_DOCUMENT_STR { get { return 'Mulkiya Document'; } }
+    private static final String EMIRATES_ID_STR { get { return 'Emirates Id'; } }
     private static final String VEHICLE_PARKING_APPROVAL_PROCESS_SUBMITTER { get { return 'VehicleParkingApprovalProcessSubmitter'; } }
     private static final String ACTIVE_STR { get { return 'Active'; } }
     private static final String INACTIVE_STR { get { return 'Inactive'; } }
@@ -61,16 +63,63 @@ public inherited sharing class ANPRHandler {
     
     
     
-    public List<Document__c> createDocuments(Case caseRec, String docName){
+    public List<Document__c> createDocuments(Case caseRec, List<String> docNames){
         DocumentService objDocumentService = DocumentService.getInstance();
         List<DocumentType__c> caseDocTypeList = objDocumentService.getDocTypes('Case', VEHICLE_PARKING_REQUEST_RT);
         List<Document__c> documentList = new List<Document__c>();
         for(DocumentType__c objDocumentType :caseDocTypeList){
-            if(objDocumentType.Type__c == docName){
+            if(docNames.contains(objDocumentType.Type__c)){
                 documentList.add(new Document__c(Case__c = caseRec.Id, DocumentType__c = objDocumentType.Id, Document_Name__c = objDocumentType.Type__c));
             }
         }
-        return objDocumentService.insertDocuments(documentList);   
+        return objDocumentService.insertDocuments(documentList);
+    }
+
+    public Map<String, Map<String, Object>> parseUploadedFiles(Object filesObj){
+        Map<String, Map<String, Object>> filesByDocName = new Map<String, Map<String, Object>>();
+        if(!(filesObj instanceof List<Object>)){
+            return filesByDocName;
+        }
+        for(Object fileObj : (List<Object>) filesObj){
+            if(fileObj instanceof Map<String, Object>){
+                Map<String, Object> file = (Map<String, Object>) fileObj;
+                String docName = (String) file.get('docName');
+                if(String.isNotBlank(docName) && String.isNotBlank((String) file.get('base64'))){
+                    filesByDocName.put(docName, file);
+                }
+            }
+        }
+        return filesByDocName;
+    }
+
+    public void validateRequiredFiles(List<String> docNames, Map<String, Map<String, Object>> filesByDocName){
+        List<String> missingDocs = new List<String>();
+        for(String docName : docNames){
+            if(!filesByDocName.containsKey(docName)){
+                missingDocs.add(docName);
+            }
+        }
+        if(!missingDocs.isEmpty()){
+            AuraHandledException ex = new AuraHandledException('');
+            ex.setMessage('Please upload the following required documents: ' + String.join(missingDocs, ', ') + '.');
+            throw ex;
+        }
+    }
+
+    public void attachFilesToDocuments(List<Document__c> docs, Map<String, Map<String, Object>> filesByDocName){
+        ContentService objContentService = ContentService.getInstance();
+        List<ContentVersion> cvList = new List<ContentVersion>();
+        for(Document__c doc : docs){
+            Map<String, Object> file = filesByDocName.get(doc.Document_Name__c);
+            if(file == null){
+                continue;
+            }
+            String fileName = (String) file.get('filename');
+            ContentVersion cv = objContentService.CreateContentVersionObj(fileName, fileName, EncodingUtil.base64Decode((String) file.get('base64')), 'C');
+            cv.FirstPublishLocationId = doc.Id;
+            cvList.add(cv);
+        }
+        objContentService.createContentVersion(cvList);
     }
     
     public  void invokeANPRApprovaProcess(List<Case> caseList){
@@ -174,11 +223,15 @@ public inherited sharing class ANPRHandler {
         return newCase;
     } 
     
-    public  String fetchDocumentName(Map<String, Object> data) {
+    // Tenant: Tawtheeq/Ejari, Owner: Title Deed, plus Mulkiya Document and Emirates Id (front and back in one file) for both
+    public  List<String> fetchDocumentName(Map<String, Object> data) {
         Boolean isTenant = (data.get('isTenant') != null) && Boolean.valueOf(String.valueOf(data.get('isTenant')));
         Boolean isOwner = (data.get('isOwner') != null) && Boolean.valueOf(String.valueOf(data.get('isOwner')));
-        if (isTenant) return TAWTHEEQ_EJARI_DOCUMENT_STR;
-        if (isOwner) return TITLE_DEED_DOCUMENT_STR;
-        return '';
+        if (!isTenant && !isOwner) return new List<String>();
+        return new List<String>{
+            isTenant ? TAWTHEEQ_EJARI_DOCUMENT_STR : TITLE_DEED_DOCUMENT_STR,
+            MULKIYA_DOCUMENT_STR,
+            EMIRATES_ID_STR
+        };
     }
 }

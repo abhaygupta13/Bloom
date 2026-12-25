@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>SmartFillEnrich</excludeButtons>
     <layoutSections>
         <customLabel>true</customLabel>
@@ -58,6 +59,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>MockupRequestApproved__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>AdditionalSalesManager__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -155,6 +160,15 @@
         <relatedList>RelatedCommentsList</relatedList>
     </relatedLists>
     <relatedLists>
+        <fields>NAME</fields>
+        <fields>ItemType__c</fields>
+        <fields>ProjectName__c</fields>
+        <fields>ProjectType__c</fields>
+        <fields>Quantity__c</fields>
+        <fields>AdditionalNotes__c</fields>
+        <relatedList>RequiredItem__c.Case__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <relatedList>RelatedEntityHistoryList</relatedList>
     </relatedLists>
     <relatedLists>
@@ -177,15 +191,6 @@
         <fields>Comments</fields>
         <relatedList>RelatedProcessHistoryList</relatedList>
     </relatedLists>
-    <relatedLists>
-        <fields>NAME</fields>
-        <fields>ItemType__c</fields>
-        <fields>ProjectName__c</fields>
-        <fields>ProjectType__c</fields>
-        <fields>Quantity__c</fields>
-        <fields>AdditionalNotes__c</fields>
-        <relatedList>RequiredItem__c.Case__c</relatedList>
-    </relatedLists>
     <relatedObjects>ContactId</relatedObjects>
     <relatedObjects>AccountId</relatedObjects>
     <showEmailCheckbox>false</showEmailCheckbox>
@@ -195,7 +200,7 @@
     <showRunAssignmentRulesCheckbox>false</showRunAssignmentRulesCheckbox>
     <showSubmitAndAttachButton>true</showSubmitAndAttachButton>
     <summaryLayout>
-        <masterLabel>00hFV002L9oF3m4</masterLabel>
+        <masterLabel>00hFV002cxZzCzQ</masterLabel>
         <sizeX>4</sizeX>
         <sizeY>0</sizeY>
         <summaryLayoutStyle>Default</summaryLayoutStyle>

@@ -2,14 +2,29 @@
 Class       : BAPPOpenHouseRequestHandler 
 Author      : Swapnil Patil
 Description : REST Web Service Handler class to manage the lifecycle of Open House 
-              Service Requests, including creation, updates, required items 
-              synchronization.
+Service Requests, including creation, updates, required items 
+synchronization.
 test Class  : BAPPOpenHouseRequestHandlerTest
 Created Date: 01 AUG 2026
 *****************************************************************************************/
 public with sharing class BAPPOpenHouseRequestHandler {
     
+    // ---------- Constants ----------
     private static final String OPEN_HOUSE_REQUEST_RT = 'OpenHouseRequest';
+    private static final String SUBMITTED = 'Submitted';
+    private static final String DRAFT = 'Draft';
+    private static final String RFI_RESOLVED = 'RFI Resolved';
+    private static final String REJECTED = 'Rejected';
+    private static final String STATUS_NEW = 'New';
+    private static final String STATUS_IN_PROGRESS = 'In Progress';
+    private static final String SERVICE_REQUEST = 'Service Request';
+    private static final String PORTAL = 'Portal';
+    private static final String OPEN_HOUSE_REQUEST_SUBJECT = 'Open House Request';
+    private static final String SERVICE_REQUEST_REJECTED = 'Service Request Rejected';
+    private static final String STATUS_SUCCESS = 'success';
+    private static final String CONTENT_TYPE = 'Content-Type';
+    private static final String APPLICATION_JSON = 'application/json';
+    private static final String STEP_1 = '1';
     
     // Request Wrapper
     private class OpenHouseRequest {
@@ -67,6 +82,9 @@ public with sharing class BAPPOpenHouseRequestHandler {
         public String approvalComments;
         public String rejectionComments;
         public String caseMessage;
+        public String salesManagerName;
+        public String salesManagerEmail;
+        public List<AdditionalSalesManagerResponse> additionalSalesManagers;
         public List<RFIDetails> rfiDetails;
         public MarketingRequestDetails marketingRequestDetails;
     }
@@ -76,6 +94,11 @@ public with sharing class BAPPOpenHouseRequestHandler {
         public Date rfiRaisedOn;
         public String rfiRaisedBy;
         public String comments;
+    }
+    
+    private class AdditionalSalesManagerResponse {
+        public String name;
+        public String email;
     }
     
     private class MarketingRequestDetails {
@@ -117,6 +140,15 @@ public with sharing class BAPPOpenHouseRequestHandler {
             Account acc = wrapper.accountRec;
             Contact con = wrapper.contactRec;
             
+            // Validate caseStatus
+            if (String.isNotBlank(input.caseStatus)) {
+                String status = input.caseStatus.trim();
+                if (!status.equalsIgnoreCase(DRAFT) && !status.equalsIgnoreCase(SUBMITTED) && !status.equalsIgnoreCase(RFI_RESOLVED)) {
+                    returnError('Invalid case status provided.', 400);
+                    return null;
+                }
+            }
+            
             Id recordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, OPEN_HOUSE_REQUEST_RT);
             ServiceCatalog__c sc = ServiceCatalogService.getInstance().getBySubCategory(OPEN_HOUSE_REQUEST_RT, requestedSubCategory);
             
@@ -128,23 +160,25 @@ public with sharing class BAPPOpenHouseRequestHandler {
                 cs.ContactId = con.Id;
                 cs.Type = input.category;
                 cs.SubType__c = input.subCategory;
-                cs.Subject = 'Open House Request';
+                cs.Subject = OPEN_HOUSE_REQUEST_SUBJECT;
                 cs.EventRequestType__c = input.serviceRequestType;
                 cs.Description = input.requestDescription;
                 cs.ServiceCatalog__c = sc.Id;
-                cs.Status = 'New';
+                cs.Status = STATUS_NEW;
                 cs.Draft__c = true;
-                cs.CaseType__c = 'Service Request';
-                cs.Origin = 'Portal';
+                cs.CaseType__c = SERVICE_REQUEST;
+                cs.Origin = PORTAL;
+                cs.CustomerName__c = acc.Name;
             } else {
                 cs = new Case(Id = input.caseId);
                 cs.Draft__c = false;
                 if (String.isNotBlank(input.caseStatus)) {
-                    if (input.caseStatus.equalsIgnoreCase('Submitted')) {
-                        cs.SubStatus__c = 'In Progress';
-                    } else if (input.caseStatus.equalsIgnoreCase('RFI Resolved')) {
-                        cs.SubStatus__c = 'RFI Resolved';
-                    } else if (input.caseStatus.equalsIgnoreCase('Draft')) {
+                    if (input.caseStatus.equalsIgnoreCase(SUBMITTED)) {
+                        cs.SubStatus__c = STATUS_IN_PROGRESS;
+                        cs.Status = STATUS_IN_PROGRESS;
+                    } else if (input.caseStatus.equalsIgnoreCase(RFI_RESOLVED)) {
+                        cs.SubStatus__c = RFI_RESOLVED;
+                    } else if (input.caseStatus.equalsIgnoreCase(DRAFT)) {
                         cs.Draft__c = true;
                     }
                 }
@@ -187,7 +221,7 @@ public with sharing class BAPPOpenHouseRequestHandler {
             Case fullCase = CaseService.getInstance().getCaseWithCommentsById(cs.Id);
             
             List<DocumentResponse> documentResponses = new List<DocumentResponse>();
-            List<Document__c> docs = DocumentService.getInstance().getExistingDocumentsByCaseId(new Set<Id>{fullCase.Id});
+            List<Document__c> docs = DocumentService.getInstance().getDocumentsByParentIds(new Set<Id>{ fullCase.Id }, Case.SObjectType);
             for(Document__c doc : docs){
                 DocumentResponse d = new DocumentResponse();
                 d.parentId = doc.Case__c;
@@ -203,13 +237,13 @@ public with sharing class BAPPOpenHouseRequestHandler {
             
             OpenHouseResponse resp = buildResponse(acc, con, input, fullCase, requiredItemsForResponse, documentResponses);
             RestContext.response.statusCode = 200;
-            RestContext.response.addHeader('Content-Type', 'application/json');
+            RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
             RestContext.response.responseBody = Blob.valueOf(JSON.serialize(resp));
             return cs;
             
         } catch (Exception e) {
             RestContext.response.statusCode = 500;
-            RestContext.response.addHeader('Content-Type', 'application/json');
+            RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
             Map<String, Object> responseMap = new Map<String, Object>();
             responseMap.put('success', false);
             responseMap.put('message', e.getMessage());
@@ -223,19 +257,28 @@ public with sharing class BAPPOpenHouseRequestHandler {
     private static OpenHouseResponse buildResponse(Account acc, Contact con, OpenHouseRequest input, Case fullCase, List<RequiredItem> requiredItemsForResponse, List<DocumentResponse> documentResponses) {
         
         OpenHouseResponse resp = new OpenHouseResponse();
-        resp.status = 'success';
+        resp.status = STATUS_SUCCESS;
         resp.accountName = acc.Name;
         resp.contactName = con.Name;
         resp.requestType = fullCase.EventRequestType__c;
         resp.requestDescription = fullCase.Description;
         resp.category = fullCase.Type;
         resp.subCategory = fullCase.SubType__c;
-        resp.caseStatus = fullCase.Status;
+        //resp.caseStatus = fullCase.Status;
+        resp.caseStatus = (fullCase.Step__c == STEP_1 && (fullCase.SubStatus__c == RFI_RESOLVED || fullCase.SubStatus__c == 'RFI')) ? fullCase.SubStatus__c : fullCase.Status;
         resp.caseSubStatus = fullCase.SubStatus__c;
-        resp.approvalStatus = fullCase.ApprovalStatus__c;
+        if (fullCase.CancellationReason__c == SERVICE_REQUEST_REJECTED) {
+            resp.approvalStatus = REJECTED;
+            resp.rejectionComments = fullCase.CancellationRemarks__c;
+        } else {
+            resp.approvalStatus = fullCase.ApprovalStatus__c;
+            resp.rejectionComments = fullCase.RejectionComments__c;
+        }
         resp.approvalComments = fullCase.ApprovalComments__c;
-        resp.rejectionComments = fullCase.RejectionComments__c;
         resp.caseMessage = null;
+        resp.salesManagerName = fullCase.SalesManager__r != null ? fullCase.SalesManager__r.Name : null;
+        resp.salesManagerEmail = fullCase.SalesManager__r != null ? fullCase.SalesManager__r.Email : null;
+        resp.additionalSalesManagers = getAdditionalSalesManagers(fullCase.AdditionalSalesManager__c);
         resp.rfiDetails = buildRfiDetails(fullCase);
         
         MarketingRequestDetails mrd = new MarketingRequestDetails();
@@ -357,6 +400,61 @@ public with sharing class BAPPOpenHouseRequestHandler {
         return responseList;
     }
     
+    private static List<AdditionalSalesManagerResponse> getAdditionalSalesManagers(String additionalSalesManagerText) {
+        List<AdditionalSalesManagerResponse> responseList = new List<AdditionalSalesManagerResponse>();
+        
+        if (String.isBlank(additionalSalesManagerText)) {
+            return responseList;
+        }
+        
+        String formatted = additionalSalesManagerText.replaceAll('(?i)<br\\s*/?>|</p>|</div>|</li>', '\n');
+        String plainText = formatted.replaceAll('<[^>]*>', '').replace('&nbsp;', ' ');
+        List<String> managerNames = plainText.split('[\r\n,;]+');
+        
+        Set<String> nameSet = new Set<String>();
+        for (String managerName : managerNames) {
+            if (String.isNotBlank(managerName)) {
+                nameSet.add(managerName.trim());
+            }
+        }
+        
+        if (nameSet.isEmpty()) {
+            return responseList;
+        }
+        
+        List<User> userList = UserService.getInstance().getUsersByNameOrUsername(nameSet);
+        if (userList.isEmpty()) {
+            return responseList;
+        }
+
+        Map<String, User> usersByName = new Map<String, User>();
+        for (User usr : userList) {
+            usersByName.put(usr.Name.toLowerCase(), usr);
+            if (String.isNotBlank(usr.Username)) {
+                usersByName.put(usr.Username.toLowerCase(), usr);
+            }
+        }
+        
+        Set<Id> addedUserIds = new Set<Id>();
+        for (String managerName : managerNames) {
+            String trimmedName = managerName.trim();
+            if (String.isBlank(trimmedName)) {
+                continue;
+            }
+            
+            User usr = usersByName.get(trimmedName.toLowerCase());
+            if (usr != null && !addedUserIds.contains(usr.Id)) {
+                addedUserIds.add(usr.Id);
+                AdditionalSalesManagerResponse manager = new AdditionalSalesManagerResponse();
+                manager.name = usr.Name;
+                manager.email = usr.Email;
+                responseList.add(manager);
+            }
+        }
+        
+        return responseList;
+    }
+    
     private static AccountContactWrapper validateAccountAndContact(String accountId, String contactId) {
         if (String.isBlank(accountId) || String.isBlank(contactId)) {
             returnError(Label.BAPP_AccountAndContactRequired, 400);
@@ -389,7 +487,7 @@ public with sharing class BAPPOpenHouseRequestHandler {
     
     private static void returnError(String message, Integer statusCode) {
         RestContext.response.statusCode = statusCode;
-        RestContext.response.addHeader('Content-Type', 'application/json');
+        RestContext.response.addHeader(CONTENT_TYPE, APPLICATION_JSON);
         RestContext.response.responseBody = Blob.valueOf(JSON.serialize(new Map<String, Object>{
             'success' => false,
                 'message' => message

@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Queue xmlns="http://soap.sforce.com/2006/04/metadata">
-    <doesIncludeBosses>false</doesIncludeBosses>
+    <description>Dedicated queue for assigning and managing Super App KYC Service Request cases.</description>
+    <doesIncludeBosses>true</doesIncludeBosses>
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>Super App KYC SR Operation Team</name>
-    <queueSobject>
-        <sobjectType>Action_Items__c</sobjectType>
-    </queueSobject>
+    <queueMembers>
+        <users>
+            <user>amdiaz@bloomholding.com</user>
+            <user>tawadh@bloomholding.com</user>
+        </users>
+    </queueMembers>
     <queueSobject>
         <sobjectType>Case</sobjectType>
     </queueSobject>
     <queueSobject>
-        <sobjectType>CaseAssignmentHistory__c</sobjectType>
+        <sobjectType>ServiceAction__c</sobjectType>
     </queueSobject>
     <queueSobject>
-        <sobjectType>ServiceAction__c</sobjectType>
+        <sobjectType>ServiceCatalog__c</sobjectType>
     </queueSobject>
     <queueSobject>
         <sobjectType>Task</sobjectType>

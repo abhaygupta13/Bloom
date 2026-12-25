@@ -226,11 +226,6 @@
         <unique>false</unique>
     </fields>
     <label>Sales Entrie</label>
-    <listViews>
-        <fullName>All</fullName>
-        <filterScope>Everything</filterScope>
-        <label>All</label>
-    </listViews>
     <nameField>
         <displayFormat>SE-{00000000}</displayFormat>
         <label>Sales Entrie Name</label>

@@ -59,16 +59,6 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>Case.Activate_Cards</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.ServiceCatalogName__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Access Card</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Case.FollowUp</value>
                         </valueListItems>
                     </valueList>
@@ -88,6 +78,10 @@
                 <componentInstanceProperties>
                     <name>hideChatterActions</name>
                     <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
@@ -310,8 +304,12 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.DocumentUploaded__c</fieldItem>
-                <identifier>RecordDocumentUploaded__cField</identifier>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Total_Number_of_Scanned_Documents__c</fieldItem>
+                <identifier>RecordTotal_Number_of_Scanned_Documents__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-63d5ff80-00a6-48b0-9b39-c430bb21cb02</name>
@@ -518,6 +516,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.LastModifiedById</fieldItem>
                 <identifier>RecordLastModifiedByIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
+                <identifier>RecordStopEmailsToCustomer_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-b01c495d-259e-47f3-9bb4-fcae7b0fd6f3</name>

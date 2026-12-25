@@ -4,7 +4,7 @@ public class PaymentPlanCreditInvoicePDFHandlerTest {
     @testSetup
     static void setupData() {
         
-        Account acc = new Account(Name = 'Test Account', UAEVATRegisterNumber__c = 'VAT123');
+        Account acc = new Account(Name = 'Test Account', UAEVATRegisterNumber__c = '100570428100003');
         insert acc;
         
         Company__c lc = new Company__c(Name = 'Test Leasing Company');
@@ -52,16 +52,29 @@ public class PaymentPlanCreditInvoicePDFHandlerTest {
     }
     
     @IsTest
-    static void testGenerateAndAttachPdf() {
-        
+    static void testGenerateAndAttachPdfWithExistingDoc() {
         PaymentPlanSchedule__c schedule = [SELECT Id FROM PaymentPlanSchedule__c LIMIT 1];
-        
+
         Test.startTest();
-        String contentVersionId =PaymentPlanCreditInvoicePDFHandler.generateAndAttachPdf(schedule.Id);
+        String contentVersionId = PaymentPlanCreditInvoicePDFHandler.generateAndAttachPdf(schedule.Id);
         Test.stopTest();
-        
-        System.assertNotEquals(null,contentVersionId,'ContentVersion should be created');
+
+        System.assertNotEquals(null, contentVersionId, 'ContentVersion should be created');
         ContentVersion cv = [SELECT Id, Title FROM ContentVersion WHERE Id = :contentVersionId];
         System.assertEquals('Credit Invoice', cv.Title);
+    }
+
+    @IsTest
+    static void testGenerateAndAttachPdfAutoCreateDoc() {
+        PaymentPlanSchedule__c schedule = [SELECT Id FROM PaymentPlanSchedule__c LIMIT 1];
+        delete [SELECT Id FROM Document__c WHERE PaymentPlanSchedule__c = :schedule.Id];
+
+        Test.startTest();
+        String contentVersionId = PaymentPlanCreditInvoicePDFHandler.generateAndAttachPdf(schedule.Id);
+        Test.stopTest();
+
+        System.assertNotEquals(null, contentVersionId, 'ContentVersion should be created');
+        List<Document__c> docs = [SELECT Id, Document_Name__c FROM Document__c WHERE PaymentPlanSchedule__c = :schedule.Id AND Document_Name__c = 'Credit invoice'];
+        System.assertEquals(1, docs.size(), 'Document placeholder should be auto-created');
     }
 }

@@ -239,5 +239,13 @@ public class HandoverAppointmentReminderBatchTest {
         System.assertNotEquals(0, updatedHandovers.size(), 'Handover records should exist after batch run.');
     }
 
-  
+    @isTest
+    public static void testSchedulableExecution() {
+        Test.startTest();
+        String cronExpression = '0 0 12 * * ?';
+        String jobId = System.schedule('Test Handover CRM Reminder', cronExpression, new HandoverAppointmentReminderBatch());
+        CronTrigger ct = [SELECT Id, CronExpression, TimesTriggered FROM CronTrigger WHERE Id = :jobId];
+        System.assertNotEquals(null, ct, 'Cron trigger should be created for the scheduled job.');
+        Test.stopTest();
+    }
 }

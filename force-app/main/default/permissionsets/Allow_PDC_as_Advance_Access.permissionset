@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>LeasingReceiptController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Grants read and edit access to Allow PDC as Advance field on Leasing Order.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LeasingOrder__c.AllowPDCAsAdvance__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Allow PDC as Advance Access</label>
+</PermissionSet>

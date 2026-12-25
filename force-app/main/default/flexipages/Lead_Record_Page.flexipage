@@ -41,6 +41,10 @@
                     <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>5</value>
                 </componentInstanceProperties>
@@ -178,18 +182,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.LeadCategory__c</fieldItem>
                 <identifier>RecordLead_Category__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.BPType__c</fieldItem>
-                <identifier>RecordBPType__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.LastDBRAssessmentDate__c</fieldItem>
-                <identifier>RecordLastDBRAssessmentDate__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d9f34ed5-57de-4b1f-adb6-ead6237462ce</name>
@@ -1958,6 +1950,13 @@
     <sobjectType>Lead</sobjectType>
     <template>
         <name>flexipage:recordHomeTemplateDesktop</name>
+        <properties>
+            <name>actionNames</name>
+        </properties>
+        <properties>
+            <name>enablePageActionConfig</name>
+            <value>false</value>
+        </properties>
         <properties>
             <name>saveOptions</name>
             <value>[{&quot;name&quot;:&quot;UseDefaultAssignmentRule&quot;,&quot;value&quot;:&quot;SHOW_CHECKBOX_WITH_DEFAULT_OFF&quot;}]</value>

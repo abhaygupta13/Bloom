@@ -185,6 +185,11 @@
             <field>LastModifiedBy.Account.Name</field>
             <table>EmailMessage</table>
         </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>View__c</field>
+            <table>EmailMessage</table>
+        </columns>
         <masterLabel>Email Messages</masterLabel>
     </sections>
     <sections>

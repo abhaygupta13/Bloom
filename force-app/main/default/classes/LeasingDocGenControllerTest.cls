@@ -22,7 +22,7 @@ private class LeasingDocGenControllerTest {
         );
         insert opp;
         
-        Unit__c unit = new Unit__c(Name = 'Test Unit',PropertyUsage__c='Commercial');
+        Unit__c unit = new Unit__c(Name = 'Test Unit',PropertyUsage__c='Commercial', SAP_Unit_Number__c = 'SAP101');
         insert unit;
         
         LeasingOrder__c lo = new LeasingOrder__c(
@@ -225,7 +225,8 @@ private class LeasingDocGenControllerTest {
                                       WHERE DigitalSignature__c = true AND  Type__c='Leasing Offer' LIMIT 1];
         
         Test.startTest();
-        User adminUser = [SELECT Id, name, email FROM User WHERE name = 'admin' LIMIT 1];
+        List<User> adminUsers = [SELECT Id, Name, Email FROM User WHERE Username LIKE 'admin@bloomholding.com%' AND IsActive = true LIMIT 1];
+        User adminUser = !adminUsers.isEmpty() ? adminUsers[0] : [SELECT Id, Name, Email FROM User WHERE Profile.Name = 'System Administrator' AND IsActive = true LIMIT 1];
         
         System.runAs(adminUser) {
             LeasingDocGenController.sendForSignature(lo, docs[0]);
@@ -241,7 +242,8 @@ private class LeasingDocGenControllerTest {
                                       WHERE DigitalSignature__c = true AND  Type__c = 'Leasing Contract' LIMIT 1];
         
         Test.startTest();
-        User adminUser = [SELECT Id, name, email FROM User WHERE name = 'admin' LIMIT 1];
+        List<User> adminUsers2 = [SELECT Id, Name, Email FROM User WHERE Username LIKE 'admin@bloomholding.com%' AND IsActive = true LIMIT 1];
+        User adminUser = !adminUsers2.isEmpty() ? adminUsers2[0] : [SELECT Id, Name, Email FROM User WHERE Profile.Name = 'System Administrator' AND IsActive = true LIMIT 1];
         
         System.runAs(adminUser) {
             LeasingDocGenController.sendForSignature(lo, docs[0]);

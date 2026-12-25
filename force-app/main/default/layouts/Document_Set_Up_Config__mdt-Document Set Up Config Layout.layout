@@ -40,10 +40,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>Case_RecordType__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>Record_Type_Name__c</field>
             </layoutItems>
         </layoutColumns>
@@ -55,6 +51,10 @@
             <layoutItems>
                 <behavior>Required</behavior>
                 <field>NamespacePrefix</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Case_RecordType__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

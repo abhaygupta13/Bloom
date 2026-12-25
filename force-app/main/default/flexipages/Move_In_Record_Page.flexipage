@@ -3,50 +3,46 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>caseActions</componentName>
-                <identifier>c_caseActions</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
-                            <value>Case.Assign_Request</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.Is_Current_User_Owner__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>false</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
                             <value>Case.Approve_Request</value>
                             <visibilityRule>
+                                <booleanFilter>1 OR 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Status}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Submitted</rightValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Approved</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Rejected</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Case.Reject_Request</value>
                             <visibilityRule>
+                                <booleanFilter>1 OR 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Status}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Submitted</rightValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Approved</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Rejected</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>Case.FollowUp</value>
+                            <value>Case.ChangeOwner</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>Case.ChangeOwner</value>
+                            <value>Case.FollowUp</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -65,6 +61,10 @@
                 <componentInstanceProperties>
                     <name>hideChatterActions</name>
                     <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
@@ -181,6 +181,30 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Nationality__c</fieldItem>
                 <identifier>RecordNationality_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.User_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Owner</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Nationalitymb__c</fieldItem>
+                <identifier>RecordNationalitymb_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.User_Type__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Tenant</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -357,16 +381,6 @@
                         <rightValue>Access_Permit</rightValue>
                     </criteria>
                 </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Created_By_Profile_Name__c</fieldItem>
-                <identifier>RecordCreated_By_Profile_Name__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-7c97deff-fb73-4f1c-989f-ef274b2f42c3</name>

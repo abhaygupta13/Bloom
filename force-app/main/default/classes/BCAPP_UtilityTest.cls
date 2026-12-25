@@ -53,7 +53,6 @@ public class BCAPP_UtilityTest {
         insert custDocs;
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         userRecorD.User_Type__c=BCAPP_Constants.TENANT;
         userRecord.User_Account__c=accountRecord.id;
         userRecord.Azure_UserId__c='test';

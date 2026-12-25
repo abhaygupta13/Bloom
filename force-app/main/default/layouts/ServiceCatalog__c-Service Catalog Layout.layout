@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
-    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>Submit</excludeButtons>
     <layoutSections>
         <customLabel>false</customLabel>
@@ -50,19 +49,15 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>ProcessFlowType__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>isNextButtonSelectable__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>isUnitChangeRequired__c</field>
+                <field>ShowUnitAfterAccount__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>ShowUnitAfterAccount__c</field>
+                <field>isUnitChangeRequired__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -124,7 +119,7 @@
     </layoutSections>
     <relatedLists>
         <fields>NAME</fields>
-        <fields>Order__c</fields>
+        <fields>SLAHours__c</fields>
         <fields>FinalTask__c</fields>
         <fields>Department__c</fields>
         <fields>TaskSubType__c</fields>

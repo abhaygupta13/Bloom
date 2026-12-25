@@ -1,14 +1,5 @@
 public with sharing class NTCPdfService {
     
-    /**
-* Generates PDF and attaches it to the Document__c record.
-*
-* @param leasingOrderId Leasing Order Id
-* @param documentName   Document__c.Document_Name__c
-* @param pdfPage        Visualforce Page
-* @param title          ContentVersion Title
-* @param fileName       PDF File Name
-*/
     public static void savePDF(
         Id leasingOrderId,
         String documentName,
@@ -35,8 +26,6 @@ public with sharing class NTCPdfService {
             System.debug('Document not found : ' + documentName);
             return;
         }
-        
-        // Delete existing attachment if present
         
         List<ContentDocumentLink> existingLinks = [
             

@@ -59,9 +59,11 @@
     "Notice penalty - Com": "R055",
     "Staff Comm -Renewals": "R057",
     "Renewal Fees": "R007",
-    "Design & Review Fee": "R064"
+    "Design & Review Fee": "R064",
+    "Marketing Fund": "R065",
+    "PMA Commission": "L002",
+    "Agreement amendment charges": "R068"
   },
-
   "typeToSubCategoryMap": {
     "EIPS-Admin Fee": "Other charges",
     "Admin Fee": "Other charges",
@@ -81,6 +83,36 @@
     "Overstay - Residential": "Penalities",
     "Notice penalty - Commercial": "Penalities",
     "Notice penalty - Residential": "Penalities",
-    "cheque replace fee": "Other fee"
+    "cheque replace fee": "Other fee",
+    "Maintenance and Other charges": "Other charges",
+    "Agreement amendment charges": "Other charges"
+  },
+  "thirdPartyTypeToConditionTypeMap": {
+    "Base Rent Residentia": "L001",
+    "PMA Third Party Fees": "L002",
+    "EIPS-Admin Fee": "L003",
+    "Admin Fee": "L003",
+    "EIPS-New Rent Commission": "L004",
+    "EIPS-Rec Rent Commission": "L005",
+    "Security Deposit": "L006",
+    "Security Deposit Amount": "L006",
+    "Renewal Fees": "L007",
+    "Cheque Bounce Fees": "L008",
+    "Break Lease fees": "L009",
+    "Short Term Renewal Fees": "L010",
+    "Brk Lease pmtl (2M Rent Reside": "L012",
+    "Delay Payements": "L013",
+    "CheckoutDamage Recovery Charge": "L016",
+    "Legal Fee": "L018",
+    "Tenancy Registration Fee": "L020",
+    "Discount - Residential": "L021",
+    "Abu Dhabi Tawteeq renewal fees": "L022",
+    "Changing occupant details": "L023",
+    "Approved Condition Price": "L030",
+    "Break Lease penalty (2M Rnt Cm": "L037",
+    "Staff Comm -Renewals": "L057",
+    "PMA Commission": "L002",
+    "Maintenance and Other charges": "L067",
+    "Agreement amendment charges": "L068"
   }
 }

@@ -11,8 +11,7 @@ private class AzureUserTriggerHelperTest {
             Azure_UserId__c = 'AZURE_123',
             User_Type__c = 'Broker Agent',
             Temporary_Password__c = 'Tmp@123',
-            IsSendToAB2C__c = false,
-            Username__c = 'testuser@example.com'
+            IsSendToAB2C__c = false
         );
         insert usr;
     }
@@ -76,8 +75,7 @@ private class AzureUserTriggerHelperTest {
             Name = 'After Insert',
             Email__c = 'afterinsert@example.com',
             Azure_UserId__c = 'AZ789',
-            User_Type__c = 'Broker Agent',
-            Username__c = 'afterinsert@example.com'
+            User_Type__c = 'Broker Agent'
         );
 
         insert insertedUser;
@@ -91,7 +89,7 @@ private class AzureUserTriggerHelperTest {
 
     @isTest
     static void testHandleAfterUpdate() {
-        User__c existingUser = [SELECT Id, Email__c,LastPasswordChangedDate__c, Temporary_Password__c, Account__c, Contact__c,User_Type__c, Azure_UserId__c,IsSendToAB2C__c,isActive__c,Username__c, Name FROM User__c LIMIT 1];
+        User__c existingUser = [SELECT Id, Email__c,User_Account__c,LastPasswordChangedDate__c, Temporary_Password__c, Contact__c,User_Type__c, Azure_UserId__c,IsSendToAB2C__c,isActive__c, Name FROM User__c LIMIT 1];
         User__c updatedUser = existingUser.clone(false, false, false, false);
         updatedUser.Id = existingUser.Id;
         updatedUser.IsSendToAB2C__c = true; // simulate update that triggers logic
@@ -116,7 +114,6 @@ private class AzureUserTriggerHelperTest {
             User_Type__c = 'Broker Agent',
             IsSendToAB2C__c = false,
             isActive__c = true,
-            Username__c = 'old@example.com',
             Contact__c = null,
             LastPasswordChangedDate__c = System.now()
         );
@@ -147,7 +144,7 @@ private class AzureUserTriggerHelperTest {
         User__c u3 = baseUser.clone(false, false, false, false);
         u3.Id = baseUser.Id;
         u3.IsSendToAB2C__c = true;
-        u3.Username__c = 'newemail@example.com';
+        u3.Email__c = 'newemail@example.com';
         updates.add(u3);
         
         //  CASE 4: Name change

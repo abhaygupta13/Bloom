@@ -235,19 +235,19 @@
         </sharedTo>
     </listViews>
     <listViews>
-        <fullName>Leasing_Queue_FollowUp</fullName>
+        <fullName>Legal_Team_FollowUp</fullName>
         <filterScope>Queue</filterScope>
-        <label>Leasing Queue</label>
-        <queue>Leasing_Queue</queue>
+        <label>Legal Team</label>
+        <queue>Legal_Team</queue>
         <sharedTo>
             <allInternalUsers></allInternalUsers>
         </sharedTo>
     </listViews>
     <listViews>
-        <fullName>Legal_Team_FollowUp</fullName>
+        <fullName>Operation_Team_FollowUp</fullName>
         <filterScope>Queue</filterScope>
-        <label>Legal Team</label>
-        <queue>Legal_Team</queue>
+        <label>Operation Team</label>
+        <queue>Operation_Team</queue>
         <sharedTo>
             <allInternalUsers></allInternalUsers>
         </sharedTo>
@@ -269,5 +269,12 @@
     <pluralLabel>Follow Up</pluralLabel>
     <searchLayouts/>
     <sharingModel>Read</sharingModel>
+    <validationRules>
+        <fullName>Comment_Required</fullName>
+        <active>true</active>
+        <errorConditionFormula>ISBLANK(Comments__c)</errorConditionFormula>
+        <errorDisplayField>Comments__c</errorDisplayField>
+        <errorMessage>Comments are required.</errorMessage>
+    </validationRules>
     <visibility>Public</visibility>
 </CustomObject>

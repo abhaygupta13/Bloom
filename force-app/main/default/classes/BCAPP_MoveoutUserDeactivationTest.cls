@@ -87,9 +87,9 @@ public class BCAPP_MoveoutUserDeactivationTest {
             Name = 'Test User', 
             Email__c = 'testuser@example.com', 
             user_account__c = acc.Id,
-            Account__c = acc.Id,
              isActive__c = true,
-            Azure_UserId__c='1234-123343-4454'
+            Azure_UserId__c='1234-123343-4454',
+            User_Type__c = 'Broker Agent'
         );
         insert customUser;
         acc.User__c = customUser.Id;

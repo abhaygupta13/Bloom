@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">التوقيع غير مطابق</value>
+        <value xsi:type="xsd:string">عدم تطابق التوقيع</value>
     </values>
 </CustomMetadata>

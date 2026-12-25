@@ -136,8 +136,6 @@ public class BCAPP_MoveOutServiceHandlerTest {
             Name = 'Test User', 
             Email__c = 'testuser@example.com', 
             user_account__c = acc.Id,
-            Account__c = acc.Id,
-            Username__c = 'testuser@example.com',
             User_Type__c = 'Broker Agent'
         );
         insert customUser;

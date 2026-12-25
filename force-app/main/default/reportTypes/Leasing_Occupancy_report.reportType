@@ -5,7 +5,7 @@
     <deployed>true</deployed>
     <description>Leasing Occupancy report</description>
     <join>
-        <outerJoin>true</outerJoin>
+        <outerJoin>false</outerJoin>
         <relationship>Leasing_Contracts__r</relationship>
     </join>
     <label>Leasing Occupancy report</label>
@@ -23,8 +23,18 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>ProjectName__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Residential/Commercial</displayNameOverride>
             <field>PropertyUsage__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsThirdParty__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
@@ -53,6 +63,11 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>IsAvailableForCommunity__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>Door_Number__c</field>
             <table>Unit__c</table>
         </columns>
@@ -63,7 +78,42 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsAvailableForBloomApp__c</field>
+            <field>ADHAUnitNumber__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>FacadeOption__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Typology__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Building_Phase_Name__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AllowedExpansionGFA__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BlockSubStatus__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsMortgageReleased__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Owneremail__c</field>
             <table>Unit__c</table>
         </columns>
         <masterLabel>Units</masterLabel>
@@ -113,6 +163,21 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>CompanyEntityName__c</field>
+            <table>Unit__c.Leasing_Contracts__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsCompanyEntity__c</field>
+            <table>Unit__c.Leasing_Contracts__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>LeaseType__c</field>
+            <table>Unit__c.Leasing_Contracts__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>CreatedDate</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
@@ -120,6 +185,11 @@
             <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Annual rent amount</displayNameOverride>
             <field>AnnualRent__c</field>
+            <table>Unit__c.Leasing_Contracts__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Account_Name__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
@@ -146,97 +216,47 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
+            <field>RentForPeriod__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>RenewalResponse__c</field>
+            <field>OccupantName__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TORType__c</field>
+            <field>Trade_License__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TOR__c</field>
+            <field>Trade_License_Expiry_Date__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Account_Name__c</field>
+            <field>Account__c.PersonContact.MobilePhone</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>InitiateOfferSignature__c</field>
+            <field>Account__c.PersonContact.Mobile__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Lease_Expiry_Date_c__c</field>
+            <field>Account__c.PersonContact.Email</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsCompanyEntity__c</field>
+            <field>Account__c.Phone</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>CompanyEntityName__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalRentForPeriod__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriod__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>TotalRentForPeriodWithVAT__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriodEN__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ContractPeriodAR__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Category__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SubCategory__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PermittedUse__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>FitOutdays__c</field>
-            <table>Unit__c.Leasing_Contracts__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UnitHandOverDate__c</field>
+            <field>Account__c.Phone__c</field>
             <table>Unit__c.Leasing_Contracts__r</table>
         </columns>
         <masterLabel>Leasing Orders</masterLabel>

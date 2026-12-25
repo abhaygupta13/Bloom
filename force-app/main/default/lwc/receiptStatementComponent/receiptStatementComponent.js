@@ -1,53 +1,32 @@
-import { LightningElement, track, api, wire } from 'lwc';
+import { LightningElement, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { CurrentPageReference } from 'lightning/navigation';
+import ReceiptStatementPreview from 'c/receiptStatementPreview';
 import generateAndAttachPdf from '@salesforce/apex/SalesOrderController.generateAndAttachPdf';
+
 export default class ReceiptStatementComponent extends LightningElement {
- @api recordId;
-    fullUrl ='';
-    identifier='SalesReceiptPDFPage';
+    @api recordId;
+    identifier = 'SalesReceiptPDFPage';
 
+    @api async invoke() {
+        this.attachGeneratedFile();
 
-    @wire(CurrentPageReference)
-    getStateParameters(currentPageReference) {
-
-        if (currentPageReference) {
-            this.recordId = currentPageReference.state.recordId;
-        }
-    }
-    closeTheAction(event) {
-
-       // this.dispatchEvent(new CloseActionScreenEvent());
-
+        await ReceiptStatementPreview.open({
+            size: 'full',
+            description: 'Receipt Statement Preview',
+            recordId: this.recordId
+        });
     }
 
-    connectedCallback() {
-        this.fullUrl = '/apex/SalesReceiptPDFPage?id=' + this.recordId
-        this. attachedGeneratedFile();
-    }
-
-    attachedGeneratedFile(){
-        generateAndAttachPdf({salesOrderId:this.recordId,identifier:this.identifier})
-        .then(result=>{
-            this.result = result;
-         
-          this.dispatchEvent(
-            new ShowToastEvent({
-              title: 'success',
-              message: 'Document Generated Successfully!',
-              variant: 'success'
+    attachGeneratedFile() {
+        generateAndAttachPdf({ salesOrderId: this.recordId, identifier: this.identifier })
+            .then(() => {
             })
-          );
-
-        }).catch(error=>{
-          this.error = error;
-          this.dispatchEvent(
-            new ShowToastEvent({
-              title: 'error',
-              message: this.error,
-              variant: 'error'
-            })
-          );
-        })
+            .catch(error => {
+                this.dispatchEvent(new ShowToastEvent({
+                    title: 'Error',
+                    message: error?.body?.message || 'Unable to attach the receipt statement.',
+                    variant: 'error'
+                }));
+            });
     }
 }

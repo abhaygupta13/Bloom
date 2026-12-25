@@ -26,6 +26,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -50,6 +54,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -58,8 +66,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -262,6 +270,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -276,6 +288,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -318,16 +334,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -370,6 +378,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -402,6 +414,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -416,6 +432,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -436,6 +456,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -483,8 +519,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -500,7 +537,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -522,6 +558,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -546,17 +583,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -588,6 +633,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -612,6 +661,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -620,8 +673,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -824,6 +877,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -838,6 +895,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -880,16 +941,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -932,6 +985,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -964,6 +1021,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -978,6 +1039,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -998,6 +1063,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -1045,8 +1126,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -1062,7 +1144,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -1084,6 +1165,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -1108,17 +1190,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -1150,6 +1240,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -1174,6 +1268,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -1182,8 +1280,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -1386,6 +1484,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -1400,6 +1502,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -1442,16 +1548,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -1498,6 +1596,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -1530,6 +1632,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -1544,6 +1650,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -1564,6 +1674,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -1612,8 +1738,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -1629,7 +1756,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -1651,6 +1777,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -1675,17 +1802,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -1717,6 +1852,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -1741,6 +1880,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -1749,8 +1892,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -1953,6 +2096,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -1967,6 +2114,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -2009,16 +2160,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -2061,6 +2204,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -2093,6 +2240,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -2107,6 +2258,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -2127,6 +2282,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -2174,8 +2345,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -2191,7 +2363,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -2213,6 +2384,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -2237,17 +2409,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -2279,6 +2459,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -2303,6 +2487,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -2311,8 +2499,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -2515,6 +2703,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -2529,6 +2721,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -2571,16 +2767,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -2627,6 +2815,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -2659,6 +2851,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -2673,6 +2869,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -2693,6 +2893,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -2741,8 +2957,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -2758,7 +2975,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -2780,6 +2996,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -2804,17 +3021,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -2846,6 +3071,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -2870,6 +3099,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -2878,8 +3111,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -3082,6 +3315,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -3096,6 +3333,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -3138,16 +3379,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -3190,6 +3423,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -3222,6 +3459,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -3236,6 +3477,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -3256,6 +3501,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -3303,8 +3564,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -3320,7 +3582,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -3342,6 +3603,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -3366,17 +3628,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -3408,6 +3678,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -3432,6 +3706,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -3440,8 +3718,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -3644,6 +3922,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -3658,6 +3940,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -3700,16 +3986,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -3756,6 +4034,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -3788,6 +4070,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -3802,6 +4088,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -3822,6 +4112,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -3870,8 +4176,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -3887,7 +4194,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -3909,6 +4215,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -3933,17 +4240,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -3975,6 +4290,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -3999,6 +4318,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -4007,8 +4330,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4211,6 +4534,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -4225,6 +4552,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -4267,16 +4598,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -4319,6 +4642,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -4351,6 +4678,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -4365,6 +4696,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -4385,6 +4720,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -4432,8 +4783,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -4449,7 +4801,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -4471,6 +4822,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -4495,17 +4847,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -4537,6 +4897,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -4561,6 +4925,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -4569,8 +4937,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4773,6 +5141,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -4787,6 +5159,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -4829,16 +5205,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -4885,6 +5253,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -4917,6 +5289,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -4931,6 +5307,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -4951,6 +5331,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -4999,8 +5395,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -5016,7 +5413,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -5038,6 +5434,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -5062,17 +5459,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -5104,6 +5509,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -5128,6 +5537,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -5136,8 +5549,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -5340,6 +5753,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -5354,6 +5771,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -5396,16 +5817,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -5448,6 +5861,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -5480,6 +5897,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -5494,6 +5915,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -5514,6 +5939,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -5561,8 +6002,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -5578,7 +6020,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -5600,6 +6041,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -5624,17 +6066,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -5666,6 +6116,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -5690,6 +6144,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -5698,8 +6156,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -5902,6 +6360,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -5916,6 +6378,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -5958,16 +6424,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -6014,6 +6472,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -6046,6 +6508,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -6060,6 +6526,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -6080,6 +6550,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -6128,8 +6614,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -6145,7 +6632,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -6167,6 +6653,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -6191,17 +6678,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>
@@ -6233,6 +6728,10 @@
             <label>Fiscal Quarter</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>UPDATEDBY_USER.ALIAS</field>
             <label>Last Modified By Alias</label>
         </forecastingObjectListLabelMappings>
@@ -6257,6 +6756,10 @@
             <label>Budget Confirmed</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnSxU</field>
             <label>Sync With Marketing</label>
         </forecastingObjectListLabelMappings>
@@ -6265,8 +6768,8 @@
             <label>Synch with Marketing Historical</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -6469,6 +6972,10 @@
             <label>Quantity</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>CORE.USERS.LAST_NAME</field>
             <label>Owner Last Name</label>
         </forecastingObjectListLabelMappings>
@@ -6483,6 +6990,10 @@
         <forecastingObjectListLabelMappings>
             <field>00N8d00000W5gu0</field>
             <label>Opportunity Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.FISCAL_YEAR</field>
@@ -6525,16 +7036,8 @@
             <label>Resident Status</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
             <field>00N8d00000W5guA</field>
             <label>Retirement Comments</label>
-        </forecastingObjectListLabelMappings>
-        <forecastingObjectListLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>CREATEDBY_USER.ALIAS</field>
@@ -6577,6 +7080,10 @@
             <label>Synced Quote</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>00N8d00000XnW2b</field>
             <label>QR Code</label>
         </forecastingObjectListLabelMappings>
@@ -6609,6 +7116,10 @@
             <label>Appointment Details</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
         </forecastingObjectListLabelMappings>
@@ -6623,6 +7134,10 @@
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.WON</field>
             <label>Won</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>OPPORTUNITY.LAST_ACTIVITY</field>
@@ -6643,6 +7158,22 @@
         <forecastingObjectListLabelMappings>
             <field>FULL_NAME</field>
             <label>Owner Full Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </forecastingObjectListLabelMappings>
+        <forecastingObjectListLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
         </forecastingObjectListLabelMappings>
         <forecastingObjectListLabelMappings>
             <field>ACCOUNT.NAME</field>
@@ -6690,8 +7221,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -6707,7 +7239,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -6729,6 +7260,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -6753,17 +7285,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </forecastingObjectListUnselectedSettings>

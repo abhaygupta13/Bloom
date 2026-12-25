@@ -4,6 +4,10 @@ Author      : Vikas Baliyan
 Description : Integration Record Service
 Test Class  : 
 Created Date: 12 DEC 2024 
+*****************************************************************************************
+* Version       Author      Date             Comment                                                                       
+* 1.0           Vikas       12DEC2024        Initial draft 
+* 2.0           Dhanraj     23AUG2026        Implemented additional parameters to handle Account SAP Integration
 *****************************************************************************************/
 public inherited sharing class IntegrationRecordService {
     
@@ -138,7 +142,15 @@ public inherited sharing class IntegrationRecordService {
                                                              Param31__c = paramMap.containsKey('Param31') ? paramMap.get('Param31') : null,
                                                              Param32__c = paramMap.containsKey('Param32') ? paramMap.get('Param32') : null,
                                                              Param33__c = paramMap.containsKey('Param33') ? paramMap.get('Param33') : null,
-                                                             Param34__c = paramMap.containsKey('Param34') ? paramMap.get('Param34') : null
+                                                             Param34__c = paramMap.containsKey('Param34') ? paramMap.get('Param34') : null,
+                                                             Param35__c = paramMap.containsKey('Param35') ? paramMap.get('Param35') : null,
+                                                             Param36__c = paramMap.containsKey('Param36') ? paramMap.get('Param36') : null,
+                                                             Param37__c = paramMap.containsKey('Param37') ? paramMap.get('Param37') : null,
+                                                             Param38__c = paramMap.containsKey('Param38') ? paramMap.get('Param38') : null,
+                                                             Param39__c = paramMap.containsKey('Param39') ? paramMap.get('Param39') : null,
+                                                             Param40__c = paramMap.containsKey('Param40') ? paramMap.get('Param40') : null,
+                                                             Param41__c = paramMap.containsKey('Param41') ? paramMap.get('Param41') : null,
+                                                             Param42__c = paramMap.containsKey('Param42') ? paramMap.get('Param42') : null
                                                          );
                                                          return integrationRecord;        
                                                      } 
@@ -184,6 +196,17 @@ public inherited sharing class IntegrationRecordService {
                                                              Param32__c = paramMap.containsKey('Param32') ? paramMap.get('Param32') : null,
                                                              Param33__c = paramMap.containsKey('Param33') ? paramMap.get('Param33') : null,
                                                              Param34__c = paramMap.containsKey('Param34') ? paramMap.get('Param34') : null,
+                                                             Param35__c = paramMap.containsKey('Param35') ? paramMap.get('Param35') : null,
+                                                             Param36__c = paramMap.containsKey('Param36') ? paramMap.get('Param36') : null,
+                                                             Param37__c = paramMap.containsKey('Param37') ? paramMap.get('Param37') : null,
+                                                             Param38__c = paramMap.containsKey('Param38') ? paramMap.get('Param38') : null,
+                                                             Param39__c = paramMap.containsKey('Param39') ? paramMap.get('Param39') : null,
+                                                             Param40__c = paramMap.containsKey('Param40') ? paramMap.get('Param40') : null,
+                                                             Param41__c = paramMap.containsKey('Param41') ? paramMap.get('Param41') : null,
+                                                             Param42__c = paramMap.containsKey('Param42') ? paramMap.get('Param42') : null,
+                                                             Param43__c = paramMap.containsKey('Param43') ? paramMap.get('Param43') : null,
+                                                             Param44__c = paramMap.containsKey('Param44') ? paramMap.get('Param44') : null,
+                                                             Param45__c = paramMap.containsKey('Param45') ? paramMap.get('Param45') : null,
                                                              LongTextParam1__c = paramMap.containsKey('LongTextParam1') ? paramMap.get('LongTextParam1') : null,
                                                              LongTextParam2__c = paramMap.containsKey('LongTextParam2') ? paramMap.get('LongTextParam2') : null
                                                          );

@@ -3,7 +3,18 @@
     <active>true</active>
     <allowRecall>true</allowRecall>
     <allowedSubmitters>
+        <type>owner</type>
+    </allowedSubmitters>
+    <allowedSubmitters>
+        <submitter>fbtarkh@bloomholding.com</submitter>
+        <type>user</type>
+    </allowedSubmitters>
+    <allowedSubmitters>
         <submitter>khamid@bloomholding.com</submitter>
+        <type>user</type>
+    </allowedSubmitters>
+    <allowedSubmitters>
+        <submitter>zelkanzi@bloomholding.com</submitter>
         <type>user</type>
     </allowedSubmitters>
     <approvalPageFields>
@@ -23,7 +34,15 @@
         <allowDelegate>false</allowDelegate>
         <assignedApprover>
             <approver>
-                <name>vikas.baliyan@spaplc.com</name>
+                <name>ajoseph@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
+                <name>malameri@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
+                <name>msaleh@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
@@ -35,7 +54,11 @@
         <allowDelegate>false</allowDelegate>
         <assignedApprover>
             <approver>
-                <name>vikas.baliyan@spaplc.com</name>
+                <name>cshafiq@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
+                <name>helmasri@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>

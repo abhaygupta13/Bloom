@@ -1,10 +1,23 @@
 <apex:page controller="LeasingOtherChargeTaxInvoicePDFHandler"
-           renderAs="pdf"
+           renderAs="{!IF(hasError, null, 'pdf')}"
            showHeader="false"
            sidebar="false">
 
+<apex:outputPanel rendered="{!hasError}">
+    <div style="font-family: Arial, sans-serif; margin: 60px auto; max-width: 650px; padding: 30px; border: 2px solid #c23934; border-radius: 8px; background-color: #fdf3f2; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        <div style="color: #c23934; font-size: 20px; font-weight: bold; margin-bottom: 15px;">
+            {!$Label.BL_TaxInvoiceCannotGenerateTitle}
+        </div>
+        <div style="color: #333; font-size: 15px; line-height: 1.6; margin-bottom: 20px;">
+            {!errorMessage}
+        </div>
+        <div style="color: #706e6b; font-size: 13px;">
+            {!$Label.BL_TaxInvoiceOtherChargeHelpText}
+        </div>
+    </div>
+</apex:outputPanel>
 
-
+<apex:outputPanel rendered="{!!hasError}">
 <!-- TITLE -->
 <table width="100%" style="border:none;">
     <tr>
@@ -123,36 +136,36 @@
 <table width="100%" style="border-collapse:collapse; font-size:11px;">
     <!-- HEADER -->
     <tr style="background-color:#7f7f7f; color:black; font-weight:bold; text-align:center;">
-        <td style="border:1px solid black; width:6%;">SL.No</td>
-        <td style="border:1px solid black; width:34%;">Description</td>
-        <td style="border:1px solid black; width:6%;">Qty</td>
-        <td style="border:1px solid black; width:12%;">Unit Price</td>
-        <td style="border:1px solid black; width:12%;">Amount</td>
-        <td style="border:1px solid black; width:8%;">VAT<br/>Rate</td>
-        <td style="border:1px solid black; width:10%;">VAT<br/>Amount</td>
-        <td style="border:1px solid black; width:12%;">Amount in<br/>AED</td>
+        <td style="border:1px solid black; width:6%; padding:4px;">Sr.No</td>
+        <td style="border:1px solid black; width:34%; padding:4px;">Description</td>
+        <td style="border:1px solid black; width:6%; padding:4px;">Qty</td>
+        <td style="border:1px solid black; width:12%; padding:4px;">Unit Price</td>
+        <td style="border:1px solid black; width:12%; padding:4px;">Amount</td>
+        <td style="border:1px solid black; width:8%; padding:4px;">VAT<br/>Rate</td>
+        <td style="border:1px solid black; width:10%; padding:4px;">VAT<br/>Amount</td>
+        <td style="border:1px solid black; width:12%; padding:4px;">Amount in<br/>AED</td>
     </tr>
 
     <!-- DATA ROW -->
     <tr>
-        <td style="border:1px solid black; text-align:center;">1</td>
-        <td style="border:1px solid black;">{!description}</td>
-        <td style="border:1px solid black; text-align:center;">1</td>
-        <td style="border:1px solid black; text-align:right;">
+        <td style="border:1px solid black; text-align:center; padding:6px 4px;">1</td>
+        <td style="border:1px solid black; padding:6px 8px;">{!description}</td>
+        <td style="border:1px solid black; text-align:center; padding:6px 4px;">1</td>
+        <td style="border:1px solid black; text-align:right; padding:6px 6px;">
             <apex:outputText value="{0,number,###,###.00}">
                 <apex:param value="{!amount}" />
             </apex:outputText><!--{!amount}-->
         </td>
-        <td style="border:1px solid black; text-align:right;">
+        <td style="border:1px solid black; text-align:right; padding:6px 6px;">
             <apex:outputText value="{0,number,###,###.00}">
                 <apex:param value="{!amount}" />
             </apex:outputText><!--{!amount}-->
         </td>
-        <td style="border:1px solid black; text-align:center;"><apex:outputPanel rendered="{!showVat}"><apex:outputText value="{0,number,#0.00}"><apex:param value="{!vatRate}" /></apex:outputText>%</apex:outputPanel><apex:outputPanel rendered="{!NOT(showVat)}">-</apex:outputPanel></td>
-        <td style="border:1px solid black; text-align:right;">
+        <td style="border:1px solid black; text-align:center; padding:6px 4px;"><apex:outputPanel rendered="{!showVat}"><apex:outputText value="{0,number,#0.00}"><apex:param value="{!vatRate}" /></apex:outputText>%</apex:outputPanel><apex:outputPanel rendered="{!NOT(showVat)}">-</apex:outputPanel></td>
+        <td style="border:1px solid black; text-align:right; padding:6px 6px;">
             <apex:outputPanel rendered="{!showVat}"><apex:outputText value="{0,number,###,###.00}"><apex:param value="{!vatAmount}" /></apex:outputText></apex:outputPanel><apex:outputPanel rendered="{!NOT(showVat)}" style="display:block; text-align:center;">-</apex:outputPanel>
         </td>
-        <td style="border:1px solid black; text-align:right;">
+        <td style="border:1px solid black; text-align:right; padding:6px 6px;">
             <apex:outputText value="{0,number,###,###.00}">
                 <apex:param value="{!totalAmount}" />
             </apex:outputText><!--{!amount}-->
@@ -161,19 +174,19 @@
 
     <!-- TOTAL ROW -->
     <tr>
-        <td colspan="4" style="border:1px solid black; text-align:center; font-weight:bold;">
+        <td colspan="4" style="border:1px solid black; text-align:center; font-weight:bold; padding:6px 4px;">
             Total
         </td>
-        <td style="border:1px solid black; text-align:right; font-weight:bold;">
+        <td style="border:1px solid black; text-align:right; font-weight:bold; padding:6px 6px;">
             <apex:outputText value="{0,number,###,###.00}">
                 <apex:param value="{!amount}" />
             </apex:outputText><!--{!amount}-->
         </td>
-        <td style="border:1px solid black;"></td>
-        <td style="border:1px solid black; text-align:right; font-weight:bold;">
+        <td style="border:1px solid black; padding:6px 4px;"></td>
+        <td style="border:1px solid black; text-align:right; font-weight:bold; padding:6px 6px;">
             <apex:outputPanel rendered="{!showVat}"><apex:outputText value="{0,number,###,###.00}"><apex:param value="{!vatAmount}" /></apex:outputText></apex:outputPanel><apex:outputPanel rendered="{!NOT(showVat)}" style="display:block; text-align:center;">-</apex:outputPanel>
         </td>
-        <td style="border:1px solid black; text-align:right; font-weight:bold;">
+        <td style="border:1px solid black; text-align:right; font-weight:bold; padding:6px 6px;">
             <apex:outputText value="{0,number,###,###.00}">
                 <apex:param value="{!totalAmount}" />
             </apex:outputText><!--{!amount}-->
@@ -269,7 +282,7 @@
 <div style="font-size:12px;">
     <!-- BANK DETAILS -->
     <div class="bold">
-    Please make all checks payable to: {!leasingCompanyName}. 
+    Please make all cheques payable to: {!leasingCompanyName}. 
     </div>
         <div class="bold">
     or you can remit to:
@@ -322,4 +335,5 @@
     A National Holding Company.
     </div>
 </div>
+</apex:outputPanel>
 </apex:page>

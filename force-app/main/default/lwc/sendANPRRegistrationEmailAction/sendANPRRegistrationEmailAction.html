@@ -1,0 +1,14 @@
+<template>
+    <lightning-quick-action-panel header="Confirm">
+        <template lwc:if={showLoading}>
+            <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+        </template>
+        <div class="slds-align_absolute-center slds-text-heading_small slds-text-color_error">
+            Are you sure you want to send ANPR registration email?
+        </div>
+        <div slot="footer">
+            <lightning-button onclick={handleCancel} variant="neutral" label="Cancel" disabled={showLoading}></lightning-button>
+            <lightning-button onclick={handleConfirm} variant="brand" label="Confirm" disabled={showLoading} class="slds-m-left_x-small"></lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>

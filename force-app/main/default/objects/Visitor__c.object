@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Visitor_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Visitor_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -164,7 +164,7 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Broker Agency</label>
         <lookupFilter>
-            <active>true</active>
+            <active>false</active>
             <filterItems>
                 <field>Account.RecordTypeId</field>
                 <operation>equals</operation>
@@ -185,7 +185,7 @@
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Broker Agent</label>
         <lookupFilter>
-            <active>true</active>
+            <active>false</active>
             <filterItems>
                 <field>Contact.RecordTypeId</field>
                 <operation>equals</operation>
@@ -301,11 +301,74 @@
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>EventName__c</fullName>
+        <label>Event Name</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <controllingField>Location__c</controllingField>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Bloom North</fullName>
+                    <default>false</default>
+                    <label>Bloom North</label>
+                </value>
+            </valueSetDefinition>
+            <valueSettings>
+                <controllingFieldValue>Edition Hotel</controllingFieldValue>
+                <valueName>Bloom North</valueName>
+            </valueSettings>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>Location__c</fullName>
+        <label>Location</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Edition Hotel</fullName>
+                    <default>false</default>
+                    <label>Edition Hotel</label>
+                </value>
+                <value>
+                    <fullName>Bloom Central</fullName>
+                    <default>false</default>
+                    <label>Bloom Central</label>
+                </value>
+                <value>
+                    <fullName>Alain Office</fullName>
+                    <default>false</default>
+                    <label>Alain Office</label>
+                </value>
+                <value>
+                    <fullName>Handover Office</fullName>
+                    <default>false</default>
+                    <label>Handover Office</label>
+                </value>
+                <value>
+                    <fullName>Dubai Office</fullName>
+                    <default>false</default>
+                    <label>Dubai Office</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
         <fullName>Name_Of_The_Employee__c</fullName>
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Name Of The Employee</label>
         <lookupFilter>
-            <active>true</active>
+            <active>false</active>
             <filterItems>
                 <field>User.Department</field>
                 <operation>equals</operation>

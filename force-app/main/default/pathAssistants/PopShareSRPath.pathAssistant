@@ -4,5 +4,20 @@
     <entityName>Case</entityName>
     <fieldName>Status</fieldName>
     <masterLabel>PopShareSRPath</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>SubStatus__c</fieldNames>
+        <fieldNames>PendingWith__c</fieldNames>
+        <picklistValueName>Closed</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SubStatus__c</fieldNames>
+        <fieldNames>PendingWith__c</fieldNames>
+        <picklistValueName>In Progress</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SubStatus__c</fieldNames>
+        <fieldNames>PendingWith__c</fieldNames>
+        <picklistValueName>New</picklistValueName>
+    </pathAssistantSteps>
     <recordTypeName>ProofofPaymentShared</recordTypeName>
 </PathAssistant>

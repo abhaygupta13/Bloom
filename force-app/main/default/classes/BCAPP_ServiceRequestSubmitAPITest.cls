@@ -21,7 +21,6 @@ private class BCAPP_ServiceRequestSubmitAPITest {
         insert s.acc;
 
         s.appUser = BCAPP_TestDataFactory.createUser('az-srs');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Owner';
         s.appUser.Email__c = 'user@test.com';

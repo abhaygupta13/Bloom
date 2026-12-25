@@ -82,4 +82,85 @@ public class SurveyHandlerTest {
         SurveyHandler.sendHandoverSurvey(soRecIdSet);
         test.stoptest();
     }
+
+    @isTest
+    static void testSendLeasingSurvey() {
+        Account personAcc = TestDataFactory.createPersonalAccount('TenantLast', '02020202', '9876543210', 'tenant@test.com');
+        personAcc.CustomerType__c = 'Resident';
+        insert personAcc;
+        
+        Project__c project = TestDataFactory.createProject('TestLeasingProj', Date.today() - 1);
+        insert project;
+        
+        Unit__c u = TestDataFactory.createUnit(project.Id, 'B1-101', 'Unassigned');
+        u.Project__c = project.Id;
+        insert u;
+        
+        LeasingOrder__c loNew = new LeasingOrder__c(
+            Account__c = personAcc.Id,
+            Unit__c = u.Id,
+            Project__c = project.Id,
+            LeaseType__c = 'New',
+            LeasingStartDate__c = Date.today().addDays(-5)
+        );
+        insert loNew;
+        
+        Account busAcc = new Account(Name = 'Test Corporate Co', CompanyEmail__c = 'corp@test.com');
+        insert busAcc;
+        
+        LeasingOrder__c loRenewal = new LeasingOrder__c(
+            Account__c = busAcc.Id,
+            Unit__c = u.Id,
+            Project__c = project.Id,
+            LeaseType__c = 'Renewal',
+            LeasingStartDate__c = Date.today().addDays(-5)
+        );
+        insert loRenewal;
+
+        Account blankEmailAcc = new Account(Name = 'No Email Co');
+        insert blankEmailAcc;
+
+        LeasingOrder__c loBlankEmail = new LeasingOrder__c(
+            Account__c = blankEmailAcc.Id,
+            Unit__c = u.Id,
+            Project__c = project.Id,
+            LeaseType__c = 'New',
+            LeasingStartDate__c = Date.today().addDays(-5)
+        );
+        insert loBlankEmail;
+        
+        Test.startTest();
+        SurveyHandler.sendLeasingSurvey(null);
+        SurveyHandler.sendLeasingSurvey(new Set<Id>());
+        SurveyHandler.sendLeasingSurvey(new Set<Id>{ loNew.Id, loRenewal.Id, loBlankEmail.Id });
+        SurveyHandler.sendLeasingSurvey(new Set<Id>{ loNew.Id });
+        Test.stopTest();
+        
+        List<Survey__c> surveys = [SELECT Id, Account__c, Contact__c, Email__c, SurveyType__c FROM Survey__c WHERE LeasingOrder__c IN :new Set<Id>{ loNew.Id, loRenewal.Id, loBlankEmail.Id }];
+        System.assertEquals(2, surveys.size());
+    }
+
+    @isTest
+    static void testSendBFMCaseAndBrokerSurvey() {
+        Project__c project = TestDataFactory.createProject('TestBFMProj', Date.today() - 1);
+        insert project;
+        
+        Unit__c u = TestDataFactory.createUnit(project.Id, 'BFM-101', 'Unassigned');
+        u.Project__c = project.Id;
+        insert u;
+
+        Case c = TestDataFactory.createBFMCase('Web', 'Closed', 'Test Desc', 'BFM Case Test', '', 'testbfm@gmail.com', '1234567890');
+        c.Unit__c = u.Id;
+        insert c;
+
+        Test.startTest();
+        SurveyHandler.sendBrokerSurvey();
+        SurveyHandler.sendBFMCaseSurvey(null);
+        SurveyHandler.sendBFMCaseSurvey(new Set<Id>());
+        SurveyHandler.sendBFMCaseSurvey(new Set<Id>{ c.Id });
+        Test.stopTest();
+
+        List<Survey__c> bfmSurveys = [SELECT Id FROM Survey__c WHERE Case__c = :c.Id];
+        System.assertEquals(1, bfmSurveys.size());
+    }
 }

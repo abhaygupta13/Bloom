@@ -121,7 +121,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description__c</fieldItem>
                 <identifier>RecordDescription_cField</identifier>
@@ -145,32 +145,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.RevisedDateStatus__c</fieldItem>
                 <identifier>RecordRevisedDateStatus__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.RevisedDateUpdated__c</fieldItem>
-                <identifier>RecordRevisedDateUpdated__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ChequeReplacement__c</fieldItem>
-                <identifier>RecordChequeReplacement__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.DueDate__c</fieldItem>
-                <identifier>RecordDueDate__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ea3977d4-df2c-4200-ac88-9181d7f0b117</name>
@@ -235,6 +209,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.DescriptionArabic__c</fieldItem>
                 <identifier>RecordDescriptionArabic_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IsAdhaLoanMilestone__c</fieldItem>
+                <identifier>RecordIsAdhaLoanMilestone_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-0ef41aa1-0544-4c07-afc2-266ffe65bf68</name>
@@ -303,7 +287,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.InstallmentPercentage__c</fieldItem>
                 <identifier>RecordInstallmentPercentage_cField</identifier>

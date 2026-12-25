@@ -50,13 +50,12 @@ public class LeasingOfferHandler implements Queueable,Database.AllowsCallouts {
     
     public static void generateApprovedLeasingOffer(Set<Id> contractIds)
     {
-        System.debug('51 generateApprovedLeasingOffer :- ' + contractIds);
         LeasingOrderService leasingService = LeasingOrderService.getInstance();
         
         Map<Id, LeasingOrder__c> contractMap = new Map<Id, LeasingOrder__c>(leasingService.getLeasingOrdersByIds(contractIds));
         Map<Id, Document__c> docMap = new Map<Id, Document__c>();
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> leasingOfferDocs = docService.getLeasingOfferDocumentsByContractIds(contractIds);
+        List<Document__c> leasingOfferDocs = docService.getDocumentsByNameAndParentIds(new List<String>{ 'Leasing Offer' }, contractIds, LeasingOrder__c.SObjectType);
         for (Document__c doc : leasingOfferDocs) 
         {
             docMap.put(doc.LeasingOrder__c, doc);
@@ -67,23 +66,17 @@ public class LeasingOfferHandler implements Queueable,Database.AllowsCallouts {
             LeasingOrder__c contract = contractMap.get(contractId);
             Document__c doc = docMap.get(contractId);
             PageReference pdfPage ;
-            System.debug('AJ::'+contractId);
-            System.debug('AJ::'+contract.Account__r.Recordtype.DeveloperName);
-            System.debug('65 generateApprovedLeasingOffer contract :- ' + contractId + ' ' + (contract != null ? contract.Unit__r?.PropertyUsage__c : 'null') + ' ' + (doc != null ? doc.Id : 'null'));
             // if(contract.Unit__r.PropertyUsage__c == COMMERCIAL_TYPE && contract.Account__r.Recordtype.DeveloperName == ORGANIZATION_ACCOUNT ){
             if(contract.Unit__r.PropertyUsage__c == COMMERCIAL_TYPE){
               
                 pdfPage = Page.LeasingCommercialOffer;
             // }else if(contract.Unit__r.PropertyUsage__c == RESIDENTIAL_TYPE && contract.Account__r.Recordtype.DeveloperName == PERSON_ACCOUNT){
             }else if(contract.Unit__r.PropertyUsage__c == RESIDENTIAL_TYPE){
-               
                 pdfPage = Page.LeasingResidentialOffer;
             }else {
-                System.debug('80 generateApprovedLeasingOffer skipped usage :- ' + (contract != null ? contract.Unit__r?.PropertyUsage__c : 'null'));
                 return ;
             }
             pdfPage.getParameters().put('id', contractId);
-            System.debug('83 generateApprovedLeasingOffer page :- ' + pdfPage.getUrl());
             Blob pdfBlob;
             if(!Test.isRunningTest()){
                 pdfBlob = pdfPage.getContent();
@@ -96,11 +89,9 @@ public class LeasingOfferHandler implements Queueable,Database.AllowsCallouts {
             file.PathOnClient = contract.Opportunity__r.Account.Name + '_OfferLetter.pdf';
             file.VersionData = pdfBlob;
             if(!test.isRunningTest()){file.FirstPublishLocationId = doc.Id;}
-            System.debug('95 generateApprovedLeasingOffer file title :- ' + file.Title + ' size ' + (pdfBlob != null ? pdfBlob.size() : 0));
             filesToInsert.add(file);
         }
         
-        System.debug('100 generateApprovedLeasingOffer inserting files...');
         ContentService conService = ContentService.getInstance();
         conService.createContentVersion(filesToInsert);
     }
@@ -108,9 +99,9 @@ public class LeasingOfferHandler implements Queueable,Database.AllowsCallouts {
     //Helper method to clone the documents From Opportunity Including the content version to associate to Leasing Order Id
     public static void cloneDocumentsWithFiles(Id sourceOppId, Id targetLeasingOrderId) {
         // Fetch documents at Opportunity level (source)
-        Map<Id, Document__c> sourceDocRecordsMap = new Map<Id, Document__c>(DocumentService.getInstance().getDocumentsByOpportunityId(sourceOppId));
+        Map<Id, Document__c> sourceDocRecordsMap = new Map<Id, Document__c>(DocumentService.getInstance().getNamedDocumentsByParentIds(new Set<Id>{ sourceOppId }, Opportunity.SObjectType));
         // Fetch target document placeholders under Leasing Contract
-        List<Document__c> targetDocs = DocumentService.getInstance().getDocumentsByLeasingOrderId(targetLeasingOrderId);
+        List<Document__c> targetDocs = DocumentService.getInstance().getNamedDocumentsByParentIds(new Set<Id>{ targetLeasingOrderId }, LeasingOrder__c.SObjectType);
         // Create a map from Document_Name__c to target Document__c
         Map<String, Id> docNameToTargetDocId = new Map<String, Id>();
         for (Document__c doc : targetDocs) {

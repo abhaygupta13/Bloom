@@ -48,7 +48,6 @@ private class BCAPP_QuickPayHandlerTest {
         insert s.unit;
 
         s.appUser = BCAPP_TestDataFactory.createUser('az-qph');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Owner';
         s.appUser.Email__c = 'test123@test.com';

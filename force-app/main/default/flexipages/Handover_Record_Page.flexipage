@@ -7,31 +7,20 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
-                            <value>Edit</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Handover__c.Send_NOC_To_Customer</value>
+                            <value>Handover__c.Complete_KHO_Process</value>
                             <visibilityRule>
-                                <booleanFilter>(1 OR 2) AND 3</booleanFilter>
+                                <booleanFilter>1 OR 2</booleanFilter>
                                 <criteria>
-                                    <leftValue>{!Record.Is_Re_Snag_Needed__c}</leftValue>
+                                    <leftValue>{!Record.Sub_Status__c}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>No</rightValue>
+                                    <rightValue>Handover Signing Document (KHO) Appointment</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!Record.Sub_Status__c}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>CHO De-Snagging</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.Is_Notice_of_Completion_Sent__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>false</rightValue>
+                                    <rightValue>PHPP Handover Keys</rightValue>
                                 </criteria>
                             </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Handover__c.Complete_KHO_Process</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Handover__c.Generate_Document</value>
@@ -40,58 +29,22 @@
                                 <criteria>
                                     <leftValue>{!$User.Username}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>amdiaz@bloomholding.com.uat</rightValue>
+                                    <rightValue>amdiaz@bloomholding.com</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!$User.Username}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>msaaidi@bloomholding.com.uat</rightValue>
+                                    <rightValue>msaaidi@bloomholding.com</rightValue>
                                 </criteria>
                                 <criteria>
                                     <leftValue>{!$User.Username}</leftValue>
                                     <operator>EQUAL</operator>
-                                    <rightValue>tawadh@bloomholding.com.uat</rightValue>
+                                    <rightValue>tawadh@bloomholding.com</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <leftValue>{!$User.Username}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>System Administrator</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Handover__c.Complete_My_Task</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND ((2 AND 5) OR 3 OR 4 OR 6)</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.Sub_Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Handover Completed</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.IsCurrentUserOwner__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.isCurrentUserHOAgent__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!$User.Username}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>webintegration@bloomholding.com.uat</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.Sub_Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Under Resale</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!$User.Profile.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>HO Agent</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -117,7 +70,43 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>Handover__c.Sign_Documents</value>
+                            <value>Handover__c.Complete_My_Task</value>
+                            <visibilityRule>
+                                <booleanFilter>1  AND ((2 AND 5) OR 3 OR 4 OR 6)</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.Sub_Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Handover Completed</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.IsCurrentUserOwner__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.isCurrentUserHOAgent__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Username}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>webintegration@bloomholding.com</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Sub_Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Under Resale</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Username}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>rattia@bloomholding.com</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Handover__c.Send_for_Signature</value>
                         </valueListItems>
                         <valueListItems>
                             <value>Handover__c.MarkAsPotentialDefaulter</value>
@@ -174,7 +163,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
-                    <value>10</value>
+                    <value>6</value>
                 </componentInstanceProperties>
                 <componentName>force:highlightsPanel</componentName>
                 <identifier>force_highlightsPanel</identifier>
@@ -224,30 +213,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Name</fieldItem>
                 <identifier>RecordNameField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Sub_Status__c</fieldItem>
-                <identifier>RecordSub_Status_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Sales_Order__c</fieldItem>
-                <identifier>RecordSales_Order_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -276,8 +245,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Unit_Plot_Area__c</fieldItem>
-                <identifier>RecordUnit_Plot_Area__cField</identifier>
+                <fieldItem>Record.Sales_Order__c</fieldItem>
+                <identifier>RecordSales_Order_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -296,8 +265,25 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Contact__c</fieldItem>
-                <identifier>RecordContact_cField</identifier>
+                <fieldItem>Record.Sub_Status__c</fieldItem>
+                <identifier>RecordSub_Status_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Support Administrator</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Unit_Plot_Area__c</fieldItem>
+                <identifier>RecordUnit_Plot_Area__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -326,6 +312,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Is_Manual__c</fieldItem>
+                <identifier>RecordIs_Manual_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Orientation_Meeting_Date__c</fieldItem>
                 <identifier>RecordOrientation_Meeting_Date__cField</identifier>
             </fieldInstance>
@@ -334,7 +330,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Payment_Type__c</fieldItem>
                 <identifier>RecordPayment_Type_cField2</identifier>
@@ -356,36 +352,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.CustomerEmail__c</fieldItem>
-                <identifier>RecordCustomerEmail__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.BloomPhone__c</fieldItem>
-                <identifier>RecordBloomPhone__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.BloomEmail__c</fieldItem>
-                <identifier>RecordBloomEmail__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.LocationName__c</fieldItem>
                 <identifier>RecordLocationName__cField</identifier>
             </fieldInstance>
@@ -396,8 +362,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.HandoverType__c</fieldItem>
-                <identifier>RecordHandoverType__cField</identifier>
+                <fieldItem>Record.Handover_Phase__c</fieldItem>
+                <identifier>RecordHandover_Phase__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Contact__c</fieldItem>
+                <identifier>RecordContact__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -416,8 +392,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.isCurrentUserHOAgent__c</fieldItem>
-                <identifier>RecordisCurrentUserHOAgent__cField</identifier>
+                <fieldItem>Record.SurveyLink__c</fieldItem>
+                <identifier>RecordSurveyLink__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -426,94 +402,14 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.HasDoorNumberEmailSent__c</fieldItem>
-                <identifier>RecordHasDoorNumberEmailSent__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.DefaulterRemarks__c</fieldItem>
-                <identifier>RecordDefaulterRemarks__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.UtilitiesSecurityChequeCollected__c</fieldItem>
-                <identifier>RecordUtilitiesSecurityChequeCollected__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.StopAllEmailCommunication__c</fieldItem>
-                <identifier>RecordStopAllEmailCommunication__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.IsOustandingPaymentconfirmedsent__c</fieldItem>
-                <identifier>RecordIsOustandingPaymentconfirmedsent__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.IsHandoverSigningInvitationSent__c</fieldItem>
-                <identifier>RecordIsHandoverSigningInvitationSent__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
                 <fieldItem>Record.TitleDeedIssuedEmailSent__c</fieldItem>
                 <identifier>RecordTitleDeedIssuedEmailSent__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Englishformatteddate__c</fieldItem>
-                <identifier>RecordEnglishformatteddate__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.NOCDateFormatted__c</fieldItem>
-                <identifier>RecordNOCDateFormatted__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-81681b72-0a05-43c3-ba5c-ae2cee4af8e4</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CustomerEmail__c</fieldItem>
-                <identifier>RecordCustomerEmail_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Number__c</fieldItem>
-                <identifier>RecordCustomer_Number_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -542,16 +438,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Date_of_Customer_Contacted__c</fieldItem>
                 <identifier>RecordDate_of_Customer_Contacted_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Name__c</fieldItem>
-                <identifier>RecordCustomer_Name_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -590,26 +476,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Next_Step__c</fieldItem>
-                <identifier>RecordNext_Step__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Previous_HO_Status__c</fieldItem>
-                <identifier>RecordPrevious_HO_Status__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.Orientation_Meeting_Time__c</fieldItem>
                 <identifier>RecordOrientation_Meeting_Time__cField</identifier>
             </fieldInstance>
@@ -639,6 +505,68 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-ccf01095-7afd-4938-aba5-a4564559347f</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CustomerEmail__c</fieldItem>
+                <identifier>RecordCustomerEmail__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Number__c</fieldItem>
+                <identifier>RecordCustomer_Number_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-668040b9-d02c-4233-944a-f0ef96048fb8</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Customer_Name__c</fieldItem>
+                <identifier>RecordCustomer_Name_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-e6bbb288-a43d-4865-9089-35768d19f4fb</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-668040b9-d02c-4233-944a-f0ef96048fb8</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column33</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-e6bbb288-a43d-4865-9089-35768d19f4fb</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column34</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-652575d5-3e22-4b5e-8238-2d105f7e6350</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -946,6 +874,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Property_Enrollment_Under_Tawtheeq__c</fieldItem>
                 <identifier>RecordProperty_Enrollment_Under_Tawtheeq__cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.ProjectName__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Bloom Arjaan</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -956,6 +891,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Property_Enrollment_Under_Tawtheeq_Accou__c</fieldItem>
                 <identifier>RecordProperty_Enrollment_Under_Tawtheeq_Accou_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.ProjectName__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Bloom Arjaan</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1006,6 +948,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.EvaluationFees__c</fieldItem>
                 <identifier>RecordEvaluationFees_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Tammfeesamount__c</fieldItem>
+                <identifier>RecordTammfeesamount_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c4f2e64d-4afe-47a4-ac87-55d7bc518447</name>
@@ -1162,6 +1114,16 @@
                 <identifier>RecordPayment_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.is_Tamm_Fees_Collected__c</fieldItem>
+                <identifier>Recordis_Tamm_Fees_Collected_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-37f16cf0-62c0-418d-b8d5-40a07710c4a0</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1260,8 +1222,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.TotalCollectionIncludingHandoverAmount__c</fieldItem>
-                <identifier>RecordTotalCollectionIncludingHandoverAmount_cField</identifier>
+                <fieldItem>Record.UnitCollectionTillClearanceDate__c</fieldItem>
+                <identifier>RecordUnitCollectionTillClearanceDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1392,6 +1354,24 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Orientation_Appointment_Status__c</fieldItem>
                 <identifier>RecordOrientation_Appointment_Status_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Orientation_Appointment_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Scheduled</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Orientation_Appointment_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>ReScheduled</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.Orientation_Appointment_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Cancelled</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1482,6 +1462,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Lease_Type__c</fieldItem>
                 <identifier>RecordLease_Type_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Is_Appointment_Booked__c</fieldItem>
+                <identifier>RecordIs_Appointment_Booked_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-001afffd-8d31-42a3-85e4-03be73b37f79</name>
@@ -1586,6 +1576,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.UnitCategory__c</fieldItem>
                 <identifier>RecordUnitCategory_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.MortgageContractReceivedDate__c</fieldItem>
+                <identifier>RecordMortgageContractReceivedDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-2618eda8-2567-4968-97f5-bb78165713ca</name>
@@ -1902,6 +1902,16 @@
                 <identifier>RecordKey_Handed_Over_Date_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CutoffDateChangeReason__c</fieldItem>
+                <identifier>RecordCutoffDateChangeReason_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-ff690a7f-0e17-4674-876e-b1cbade9760b</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1934,6 +1944,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ADDC__c</fieldItem>
                 <identifier>RecordADDC_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cutoff_Date__c</fieldItem>
+                <identifier>RecordCutoff_Date_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Cut_Off_Date_Confirm__c</fieldItem>
+                <identifier>RecordCut_Off_Date_Confirm_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-7f3f2290-0377-4027-9e76-4da53d0c63cf</name>
@@ -1984,6 +2014,16 @@
                 <identifier>RecordHO_Agent_Assigned_User_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Notice_Send_Assigned_User__c</fieldItem>
+                <identifier>RecordNotice_Send_Assigned_User_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-94c76bb7-a9e2-4296-8e23-11ebe16c2532</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -1996,6 +2036,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Operation_Team_Assigned_User__c</fieldItem>
                 <identifier>RecordOperation_Team_Assigned_User_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.FinanceTeamAssingedUser__c</fieldItem>
+                <identifier>RecordFinanceTeamAssingedUser_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -2152,268 +2202,6 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Bloom_Email__c</fieldItem>
-                <identifier>RecordBloom_Email_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Account_Manager_Name_Arabic__c</fieldItem>
-                <identifier>RecordAccount_Manager_Name_Arabic_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.AccountManagerEmail__c</fieldItem>
-                <identifier>RecordAccountManagerEmail_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Account_Manager_Phone__c</fieldItem>
-                <identifier>RecordAccount_Manager_Phone_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Project_Name__c</fieldItem>
-                <identifier>RecordProject_Name_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Address__c</fieldItem>
-                <identifier>RecordAddress_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Name__c</fieldItem>
-                <identifier>RecordCustomer_Name_cField2</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Location__c</fieldItem>
-                <identifier>RecordLocation_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.NOC_Date__c</fieldItem>
-                <identifier>RecordNOC_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.HO_DD_MM_YYYY__c</fieldItem>
-                <identifier>RecordHO_DD_MM_YYYY_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Orientation_Meeting_Date__c</fieldItem>
-                <identifier>RecordOrientation_Meeting_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-aa2ebc65-c48a-4c5c-824f-da7565dd933c</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.RecordTypeId</fieldItem>
-                <identifier>RecordRecordTypeIdField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Bloom_Phone__c</fieldItem>
-                <identifier>RecordBloom_Phone_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Account_Manager_Name__c</fieldItem>
-                <identifier>RecordAccount_Manager_Name_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Unit_Code__c</fieldItem>
-                <identifier>RecordUnit_Code_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Project_Name_Arabic__c</fieldItem>
-                <identifier>RecordProject_Name_Arabic_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Number__c</fieldItem>
-                <identifier>RecordCustomer_Number_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Customer_Name_Arabic__c</fieldItem>
-                <identifier>RecordCustomer_Name_Arabic_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SettlementFollowUpDate__c</fieldItem>
-                <identifier>RecordSettlementFollowUpDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.HomeOrientationInvitationDate__c</fieldItem>
-                <identifier>RecordHomeOrientationInvitationDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Date__c</fieldItem>
-                <identifier>RecordDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Location_Name__c</fieldItem>
-                <identifier>RecordLocation_Name_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Orientation_Meeting_Time__c</fieldItem>
-                <identifier>RecordOrientation_Meeting_Time_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-744b9568-fad5-4650-bbbf-3df392926154</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-aa2ebc65-c48a-4c5c-824f-da7565dd933c</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column21</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-744b9568-fad5-4650-bbbf-3df392926154</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column22</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-55ce2a48-9e2f-48cc-a09c-7a04f94ab45e</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.CreatedById</fieldItem>
@@ -2484,6 +2272,24 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
+                    <value>Facet-652575d5-3e22-4b5e-8238-2d105f7e6350</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Customer Information</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection17</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
                     <value>Facet-91d50e76-d7f9-404b-89ff-b55aabdaeee1</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2492,7 +2298,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
-                    <value>Bank Details</value>
+                    <value>Bank Account Information</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection13</identifier>
@@ -2602,7 +2408,7 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection4</identifier>
                 <visibilityRule>
-                    <booleanFilter>(1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7) AND 8</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
                     <criteria>
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
@@ -2637,11 +2443,6 @@
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>SO Inv Mgmt</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.Payment_Type__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>PHPP</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -2727,16 +2528,11 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection5</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6 OR 7</booleanFilter>
                     <criteria>
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>System Administrator</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$User.Profile.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>CRM Team</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!$User.Profile.Name}</leftValue>
@@ -2757,6 +2553,16 @@
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>SO Inv Mgmt</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.Username}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>dmaharmeh@bloomholding.com</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.ProfileName__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Contact Centre Team</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -2906,7 +2712,7 @@
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection8</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3 OR 4 OR 5 OR 6</booleanFilter>
                     <criteria>
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
@@ -2931,6 +2737,11 @@
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>SO Inv Mgmt</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.ProfileName__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Contact Centre Team</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -2985,42 +2796,6 @@
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>CRM Operations</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$User.Profile.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>SO Inv Mgmt</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>columns</name>
-                    <value>Facet-55ce2a48-9e2f-48cc-a09c-7a04f94ab45e</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>horizontalAlignment</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Email Field</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection11</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
-                    <criteria>
-                        <leftValue>{!$User.Username}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>rrastogi@cloudsciencelabs.com.uat</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$User.Profile.Name}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>System Administrator</rightValue>
                     </criteria>
                     <criteria>
                         <leftValue>{!$User.Profile.Name}</leftValue>
@@ -3120,16 +2895,6 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>dfsle:Status</componentName>
-                <identifier>dfsle_Status</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-e2c69f47-d3ad-4446-b399-ae00e11f7c41</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
                 <componentInstanceProperties>
                     <name>active</name>
                     <value>true</value>
@@ -3172,20 +2937,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab5</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-e2c69f47-d3ad-4446-b399-ae00e11f7c41</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>DocuSign Status</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab2</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-1952d908-08f3-45c7-be21-99c79e664200</name>

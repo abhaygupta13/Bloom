@@ -19,7 +19,6 @@ private class BCAPP_GetServiceRequestsAPITest {
         insert s.acc;
 
         s.appUser = BCAPP_TestDataFactory.createUser('az-sr-1');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Owner';
         insert s.appUser;

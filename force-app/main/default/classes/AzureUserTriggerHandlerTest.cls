@@ -8,8 +8,7 @@ private class AzureUserTriggerHandlerTest {
             Name = 'Trigger Test User',
             Email__c = 'trigger@test.com',
             Azure_UserId__c = 'trigger-123',
-            User_Type__c = 'Broker Agent',
-            Username__c = 'trigger@test.com'
+            User_Type__c = 'Broker Agent'
         );
         insert testUser;
 

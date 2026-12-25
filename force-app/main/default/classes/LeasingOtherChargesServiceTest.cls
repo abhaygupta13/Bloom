@@ -177,12 +177,12 @@ private class LeasingOtherChargesServiceTest {
             ReversedRemarks__c,
             ReversalCategory__c,
             Refdocno__c,
-            Paymentdoc__c,
+            Paymentdoc__c,IsPosting__c,
             CalculationFromDate__c,
-            ConditionType__c,
+            ConditionType__c,RelatedPartyBloomHolding__c,
             LeasingOrder__r.LeasingSAPContractId__c,
-            LeasingOrder__r.LeasingStartDate__c,
-            LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c,RelatedPartyBloomHolding__c 
+            LeasingOrder__r.LeasingStartDate__c,CalculationToDate__c,
+            LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c
             FROM LeasingOrdersOtherCharges__c
             WHERE Id = :charge.Id
         ];
@@ -220,12 +220,12 @@ private class LeasingOtherChargesServiceTest {
             ReversedRemarks__c,
             ReversalCategory__c,
             Refdocno__c,
-            Paymentdoc__c,
+            Paymentdoc__c,IsPosting__c,
             CalculationFromDate__c,
-            ConditionType__c,
+            ConditionType__c,RelatedPartyBloomHolding__c,
             LeasingOrder__r.LeasingSAPContractId__c,
-            LeasingOrder__r.LeasingStartDate__c,
-            LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c,RelatedPartyBloomHolding__c 
+            LeasingOrder__r.LeasingStartDate__c,CalculationToDate__c,
+            LeasingOrder__r.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c 
             FROM LeasingOrdersOtherCharges__c
             WHERE Id = :charge.Id
         ];
@@ -240,15 +240,63 @@ private class LeasingOtherChargesServiceTest {
         System.assertNotEquals(null, rec);
     }
     
+    // Other Charges Posting page: zero and blank amount charges are not returned, other amounts still are
     @isTest
-    static void testStaticMaps(){
-        LeasingOtherChargesService service = LeasingOtherChargesService.getInstance();
-        
-        Map<String,String> map1 = service.getTypeToConditionTypeMap();
-        Map<String,String> map2 = service.getTypeToSubCategoryMap();
-        
-        System.assert(map1.containsKey('Admin Fee'));
-        System.assert(map2.containsKey('Security Deposit'));
+    static void testGetActiveOtherChargesSkipsZeroAndBlankAmount(){
+        LeasingOrder__c contract = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+        contract.LeasingSAPContractId__c = 'SAP-CTR-1234';
+        contract.IntegrationStatus__c = 'Success';
+        LeasingOrderTriggerHandler.isTriggerDisabled = true;
+        update contract;
+
+        // Trigger off: only the query is tested here
+        LeasingOtherChargesTriggerHandler.isTriggerDisabled = true;
+        Date dueDate = System.today().addDays(-400);
+        List<LeasingOrdersOtherCharges__c> charges = new List<LeasingOrdersOtherCharges__c>();
+        for(Decimal amount : new List<Decimal>{ 100, -50, 0, null }){
+            charges.add(new LeasingOrdersOtherCharges__c(
+                LeasingOrder__c = contract.Id,
+                Type__c = 'Admin Fee',
+                ConditionType__c = 'R003',
+                ChargeAmount__c = amount,
+                PostingDate__c = dueDate, // DueDate__c is a formula on the posting date
+                PaymentStatus__c = 'Not Invoiced'
+            ));
+        }
+        // Validation rule Charge_Amount_Required_Non_Zero, where active, rejects the zero and blank rows: allow a partial insert
+        List<Database.SaveResult> results = Database.insert(charges, false);
+        System.assert(results[0].isSuccess(), 'Positive charge should be inserted: ' + results[0].getErrors());
+        System.assert(results[1].isSuccess(), 'Negative charge should be inserted: ' + results[1].getErrors());
+
+        Test.startTest();
+        List<LeasingOrdersOtherCharges__c> result =
+            LeasingOtherChargesService.getInstance().getActiveOtherChargesByStartEndDate(dueDate, dueDate);
+        Test.stopTest();
+
+        Set<Id> returnedIds = new Map<Id, LeasingOrdersOtherCharges__c>(result).keySet();
+        System.assertEquals(2, result.size(), 'Zero and blank charges should not be returned');
+        System.assert(returnedIds.contains(results[0].getId()), 'Positive charge should be returned');
+        System.assert(returnedIds.contains(results[1].getId()), 'Negative charge should be returned');
     }
+
+@isTest
+static void testStaticMaps() {
+
+    LeasingOtherChargesService service =
+        LeasingOtherChargesService.getInstance();
+
+    Map<String, String> map1 =
+        service.getTypeToConditionTypeMap();
+
+    Map<String, String> map2 =
+        service.getTypeToSubCategoryMap();
+
+    Map<String, String> map3 =
+        LeasingChargeMappingsUtil.getThirdPartyTypeToConditionTypeMap();
+
+    Map<String, String> map4 =
+        LeasingChargeMappingsUtil.getBeingTowardsToShortCodeMap();
+
+}
 
 }

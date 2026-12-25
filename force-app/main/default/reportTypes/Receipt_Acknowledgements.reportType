@@ -42,6 +42,11 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>ReceiptPostingDate__c</field>
+            <table>ReceiptAcknowledgement__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>ReceiptAcknowledgement__c</field>
             <table>ReceiptAcknowledgement__c.Receipt_Allocations__r</table>
         </columns>
@@ -382,11 +387,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Unit_Number__c</field>
-            <table>ReceiptAcknowledgement__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Unit__c</field>
             <table>ReceiptAcknowledgement__c</table>
         </columns>
@@ -607,12 +607,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>TotalAppliedAmount__c</field>
-            <table>ReceiptAcknowledgement__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>SalesorderId__c</field>
+            <field>UnitNumber__c</field>
             <table>ReceiptAcknowledgement__c</table>
         </columns>
         <masterLabel>Receipt Acknowledgements</masterLabel>

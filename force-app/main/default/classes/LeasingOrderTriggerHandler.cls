@@ -32,7 +32,7 @@ public class LeasingOrderTriggerHandler implements ITriggerHandler{
     public void beforeUpdate(List<sObject> newList, Map<Id, sObject> newMap, List<sObject> oldList, Map<Id, sObject> oldMap) {
         LeasingOrderTriggerHelper.beforeFieldUpdates((List<LeasingOrder__c>)newList,(Map<Id,LeasingOrder__c>)oldMap);
         LeasingOrderTriggerHelper.validateSalesEntriesOnLeaseDateChange((List<LeasingOrder__c>)newList,(Map<Id,LeasingOrder__c>)oldMap);
-        
+        LeasingOrderTriggerHelper.validateOfferLetterOnApprovalSubmit((List<LeasingOrder__c>)newList,(Map<Id,LeasingOrder__c>)oldMap);
     }
     
     public void afterUpdate(List<sObject> newList, Map<Id, sObject> newMap,  List<sObject> oldList, Map<Id, sObject> oldMap) {

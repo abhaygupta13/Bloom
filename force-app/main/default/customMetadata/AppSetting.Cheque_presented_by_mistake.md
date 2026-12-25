@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">تم تقديم الشيك عن طريق الخطأ</value>
+        <value xsi:type="xsd:string">تقديم الشيك عن طريق الخطأ</value>
     </values>
 </CustomMetadata>

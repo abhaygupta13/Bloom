@@ -3,6 +3,8 @@ public inherited sharing class SurveyHandler {
     private static final string SALES_BROKER_SURVEY_TYPE { get { return 'Sales Broker Survey'; } }
     private static final string HANDOVER_SURVEY_TYPE { get { return 'Handover Survey'; } }
     private static final string BFM_SURVEY_TYPE { get { return 'BFM Customer Survey'; } }
+    private static final string NEW_LEASING_SURVEY_TYPE { get { return 'New Leasing Survey'; } }
+    private static final string RENEWAL_LEASING_SURVEY_TYPE { get { return 'Renewal Survey'; } }
 
     public static void sendSalesCustomerSurvey(Set<Id> soldSalesOrderIds){
         SalesOrderService orderServiceObj = SalesOrderService.getInstance();
@@ -17,7 +19,7 @@ public inherited sharing class SurveyHandler {
             svRec1.Email__c = soRec.Account__r.PersonEmail;
             svRec1.FirstName__c = soRec.Account__r.FirstName;
             svRec1.LastName__c = soRec.Account__r.LastName;
-            svRec1.Project__c = soRec.Project__c;
+            svRec1.Project__c = soRec.Unit__r != null ? soRec.Unit__r.Project__c : null;
             svRec1.ProjectName__c = soRec.ProjectName__c;
             svRec1.SalesManager__c = soRec.SalesManager__c;
             svRec1.SalesType__c = soRec.Direct_Indirect__c;
@@ -33,7 +35,7 @@ public inherited sharing class SurveyHandler {
                 svRec2.BookingDate__c = soRec.BookingDate__c;
                 svRec2.Email__c = soRec.ResaleBrokerAgent__r.Email;
                 svRec2.AgencyName__c = soRec.ResaleBrokerAgency__r.Name;
-                svRec2.Project__c = soRec.Project__c;
+                svRec2.Project__c = soRec.Unit__r != null ? soRec.Unit__r.Project__c : null;
                 svRec2.ProjectName__c = soRec.ProjectName__c;
                 svRec2.SalesManager__c = soRec.SalesManager__c;
                 svRec2.SalesType__c = soRec.Direct_Indirect__c;
@@ -50,7 +52,7 @@ public inherited sharing class SurveyHandler {
                 svRec2.BookingDate__c = soRec.BookingDate__c;
                 svRec2.Email__c = soRec.Opportunity__r.BrokerAgentContact__r.Email;
                 svRec2.AgencyName__c = soRec.Opportunity__r.BrokerAgencyAccount__r.Name;
-                svRec2.Project__c = soRec.Project__c;
+                svRec2.Project__c = soRec.Unit__r != null ? soRec.Unit__r.Project__c : null;
                 svRec2.ProjectName__c = soRec.ProjectName__c;
                 svRec2.SalesManager__c = soRec.SalesManager__c;
                 svRec2.SalesType__c = soRec.Direct_Indirect__c;
@@ -120,6 +122,78 @@ public inherited sharing class SurveyHandler {
 
         if(!svListToInsert.isEmpty()){
             objSurveyService.insertSurveys(svListToInsert);
+        }
+    }
+
+    public static void sendLeasingSurvey(Set<Id> leasingOrderIds){
+        if(leasingOrderIds == null || leasingOrderIds.isEmpty()){
+            return;
+        }
+        
+        // Prevent duplicate surveys if a survey has already been created for the LeasingOrder
+        Set<Id> existingSurveyLOIds = new Set<Id>();
+        for (Survey__c existingSurvey : [
+            SELECT LeasingOrder__c 
+            FROM Survey__c 
+            WHERE LeasingOrder__c IN :leasingOrderIds
+        ]) {
+            if (existingSurvey.LeasingOrder__c != null) {
+                existingSurveyLOIds.add(existingSurvey.LeasingOrder__c);
+            }
+        }
+        
+        List<LeasingOrder__c> leasingOrders = [
+            SELECT Id, Account__c, Account__r.IsPersonAccount, Account__r.PersonContactId,
+                   Account__r.PersonEmail, Account__r.FirstName, Account__r.LastName,
+                   Account__r.CompanyEmail__c, Account__r.Name,
+                   LeaseType__c, Unit__c, Unit__r.UnitNumber__c, Project__c, Project__r.Name
+            FROM LeasingOrder__c 
+            WHERE Id IN :leasingOrderIds
+        ];
+        
+        List<Survey__c> svListToInsert = new List<Survey__c>();
+        
+        for (LeasingOrder__c lo : leasingOrders) {
+            if (existingSurveyLOIds.contains(lo.Id)) {
+                continue; // Skip if already surveyed
+            }
+            Survey__c sv = new Survey__c();
+            sv.LeasingOrder__c = lo.Id;
+            sv.Account__c      = lo.Account__c;
+            
+            if (lo.Account__r != null && lo.Account__r.IsPersonAccount) {
+                sv.Contact__c   = lo.Account__r.PersonContactId;
+                sv.Email__c     = lo.Account__r.PersonEmail;
+                sv.FirstName__c = lo.Account__r.FirstName;
+                sv.LastName__c  = lo.Account__r.LastName;
+            } else if (lo.Account__r != null) {
+                sv.Contact__c   = null;
+                sv.Email__c     = lo.Account__r.CompanyEmail__c;
+                sv.FirstName__c = lo.Account__r.Name;
+                sv.LastName__c  = '';
+            }
+            
+            // Only create survey if email exists
+            if (String.isBlank(sv.Email__c)) {
+                continue;
+            }
+            
+            sv.Project__c      = lo.Project__c;
+            sv.ProjectName__c  = lo.Project__r != null ? lo.Project__r.Name : null;
+            sv.Unit__c         = lo.Unit__c;
+            sv.UnitNumber__c   = lo.Unit__r != null ? lo.Unit__r.UnitNumber__c : null;
+            
+            if (lo.LeaseType__c == 'Renewal') {
+                sv.SurveyType__c = RENEWAL_LEASING_SURVEY_TYPE;
+            } else {
+                sv.SurveyType__c = NEW_LEASING_SURVEY_TYPE;
+            }
+            
+            svListToInsert.add(sv);
+        }
+        
+        if (!svListToInsert.isEmpty()) {
+            SurveyService.getInstance().insertSurveys(svListToInsert);
         }
     }
 }

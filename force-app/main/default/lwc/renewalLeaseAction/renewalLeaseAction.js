@@ -15,6 +15,9 @@ import createRenewalLeaseingOrder from '@salesforce/apex/LeasingOrderController.
 import generatePDF from '@salesforce/apex/LeasingOrderController.generatePDF';
 import { getRecordNotifyChange } from 'lightning/uiRecordApi';
 import hasEditPermission from '@salesforce/apex/LeasingOrderController.hasEditPermission';
+import isRenewalDateAlreadyExists from '@salesforce/apex/LeasingOrderController.isRenewalDateAlreadyExists';
+import getPaymentPlanPreview from '@salesforce/apex/LeasingOrderController.getPaymentPlanPreview';
+import savePaymentPlanPreview from '@salesforce/apex/LeasingOrderController.savePaymentPlanPreview';
 
 export default class RenewalLeaseAction extends NavigationMixin(LightningElement) {
     @track currentStage = 'Select Unit';
@@ -41,6 +44,436 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
     @track leasingContractMonths_;
     @track additionalSecurityDeposit
     @track propertyId;
+
+    @track collectionMethod = '';
+  @track isThirdPartyUnit = false;
+  @track landlordSAPBPNumber = '';
+  @track securityDepositPayableTo = 'Bloom';
+  @track pmaStartDate = '';
+  @track pmaEndDate = '';
+  @track paymentPlanOptions = [];
+  @track calculationMethod = 'Daily';
+  @track previewStartDate;
+@track previewEndDate;
+@track paymentPlanPreview = [];
+@track previewAnnualAmount = 0;
+@track previewPerMonthRent = 0;
+@track previewPerDayRent = 0;
+@track previewLoading = false;
+  async loadPaymentPlanPreview() {
+  if (!this.previewStartDate) {
+    this.showToast(
+      'Warning',
+      'Please select a Payment Plan Start Date.',
+      'warning'
+    );
+    return;
+  }
+  if (!this.selectedPaymentPlanId) {
+    this.showToast(
+      'Warning',
+      'Please select a Payment Plan.',
+      'warning'
+    );
+    return;
+  }
+  this.previewLoading = true;
+  try {
+    const previewData = {
+      appliedAnnualRent: this.appliedAnnualRent,
+      rentalAfterDiscount: this.rentalAfterDiscount,
+      paymentPlanId: this.selectedPaymentPlanId,
+      leasingContractMonths: this.leasingContractMonths,
+      gracePeriod: this.gracePeriod_
+    };
+    const result =
+      await getPaymentPlanPreview({
+        inputData: JSON.stringify(previewData),
+        calculationMethod: this.calculationMethod,
+        selectedStartDate: this.previewStartDate
+      });
+    this.paymentPlanPreview = (result.rows || []).map((row, index) => ({
+  ...row,
+  isFirstRow: index === 0,
+  // Keep full precision for calculations
+  perMonthRent: Number(row.perMonthRent || 0),
+  perDayRent: Number(row.perDayRent || 0),
+  // Format only for display
+  formattedInstallmentAmount: this.formatAmount(row.installmentAmount),
+  formattedPerMonthRent: this.formatAmount(row.perMonthRent),
+  formattedPerDayRent: this.formatAmount(row.perDayRent),
+  formattedAnnualAmount: this.formatAmount(row.annualAmount)
+}));
+    this.previewEndDate =
+      result.endDate;
+    this.previewAnnualAmount =
+      result.annualAmount;
+    this.previewPerMonthRent =
+      result.perMonthRent;
+    this.previewPerDayRent =
+      Number(result.perDayRent || 0).toFixed(2);
+    /*
+     * IMPORTANT:
+     * The Preview Start Date becomes the actual
+     * Leasing Order Start Date.
+     */
+    this.leasingStartDate =
+      this.previewStartDate;
+    this.leasingEndDate =
+      result.endDate;
+    console.log(
+      'Payment Plan Preview:',
+      JSON.stringify(result)
+    );
+  } finally {
+    this.previewLoading = false;
+  }
+}
+get is12MonthContract() {
+ return Number(this.leasingContractMonths) === 12;
+}
+formatAmount(value) {
+ const amount = Number(value || 0);
+ return amount.toLocaleString('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+ });
+}
+get formattedTotalInstallmentAmount() {
+ return this.formatAmount(this.totalInstallmentAmount);
+}
+get formattedPreviewAnnualAmount() {
+ return this.formatAmount(this.previewAnnualAmount);
+}
+get formattedPreviewPerMonthRent() {
+ return this.formatAmount(this.previewPerMonthRent);
+}
+get formattedPreviewPerDayRent() {
+ return this.formatAmount(this.previewPerDayRent);
+}
+get totalInstallmentAmount() {
+ return this.paymentPlanPreview.reduce(
+  (total, row) => total + Number(row.installmentAmount || 0),
+  0
+ ).toFixed(2);
+}
+get isResidentialUnit() {
+  return this.selectedUnit?.PropertyUsage__c === 'Residential';
+}
+handlePaymentPlanStartDateChange(event) {
+  const newStartDate = event.detail.value;
+  const rowName = event.target.dataset.name;
+  if (!newStartDate) {
+    return;
+  }
+  const row = this.paymentPlanPreview.find(
+    item => item.name === rowName
+  );
+  if (!row) {
+    return;
+  }
+  // Start Date cannot be after End Date
+  if (
+    row.paymentEndDate &&
+    newStartDate > row.paymentEndDate
+  ) {
+    event.target.setCustomValidity(
+      'Payment Start Date cannot be after Payment End Date.'
+    );
+    event.target.reportValidity();
+    return;
+  }
+  event.target.setCustomValidity('');
+  const startDate = this.parseLocalDate(newStartDate);
+  const endDate = this.parseLocalDate(row.paymentEndDate);
+  // Calculate number of days including both start and end dates
+  const daysInPaymentPlan =
+    Math.floor(
+      (endDate - startDate) / (1000 * 60 * 60 * 24)
+    ) + 1;
+  let installmentAmount;
+  let monthsInPaymentPlan = row.monthsInPaymentPlan;
+  if (this.calculationMethod === 'Daily') {
+    // Daily calculation
+    installmentAmount =
+      Number(row.perDayRent || 0) *
+      daysInPaymentPlan;
+    installmentAmount =
+      Number(installmentAmount.toFixed(2));
+  } else {
+    // Monthly calculation
+    monthsInPaymentPlan =
+      this.calculateMonthsBetweenDates(
+        startDate,
+        endDate
+      );
+    installmentAmount =
+      Number(row.perMonthRent || 0) *
+      monthsInPaymentPlan;
+    installmentAmount =
+      Number(installmentAmount.toFixed(2));
+  }
+  const currentRowIndex = this.paymentPlanPreview.findIndex(
+  item => item.name === rowName
+);
+this.paymentPlanPreview = this.paymentPlanPreview.map((item, index) => {
+  // Previous Payment Plan End Date
+  // should be one day before the changed row Start Date
+if (index === currentRowIndex - 1) {
+  // Previous row start date
+  const previousStartDate =
+    this.parseLocalDate(item.paymentStartDate);
+  // Previous row end date = current row start date - 1 day
+  const previousEndDate =
+    this.parseLocalDate(newStartDate);
+  previousEndDate.setDate(
+    previousEndDate.getDate() - 1
+  );
+  // Format date without using toISOString()
+  const formattedPreviousEndDate =
+    `${previousEndDate.getFullYear()}-${String(previousEndDate.getMonth() + 1).padStart(2, '0')}-${String(previousEndDate.getDate()).padStart(2, '0')}`;
+  // Calculate days for previous row
+  const previousDaysInPaymentPlan =
+    Math.floor(
+      (previousEndDate - previousStartDate) /
+      (1000 * 60 * 60 * 24)
+    ) + 1;
+  let previousMonthsInPaymentPlan;
+  let previousInstallmentAmount;
+  if (this.calculationMethod === 'Daily') {
+    // Daily calculation
+    previousMonthsInPaymentPlan =
+      item.monthsInPaymentPlan;
+    previousInstallmentAmount =
+      Number(
+        (
+          Number(item.perDayRent || 0) *
+          previousDaysInPaymentPlan
+        ).toFixed(2)
+      );
+  } else {
+    // Monthly calculation
+    previousMonthsInPaymentPlan =
+      this.calculateMonthsBetweenDates(
+        previousStartDate,
+        previousEndDate
+      );
+    previousInstallmentAmount =
+      Number(
+        (
+          Number(item.perMonthRent || 0) *
+          previousMonthsInPaymentPlan
+        ).toFixed(2)
+      );
+  }
+  return {
+    ...item,
+    paymentEndDate: formattedPreviousEndDate,
+    daysInPaymentPlan:
+      previousDaysInPaymentPlan,
+    monthsInPaymentPlan:
+      previousMonthsInPaymentPlan,
+    installmentAmount:
+      previousInstallmentAmount,
+      formattedInstallmentAmount:
+    this.formatAmount(previousInstallmentAmount)
+  };
+}
+  // Current Payment Plan row
+  if (item.name === rowName) {
+    return {
+      ...item,
+      // User changed Start Date
+      paymentStartDate: newStartDate,
+      // Due Date follows Start Date
+      dueDate: newStartDate,
+      // Current row End Date remains unchanged
+      paymentEndDate: item.paymentEndDate,
+      // Recalculated values
+      daysInPaymentPlan: daysInPaymentPlan,
+      monthsInPaymentPlan: monthsInPaymentPlan,
+      installmentAmount: installmentAmount,
+      formattedInstallmentAmount:
+    this.formatAmount(installmentAmount)
+    };
+  }
+  return item;
+});
+  console.log(
+    'Updated Payment Plan Preview:',
+    JSON.stringify(this.paymentPlanPreview)
+  );
+}
+parseLocalDate(dateString) {
+  const [year, month, day] = dateString.split('-').map(Number);
+  return new Date(
+    year,
+    month - 1,
+    day
+  );
+}
+calculateMonthsBetweenDates(startDate, endDate) {
+  if (!startDate || !endDate || endDate < startDate) {
+    return 0;
+  }
+  let months =
+    (endDate.getFullYear() - startDate.getFullYear()) * 12 +
+    (endDate.getMonth() - startDate.getMonth());
+  // If the start date is the first of the month,
+  // count the starting month as a complete month.
+  if (startDate.getDate() === 1) {
+    months += 1;
+  } else if (endDate.getDate() >= startDate.getDate()) {
+    months += 1;
+  }
+  return Math.max(months, 1);
+}
+get isDailyCalculation() {
+  return this.calculationMethod === 'Daily';
+}
+get isMonthlyCalculation() {
+  return this.calculationMethod === 'Monthly';
+}
+get dailyButtonVariant() {
+  return this.isDailyCalculation ? 'brand' : 'neutral';
+}
+get monthlyButtonVariant() {
+  return this.isMonthlyCalculation ? 'brand' : 'neutral';
+}
+handleCalculationMethodChange(event) {
+  this.calculationMethod =
+    event.target.dataset.method;
+  this.loadPaymentPlanPreview()
+    .catch(error => {
+      console.error(
+        'Calculation Method Error:',
+        error
+      );
+      this.showToast(
+        'Error',
+        error?.body?.message ||
+        'Unable to recalculate Payment Plan.',
+        'error'
+      );
+    });
+}
+handlePreviewStartDateChange(event) {
+  this.previewStartDate =
+    event.detail.value;
+  this.leasingStartDate =
+    this.previewStartDate;
+  this.loadPaymentPlanPreview()
+    .catch(error => {
+      console.error(
+        'Start Date Change Error:',
+        error
+      );
+      this.showToast(
+        'Error',
+        error?.body?.message ||
+        'Unable to recalculate Payment Plan.',
+        'error'
+      );
+    });
+}
+handleBackFromEscalation() {
+  if (this.isResidentialUnit) {
+    // Residential: Stage 5 → Rent Preview (Stage 4)
+    this.currentStep = 'step4';
+  } else {
+    // Commercial/Retail: Stage 4 → Fee Details (Stage 3)
+    this.currentStep = 'step3';
+  }
+}
+get showStage5Progress() {
+  return this.isResidentialUnit;
+}
+handleNextStage5() {
+  if (!this.paymentPlanPreview.length) {
+    this.showToast(
+      'Warning',
+      'Please generate the Payment Plan Preview before continuing.',
+      'warning'
+    );
+    return;
+  }
+  this.currentStep = 'step5';
+}
+get isEscalationScreenSelected() {
+  return (
+    (this.currentStep === 'step4' && !this.isResidentialUnit) ||
+    (this.currentStep === 'step5' && this.isResidentialUnit)
+  );
+}
+handleBackStage4() {
+  this.currentStep = 'step3';
+}
+get isStage4EscalationSelected() {
+  return (
+    this.currentStep === 'step4' &&
+    !this.isResidentialUnit
+  );
+}
+get isStage5Selected() {
+  return (
+    this.currentStep === 'step5' &&
+    this.isResidentialUnit
+  );
+}
+  get isSubmittedToLandlord() {
+    return this.isThirdPartyUnit && this.collectionMethod === 'Submitted to Landlord';
+  }
+  get collectionMethodOptions() {
+    return [
+      { label: 'Collected under Bloom Name', value: 'Collected under Bloom Name' },
+      { label: 'Submitted to Landlord', value: 'Submitted to Landlord' }
+    ];
+  }
+  handleCollectionMethodChange(event) {
+    this.collectionMethod = event.detail.value;
+    if (this.collectionMethod === 'Submitted to Landlord') {
+      this.securityDepositPayableTo = 'Landlord';
+    } else {
+      this.securityDepositPayableTo = 'Bloom';
+    }
+  }
+
+  get leasingStartDateFormatted() {
+    if (!this.leasingStartDate) return '';
+    const parts = this.leasingStartDate.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return this.leasingStartDate;
+  }
+
+    get hasPmaDateMismatch() {
+        if (!this.isThirdPartyUnit || !this.pmaStartDate || !this.leasingStartDate) {
+            return false;
+        }
+        return this.leasingStartDate < this.pmaStartDate;
+    }
+
+    get pmaStartDateFormatted() {
+        if (!this.pmaStartDate) return '';
+        const parts = this.pmaStartDate.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return this.pmaStartDate;
+    }
+
+    get pmaEndDateFormatted() {
+        if (!this.pmaEndDate) return '';
+        const parts = this.pmaEndDate.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return this.pmaEndDate;
+    }
+
+    get securityDepositPayableToOptions() {
+        return [
+            { label: 'Bloom', value: 'Bloom' },
+            { label: 'Landlord', value: 'Landlord' }
+        ];
+    }
 
     autoLoadUnits = true;
     isShortTerm = false;
@@ -117,9 +550,13 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
     ];
 
     @track unitBedRoomsSetList = [
-
+        { label: 'Studio', value: 'Studio' },
+        { label: '1', value: '1' },
         { label: '2', value: '2' },
-        { label: '3', value: '3' }
+        { label: '3', value: '3' },
+        { label: '4', value: '4' },
+        { label: '5', value: '5' },
+        { label: '6', value: '6' }
     ];
 
     @track propertyValue = [
@@ -141,9 +578,11 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
         return this.currentStep === 'step3';
     }
     get isStage4Selected() {
-
-        return this.currentStep === 'step4';
-    }
+  return (
+    this.currentStep === 'step4' &&
+    this.isResidentialUnit
+  );
+}
 
     get serviceChargeHelpText() {
         return `Project Service Charge is ${this.serviceChargePct}%`;
@@ -234,7 +673,25 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
             this.selectedBedrooms = data.Unit__r.NumberOfBedrooms__c ? String(data.Unit__r.NumberOfBedrooms__c) : '';
             this.selectedPropertyType = data.Unit__r.PropertyUsage__c || '';
             this.searchUnitNumber = data.Unit__r.LeasingUnitNumber__c || '';
-            this.selectedUnit = { Id: data.Unit__c, LeasingAnnualRent__c: data.AnnualRent__c, Project__r: { Name: data.Project__r?.Name } };
+           this.selectedUnit = {
+        Id: data.Unit__c,
+        LeasingAnnualRent__c: data.AnnualRent__c,
+        PropertyUsage__c: data.Unit__r?.PropertyUsage__c,
+        Project__r: { Name: data.Project__r?.Name },
+        IsThirdParty__c: data.Unit__r?.IsThirdParty__c,
+        LandlordSAPBPNumber__c: data.Unit__r?.LandlordSAPBPNumber__c,
+        PMAStartDate__c: data.Unit__r?.PMAStartDate__c,
+        PMAEndDate__c: data.Unit__r?.PMAEndDate__c
+      };
+      this.collectionMethod = data.CollectionMethod__c || '';
+      this.isThirdPartyUnit = data.Unit__r?.IsThirdParty__c === true;
+      this.landlordSAPBPNumber = data.Unit__r?.LandlordSAPBPNumber__c || '';
+      this.pmaStartDate = data.Unit__r?.PMAStartDate__c || '';
+      this.pmaEndDate = data.Unit__r?.PMAEndDate__c || '';
+      this.securityDepositPayableTo = data.SecurityDepositPayableTo__c || (this.isThirdPartyUnit ? 'Landlord' : 'Bloom');
+      if (this.isThirdPartyUnit && !this.collectionMethod) {
+        this.collectionMethod = 'Collected under Bloom Name';
+      }
             this.appliedAnnualRent = data.AppliedAnnualRent__c;
             this.discountType = data.DiscountType__c;
             this.combinedDiscountPct = data.DiscountPercentage__c;
@@ -642,6 +1099,24 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
 
         if (this.selectedUnit) {
             this.leasingContractName = `${this.accountName} - ${this.selectedUnit.LeasingUnitNumber__c}`;
+            this.isThirdPartyUnit = this.selectedUnit.IsThirdParty__c === true;
+            this.landlordSAPBPNumber = this.selectedUnit.LandlordSAPBPNumber__c || '';
+            this.pmaStartDate = this.selectedUnit.PMAStartDate__c || '';
+            this.pmaEndDate = this.selectedUnit.PMAEndDate__c || '';
+            if (this.isThirdPartyUnit && !this.collectionMethod) {
+                this.collectionMethod = 'Collected under Bloom Name';
+            } else if (!this.isThirdPartyUnit) {
+                this.collectionMethod = '';
+                this.pmaStartDate = '';
+                this.pmaEndDate = '';
+            }
+            if (this.isThirdPartyUnit) {
+                if (!this.securityDepositPayableTo) {
+                    this.securityDepositPayableTo = (this.collectionMethod === 'Submitted to Landlord') ? 'Landlord' : 'Bloom';
+                }
+            } else {
+                this.securityDepositPayableTo = 'Bloom';
+            }
         }
         this.appliedAnnualRent = Number(this.selectedUnit?.LeasingAnnualRent__c) || 0;
         this.recalcChargesFromApplied();
@@ -705,28 +1180,111 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
         console.log('showRentSchedule---', this.showRentSchedule)
         console.log('this.isStage3Selected---', this.isStage3Selected)
     }
-    handleNextStage3(event) {
-        const allValid = [...this.template.querySelectorAll('.validate')]
-            .reduce((validSoFar, inputCmp) => {
-                return validSoFar && inputCmp.reportValidity();
-            }, true);
+async handleNextStage3(event) {
 
-        if (allValid) {
-            this.currentStep = 'step3'
-        }
-        console.log('showRentSchedule---', this.showRentSchedule)
-        console.log('this.isStage3Selected---', this.isStage3Selected)
+    const allValid = [...this.template.querySelectorAll('.validate')]
+        .reduce((validSoFar, inputCmp) => {
+            return validSoFar && inputCmp.reportValidity();
+        }, true);
+
+    if (!allValid) {
+        return;
     }
-    handleNextStage4(event) {
-        const allValid = [...this.template.querySelectorAll('.validate')]
-            .reduce((validSoFar, inputCmp) => {
-                return validSoFar && inputCmp.reportValidity();
-            }, true);
-        if (allValid) {
-            this.currentStep = 'step4'
+
+    if (this.isThirdPartyUnit && !this.collectionMethod) {
+        this.showToast(
+            'Validation Error',
+            'Please select a Collection Method for 3rd Party Managed Unit.',
+            'error'
+        );
+        return;
+    }
+
+    if (this.hasPmaDateMismatch) {
+        this.showToast(
+            'Warning',
+            `The Leasing Start Date (${this.leasingStartDateFormatted}) is earlier than the Property Management Agreement (PMA) Start Date (${this.pmaStartDateFormatted}). Please verify the agreement dates before proceeding.`,
+            'warning'
+        );
+    }
+
+    // Make sure dates are available before validation
+    if (!this.leasingStartDate || !this.leasingEndDate) {
+        this.showToast(
+            'Warning',
+            'Please enter Leasing Start Date and Leasing End Date.',
+            'warning'
+        );
+        return;
+    }
+
+    try {
+
+        const dateExists = await isRenewalDateAlreadyExists({
+            masterLeasingOrderId: this.recordId,
+            leasingStartDate: this.leasingStartDate,
+            leasingEndDate: this.leasingEndDate
+        });
+
+        if (dateExists) {
+
+            this.showToast(
+                'Warning',
+                'A Renewal Leasing Order already exists for the selected Leasing Start Date and Leasing End Date. Please select different dates.',
+                'warning'
+            );
+
+            // Stay on Stage 2
+            this.currentStep = 'step2';
+
+            return;
         }
 
+        // Dates are unique - proceed to next stage
+        this.currentStep = 'step3';
+
+    } catch (error) {
+
+        console.error(
+            'Error validating renewal dates:',
+            JSON.stringify(error)
+        );
+
+        this.showToast(
+            'Error',
+            'Unable to validate Renewal Leasing Order dates. Please try again.',
+            'error'
+        );
     }
+}
+   async handleNextStage4(event) {
+  const allValid = [...this.template.querySelectorAll('.validate')]
+    .reduce((validSoFar, inputCmp) => {
+      return validSoFar && inputCmp.reportValidity();
+    }, true);
+  if (!allValid) {
+    return;
+  }
+  try {
+    this.previewStartDate =
+      this.leasingStartDate;
+    await this.loadPaymentPlanPreview();
+    this.currentStep = this.isResidentialUnit
+  ? 'step4'
+  : 'step4';
+  } catch (error) {
+    console.error(
+      'Payment Plan Preview Error:',
+      error
+    );
+    this.showToast(
+      'Error',
+      error?.body?.message ||
+      'Unable to generate Payment Plan Preview.',
+      'error'
+    );
+  }
+}
     handleBackStage1(event) {
         this.currentStep = 'step1'
     }
@@ -746,7 +1304,7 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
 
 
         let value;
-        if (fieldName === 'securityDepositType' || fieldName === 'discountType' || fieldName === 'additionalSecurityDeposit') {
+        if (fieldName === 'securityDepositType' || fieldName === 'discountType' || fieldName === 'additionalSecurityDeposit' || fieldName === 'securityDepositPayableTo') {
             value = rawValue;
         } else {
             // value = Number(rawValue) || 0;
@@ -759,6 +1317,9 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
                 this[fieldName] = event.detail.value;
                 this.computeEndDate();
                 this.leasingContractMonths_ = rawValue - (this.gracePeriod_/30);
+                 if (Number(this.leasingContractMonths) === 12) {
+    this.calculationMethod = 'Monthly';
+  }
                 break;
 
                 case 'relatedPartyBloomHolding':
@@ -865,6 +1426,10 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
                     this.computeContractMonths();
             break;
 
+            case 'securityDepositPayableTo':
+                this.securityDepositPayableTo = value;
+                break;
+
             default:
                 this[fieldName] = event.detail.value;
         }
@@ -879,6 +1444,13 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
             this.showToast('Error', 'Please select a unit', 'error');
             return;
         }
+
+        if (this.isThirdPartyUnit && !this.collectionMethod) {
+            this.showToast('Validation Error', 'Please select a Collection Method for 3rd Party Managed Unit.', 'error');
+            this.isSubmissionLoading = false;
+            return;
+        }
+
         this.isSubmissionLoading = true;
         if(!this.isShortTerm)
             this.computeEndDate();
@@ -903,6 +1475,8 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
             discountAmount: this.isAmount ? this.discountAmount : null,
             discountPercentage: this.combinedDiscountPct,
             rentalAfterDiscount: this.rentalAfterDiscount,
+             calculationMethod: this.calculationMethod,
+usePreviewPaymentPlan: true,
             familyMembers: this.isFamily ? this.familyMembers : [],
             paymentPlanId: this.selectedPaymentPlanId,
             leasingOfferId: this.selectedLeasingOfferId,
@@ -924,6 +1498,8 @@ export default class RenewalLeaseAction extends NavigationMixin(LightningElement
             propertyId : this.propertyId,
             SAPConditionFrequency : this.SAPConditionFrequency,
             SAPAnnualRenewal : this.SAPAnnualRenewal,
+            collectionMethod : this.collectionMethod,
+            securityDepositPayableTo: this.isSubmittedToLandlord ? (this.securityDepositPayableTo || 'Landlord') : 'Bloom'
         };
         console.log('updatedData--', JSON.stringify(updatedData));
        
@@ -965,6 +1541,11 @@ const splits = Array.isArray(child?.getSchedule())
                     splits
                 });
             }
+
+            await savePaymentPlanPreview({
+  contractId: leasingContractId,
+  previewJson: JSON.stringify(this.paymentPlanPreview)
+});
             // … after your server calls …
             await getRecordNotifyChange([{ recordId: this.recordId }]);
             await generatePDF({ contractId: leasingContractId });
@@ -992,7 +1573,7 @@ const splits = Array.isArray(child?.getSchedule())
             // await generatePDF({ contractId: this.recordId });
             this.dispatchEvent(new CloseActionScreenEvent());
         } catch (err) {
-            this.showToast('Error', 'Update failed: ' + (err.body?.message || err), 'error');
+            this.showToast('Error', `Update failed: ${err.body?.message || err.body?.pageErrors?.[0]?.message || err}`, 'error');
             console.error(err);
         } finally {
             this.isSubmissionLoading = false;
@@ -1001,6 +1582,21 @@ const splits = Array.isArray(child?.getSchedule())
 
     showToast(title, msg, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message: msg, variant }));
+    }
+
+    navigateToRecordPage(event) {
+        const recordId = event.target.dataset.id;
+        if (!recordId) return;
+        this[NavigationMixin.GenerateUrl]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: recordId,
+                objectApiName: 'Unit__c',
+                actionName: 'view'
+            }
+        }).then(url => {
+            window.open(url, '_blank');
+        });
     }
     get disablPath() {
 

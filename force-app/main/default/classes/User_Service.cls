@@ -15,13 +15,13 @@ private static User_Service instance;
 
 public List<User__c> getUsersByAzure(String principalId){
     List<User__c> userList=new   List<User__c>();
-    userList=  [select id,Account__c from User__c where Account__c=:principalId and Is_Azure_Active__c=true];
+    userList=  [select id,User_Account__c from User__c where User_Account__c=:principalId and Is_Azure_Active__c=true];
     return userList;
 }
 
     public List<User__c> getUsersByEmail(string email){
     List<User__c> userList=new   List<User__c>();
-    userList=  [select id,Account__c from User__c where Email__c=:email and Is_Azure_Active__c=true];
+    userList=  [select id,User_Account__c from User__c where Email__c=:email and Is_Azure_Active__c=true];
     return userList;
 }
     public List<User__c> getUsersByAccountId(Set<Id> accountIds ){

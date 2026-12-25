@@ -220,6 +220,20 @@
         <type>Lookup</type>
     </fields>
     <fields>
+        <fullName>Installment_to_be_deposited__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Installment to be deposited</label>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>IsChequeReplaced__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Is Cheque Replaced?</label>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
         <fullName>NewInstallmentDate__c</fullName>
         <label>New Installment Date</label>
         <required>false</required>
@@ -235,6 +249,16 @@
     <pluralLabel>Case Installments</pluralLabel>
     <searchLayouts/>
     <sharingModel>ReadWrite</sharingModel>
+    <validationRules>
+        <fullName>Cheque_Date_Exceeds_149_Days</fullName>
+        <active>true</active>
+        <errorConditionFormula>AND(
+    NOT(IsChequeReplaced__c),
+    NOT(ISBLANK(NewInstallmentDate__c)),
+    NewInstallmentDate__c &gt; (InstallmentDate__c+ 149)
+)</errorConditionFormula>
+        <errorMessage>Cheque date exceeds 149 days from the original date. Please replace the cheque with a new one.</errorMessage>
+    </validationRules>
     <validationRules>
         <fullName>New_Installment_Date_Validation</fullName>
         <active>true</active>

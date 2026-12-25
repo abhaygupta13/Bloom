@@ -20,6 +20,10 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>3</value>
                 </componentInstanceProperties>
@@ -107,8 +111,12 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.Installment__r.RevisedDate__c</fieldItem>
-                <identifier>RecordInstallment_rRevisedDate_cField</identifier>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IsChequeReplaced__c</fieldItem>
+                <identifier>RecordIsChequeReplaced_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-8fed6d63-65e6-478c-9ac4-0e7a206b5480</name>
@@ -163,6 +171,12 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.OwnerId</fieldItem>
                 <identifier>RecordOwnerIdField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Installment__r.RevisedDate__c</fieldItem>
+                <identifier>RecordInstallment_rRevisedDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-be8c2095-ee17-4450-a845-eba5655ed673</name>

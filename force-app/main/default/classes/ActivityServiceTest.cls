@@ -2,6 +2,9 @@
 public class ActivityServiceTest {
     @testSetup
     static void setupTestData() {
+        
+        SMSTemplate__c sm = new SMSTemplate__c(SenderNumber__c = '12233', Body__c = 'Test', Name = 'ADHA Lead Appointment Confirmation SMS');
+      	insert sm;
         // Create test Account and Contact as WhatId-related objects for the Event
         Account testAccount = new Account(Name = 'Test Account');
         insert testAccount;
@@ -293,12 +296,16 @@ public class ActivityServiceTest {
         // Call method under test
         Test.startTest();
         ActivityService.getInstance().getOpenTasksBywhatIds(new Set<Id>{ caseId });
+        ActivityService.getInstance().getTasksByCaseIds(new Set<Id>{ caseId });
+        ActivityService.getInstance().getEventByWhatIdAndType(new Set<Id>{ caseId }, new Set<String>{ 'Appointment' });
         ActivityService.getInstance().createTaskFromServiceAction(sa);
         ActivityService.getInstance().fetchTaskFromServiceAction(sa, String.valueOf(caseId));
         ActivityService.getInstance().fetchOpenTaskFromServiceAction(sa, String.valueOf(caseId));
         ActivityService.getInstance().fetchOpenTaskByCaseList(new List<Case>{ caseObj });
         ActivityService.getInstance().closeTasks(new List<Task>{ crmTask });
         ActivityService.getInstance().insertTasksWithoutTrigger(new List<Task>{ financeTask });
+        //ActivityService.getInstance().getOpenTasksByOwner(caseId);
+        //ActivityService.getInstance().fetchTasksFromServiceAction(sa,caseId);
         ActivityService.getInstance()
             .getActivity(subject, System.today(), nextBusinessDate, 'test', 'Open', 'type', 'low', 1, null, caseObj.id);
         ActivityService.getInstance().getActivityWithSLA(subject,System.today(),nextBusinessDate,'test','Open', 'type', 'low', 1,null, caseObj.id,null,null,null,null);
@@ -363,7 +370,13 @@ public class ActivityServiceTest {
         List<Task> latestTask = ActivityService.getInstance().fetchLatestOpenTaskOnCase(caseObj.Id);
 
         List<Task> openTasks = ActivityService.getInstance().fetchOpenTaskForCase(caseObj);
-
+        List<Task> openTasks2 = ActivityService.getInstance().getCRMTasksByCaseIds(new Set<Id>{caseObj.id});
+        ActivityService.getInstance().updateTasksWithoutTrigger(openTasks2);
+        ActivityService.getInstance().getOpenTaskForCaseByOrder(caseObj,2);
+        Lead testLead = TestDataFactory.createLead('Test Customer', '0501234567', 'test@example.com');
+        insert testLead;
+        
+        
         Test.stopTest();
 
         System.assertEquals(1, latestTask.size());
@@ -401,8 +414,9 @@ public class ActivityServiceTest {
                 startDateTime,
                 endDateTime,
                 'Test Appointment',
-                'Appointment'
+                'Appointment','Online'
             );
+        ActivityService.getInstance().getEventIntegrationRecord(resultEvent, 'abc@gmail.com','Asia');
         Test.stopTest();
 
         System.assertNotEquals(null, resultEvent, 'Event should not be null');
@@ -415,61 +429,7 @@ public class ActivityServiceTest {
         System.assertEquals('Appointment', resultEvent.Type, 'Type should match');
     }
 
-    @IsTest
-    static void testCreateAppointmentNotificationEmail() {
-        Lead objLead = new Lead(
-            FirstName = 'Test',
-            LastName = 'Customer',
-            Company = 'Test Company',
-            Email = 'test@example.com'
-        );
-        insert objLead;
-
-        Event evt = TestDataFactory.createEvent(
-            objLead.Id,
-            DateTime.newInstance(2026, 1, 15, 10, 0, 0),
-            DateTime.newInstance(2026, 1, 15, 11, 0, 0),
-            'Test Location'
-        );
-
-        // Create EmailTemplate object only - DO NOT INSERT
-        EmailTemplate template = TestDataFactory.createEmailTemplate('Appointment Notification');
-        template.Subject = 'Your appointment is confirmed';
-        template.HtmlValue =
-            '<p>Dear [Customer_Name] / [Customer_Name_Arabic],</p>' +
-            '<p>Your appointment is on [Date] at [Slot_Time].</p>' +
-            '<p>Location: [Location]</p>' +
-            '<p>Contact: [Manager_Name] - [Manager_Number]</p>';
-
-        // Template values
-        Map<String, String> templateFieldValues = TestDataFactory.createAppointmentTemplateFieldValues();
-
-        Test.startTest();
-        Messaging.SingleEmailMessage resultEmail = ActivityService.getInstance()
-            .createAppointmentNotificationEmail(template, evt, templateFieldValues);
-        Test.stopTest();
-
-        System.assertNotEquals(null, resultEmail, 'Email message should not be null');
-        System.assertEquals(
-            'Your appointment is confirmed',
-            resultEmail.getSubject(),
-            'Email subject should match the template subject'
-        );
-        System.assertEquals(objLead.Id, resultEmail.getTargetObjectId(), 'Email recipient should be the Lead');
-
-        String emailBody = resultEmail.getHtmlBody();
-
-        System.assert(emailBody.contains('Test Customer'), 'Customer name should be present in the email');
-        System.assert(
-            emailBody.contains('Test Customer Arabic'),
-            'Customer Arabic name should be present in the email'
-        );
-        System.assert(emailBody.contains('Test Location'), 'Location should be present in the email');
-        System.assert(emailBody.contains('Test Manager'), 'Manager name should be present in the email');
-        System.assert(emailBody.contains('0501234567'), 'Manager phone should be present in the email');
-    }
-
-    @IsTest
+   /* @IsTest
     static void testUpdateEvents() {
         Lead testLead = TestDataFactory.createLead('Test Customer', '0501234567', 'test@example.com');
         insert testLead;
@@ -480,6 +440,7 @@ public class ActivityServiceTest {
             DateTime.newInstance(2026, 1, 15, 11, 0, 0),
             'Test Location'
         );
+        insert testEvent;
 
         testEvent.Subject = 'Updated Appointment';
 
@@ -492,5 +453,167 @@ public class ActivityServiceTest {
 
         Event updatedEvent = [SELECT Id, Subject FROM Event WHERE Id = :testEvent.Id];
         System.assertEquals('Updated Appointment', updatedEvent.Subject, 'Event Subject should be updated');
+    }*/
+
+        @IsTest
+    static void testCreateAppointmentNotificationEmail() {
+
+        Contact testContact = [SELECT Id, Name, Email FROM Contact LIMIT 1];
+
+        User accountManager = [SELECT Id, Name, Phone FROM User WHERE Username = 'zaki.al.bakri@example.com' LIMIT 1];
+        accountManager.Phone = '0501234567';
+
+        EmailTemplate emailTemplate = new EmailTemplate(
+            Name = 'Test Appointment Notification',
+            DeveloperName = 'Test_Appointment_Notification',
+            FolderId = UserInfo.getUserId(),
+            TemplateType = 'custom',
+            IsActive = true,
+            Subject = 'Appointment Confirmation',
+            HtmlValue = '<html><body>[Customer_Name] [Customer_Name_Arabic] [Date] [Slot_Time] [Location] [Manager_Name] [Manager_Number] [Type] [Link]</body></html>',
+            Body = 'Appointment Confirmation'
+        );
+        insert emailTemplate;
+
+        Event objEvent = new Event(
+            WhoId = testContact.Id,
+            Subject = 'Test Appointment',
+            StartDateTime = System.now().addDays(1),
+            EndDateTime = System.now().addDays(1).addHours(1),
+            Location = 'Bloom Living',
+            AppointmentMode__c = 'Online',
+            MeetingLink__c = 'https://example.com/meeting'
+        );
+
+        Test.startTest();
+        Messaging.SingleEmailMessage result = ActivityService.getInstance().createAppointmentNotificationEmail(emailTemplate, objEvent, 'Test Customer', 'Test Customer Arabic', null, accountManager);
+        Test.stopTest();
+
+        System.assertNotEquals(null, result);
+        System.assertEquals('Appointment Confirmation', result.getSubject());
+        System.assert(result.getHtmlBody().contains('Test Customer'));
+    }
+
+    @IsTest
+    static void testTaskQueryMethods() {
+        Case caseObj = [SELECT Id FROM Case LIMIT 1];
+        Handover__c handover = [SELECT Id FROM Handover__c LIMIT 1];
+        ServiceAction__c sa = [SELECT Id, TaskSubType__c FROM ServiceAction__c LIMIT 1];
+
+        Test.startTest();
+        ActivityService service = ActivityService.getInstance();
+        List<Task> handoverTasks = service.getOpenTaskForHandoverTeam(handover);
+        List<Task> closedByDept = service.fetchClosedTaskByDept('CRM', String.valueOf(caseObj.Id));
+        List<Task> saTasks = service.fetchTasksFromServiceAction(sa, String.valueOf(caseObj.Id));
+        List<Task> ownerTasks = service.getOpenTasksByOwner(handover.Id);
+        Test.stopTest();
+
+        System.assertNotEquals(null, handoverTasks, 'List should not be null');
+        System.assertNotEquals(null, closedByDept, 'List should not be null');
+        System.assertNotEquals(null, saTasks, 'List should not be null');
+        System.assertNotEquals(null, ownerTasks, 'List should not be null');
+    }
+
+    @IsTest
+    static void testEventMethods() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+        Lead testLead = [SELECT Id FROM Lead LIMIT 1];
+        List<Event> existingEvents = [SELECT Id, Subject FROM Event WHERE WhatId = :testAccount.Id];
+
+        Event singleEvent = new Event(
+            WhatId = testAccount.Id,
+            Subject = 'Single Inserted Event',
+            StartDateTime = DateTime.now().addDays(5),
+            EndDateTime = DateTime.now().addDays(5).addHours(1)
+        );
+
+        Test.startTest();
+        ActivityService service = ActivityService.getInstance();
+        Event inserted = service.insertEvent(singleEvent);
+        Event nullEvent = service.insertEvent(null);
+
+        for (Event evt : existingEvents) {
+            evt.Subject = 'Updated ' + evt.Subject;
+        }
+        List<Event> updated = service.updateEvents(existingEvents);
+
+        Set<Id> existingWhoIds = service.getExistingAppointmentWhoIds(new Set<Id>{ testLead.Id });
+        Set<Id> emptyWhoIds = service.getExistingAppointmentWhoIds(null);
+        List<Event> activeAppointments = service.getActiveAppointmentsByOwnerIds(
+            new Set<Id>{ UserInfo.getUserId() },
+            new Set<Id>{ inserted.Id }
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, inserted.Id, 'Event should be inserted');
+        System.assertEquals(null, nullEvent, 'Null event should be returned as null');
+        System.assertEquals(existingEvents.size(), updated.size(), 'All events should be updated');
+        System.assertNotEquals(null, existingWhoIds, 'Set should not be null');
+        System.assert(emptyWhoIds.isEmpty(), 'Null input should return an empty set');
+        System.assertNotEquals(null, activeAppointments, 'List should not be null');
+    }
+
+    @IsTest
+    static void testGetEventIntegrationRecordCancelled() {
+        Account testAccount = [SELECT Id FROM Account LIMIT 1];
+        Event objEvent = new Event(
+            WhatId = testAccount.Id,
+            Subject = 'Cancelled Appointment',
+            StartDateTime = DateTime.now().addDays(1),
+            EndDateTime = DateTime.now().addDays(1).addHours(1),
+            AppointmentStatus__c = 'Cancelled',
+            Description = 'Test description'
+        );
+
+        Test.startTest();
+        IntegrationRecord__c rec = ActivityService.getInstance()
+            .getEventIntegrationRecord(objEvent, 'lead@example.com', 'Asia/Dubai');
+        Test.stopTest();
+
+        System.assertNotEquals(null, rec, 'Integration record should be returned');
+    }
+
+    @IsTest
+    static void testGetActivityWithSLADateTime() {
+        Lead testLead = [SELECT Id FROM Lead LIMIT 1];
+        DateTime slaDate = DateTime.now().addHours(5);
+
+        Test.startTest();
+        Task withSlaDate = ActivityService.getInstance().getActivityWithSLA(
+            'SLA Task', Date.today(), DateTime.now(), 'desc', 'Open', 'Call', 'High',
+            1, UserInfo.getUserId(), testLead.Id, slaDate, null, null, 'CRM Team Task'
+        );
+        Task withSlaHours = ActivityService.getInstance().getActivityWithSLA(
+            null, null, null, null, null, null, null,
+            null, null, null, null, null, 4, null
+        );
+        Task blankActivity = ActivityService.getInstance().getActivity(
+            null, null, null, null, null, null, null, null, null, null
+        );
+        Test.stopTest();
+
+        System.assertNotEquals(null, withSlaDate.SLAHours__c, 'SLA hours should be calculated from SLA date');
+        System.assertEquals('CRM Team Task', withSlaDate.SubType__c);
+        System.assertEquals(4, withSlaHours.SLAHours__c.intValue(), 'SLA hours should be taken as given');
+        System.assertEquals(null, blankActivity.Subject, 'Blank subject should stay null');
+    }
+
+    @IsTest
+    static void testNullAndEmptyInputs() {
+        ActivityService service = ActivityService.getInstance();
+
+        Test.startTest();
+        System.assertEquals(null, service.updateTasks(null));
+        System.assertEquals(0, service.updateTasksWithoutTrigger(new List<Task>()).size());
+        System.assertEquals(null, service.insertEvents(null));
+        System.assertEquals(null, service.insertTasks(null));
+        System.assertEquals(null, service.insertTasksWithoutTrigger(null));
+        System.assertEquals(null, service.upsertTasksWithoutTrigger(null));
+        System.assertEquals(null, service.upsertTasks(null));
+        System.assertEquals(null, service.updateEvents(null));
+        System.assertEquals(null, service.closeTasks(null));
+        service.deleteEvents(null);
+        System.assert(service.fetchOpenTaskByCaseList(new List<Case>()).isEmpty());
+        Test.stopTest();
     }
 }

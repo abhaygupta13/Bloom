@@ -9,4 +9,9 @@
 		<target>lightning__Tab</target>
 		 <target>lightning__RecordAction</target>       
 	</targets>
+	<targetConfigs>
+        <targetConfig targets="lightning__RecordAction">
+            <actionType>ScreenAction</actionType>
+        </targetConfig>
+    </targetConfigs>
 </LightningComponentBundle>

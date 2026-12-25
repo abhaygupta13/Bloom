@@ -163,9 +163,9 @@
     <enableActivities>true</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>
-    <enableHistory>false</enableHistory>
+    <enableHistory>true</enableHistory>
     <enableLicensing>false</enableLicensing>
-    <enableReports>false</enableReports>
+    <enableReports>true</enableReports>
     <enableSearch>true</enableSearch>
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
@@ -182,6 +182,7 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Account Name</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -194,6 +195,7 @@
         <relationshipLabel>Leasing Orders</relationshipLabel>
         <relationshipName>Leasing_Orders</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -203,6 +205,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -212,8 +215,17 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
+    </fields>
+    <fields>
+        <fullName>AllowPDCAsAdvance__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Allow PDC as Advance</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>AnnualRenewalRent__c</fullName>
@@ -223,17 +235,27 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
     <fields>
         <fullName>AnnualRentVATAmount__c</fullName>
-        <formula>if( ISPICKVAL( Unit__r.PropertyUsage__c , &apos;Commercial&apos;) &amp;&amp;  isVATApplied__c  = true, RentalAmountAfterDiscount__c *  Unit__r.Project__r.Leasing_Company__r.LeasingVAT__c,0)</formula>
+        <formula>IF( 
+    (
+        ISPICKVAL(Unit__r.PropertyUsage__c, &apos;Commercial&apos;) || 
+        ISPICKVAL(Unit__r.PropertyUsage__c, &apos;Retail&apos;) || 
+        ISPICKVAL(Unit__r.PropertyUsage__c, &apos;Car Wash&apos;)
+    ) &amp;&amp; isVATApplied__c = true, 
+    RentalAmountAfterDiscount__c * Unit__r.Project__r.Leasing_Company__r.LeasingVAT__c, 
+    0 
+)</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Annual Rent VAT</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -243,6 +265,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -252,6 +275,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -260,6 +284,7 @@
         <defaultValue>&quot;Pending&quot;</defaultValue>
         <label>Approval Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -303,6 +328,7 @@
         <fullName>BloomEmployee__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Bloom Employee</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -310,6 +336,7 @@
         <fullName>BloomSisterCompanyEmployee__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Bloom Sister Company Employee</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -317,6 +344,7 @@
         <fullName>BloomTeamApprovalStatus__c</fullName>
         <label>Bloom Team Approval Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -352,6 +380,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -363,6 +392,7 @@
         <relationshipLabel>Leasing Orders</relationshipLabel>
         <relationshipName>LeasingOrders</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -373,13 +403,39 @@
         <referenceTo>User</referenceTo>
         <relationshipName>Leasing_Contracts</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
+    </fields>
+    <fields>
+        <fullName>CalculationMethod__c</fullName>
+        <label>Calculation Method</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Daily</fullName>
+                    <default>false</default>
+                    <label>Daily</label>
+                </value>
+                <value>
+                    <fullName>Monthly</fullName>
+                    <default>false</default>
+                    <label>Monthly</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
     </fields>
     <fields>
         <fullName>CaseClosed__c</fullName>
         <label>Case Closed</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -417,6 +473,7 @@
         <fullName>Category__c</fullName>
         <label>Category</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -424,24 +481,45 @@
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
-                    <fullName>A</fullName>
+                    <fullName>Apparel &amp; Accessories</fullName>
                     <default>false</default>
-                    <label>A</label>
+                    <label>Apparel &amp; Accessories</label>
                 </value>
                 <value>
-                    <fullName>B</fullName>
+                    <fullName>Food &amp; Beverage (F&amp;B)</fullName>
                     <default>false</default>
-                    <label>B</label>
+                    <label>Food &amp; Beverage (F&amp;B)</label>
                 </value>
                 <value>
-                    <fullName>C</fullName>
+                    <fullName>Grocery &amp; Food Markets</fullName>
                     <default>false</default>
-                    <label>C</label>
+                    <label>Grocery &amp; Food Markets</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+    </fields>
+    <fields>
+        <fullName>CollectionMethod__c</fullName>
+        <description>Determines whether rent cheques are collected under Bloom&apos;s entity name or submitted directly to the 3rd party landlord.</description>
+        <inlineHelpText>Select whether rent is collected under Bloom Name or Submitted to Landlord.</inlineHelpText>
+        <label>Collection Method</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Collected under Bloom Name</fullName>
+                    <default>false</default>
+                    <label>Collected under Bloom Name</label>
                 </value>
                 <value>
-                    <fullName>D</fullName>
+                    <fullName>Submitted to Landlord</fullName>
                     <default>false</default>
-                    <label>D</label>
+                    <label>Submitted to Landlord</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -452,6 +530,7 @@
         <label>Government Entity Name</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -464,6 +543,7 @@
         <label>Contract Period (AR)</label>
         <length>100</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -476,6 +556,7 @@
         <label>Contract Period (EN)</label>
         <length>100</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -487,6 +568,7 @@
         <label>Contract Period</label>
         <length>20</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -497,6 +579,7 @@
         <label>Contract Term</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -508,6 +591,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -515,6 +599,7 @@
         <fullName>CurrentCondition__c</fullName>
         <label>Current Condition</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -531,6 +616,11 @@
                     <default>false</default>
                     <label>Fitted</label>
                 </value>
+                <value>
+                    <fullName>As is</fullName>
+                    <default>false</default>
+                    <label>As is</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -538,6 +628,7 @@
         <fullName>CustomerApprovalStatus__c</fullName>
         <label>Customer Approval Status</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -568,9 +659,41 @@
         <formula>Account__r.Name</formula>
         <label>Customer Name</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>DateCategory__c</fullName>
+        <description>Lifecycle date categorization: Past (expired/ended), Current (actively running today), Future (upcoming renewal/lease).</description>
+        <inlineHelpText>Categorization based on contract validity dates relative to today.</inlineHelpText>
+        <label>Date Category</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Past</fullName>
+                    <default>false</default>
+                    <label>Past</label>
+                </value>
+                <value>
+                    <fullName>Current</fullName>
+                    <default>false</default>
+                    <label>Current</label>
+                </value>
+                <value>
+                    <fullName>Future</fullName>
+                    <default>false</default>
+                    <label>Future</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
     </fields>
     <fields>
         <fullName>DiscountAmount__c</fullName>
@@ -578,6 +701,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -590,6 +714,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -600,6 +725,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -607,6 +733,7 @@
         <fullName>DiscountType__c</fullName>
         <label>Discount Type</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -632,6 +759,7 @@
         <label>DocusignEnvId</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -643,6 +771,7 @@
         <label>Drawloop_Next_1</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -653,6 +782,7 @@
         <label>Drawloop Next</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -661,6 +791,7 @@
         <fullName>Dubaireraindexattached__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Dubai rera index attached</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -668,6 +799,7 @@
         <fullName>EjariReceived__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Ejari / Tawtheeq Received?</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -675,6 +807,7 @@
         <fullName>EjariTawtheeqExpiryDate__c</fullName>
         <label>Ejari/Tawtheeq Expiry Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -684,6 +817,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -694,6 +828,7 @@
         <referenceTo>User</referenceTo>
         <relationshipName>Leasing_Contracts1</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -703,6 +838,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -710,6 +846,7 @@
         <fullName>FamilyStatus__c</fullName>
         <label>Family Status</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -735,6 +872,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -745,9 +883,18 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>GeneratePRENTCForm__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Generate PRE NTC Form</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>GracePeriodFormula__c</fullName>
@@ -756,6 +903,7 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Grace Period</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -767,6 +915,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -775,6 +924,7 @@
         <fullName>HandoverCondition__c</fullName>
         <label>Handover Condition</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -798,6 +948,7 @@
         <fullName>InitiateOfferSignature__c</fullName>
         <defaultValue>true</defaultValue>
         <label>Send offer Letter thru DocuSign</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -805,6 +956,7 @@
         <fullName>IntegrationMessage__c</fullName>
         <label>Integration Message</label>
         <length>32768</length>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -813,6 +965,7 @@
         <fullName>IntegrationStatus__c</fullName>
         <label>Integration Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -839,6 +992,16 @@
                     <default>false</default>
                     <label>Failed</label>
                 </value>
+                <value>
+                    <fullName>Leasing Data Migration</fullName>
+                    <default>false</default>
+                    <label>Leasing Data Migration</label>
+                </value>
+                <value>
+                    <fullName>Data Migration</fullName>
+                    <default>false</default>
+                    <label>Data Migration</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -846,6 +1009,7 @@
         <fullName>IntegrationTriggeredDate__c</fullName>
         <label>Integration Triggered Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -853,31 +1017,24 @@
         <fullName>IsCompanyEntity__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Is Government Entity</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
     <fields>
-        <fullName>IsLOSyncUser__c</fullName>
-        <formula>CONTAINS(LOSyncUser__c, $User.Id)</formula>
+        <fullName>IsThirdParty__c</fullName>
+        <formula>Unit__r.IsThirdParty__c</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>Is LO Sync User</label>
+        <label>Is Third Party</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
-    </fields>
-    <fields>
-        <fullName>LOSyncUser__c</fullName>
-        <externalId>false</externalId>
-        <label>LO Sync User</label>
-        <length>20</length>
-        <required>false</required>
-        <trackTrending>false</trackTrending>
-        <type>Text</type>
-        <unique>false</unique>
     </fields>
     <fields>
         <fullName>LeaseTerminationRefundType__c</fullName>
         <label>Lease Termination Refund Type</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -910,6 +1067,7 @@
         <fullName>LeaseType__c</fullName>
         <label>Lease Type</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -935,40 +1093,10 @@
         </valueSet>
     </fields>
     <fields>
-        <fullName>Lease_Expiry_Date_c__c</fullName>
-        <externalId>false</externalId>
-        <formula>IF(
-    LeasingEndDate__c - TODAY() &lt; 0, 
-    &quot;Expired&quot;,
-    IF(
-        LeasingEndDate__c- TODAY() &lt;= 30, 
-        &quot;0-30 Days&quot;,
-        IF(
-            LeasingEndDate__c - TODAY() &lt;= 60, 
-            &quot;31-60 Days&quot;,
-            IF(
-                LeasingEndDate__c- TODAY() &lt;= 90, 
-                &quot;61-90 Days&quot;,
-                IF(
-                    LeasingEndDate__c- TODAY() &lt;= 120, 
-                    &quot;91-120 Days&quot;,
-                    &quot;Over 120 Days&quot;
-                )
-            )
-        )
-    )
-)</formula>
-        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
-        <label>Lease_Expiry_Date__c</label>
-        <required>false</required>
-        <trackTrending>false</trackTrending>
-        <type>Text</type>
-        <unique>false</unique>
-    </fields>
-    <fields>
         <fullName>Lease_Terminated__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Lease Terminated</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -979,6 +1107,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -987,6 +1116,7 @@
         <fullName>LeasingContractSignedDate__c</fullName>
         <label>Leasing Contract Signed Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -994,6 +1124,7 @@
         <fullName>LeasingEndDate__c</fullName>
         <label>End Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1001,6 +1132,7 @@
         <fullName>LeasingOfferAssignedDate__c</fullName>
         <label>Leasing Offer Assigned Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1008,6 +1140,7 @@
         <fullName>LeasingOfferSignedDate__c</fullName>
         <label>Leasing Offer Signed Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -1019,6 +1152,7 @@
         <relationshipLabel>Leasing Orders</relationshipLabel>
         <relationshipName>Leasing_Contracts</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1026,6 +1160,7 @@
         <fullName>LeasingOrderApproved__c</fullName>
         <defaultValue>false</defaultValue>
         <label>LeasingOrderApproved</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1035,6 +1170,7 @@
         <label>Leasing Order Data Migration Unique Key</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1044,6 +1180,7 @@
         <displayFormat>LO{00000}</displayFormat>
         <externalId>false</externalId>
         <label>Leasing Order Number</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>AutoNumber</type>
     </fields>
@@ -1053,6 +1190,7 @@
         <label>Leasing SAP Contract Id</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1061,6 +1199,7 @@
         <fullName>LeasingStartDate__c</fullName>
         <label>Start Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1070,6 +1209,7 @@
         <label>Legacy Contract Number</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1078,6 +1218,7 @@
         <fullName>LegalStatus__c</fullName>
         <label>Legal Status</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1119,6 +1260,7 @@
         <relationshipLabel>Renewal Leasing Orders</relationshipLabel>
         <relationshipName>RenewalLeasingOrders</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1126,6 +1268,7 @@
         <fullName>MoveOutDate__c</fullName>
         <label>Move Out Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1136,6 +1279,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1147,6 +1291,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1158,6 +1303,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1169,6 +1315,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1180,9 +1327,19 @@
         <precision>3</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>OccupantName__c</fullName>
+        <description>Occupant Name</description>
+        <label>Occupant Name</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>TextArea</type>
     </fields>
     <fields>
         <fullName>OfferValidityDays__c</fullName>
@@ -1191,6 +1348,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1202,6 +1360,7 @@
         <referenceTo>Opportunity</referenceTo>
         <relationshipName>Leasing_Contracts</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1211,15 +1370,17 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Order Issue Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
     <fields>
         <fullName>OwnerName__c</fullName>
         <externalId>false</externalId>
-        <formula>Owner:User.FirstName  &amp; &quot; &quot; &amp;  Owner:User.LastName</formula>
+        <formula>Owner:User.FirstName  &amp;&quot; &quot; &amp;  Owner:User.LastName</formula>
         <label>Owner Name</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1231,6 +1392,7 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Owner SAP BP Number</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1242,6 +1404,7 @@
         <referenceTo>User</referenceTo>
         <relationshipName>Leasing_Orders</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1249,13 +1412,15 @@
         <fullName>PDCReceiveDate__c</fullName>
         <label>PDC Receive Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
     <fields>
         <fullName>PaymentTerm__c</fullName>
-        <label>Payment Term</label>
+        <label>Annual Payment Term</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1304,6 +1469,7 @@
         <fullName>PermittedUse__c</fullName>
         <label>Permitted Use</label>
         <length>32768</length>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -1316,6 +1482,7 @@
         <relationshipLabel>Leasing Orders</relationshipLabel>
         <relationshipName>LeasingOrders</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -1325,6 +1492,7 @@
         <label>Property ID</label>
         <length>20</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1333,6 +1501,7 @@
         <fullName>PropertyName__c</fullName>
         <label>Property Name</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1347,6 +1516,7 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Property Usage</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1357,6 +1527,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1366,6 +1537,7 @@
         <label>RERA Number (Ejari/Tawtheeq))</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1376,6 +1548,7 @@
         <label>Reason for Termination</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1385,6 +1558,7 @@
         <defaultValue>false</defaultValue>
         <description>this will be updated by finance team through the action at layout level</description>
         <label>Refund Settled By Finance</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1392,6 +1566,7 @@
         <fullName>Refundformattached__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Refund form attached</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1401,6 +1576,7 @@
         <label>Rejection Reason</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1409,6 +1585,7 @@
         <fullName>RelatedPartyBloomHolding__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Related Party (Bloom Holding)</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1416,38 +1593,30 @@
         <fullName>Remarks__c</fullName>
         <label>Remarks</label>
         <length>131072</length>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
     </fields>
     <fields>
         <fullName>RenewalFee__c</fullName>
-        <defaultValue>0</defaultValue>
         <label>Renewal Fee</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
     <fields>
-        <fullName>RenewalResponse__c</fullName>
-        <externalId>false</externalId>
-        <label>Renewal Response</label>
-        <length>36</length>
-        <required>false</required>
-        <trackTrending>false</trackTrending>
-        <type>Text</type>
-        <unique>false</unique>
-    </fields>
-    <fields>
         <fullName>RentForPeriod__c</fullName>
-        <formula>if(TotalRentAfterDiscount__c &gt; 0, TotalRentAfterDiscount__c ,  RentalAmountAfterDiscount__c )</formula>
+        <formula>if(TotalRentAfterDiscount__c &gt; 0, TotalRentAfterDiscount__c , RentalAmountAfterDiscount__c )</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>RentForPeriod</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1459,6 +1628,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1468,6 +1638,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1478,6 +1649,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1487,6 +1659,7 @@
         <formula>Account__r.SAP_BP_No__c</formula>
         <label>SAP BP Number</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1497,6 +1670,7 @@
         <label>SAP Company Code</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1509,6 +1683,7 @@
         <precision>3</precision>
         <required>false</required>
         <scale>0</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -1517,9 +1692,35 @@
         <fullName>SOAIntegrationMessage__c</fullName>
         <label>SOA Integration Message</label>
         <length>32768</length>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
+    </fields>
+    <fields>
+        <fullName>SecurityDepositPayableTo__c</fullName>
+        <description>Indicates whether the Security Deposit is payable to Bloom (Company) or Landlord.</description>
+        <label>Security Deposit Payable To</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Picklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Bloom</fullName>
+                    <default>true</default>
+                    <label>Bloom</label>
+                </value>
+                <value>
+                    <fullName>Landlord</fullName>
+                    <default>false</default>
+                    <label>Landlord</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
     </fields>
     <fields>
         <fullName>SecurityDepositPercent__c</fullName>
@@ -1527,6 +1728,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -1534,6 +1736,7 @@
         <fullName>SecurityDepositType__c</fullName>
         <label>Security Deposit Type</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1555,10 +1758,12 @@
     </fields>
     <fields>
         <fullName>SecurityDeposit__c</fullName>
+        <defaultValue>0</defaultValue>
         <label>Security Deposit Amount</label>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1566,6 +1771,7 @@
         <fullName>SendToSAP__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Send To SAP</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -1575,6 +1781,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1582,6 +1789,7 @@
         <fullName>Status__c</fullName>
         <label>Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1623,6 +1831,21 @@
                     <default>false</default>
                     <label>Occupied</label>
                 </value>
+                <value>
+                    <fullName>Due for Renewal</fullName>
+                    <default>false</default>
+                    <label>Due for Renewal</label>
+                </value>
+                <value>
+                    <fullName>Renewed</fullName>
+                    <default>false</default>
+                    <label>Renewed</label>
+                </value>
+                <value>
+                    <fullName>Under renewal Process</fullName>
+                    <default>false</default>
+                    <label>Under renewal Process</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -1630,6 +1853,7 @@
         <fullName>SubCategory__c</fullName>
         <label>Sub Category</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1637,24 +1861,74 @@
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
-                    <fullName>a</fullName>
+                    <fullName>Women’s Wear</fullName>
                     <default>false</default>
-                    <label>a</label>
+                    <label>Women’s Wear</label>
                 </value>
                 <value>
-                    <fullName>b</fullName>
+                    <fullName>Men’s Wear</fullName>
                     <default>false</default>
-                    <label>b</label>
+                    <label>Men’s Wear</label>
                 </value>
                 <value>
-                    <fullName>c</fullName>
+                    <fullName>Children’s Wear</fullName>
                     <default>false</default>
-                    <label>c</label>
+                    <label>Children’s Wear</label>
                 </value>
                 <value>
-                    <fullName>d</fullName>
+                    <fullName>Footwear / Shoes</fullName>
                     <default>false</default>
-                    <label>d</label>
+                    <label>Footwear / Shoes</label>
+                </value>
+                <value>
+                    <fullName>Jewelry &amp; Watches</fullName>
+                    <default>false</default>
+                    <label>Jewelry &amp; Watches</label>
+                </value>
+                <value>
+                    <fullName>Luggage &amp; Leather Goods</fullName>
+                    <default>false</default>
+                    <label>Luggage &amp; Leather Goods</label>
+                </value>
+                <value>
+                    <fullName>Full-Service / Fine Dining</fullName>
+                    <default>false</default>
+                    <label>Full-Service / Fine Dining</label>
+                </value>
+                <value>
+                    <fullName>Quick Service Restaurant (QSR)</fullName>
+                    <default>false</default>
+                    <label>Quick Service Restaurant (QSR)</label>
+                </value>
+                <value>
+                    <fullName>Casual Dining / Cafe</fullName>
+                    <default>false</default>
+                    <label>Casual Dining / Cafe</label>
+                </value>
+                <value>
+                    <fullName>Bakery / Dessert</fullName>
+                    <default>false</default>
+                    <label>Bakery / Dessert</label>
+                </value>
+                <value>
+                    <fullName>Bars / Nightlife</fullName>
+                    <default>false</default>
+                    <label>Bars / Nightlife</label>
+                </value>
+                <value>
+                    <fullName>Supermarket / Hypermarket</fullName>
+                    <default>false</default>
+                    <label>Supermarket / Hypermarket</label>
+                </value>
+                <value>
+                    <fullName>Specialty Food / Gourmet</fullName>
+                    <default>false</default>
+                    <label>Specialty Food / Gourmet</label>
+                </value>
+                <value>
+                    <fullName>Convenience Store</fullName>
+                    <default>false</default>
+                    <label>Convenience Store</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -1663,6 +1937,7 @@
         <fullName>SubStatus__c</fullName>
         <label>Sub Status</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1716,6 +1991,7 @@
         <fullName>TORType__c</fullName>
         <label>TOR Type</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1746,6 +2022,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Percent</type>
     </fields>
@@ -1753,6 +2030,7 @@
         <fullName>TerminationDate__c</fullName>
         <label>Termination Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1760,6 +2038,7 @@
         <fullName>TerminationInitiatedBy__c</fullName>
         <label>Termination Initiated By</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1790,6 +2069,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1797,6 +2077,7 @@
         <fullName>TerminationNoticeDate__c</fullName>
         <label>Termination Notice Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -1806,6 +2087,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1815,6 +2097,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1822,16 +2105,13 @@
         <fullName>TerminationType__c</fullName>
         <label>Termination Type</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
+            <restricted>true</restricted>
             <valueSetDefinition>
                 <sorted>false</sorted>
-                <value>
-                    <fullName>Normal</fullName>
-                    <default>false</default>
-                    <label>Normal</label>
-                </value>
                 <value>
                     <fullName>Break- Lease</fullName>
                     <default>false</default>
@@ -1842,6 +2122,71 @@
                     <default>false</default>
                     <label>Early</label>
                 </value>
+                <value>
+                    <fullName>Financial reason</fullName>
+                    <default>false</default>
+                    <label>Financial reason</label>
+                </value>
+                <value>
+                    <fullName>Low budget</fullName>
+                    <default>false</default>
+                    <label>Low budget</label>
+                </value>
+                <value>
+                    <fullName>Restricted use</fullName>
+                    <default>false</default>
+                    <label>Restricted use</label>
+                </value>
+                <value>
+                    <fullName>Legal case</fullName>
+                    <default>false</default>
+                    <label>Legal case</label>
+                </value>
+                <value>
+                    <fullName>Relocation</fullName>
+                    <default>false</default>
+                    <label>Relocation</label>
+                </value>
+                <value>
+                    <fullName>Leaving Country</fullName>
+                    <default>false</default>
+                    <label>Leaving Country</label>
+                </value>
+                <value>
+                    <fullName>Unit upgrade</fullName>
+                    <default>false</default>
+                    <label>Unit upgrade</label>
+                </value>
+                <value>
+                    <fullName>Downsizing</fullName>
+                    <default>false</default>
+                    <label>Downsizing</label>
+                </value>
+                <value>
+                    <fullName>End of contract</fullName>
+                    <default>false</default>
+                    <label>End of contract</label>
+                </value>
+                <value>
+                    <fullName>Maintenance issue</fullName>
+                    <default>false</default>
+                    <label>Maintenance issue</label>
+                </value>
+                <value>
+                    <fullName>Parking issue</fullName>
+                    <default>false</default>
+                    <label>Parking issue</label>
+                </value>
+                <value>
+                    <fullName>Lack of Facilities (Gym, play</fullName>
+                    <default>false</default>
+                    <label>Lack of Facilities (Gym, play</label>
+                </value>
+                <value>
+                    <fullName>Job lost (termination)</fullName>
+                    <default>false</default>
+                    <label>Job lost (termination)</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -1849,6 +2194,7 @@
         <fullName>TermofPayment__c</fullName>
         <label>Term of Payment</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -1915,6 +2261,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1924,6 +2271,7 @@
         <summarizedField>LeasingEscalationSchedule__c.Discount__c</summarizedField>
         <summaryForeignKey>LeasingEscalationSchedule__c.LeasingOrder__c</summaryForeignKey>
         <summaryOperation>sum</summaryOperation>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Summary</type>
     </fields>
@@ -1943,6 +2291,7 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Total Installment</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -1953,6 +2302,7 @@
         <summarizedField>LeasingEscalationSchedule__c.AfterDiscount__c</summarizedField>
         <summaryForeignKey>LeasingEscalationSchedule__c.LeasingOrder__c</summaryForeignKey>
         <summaryOperation>sum</summaryOperation>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Summary</type>
     </fields>
@@ -1964,6 +2314,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -1975,6 +2326,7 @@
         <summarizedField>PaymentPlanSchedule__c.Amount__c</summarizedField>
         <summaryForeignKey>PaymentPlanSchedule__c.LeasingOrder__c</summaryForeignKey>
         <summaryOperation>sum</summaryOperation>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Summary</type>
     </fields>
@@ -1984,13 +2336,36 @@
         <summarizedField>LeasingEscalationSchedule__c.TotalRent__c</summarizedField>
         <summaryForeignKey>LeasingEscalationSchedule__c.LeasingOrder__c</summaryForeignKey>
         <summaryOperation>sum</summaryOperation>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Summary</type>
+    </fields>
+    <fields>
+        <fullName>Trade_License_Expiry_Date__c</fullName>
+        <description>For Retail and Commercial Leases</description>
+        <label>Trade License Expiry Date</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
+    </fields>
+    <fields>
+        <fullName>Trade_License__c</fullName>
+        <description>For retail and commercial Leases</description>
+        <externalId>false</externalId>
+        <label>Trade License</label>
+        <length>20</length>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Text</type>
+        <unique>false</unique>
     </fields>
     <fields>
         <fullName>UnitHandOverDate__c</fullName>
         <label>Unit Hand Over Date</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -2002,6 +2377,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -2012,6 +2388,7 @@
         <referenceTo>Unit__c</referenceTo>
         <relationshipName>Leasing_Contracts</relationshipName>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -2019,6 +2396,7 @@
         <fullName>Waiveof2monthspenaltyattached__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Waive of 2 months penalty attached</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2026,6 +2404,7 @@
         <fullName>isChequebouncecase__c</fullName>
         <defaultValue>false</defaultValue>
         <label>is Cheque bounce case</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2034,6 +2413,7 @@
         <defaultValue>false</defaultValue>
         <description>Attach_Signed_Leasing_Offer_to_Leasing_Order this flow trigger is updating to true</description>
         <label>Leasing Contract Signed</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2042,6 +2422,7 @@
         <defaultValue>false</defaultValue>
         <description>this is updating from Attach_Signed_Leasing_Offer_to_Leasing_Order flow trigger</description>
         <label>Leasing Offer Signed</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2049,6 +2430,7 @@
         <fullName>isLegalCase__c</fullName>
         <defaultValue>false</defaultValue>
         <label>is Legal Case</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2056,6 +2438,7 @@
         <fullName>isVATApplied__c</fullName>
         <defaultValue>false</defaultValue>
         <label>VAT Applied</label>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -2063,8 +2446,10 @@
     <listViews>
         <fullName>All</fullName>
         <columns>NAME</columns>
-        <columns>OwnerName__c</columns>
+        <columns>LeasingStartDate__c</columns>
+        <columns>LeasingEndDate__c</columns>
         <columns>CREATED_DATE</columns>
+        <columns>OwnerName__c</columns>
         <filterScope>Everything</filterScope>
         <label>All</label>
     </listViews>
@@ -2079,10 +2464,98 @@
     </listViews>
     <nameField>
         <label>Leasing Order Name</label>
+        <trackHistory>false</trackHistory>
         <type>Text</type>
     </nameField>
     <pluralLabel>Leasing Orders</pluralLabel>
-    <searchLayouts/>
+    <profileSearchLayouts>
+        <fields>NAME</fields>
+        <fields>SAPCompanyCode__c</fields>
+        <fields>LeasingSAPContractId__c</fields>
+        <fields>LeasingOrderDataMigrationUniqueKey__c</fields>
+        <fields>LeasingOrderNumber__c</fields>
+        <fields>LeasingStartDate__c</fields>
+        <fields>LeasingEndDate__c</fields>
+        <profileName>Support Administrator</profileName>
+    </profileSearchLayouts>
+    <searchLayouts>
+        <searchResultsAdditionalFields>SAPCompanyCode__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>LeasingSAPContractId__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>LeasingOrderDataMigrationUniqueKey__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>LeasingOrderNumber__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>LeasingStartDate__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>LeasingEndDate__c</searchResultsAdditionalFields>
+    </searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
+    <validationRules>
+        <fullName>RequireSAPContractId</fullName>
+        <active>true</active>
+        <description>Requires Leasing SAP Contract Id on the Master Leasing Order when creating a Renewal, and on the Leasing Order when processing a Termination.</description>
+        <errorConditionFormula>OR(
+    AND(
+        ISNEW(),
+        ISPICKVAL(LeaseType__c, &apos;Renewal&apos;),
+        NOT(ISBLANK(MasterLeasingOrder__c)),
+        ISBLANK(MasterLeasingOrder__r.LeasingSAPContractId__c)
+    ),
+    AND(
+        ISCHANGED(LeaseType__c),
+        ISPICKVAL(LeaseType__c, &apos;Termination&apos;),
+        ISBLANK(LeasingSAPContractId__c)
+    )
+)</errorConditionFormula>
+        <errorMessage>Leasing SAP Contract Id must be present on the Master Leasing Order before creating a Renewal or Termination.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>RequireSignedOfferForNewLease</fullName>
+        <active>true</active>
+        <description>For New Leasing Orders, a signed Leasing Offer is required before Bloom Team Approval.</description>
+        <errorConditionFormula>AND(
+    ISPICKVAL(LeaseType__c, &apos;New&apos;),
+    ISPICKVAL(BloomTeamApprovalStatus__c, &apos;Approved&apos;),
+    isLeasingOfferSigned__c = FALSE,
+    OR(
+        ISNEW(),
+        ISCHANGED(BloomTeamApprovalStatus__c)
+    )
+)</errorConditionFormula>
+        <errorDisplayField>BloomTeamApprovalStatus__c</errorDisplayField>
+        <errorMessage>For new leasing orders, a signed leasing offer is required before Bloom Team Approval.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>ValidateLeaseDatesWithinPMADates</fullName>
+        <active>true</active>
+        <description>Ensures that for 3rd-party units, the Lease Start Date and Lease End Date fall strictly within the Property Management Agreement (PMA) Start Date and End Date.</description>
+        <errorConditionFormula>AND(
+    NOT($Permission.BypassValidationRule),
+    NOT(ISBLANK(Unit__c)),
+    Unit__r.IsThirdParty__c = true,
+    NOT(ISBLANK(Unit__r.PMAStartDate__c)),
+    IF(
+        ISBLANK(Unit__r.PMAEndDate__c),
+        AND(
+            NOT(ISBLANK(LeasingStartDate__c)),
+            LeasingStartDate__c &lt; Unit__r.PMAStartDate__c
+        ),
+        OR(
+            AND(
+                NOT(ISBLANK(LeasingStartDate__c)),
+                OR(
+                    LeasingStartDate__c &lt; Unit__r.PMAStartDate__c,
+                    LeasingStartDate__c &gt; Unit__r.PMAEndDate__c
+                )
+            ),
+            AND(
+                NOT(ISBLANK(LeasingEndDate__c)),
+                OR(
+                    LeasingEndDate__c &gt; Unit__r.PMAEndDate__c,
+                    LeasingEndDate__c &lt; Unit__r.PMAStartDate__c
+                )
+            )
+        )
+    )
+)</errorConditionFormula>
+        <errorMessage>Leasing Order period must fall within the PMA start and end dates.</errorMessage>
+    </validationRules>
     <visibility>Public</visibility>
 </CustomObject>

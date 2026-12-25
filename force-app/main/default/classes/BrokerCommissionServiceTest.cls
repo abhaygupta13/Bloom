@@ -75,6 +75,44 @@ public class BrokerCommissionServiceTest {
         brokerCommissionList.add(bc3);
         insert brokerCommissionList;
 
+        List<PushNotificationTemplate__c> pushTemplates = new List<PushNotificationTemplate__c>{
+            new PushNotificationTemplate__c(
+                Name = 'Commission Invoice',
+                Title__c = 'Commission Invoice {0}',
+                Body__c = 'Commission Invoice {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Signature Awaiting Approval',
+                Title__c = 'Signature Awaiting Approval {0}',
+                Body__c = 'Signature Awaiting Approval {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Signature Required',
+                Title__c = 'Signature Required {0} {1} {2} {3}',
+                Body__c = 'Signature Required {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Payment Is Being Processed',
+                Title__c = 'Payment Is Being Processed {0} {1} {2}',
+                Body__c = 'Payment Is Being Processed {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            ),
+            new PushNotificationTemplate__c(
+                Name = 'Commission Successfully Credited',
+                Title__c = 'Commission Successfully Credited {0} {1} {2}',
+                Body__c = 'Commission Successfully Credited {0}',
+                NotificationType__c = 'Broker',
+                SenderBloomPartnersID__c = 'BP001'
+            )
+        };
+        insert pushTemplates;
     }
 
 

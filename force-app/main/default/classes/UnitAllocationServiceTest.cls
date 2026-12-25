@@ -82,6 +82,17 @@ static void testData(){
         Test.stopTest();
     }
     @isTest
+    static void testGetResidentById() {
+        Unit_Allocation__c unitAllo = [SELECT Id FROM Unit_Allocation__c LIMIT 1];
+        Test.startTest();
+            Unit_Allocation__c resident = UnitAllocationService.getInstance().getResidentById(unitAllo.Id);
+            Unit_Allocation__c notFound = UnitAllocationService.getInstance().getResidentById(null);
+        Test.stopTest();
+        Assert.areEqual(unitAllo.Id, resident.Id, 'Resident should be returned');
+        Assert.isNull(notFound, 'Null should be returned when no Resident is found');
+    }
+
+    @isTest
     static void testFetchUnitAllocationByAccIds() {
         Test.startTest();
             Account acc = [SELECT Id FROM Account LIMIT 1];

@@ -1010,18 +1010,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <displayNameOverride>Count Verified Receipts</displayNameOverride>
-            <field>Count_Verified_Receipts__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <displayNameOverride>Amount Verified Receipt</displayNameOverride>
-            <field>Amount_Verified_Receipt__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>SAP Buyer BP Number</displayNameOverride>
             <field>SAP_Buyer_BP_Number__c</field>
             <table>SalesOrder__c</table>
@@ -1881,47 +1869,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADHAPaymentPlanType__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckApproval__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckRemarks__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeStartDate__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>ServiceChargesWaiverEndDate__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UpgradedFrom__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Handover__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaiver__c</field>
             <table>SalesOrder__c</table>
         </columns>
         <columns>
@@ -1931,7 +1879,47 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaivedDays__c</field>
+            <field>ServiceChargeStartDate__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Handover__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AbuDhabiMunicipalityFees__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BloomSignedReservationFormDate__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ReservationFormCustomerSignedDate__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TotalInstallmentPercentage__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SentToTreasury__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ResaleCutoffDate__c</field>
             <table>SalesOrder__c</table>
         </columns>
         <masterLabel>Sales Orders</masterLabel>
@@ -1947,12 +1935,6 @@
             <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Sales Order : Opportunity : Amount</displayNameOverride>
             <field>Opportunity__c.Amount</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <displayNameOverride>Sales Order : Opportunity : Amount Verified Receipt</displayNameOverride>
-            <field>Opportunity__c.Amount_Verified_Receipt__c</field>
             <table>SalesOrder__c</table>
         </columns>
         <columns>
@@ -2067,12 +2049,6 @@
             <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Sales Order : Opportunity : Contract</displayNameOverride>
             <field>Opportunity__c.Contract</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <displayNameOverride>Sales Order : Opportunity : Count Verified Receipt</displayNameOverride>
-            <field>Opportunity__c.Count_Verified_Receipt__c</field>
             <table>SalesOrder__c</table>
         </columns>
         <columns>
@@ -3102,12 +3078,6 @@
             <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Sales Order : Opportunity : Broker Agency : Govt. Employee</displayNameOverride>
             <field>Opportunity__c.BrokerAgencyAccount__c.Government_Entity_Employee__c</field>
-            <table>SalesOrder__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <displayNameOverride>Sales Order : Opportunity : Broker Agency : Granada Account</displayNameOverride>
-            <field>Opportunity__c.BrokerAgencyAccount__c.Granada_Account__c</field>
             <table>SalesOrder__c</table>
         </columns>
         <columns>
@@ -4212,6 +4182,16 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Opportunity__c.BrokerAgentContact__c.MobilePhone__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Opportunity__c.BrokerAgentContact__c.NationalIdExpiryDate__c</field>
+            <table>SalesOrder__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Opportunity__c.BrokerAgentContact__c.NationalIdNumber__c</field>
             <table>SalesOrder__c</table>
         </columns>
         <columns>

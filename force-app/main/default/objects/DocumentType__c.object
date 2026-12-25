@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Document_Type_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Document_Type_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -152,7 +152,7 @@
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>
-    <enableHistory>false</enableHistory>
+    <enableHistory>true</enableHistory>
     <enableLicensing>false</enableLicensing>
     <enableReports>false</enableReports>
     <enableSearch>false</enableSearch>
@@ -163,6 +163,7 @@
         <fullName>Active__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Active</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -170,6 +171,7 @@
         <fullName>BrokerContactRole__c</fullName>
         <label>Broker Contact Role</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>MultiselectPicklist</type>
         <valueSet>
@@ -230,6 +232,7 @@
         <label>Current User Profile</label>
         <length>255</length>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -238,6 +241,7 @@
         <fullName>Customer_Type__c</fullName>
         <label>Customer Type</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -285,6 +289,7 @@
         <relationshipLabel>Document Types</relationshipLabel>
         <relationshipName>Document_Types</relationshipName>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -292,6 +297,7 @@
         <fullName>DigitalSignature__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Digital Signature</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -303,6 +309,7 @@
         <relationshipLabel>Document Types</relationshipLabel>
         <relationshipName>Document_Types</relationshipName>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -312,6 +319,7 @@
         <label>Document Digital Name</label>
         <length>250</length>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -322,6 +330,7 @@
         <label>Document Output Name</label>
         <length>250</length>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -333,6 +342,7 @@
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>Docusign Envelope Docusign Id</label>
         <required>false</required>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -345,6 +355,7 @@
         <relationshipLabel>Document Types</relationshipLabel>
         <relationshipName>Document_Types</relationshipName>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -356,6 +367,7 @@
         <relationshipLabel>Document Types</relationshipLabel>
         <relationshipName>Document_Types</relationshipName>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -365,6 +377,7 @@
         <label>Email Template Id</label>
         <length>20</length>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -373,6 +386,7 @@
         <fullName>HandoverStatus__c</fullName>
         <label>Handover Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -531,6 +545,7 @@
         <fullName>HasExpiryDate__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Has Expiry Date</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -538,6 +553,7 @@
         <fullName>HasIssueDate__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Has Issue Date</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -545,6 +561,7 @@
         <fullName>IsAvailableForApp__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Available for App</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -552,6 +569,7 @@
         <fullName>IsDocgen__c</fullName>
         <defaultValue>false</defaultValue>
         <label>IsDocgen</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -559,6 +577,7 @@
         <fullName>IsSystemUpload__c</fullName>
         <defaultValue>false</defaultValue>
         <label>System Upload</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -566,6 +585,7 @@
         <fullName>MultiDocuments__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Multi Documents ?</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -573,6 +593,7 @@
         <fullName>ObjectType__c</fullName>
         <label>Object Type</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -585,79 +606,14 @@
                     <label>Account</label>
                 </value>
                 <value>
-                    <fullName>App Registration</fullName>
-                    <default>false</default>
-                    <label>App Registration</label>
-                </value>
-                <value>
-                    <fullName>Broker Applicant</fullName>
-                    <default>false</default>
-                    <label>Broker Applicant</label>
-                </value>
-                <value>
-                    <fullName>Broker Application</fullName>
-                    <default>false</default>
-                    <label>Broker Application</label>
-                </value>
-                <value>
-                    <fullName>Broker Commission</fullName>
-                    <default>false</default>
-                    <label>Broker Commission</label>
-                </value>
-                <value>
-                    <fullName>Case</fullName>
-                    <default>false</default>
-                    <label>Case</label>
-                </value>
-                <value>
-                    <fullName>Commission Invoice</fullName>
-                    <default>false</default>
-                    <label>Commission Invoice</label>
-                </value>
-                <value>
-                    <fullName>Community</fullName>
-                    <default>false</default>
-                    <label>Community</label>
-                </value>
-                <value>
                     <fullName>Contact</fullName>
                     <default>false</default>
                     <label>Contact</label>
                 </value>
                 <value>
-                    <fullName>Handover</fullName>
+                    <fullName>Case</fullName>
                     <default>false</default>
-                    <label>Handover</label>
-                </value>
-                <value>
-                    <fullName>Handover Phase</fullName>
-                    <default>false</default>
-                    <label>Handover Phase</label>
-                </value>
-                <value>
-                    <fullName>LeasingOrder__c</fullName>
-                    <default>false</default>
-                    <label>LeasingOrder__c</label>
-                </value>
-                <value>
-                    <fullName>LeasingOrdersOtherCharges__c</fullName>
-                    <default>false</default>
-                    <label>LeasingOrdersOtherCharges__c</label>
-                </value>
-                <value>
-                    <fullName>LeasingReceiptAcknowledgment__c</fullName>
-                    <default>false</default>
-                    <label>LeasingReceiptAcknowledgment__c</label>
-                </value>
-                <value>
-                    <fullName>Opportunity</fullName>
-                    <default>false</default>
-                    <label>Opportunity</label>
-                </value>
-                <value>
-                    <fullName>PaymentPlanSchedule__c</fullName>
-                    <default>false</default>
-                    <label>PaymentPlanSchedule__c</label>
+                    <label>Case</label>
                 </value>
                 <value>
                     <fullName>Project</fullName>
@@ -670,9 +626,74 @@
                     <label>Sales Order</label>
                 </value>
                 <value>
+                    <fullName>Commission Invoice</fullName>
+                    <default>false</default>
+                    <label>Commission Invoice</label>
+                </value>
+                <value>
+                    <fullName>Broker Commission</fullName>
+                    <default>false</default>
+                    <label>Broker Commission</label>
+                </value>
+                <value>
                     <fullName>Unit</fullName>
                     <default>false</default>
                     <label>Unit</label>
+                </value>
+                <value>
+                    <fullName>Handover</fullName>
+                    <default>false</default>
+                    <label>Handover</label>
+                </value>
+                <value>
+                    <fullName>Broker Application</fullName>
+                    <default>false</default>
+                    <label>Broker Application</label>
+                </value>
+                <value>
+                    <fullName>Broker Applicant</fullName>
+                    <default>false</default>
+                    <label>Broker Applicant</label>
+                </value>
+                <value>
+                    <fullName>LeasingOrder__c</fullName>
+                    <default>false</default>
+                    <label>LeasingOrder__c</label>
+                </value>
+                <value>
+                    <fullName>Opportunity</fullName>
+                    <default>false</default>
+                    <label>Opportunity</label>
+                </value>
+                <value>
+                    <fullName>LeasingReceiptAcknowledgment__c</fullName>
+                    <default>false</default>
+                    <label>LeasingReceiptAcknowledgment__c</label>
+                </value>
+                <value>
+                    <fullName>Handover Phase</fullName>
+                    <default>false</default>
+                    <label>Handover Phase</label>
+                </value>
+                <value>
+                    <fullName>LeasingOrdersOtherCharges__c</fullName>
+                    <default>false</default>
+                    <label>LeasingOrdersOtherCharges__c</label>
+                </value>
+                <value>
+                    <fullName>PaymentPlanSchedule__c</fullName>
+                    <default>false</default>
+                    <label>PaymentPlanSchedule__c</label>
+                </value>
+                <value>
+                    <fullName>App Registration</fullName>
+                    <default>false</default>
+                    <label>App Registration</label>
+                </value>
+                <value>
+                    <fullName>Community</fullName>
+                    <default>false</default>
+                    <label>Community</label>
                 </value>
                 <value>
                     <fullName>Lead</fullName>
@@ -686,6 +707,7 @@
         <fullName>ProcessType__c</fullName>
         <label>Process Type</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -719,6 +741,7 @@
         <fullName>ProjectCity__c</fullName>
         <label>Project City</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -767,6 +790,7 @@
         <fullName>ProjectStatus__c</fullName>
         <label>Project Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -794,6 +818,7 @@
         <relationshipLabel>Document Types</relationshipLabel>
         <relationshipName>Document_Types</relationshipName>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -803,6 +828,7 @@
         <label>Record Type Dev Name</label>
         <length>100</length>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -811,6 +837,7 @@
         <fullName>RecordTypeDeveloperName__c</fullName>
         <label>RecordType Developer Name</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -834,6 +861,7 @@
         <fullName>RegistrationStatus__c</fullName>
         <label>Registration Status</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -857,6 +885,7 @@
         <fullName>Resale__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Resale</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -864,6 +893,7 @@
         <fullName>ShareWithCustomer__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Share With Customer</label>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -871,6 +901,7 @@
         <fullName>TypeOfResale__c</fullName>
         <label>Type of Resale</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -919,12 +950,23 @@
         <fullName>Type__c</fullName>
         <label>Type</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
             <restricted>true</restricted>
             <valueSetDefinition>
                 <sorted>false</sorted>
+                <value>
+                    <fullName>Cheque Handed Over to Landlord</fullName>
+                    <default>false</default>
+                    <label>Cheque Handed Over to Landlord</label>
+                </value>
+                <value>
+                    <fullName>Cheque Handed Over to Landlord - Signed</fullName>
+                    <default>false</default>
+                    <label>Cheque Handed Over to Landlord - Signed</label>
+                </value>
                 <value>
                     <fullName>ADDC NOC</fullName>
                     <default>false</default>
@@ -1965,6 +2007,104 @@
                     <default>false</default>
                     <label>Leasing Exit Letter</label>
                 </value>
+                <value>
+                    <fullName>Reservation Form</fullName>
+                    <default>false</default>
+                    <label>Reservation Form</label>
+                </value>
+                <value>
+                    <fullName>Reservation Form Signed</fullName>
+                    <default>false</default>
+                    <label>Reservation Form Signed</label>
+                </value>
+                <value>
+                    <fullName>Reservation Cancellation Form</fullName>
+                    <default>false</default>
+                    <label>Reservation Cancellation Form</label>
+                </value>
+                <value>
+                    <fullName>Reservation Cancellation Form Signed</fullName>
+                    <default>false</default>
+                    <label>Reservation Cancellation Form Signed</label>
+                </value>
+                <value>
+                    <fullName>Property Management Agreement</fullName>
+                    <default>false</default>
+                    <label>Property Management Agreement</label>
+                </value>
+                <value>
+                    <fullName>Swapping Undertaking Letter</fullName>
+                    <default>false</default>
+                    <label>Swapping Undertaking Letter</label>
+                </value>
+                <value>
+                    <fullName>Proforma Invoice</fullName>
+                    <default>false</default>
+                    <label>Proforma Invoice</label>
+                </value>
+                <value>
+                    <fullName>Mulkiya Document</fullName>
+                    <default>false</default>
+                    <label>Mulkiya Document</label>
+                </value>
+                <value>
+                    <fullName>Community Logo</fullName>
+                    <default>false</default>
+                    <label>Community Logo</label>
+                </value>
+                <value>
+                    <fullName>KYC Certificate</fullName>
+                    <default>false</default>
+                    <label>KYC Certificate</label>
+                </value>
+                <value>
+                    <fullName>Approval Email</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Approval Email</label>
+                </value>
+                <value>
+                    <fullName>Buyers Undertaking - ADM Fees</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Buyers Undertaking - ADM Fees</label>
+                </value>
+                <value>
+                    <fullName>Deposit slips</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Deposit slips</label>
+                </value>
+                <value>
+                    <fullName>Offer Undertaking Letter</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Offer Undertaking Letter</label>
+                </value>
+                <value>
+                    <fullName>Payment Deferral Fees Receipt</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Payment Deferral Fees Receipt</label>
+                </value>
+                <value>
+                    <fullName>SPA Addendum</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>SPA Addendum</label>
+                </value>
+                <value>
+                    <fullName>Unit Change Consent Form</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Unit Change Consent Form</label>
+                </value>
+                <value>
+                    <fullName>Unit Change Consent Form - Signed</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Unit Change Consent Form - Signed</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -1972,6 +2112,7 @@
         <fullName>TypeofEstablishment__c</fullName>
         <label>Type of Establishment</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>MultiselectPicklist</type>
         <valueSet>
@@ -1996,6 +2137,7 @@
         <fullName>UnitType__c</fullName>
         <label>Unit Type</label>
         <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -2010,7 +2152,6 @@
         <columns>Type__c</columns>
         <columns>Project__c</columns>
         <columns>Active__c</columns>
-        <columns>DocGenPackage__c</columns>
         <columns>IsSystemUpload__c</columns>
         <columns>IsDocgen__c</columns>
         <columns>ObjectType__c</columns>
@@ -2026,23 +2167,44 @@
         <label>Active Document Types</label>
     </listViews>
     <listViews>
-        <fullName>Al_Nabbagh_Residential_Project_Documents</fullName>
+        <fullName>Al_Melaa_Documents</fullName>
         <columns>NAME</columns>
         <columns>Type__c</columns>
         <columns>Project__c</columns>
         <columns>Active__c</columns>
         <columns>DocGenPackage__c</columns>
         <columns>IsDocgen__c</columns>
+        <columns>DigitalSignature__c</columns>
         <columns>ObjectType__c</columns>
+        <columns>DeliveryOption__c</columns>
         <columns>Customer_Type__c</columns>
-        <columns>Docusign_Envelope_Template__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>Project__c</field>
             <operation>equals</operation>
-            <value>Al Nabbagh Residential Project</value>
+            <value>Al Metlaa</value>
         </filters>
-        <label>Al Nabbagh Residential Project Documents</label>
+        <label>Al Melaa  Documents</label>
+    </listViews>
+    <listViews>
+        <fullName>Alhambra_Documents</fullName>
+        <columns>NAME</columns>
+        <columns>Type__c</columns>
+        <columns>Project__c</columns>
+        <columns>Active__c</columns>
+        <columns>DocGenPackage__c</columns>
+        <columns>IsDocgen__c</columns>
+        <columns>DigitalSignature__c</columns>
+        <columns>ObjectType__c</columns>
+        <columns>DeliveryOption__c</columns>
+        <columns>Customer_Type__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Alhambra</value>
+        </filters>
+        <label>Alhambra Documents</label>
     </listViews>
     <listViews>
         <fullName>All</fullName>
@@ -2054,7 +2216,6 @@
         <columns>IsDocgen__c</columns>
         <columns>ObjectType__c</columns>
         <columns>Customer_Type__c</columns>
-        <columns>DocGenPackage__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>Active__c</field>
@@ -2064,7 +2225,7 @@
         <filters>
             <field>ObjectType__c</field>
             <operation>equals</operation>
-            <value>Sales Order</value>
+            <value>Case</value>
         </filters>
         <label>All</label>
     </listViews>
@@ -2094,13 +2255,18 @@
         <columns>Type__c</columns>
         <columns>ObjectType__c</columns>
         <columns>RecordTypeDevName__c</columns>
-        <filterScope>Mine</filterScope>
+        <filterScope>Everything</filterScope>
         <filters>
             <field>ObjectType__c</field>
             <operation>equals</operation>
             <value>Account</value>
         </filters>
-        <label>Broker Account DocumentTypes</label>
+        <filters>
+            <field>RecordTypeDevName__c</field>
+            <operation>equals</operation>
+            <value>Broker_Agency</value>
+        </filters>
+        <label>Broker Account</label>
     </listViews>
     <listViews>
         <fullName>Broker_Account_Document_Types</fullName>
@@ -2148,6 +2314,17 @@
             <value>Broker Application</value>
         </filters>
         <label>Broker Application DocumentTypes</label>
+    </listViews>
+    <listViews>
+        <fullName>Broker_Commission_Documents</fullName>
+        <columns>NAME</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>ObjectType__c</field>
+            <operation>equals</operation>
+            <value>Broker Commission</value>
+        </filters>
+        <label>Broker Commission Documents</label>
     </listViews>
     <listViews>
         <fullName>Business_Account_Document_Types</fullName>
@@ -2211,13 +2388,13 @@
     <listViews>
         <fullName>Case_Documents</fullName>
         <columns>NAME</columns>
-        <columns>RecordTypeDevName__c</columns>
         <columns>Type__c</columns>
-        <columns>Active__c</columns>
-        <columns>DeliveryOption__c</columns>
-        <columns>DocGenPackage__c</columns>
         <columns>IsDocgen__c</columns>
+        <columns>Active__c</columns>
+        <columns>RecordTypeDevName__c</columns>
         <columns>Project__c</columns>
+        <columns>Customer_Type__c</columns>
+        <columns>DigitalSignature__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>ObjectType__c</field>
@@ -2293,12 +2470,13 @@
         <fullName>Handover_Documents</fullName>
         <columns>NAME</columns>
         <columns>Type__c</columns>
+        <columns>IsDocgen__c</columns>
         <columns>Active__c</columns>
+        <columns>Project__c</columns>
+        <columns>Customer_Type__c</columns>
+        <columns>DigitalSignature__c</columns>
         <columns>DeliveryOption__c</columns>
         <columns>DocGenPackage__c</columns>
-        <columns>DigitalSignature__c</columns>
-        <columns>IsDocgen__c</columns>
-        <columns>Project__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>ObjectType__c</field>
@@ -2308,6 +2486,15 @@
         <label>Handover Documents</label>
     </listViews>
     <listViews>
+        <fullName>Handover_Leasing_Team_Queue_DocumentType</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Handover Leasing Team Queue</label>
+        <queue>Handover_Leasing_Team_Queue</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
+    <listViews>
         <fullName>Leasing_Documents</fullName>
         <columns>NAME</columns>
         <columns>Type__c</columns>
@@ -2315,7 +2502,6 @@
         <columns>Customer_Type__c</columns>
         <columns>DeliveryOption__c</columns>
         <columns>Docusign_Envelope_Template__c</columns>
-        <columns>IsDocgen__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>ObjectType__c</field>
@@ -2366,16 +2552,16 @@
         <label>Leasing other charges documents</label>
     </listViews>
     <listViews>
-        <fullName>Malaga_Documents_TWO</fullName>
+        <fullName>Malaga_Documents_2</fullName>
         <columns>NAME</columns>
         <columns>Type__c</columns>
         <columns>Project__c</columns>
         <columns>Active__c</columns>
-        <columns>DocGenPackage__c</columns>
         <columns>IsDocgen__c</columns>
+        <columns>DigitalSignature__c</columns>
         <columns>ObjectType__c</columns>
-        <columns>DeliveryOption__c</columns>
         <columns>Customer_Type__c</columns>
+        <columns>DocGenPackage__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>Project__c</field>
@@ -2383,25 +2569,6 @@
             <value>Malaga</value>
         </filters>
         <label>Malaga Documents</label>
-    </listViews>
-    <listViews>
-        <fullName>Marbella_Documents</fullName>
-        <columns>NAME</columns>
-        <columns>Type__c</columns>
-        <columns>Project__c</columns>
-        <columns>Active__c</columns>
-        <columns>DocGenPackage__c</columns>
-        <columns>IsDocgen__c</columns>
-        <columns>ObjectType__c</columns>
-        <columns>DeliveryOption__c</columns>
-        <columns>Customer_Type__c</columns>
-        <filterScope>Everything</filterScope>
-        <filters>
-            <field>Project__c</field>
-            <operation>equals</operation>
-            <value>Marbella</value>
-        </filters>
-        <label>Marbella Documents</label>
     </listViews>
     <listViews>
         <fullName>Park_View_Documents</fullName>
@@ -2439,6 +2606,25 @@
             <value>PersonAccount</value>
         </filters>
         <label>Person Account Document Types</label>
+    </listViews>
+    <listViews>
+        <fullName>Project_Documents</fullName>
+        <columns>NAME</columns>
+        <columns>Type__c</columns>
+        <columns>Project__c</columns>
+        <columns>Active__c</columns>
+        <columns>DocGenPackage__c</columns>
+        <columns>IsDocgen__c</columns>
+        <columns>ObjectType__c</columns>
+        <columns>DeliveryOption__c</columns>
+        <columns>Customer_Type__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>ObjectType__c</field>
+            <operation>equals</operation>
+            <value>Project</value>
+        </filters>
+        <label>Project Documents</label>
     </listViews>
     <listViews>
         <fullName>Project_related_Documents</fullName>
@@ -2494,6 +2680,7 @@
     <nameField>
         <displayFormat>DT{00000}</displayFormat>
         <label>Document Type #</label>
+        <trackHistory>true</trackHistory>
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Document Types</pluralLabel>

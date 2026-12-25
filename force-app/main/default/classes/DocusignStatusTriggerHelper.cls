@@ -10,24 +10,21 @@
 public without sharing class DocusignStatusTriggerHelper {
     
     private static final String BAPP_BBM_FIRST_SIGNED_TEMPLATE { get { return 'Notify BBM On Under Agreement - First Signed'; } } //BAPP
+    private static final String BROKER_AGREEMENT_RENEWAL_RT = 'BrokerAgreementRenewal';
     
     public static void processAfterUpdate(List<dfsle__EnvelopeStatus__c> newList, Map<Id, dfsle__EnvelopeStatus__c> oldMap) {
         
+        Id brokerAgreementRenewalRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGREEMENT_RENEWAL_RT);
         Set<Id> brokerAppIdsToUpdate = new Set<Id>();
         Set<Id> brokerAppIdsForEmail = new Set<Id>();
         Set<Id> caseIdsToUpdateAfterSign = new Set<Id>();
         Set<Id> caseIdsToUpdateBeforeSign = new Set<Id>();
-        Set<Id> leadIdsToUpdateAfterSign = new Set<Id>();
-        Set<Id> leadIdsToUpdateBeforeSign = new Set<Id>();
         
         for (dfsle__EnvelopeStatus__c rec : newList) {
-            system.debug('rec-->'+rec);
             
             dfsle__EnvelopeStatus__c oldRec = oldMap.get(rec.Id);
             Id sourceId = (Id) rec.dfsle__SourceId__c;
-            system.debug('sourceId-->'+sourceId);
-            system.debug('sourceId.getSObjectType()-->'+sourceId.getSObjectType());
-            system.debug('Case.SObjectType-->'+ Case.SObjectType);
+            
             if (sourceId.getSObjectType() == BrokerApplication__c.SObjectType) {
                 // Broker Signed check
                 if (rec.BrokerSigned__c == true && oldRec.BrokerSigned__c != rec.BrokerSigned__c) {
@@ -39,25 +36,11 @@ public without sharing class DocusignStatusTriggerHelper {
                 }
             }
             if(sourceId.getSObjectType() == Case.SObjectType){
-                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
-                system.debug('oldRec.dfsle__Status__c-->'+ oldRec.dfsle__Status__c);
-                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
                 if (rec.dfsle__Status__c == 'Completed' && oldRec.dfsle__Status__c != rec.dfsle__Status__c) {
                     caseIdsToUpdateAfterSign.add(sourceId);
                 }
                 if (rec.dfsle__Status__c == 'Sent') {
                     caseIdsToUpdateBeforeSign.add(sourceId);
-                }
-            }
-            else if(sourceId.getSObjectType() == Lead.SObjectType){
-                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
-                system.debug('oldRec.dfsle__Status__c-->'+ oldRec.dfsle__Status__c);
-                system.debug('rec.dfsle__Status__c-->'+ rec.dfsle__Status__c);
-                if (rec.dfsle__Status__c == 'Completed' && oldRec.dfsle__Status__c != rec.dfsle__Status__c) {
-                    leadIdsToUpdateAfterSign.add(sourceId);
-                }
-                if (rec.dfsle__Status__c == 'Sent') {
-                    leadIdsToUpdateBeforeSign.add(sourceId);
                 }
             }
         }
@@ -73,7 +56,9 @@ public without sharing class DocusignStatusTriggerHelper {
         if (!caseIdsToUpdateAfterSign.isEmpty()) {
             List<Case> cases = CaseService.getInstance().getCaseByIds(caseIdsToUpdateAfterSign);
             for (Case cas : cases) {
-                cas.AgreementRenewalStatus__c = 'Agreement Signed';
+                if(cas.RecordTypeId == brokerAgreementRenewalRecordTypeId){
+                    cas.AgreementRenewalStatus__c = 'Agreement Signed';
+                }
             }
             CaseService.getInstance().updateCaseWithoutTrigger(cases);
         }
@@ -81,8 +66,10 @@ public without sharing class DocusignStatusTriggerHelper {
             Set<Id> accountIdsToUpdate = new Set<Id>();
             List<Case> cases = CaseService.getInstance().getCaseByIds(caseIdsToUpdateBeforeSign);
             for (Case cas : cases) {
-                accountIdsToUpdate.add(cas.AccountId);
-                cas.AgreementRenewalStatus__c = 'In Progress';
+                if(cas.RecordTypeId == brokerAgreementRenewalRecordTypeId){
+                    accountIdsToUpdate.add(cas.AccountId);
+                    cas.AgreementRenewalStatus__c = 'In Progress';
+                }
             }
             CaseService.getInstance().updateCaseWithoutTrigger(cases);
             
@@ -93,25 +80,6 @@ public without sharing class DocusignStatusTriggerHelper {
                 }
                 AccountService.getInstance().updateAccountsWithoutTrigger(accounts);
             }
-        }
-        if (!leadIdsToUpdateBeforeSign.isEmpty()) {
-            LeadService objLeadService = LeadService.getInstance();
-            Set<Id> accountIdsToUpdate = new Set<Id>();
-            List<Lead> leads = objLeadService.getLeadByIds(leadIdsToUpdateBeforeSign);
-            for (Lead leadObj : leads) {
-                leadObj.BookingStatus__c = 'Booking Form Sent';
-                leadObj.BookingFormSentDate__c =  System.today();
-            }
-            objLeadService.updateLeadsWithoutTrigger(leads);
-        }
-        if (!leadIdsToUpdateAfterSign.isEmpty()) {
-            LeadService objLeadService = LeadService.getInstance();
-            List<Lead> leads = objLeadService.getLeadByIds(leadIdsToUpdateAfterSign);
-            for (Lead leadObj : leads) {
-                leadObj.BookingStatus__c = 'Booking Form Signed';
-                leadObj.BookingFormSignedDate__c = System.today();
-            }
-            objLeadService.updateLeadsWithoutTrigger(leads);
         }
         
         // EMAIL LOGIC

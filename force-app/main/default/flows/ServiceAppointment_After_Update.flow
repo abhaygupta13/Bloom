@@ -243,7 +243,7 @@
                 <targetReference>Get_latest_service_appointment</targetReference>
             </connector>
             <label>Send Notification To CC Agent</label>
-            <offsetNumber>10</offsetNumber>
+            <offsetNumber>15</offsetNumber>
             <offsetUnit>Minutes</offsetUnit>
             <recordField>SchedStartTime</recordField>
             <timeSource>RecordField</timeSource>

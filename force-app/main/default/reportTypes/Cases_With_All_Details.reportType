@@ -667,7 +667,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>isDocumentAvailable__c</field>
+            <field>IsDocumentAvailable__c</field>
             <table>Case</table>
         </columns>
         <columns>
@@ -682,22 +682,17 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>FloorPlan__c</field>
+            <field>test_formula__c</field>
             <table>Case</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Created_By_Profile_Name__c</field>
+            <field>CreatedByProfileName__c</field>
             <table>Case</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>CancellationReason__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>CancellationRemarks__c</field>
+            <field>Total_Number_of_Scanned_Documents__c</field>
             <table>Case</table>
         </columns>
         <columns>
@@ -712,67 +707,42 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>DocumentUploaded__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Resolved__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AmountReceived__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Handover__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>StopEmailsToCustomer__c</field>
             <table>Case</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsReopened__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementRenewalStatus__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>PostApprovalAction__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgencyName__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgencyType__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Cancellation_Type__c</field>
-            <table>Case</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Refund_Type__c</field>
+            <field>Number_of_Total_Cases__c</field>
             <table>Case</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>SR_Complaint_Related_To__c</field>
+            <table>Case</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>DocGen_Buyers_Undertaking__c</field>
+            <table>Case</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Cheque_Deposit_Type__c</field>
+            <table>Case</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>EmployeeSRComplaintRelatedTo__c</field>
+            <table>Case</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TotalCollectioninArabic__c</field>
+            <table>Case</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>OutstandingAmount__c</field>
             <table>Case</table>
         </columns>
         <masterLabel>Cases</masterLabel>
@@ -896,11 +866,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Amount_Payable_in_English__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Amount_Verified_Receipt__c</field>
             <table>Case.Sales_Orders__r</table>
         </columns>
         <columns>
@@ -1031,11 +996,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>CorporateDiscount__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Count_Verified_Receipts__c</field>
             <table>Case.Sales_Orders__r</table>
         </columns>
         <columns>
@@ -2535,11 +2495,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Account__c.Granada_Account__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Account__c.Industry</field>
             <table>Case.Sales_Orders__r</table>
         </columns>
@@ -3120,47 +3075,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADHAPaymentPlanType__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckApproval__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckRemarks__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeStartDate__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>ServiceChargesWaiverEndDate__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UpgradedFrom__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Handover__c</field>
-            <table>Case.Sales_Orders__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaiver__c</field>
             <table>Case.Sales_Orders__r</table>
         </columns>
         <columns>
@@ -3170,7 +3085,47 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaivedDays__c</field>
+            <field>ServiceChargeStartDate__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Handover__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AbuDhabiMunicipalityFees__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BloomSignedReservationFormDate__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ReservationFormCustomerSignedDate__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TotalInstallmentPercentage__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SentToTreasury__c</field>
+            <table>Case.Sales_Orders__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ResaleCutoffDate__c</field>
             <table>Case.Sales_Orders__r</table>
         </columns>
         <masterLabel>Sales Orders</masterLabel>

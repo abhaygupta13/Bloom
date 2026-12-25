@@ -310,6 +310,16 @@
                 <identifier>RecordPermit_Validaity_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
+                <identifier>RecordStopEmailsToCustomer_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-b01c495d-259e-47f3-9bb4-fcae7b0fd6f3</name>
         <type>Facet</type>
     </flexiPageRegions>

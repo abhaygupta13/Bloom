@@ -287,7 +287,7 @@ public class CaseInstallmentServiceTest {
         );
         insert testCase2;
         
-        Case testCase3 = new Case(
+     /*   Case testCase3 = new Case(
             CurrencyIsoCode = 'AED',
             Origin = 'Email',
             OwnerId = testUser.Id,
@@ -302,14 +302,14 @@ public class CaseInstallmentServiceTest {
             Deferral_Fee_Paid__c = 'No',
             DeferralApprovalStatus__c = 'Rejected'
         );
-        insert testCase3;
+        insert testCase3;*/
         
         InstallmentLines__c installmentLines1 = [SELECT Id, Name FROM InstallmentLines__c LIMIT 1];
         
         CaseInstallment__c caseInstallment = new CaseInstallment__c(/*Name = installmentLines1.Name,*/
-                                                                    Case__c = testCase3.Id,
-                                                                    OwnerId = testUser.Id,
-                                                                    NewInstallmentDate__c = system.today());
+                                                                  Case__c = testCase2.Id,
+                                                                   OwnerId = testUser.Id,
+                                                                   NewInstallmentDate__c = system.today());
         
         insert caseInstallment;
         
@@ -374,5 +374,98 @@ public class CaseInstallmentServiceTest {
         List<CaseInstallment__c> result = service.updateCaseInstallments(null);
         System.assertEquals(null, result, 'Null input should return null');
     }
-
+    @isTest
+    static void testGetInstallmentsToBeDeposited() {
+        // Get the existing Case created in @testSetup
+        CaseInstallment__c existingInstallment = [
+            SELECT Id, Case__c
+            FROM CaseInstallment__c
+            LIMIT 1
+        ];
+    
+        // Create an installment marked for deposit
+        CaseInstallment__c depositInstallment = new CaseInstallment__c(
+            Case__c = existingInstallment.Case__c,
+            OwnerId = UserInfo.getUserId(),
+            NewInstallmentDate__c = Date.today(),
+            Installment_to_be_Deposited__c = true
+        );
+        insert depositInstallment;
+    
+        CaseInstallmentService service =
+            CaseInstallmentService.getInstance();
+    
+        Test.startTest();
+    
+        // Test when a matching installment exists
+        List<CaseInstallment__c> result =
+            service.getInstallmentsToBeDeposited(
+                existingInstallment.Case__c
+            );
+    
+        // Test when no matching installment exists
+        List<CaseInstallment__c> emptyResult =
+            service.getInstallmentsToBeDeposited(
+                null
+            );
+    
+        Test.stopTest();
+    
+        System.assertEquals(
+            1,
+            result.size(),
+            'One installment marked for deposit should be returned.'
+        );
+    
+        System.assertEquals(
+            depositInstallment.Id,
+            result[0].Id,
+            'The returned installment should be marked for deposit.'
+        );
+    
+        System.assertEquals(
+            0,
+            emptyResult.size(),
+            'No installments should be returned for a null Case ID.'
+        );
+    }
+    
+    @isTest
+    static void testGetPHPPCaseInstallments() {
+        Case existingCase = [
+            SELECT Id
+            FROM Case
+            WHERE Step__c = '2'
+            LIMIT 1
+        ];
+    
+        InstallmentLines__c phppInstallment = [
+            SELECT Id, Type__c
+            FROM InstallmentLines__c
+            LIMIT 1
+        ];
+    
+        phppInstallment.Type__c = 'Post Handover Installment';
+        update phppInstallment;
+    
+        CaseInstallment__c caseInstallment = new CaseInstallment__c(
+            Case__c = existingCase.Id,
+            Installment__c = phppInstallment.Id,
+            NewInstallmentDate__c = Date.today()
+        );
+        insert caseInstallment;
+    
+        Test.startTest();
+        List<CaseInstallment__c> result =
+            CaseInstallmentService.getInstance()
+                .getPHPPCaseInstallments(new Set<Id>{ existingCase.Id });
+        Test.stopTest();
+    
+        System.assertEquals(1, result.size(),
+            'One PHPP installment should be returned.');
+        System.assertEquals(
+            'Post Handover Installment',
+            result[0].Installment__r.Type__c
+        );
+    }
 }

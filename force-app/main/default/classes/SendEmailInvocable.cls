@@ -50,8 +50,8 @@ public without sharing class SendEmailInvocable{
             Handover__c handover = HandoverService.getHandoverById(recordId);
             HandoverPhase__c phaseRec = objHandoverPhaseService.getHandoverPhaseDetails(handover.Handover_Phase__c);
             
-            if (templateId == phaseRec.HOTitleDeedEmailTempID__c) {
-              //  docList.add(Title_Deed); 
+            if (templateId == phaseRec.HOTitleDeedIssuedEmailTemplate__c) {
+                docList.add(Title_Deed); 
             }
               else if (templateId == phaseRec.HOOutstandingConfirmationTempId__c) {
                  docList.add(PAYMENT_RECEIPT); 

@@ -8,7 +8,6 @@ TestClass   :
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
 ****************************************************************************************************************/
-
 public inherited sharing class LeasingOrderService {
     private static LeasingOrderService instance;
     private static final string INTEGRATION_ACTION_UPDATE { get { return 'U'; } }
@@ -29,11 +28,11 @@ public inherited sharing class LeasingOrderService {
     
     public LeasingOrder__c getLeasingOrderById(Id recordId){
         return [
-            SELECT Id, AnnualRent__c, RentalAmountAfterDiscount__c, DiscountPercentage__c, ApprovalStatus__c,Opportunity__c,Owner.name,
+            SELECT Id,CollectionMethod__c, Unit__r.IsThirdParty__c, Unit__r.LandlordSAPBPNumber__c, Unit__r.PropertyManagementAgreementNumber__c, Unit__r.PMAFee__c, Unit__r.PMAAmount__c, Unit__r.PMAStartDate__c, Unit__r.PMAEndDate__c, AnnualRent__c, RentalAmountAfterDiscount__c, DiscountPercentage__c, ApprovalStatus__c,Opportunity__c,Owner.name,
             GracePeriodFormula__c,Unit__r.BuildingSectionName__r.Project__c,Unit__r.BuildingSectionName__c,Unit__c,PropertyUsage__c,Category__c,
             Building__r.BuildingNumber__c, LeasingOffer__c,AppliedAnnualRent__c,DiscountType__c,Name,LeasingOrderNumber__c,SubCategory__c,
             CreditBalance__c,MasterLeasingOrder__r.CreditBalance__c,MasterLeasingOrder__c,Dubaireraindexattached__c,Waiveof2monthspenaltyattached__c,Refundformattached__c,
-            SecurityDeposit__c, EjariTawtheeqFee__c, AdminFee__c, ServiceChargeFee__c, AdditionalSecurityDeposite__c,FitOutdays__c,
+            SecurityDeposit__c,SecurityDepositPayableTo__c, EjariTawtheeqFee__c, AdminFee__c, ServiceChargeFee__c, AdditionalSecurityDeposite__c,FitOutdays__c,
             ExtraChequeFee__c, FitOutSecurityDeposit__c,Account__r.Name,Account__r.IsPersonAccount,Account__r.Nationality__pc,
             Account__r.PassportNumber__pc,Account__r.Emirates_Id__pc,Account__r.MaritalStatus__pc,Account__r.ResidentStatus__pc,
             Account__r.EmploymentStatus__pc,Account__r.NumberOfEmployees,Account__r.Position__pc,Account__r.CompanyAddress__pc,PermittedUse__c,
@@ -48,28 +47,28 @@ public inherited sharing class LeasingOrderService {
             LeasingEndDate__c,Remarks__c,Owner.Email,Owner.Phone,BloomTeamApprovalStatus__c ,CustomerApprovalStatus__c,
             Unit__r.Project__r.LeasingMunicipalityArea__c,HandoverCondition__c,CurrentCondition__c, Unit__r.Project__r.City__c,
             Unit__r.LeasingUnitSizesqm__c,AnnualRentVATAmount__c,TotalRentAfterDiscount__c,LeasingSAPContractId__c,
-            TotalAnnualRentwithVAT__c,Unit__r.Project__r.SecurityDeposit__c,CurrencyIsoCode,Project__r.Name,
+            TotalAnnualRentwithVAT__c,Unit__r.Project__r.SecurityDeposit__c,CurrencyIsoCode,Project__r.Name,Unit__r.Project__r.Name,
             Unit__r.Project__r.Leasing_Company__r.Name,Account__r.PersonMobilePhone,Project__c,Building__c,Unit__r.LeasingUnitNumber__c,
             Unit__r.UnitNumber__c,Unit__r.UnitModel__c,Unit__r.UnitType__c,Account__r.PersonMailingPostalCode,
             Account__r.PersonMailingCity,Account__r.PersonMailingCountry,Account__r.PersonMailingState,
-            Account__r.PersonMailingStreet,Account__r.PersonMailingAddress,Unit__r.BuildingSectionName__r.Name,
+            Account__r.PersonMailingStreet,Account__r.PersonMailingAddress,Account__r.BillingAddress,Account__r.SAP_BP_No__c, Unit__r.BuildingSectionName__r.Name,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BankNameCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BeneficiaryNameCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BranchCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.AccountNumberCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.SwiftCodeCorporate__c,
             Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.IBANNoCorporate__c, Opportunity__r.Account.Name,Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c, Unit__r.SAP_Business_Entity_No__c, 
-            (SELECT Id,Name, DueDate__c, ClearedAmount__c, DueAmount__c, TotalInstallmentAmount__c,RefDocno__c, (SELECT Id, SAPDocumentNo__c FROM Leasing_Receipt_Allocations__r)
+            (SELECT Id,Name, DueDate__c, ClearedAmount__c, DueAmount__c, TotalInstallmentAmount__c,RefDocno__c, Paymentdocumentnumber__c, (SELECT Id, LeasingReceiptAcknowledgment__c, LeasingReceiptAcknowledgment__r.SAPDocumentNumber__c, LeasingReceiptAcknowledgment__r.AppliedAmount__c FROM Leasing_Receipt_Allocations__r)
              FROM Payment_Plan_Schedules__r 
              ORDER BY ID ASC),
-            (SELECT Id, Duedate__c, ClearedAmount__c, DueAmount__c, Type__c,Name, TotalAmount__c,RefDocno__c, (SELECT Id, SAPDocumentNo__c FROM Leasing_Receipt_Allocations__r)
+            (SELECT Id, Duedate__c, ClearedAmount__c, DueAmount__c, Type__c,Name, TotalAmount__c,RefDocno__c, Paymentdocumentnumber__c, (SELECT Id, LeasingReceiptAcknowledgment__c, LeasingReceiptAcknowledgment__r.SAPDocumentNumber__c, LeasingReceiptAcknowledgment__r.AppliedAmount__c FROM Leasing_Receipt_Allocations__r)
              FROM Leasing_Orders_Other_Charges__r
              ORDER BY ID ASC),
-            (SELECT Id, Name,UnappliedAmount__c, Amount__c, ChequeDate__c,SAPDocumentNumber__c  
+            (SELECT Id, Name,UnappliedAmount__c, Amount__c, ChequeDate__c,SAPDocumentNumber__c, ChequeNumber__c, ReferenceNumber__c
              FROM LeasingReceiptAcknowledgment_s__r
              ORDER BY ID ASC),SAPBPNumber__c,CustomerName__c,
             LeaseType__c,Project__r.Leasing_Company__r.Name ,Project__r.Leasing_Company__r.LeasingBankAccountName__c,Project__r.Leasing_Company__r.LeasingBankAccountNumber__c,
-            Project__r.Leasing_Company__r.LeasingBankName__c,Project__r.Leasing_Company__r.LeasingIBAN__c,Project__r.Leasing_Company__r.LeasingSWIFTCode__c FROM LeasingOrder__c WHERE Id = :recordId
+            Project__r.Leasing_Company__r.LeasingBankName__c,Project__r.Leasing_Company__r.LeasingIBAN__c,Project__r.Leasing_Company__r.LeasingSWIFTCode__c,Account__r.FirstName, Project__r.Location_Name__c, Unit__r.Internal_Saleable_Area_Sq_F__c, Unit__r.External_Saleable_Area__c, ContractPeriod__c, Unit__r.LandlordName__c FROM LeasingOrder__c WHERE Id = :recordId
         ];
     }
     
@@ -87,11 +86,13 @@ public inherited sharing class LeasingOrderService {
                 MasterLeasingOrder__r.CreditBalance__c,MasterLeasingOrder__c,RERANumber__c,RenewalFee__c,Project__r.Leasing_Company__r.LeasingSAPRetailContractTypeCode__c,
                 Project__r.Leasing_Company__r.LeasingSAPContractTypeCode__c, Unit__r.LeasingUnitNumber__c,Unit__r.SAP_Unit_Number__c, EjariTawtheeqFee__c, Name,TerminationNoticeDate__c,
                 LeasingOrderNumber__c, Project__r.Leasing_Company__r.LeasingTenancyLaw__c, Account__r.SAP_BP_No__c,RejectionReason__c ,IntegrationStatus__c,
-                SecurityDeposit__c, OwnerSAPBPNumber__c, TotalAnnualRentwithVAT__c, Project__r.Leasing_Company__r.LeasingVAT__c,CreatedDate,
-                AppliedAnnualRent__c, LeasingContractMonths__c, LeasingSAPContractId__c,AdminFee__c, PaymentTerm__c , LeaseType__c ,
+                SecurityDeposit__c, OwnerSAPBPNumber__c, TotalAnnualRentwithVAT__c, Project__r.Leasing_Company__r.LeasingVAT__c,CreatedDate,Project__r.Leasing_Company__r.LeasingSAPCarWashContractTypeCode__c,
+                AppliedAnnualRent__c, LeasingContractMonths__c, LeasingSAPContractId__c,AdminFee__c, PaymentTerm__c , LeaseType__c ,RelatedPartyBloomHolding__c ,
                 AdditionalSecurityDeposite__c, Owner.Email, Project__r.Leasing_Company__r.LeasingSAPCommercialContractTypeCode__c,AnnualRent__c,
                 Project__r.Leasing_Company__r.LeasingSAPResContractTypeCode__c, isVATApplied__c ,LeaseTerminationRefundType__c ,TerminationDate__c,
-                TerminationType__c, IntegrationMessage__c, SAPAnnualRenewal__c, SAPConditionFrequency__c, Project__r.Leasing_Company__r.LeasingPostingClosureDate__c 
+                TerminationType__c, IntegrationMessage__c, SAPAnnualRenewal__c, SAPConditionFrequency__c, Project__r.Leasing_Company__r.LeasingPostingClosureDate__c,
+                CollectionMethod__c, Unit__r.IsThirdParty__c, Unit__r.LandlordSAPBPNumber__c, Project__r.Name,CalculationMethod__c,
+                Project__r.Leasing_Company__r.ThirdPartyBusinessEntityCode__c 
                 FROM LeasingOrder__c WHERE Id IN :leasingOrderIds];
     }
     
@@ -139,19 +140,32 @@ public inherited sharing class LeasingOrderService {
         paramsMap.put('Param1',leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c);
         String contractTypeCode;
         
-        if (leasingOrder.Unit__r.PropertyUsage__c == 'Commercial') {
+        if (leasingOrder.Unit__r.IsThirdParty__c == true) {
+            contractTypeCode = System.Label.ThirdPartyContractTypeCode;
+        } else if 
+			(leasingOrder.Unit__r.PropertyUsage__c == 'Commercial') {
             contractTypeCode = leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCommercialContractTypeCode__c;
         } else if (leasingOrder.Unit__r.PropertyUsage__c == 'Residential') {
             contractTypeCode = leasingOrder.Project__r.Leasing_Company__r.LeasingSAPResContractTypeCode__c;
         } else if (leasingOrder.Unit__r.PropertyUsage__c == 'Retail') {
             contractTypeCode = leasingOrder.Project__r.Leasing_Company__r.LeasingSAPRetailContractTypeCode__c ;
+        }else if (leasingOrder.Unit__r.PropertyUsage__c == 'Car Wash') {
+            contractTypeCode = leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCarWashContractTypeCode__c  ;
         }
         
         // Now put this in paramsMap
         paramsMap.put('Param2', contractTypeCode);
         //paramsMap.put('Param2',leasingOrder.Project__r.Leasing_Company__r.SAPContractTypeCode__c);
         paramsMap.put('Param3',leasingOrder.Unit__r.SAP_Unit_Number__c);
-        paramsMap.put('Param4',leasingOrder.Project__r.SAPBusinessEntity__c);
+        String businessEntityCode;
+        
+        if (leasingOrder.Unit__r.IsThirdParty__c == true) {
+            businessEntityCode = leasingOrder.Project__r.Leasing_Company__r.ThirdPartyBusinessEntityCode__c;
+        } else {
+            businessEntityCode = leasingOrder.Project__r.SAPBusinessEntity__c;
+        }
+        
+        paramsMap.put('Param4', businessEntityCode);
         //paramsMap.put('Param5',String.valueOf(leasingOrder.EjariTawtheeqFee__c));
         paramsMap.put('Param5',String.valueOf(leasingOrder.RERANumber__c));
         paramsMap.put('Param6',String.valueOf(Utility.formatDateToYYYYMMDD(leasingOrder.LeasingStartDate__c)));
@@ -170,7 +184,6 @@ leasingOrder.LeaseType__c == 'Renewal'
 : String.valueOf(leasingOrder.SecurityDeposit__c)
 ); */
         paramsMap.put('Param14', '0'); 
-        
         paramsMap.put('Param15',String.valueOf((leasingOrder.SAPAnnualRenewal__c == null || leasingOrder.SAPAnnualRenewal__c == 0) ? leasingOrder.AppliedAnnualRent__c : leasingOrder.SAPAnnualRenewal__c ));
         if (leasingOrder.isVATApplied__c) {
             paramsMap.put('Param16', 'X');
@@ -178,7 +191,7 @@ leasingOrder.LeaseType__c == 'Renewal'
             paramsMap.put('Param16', '');
         }
         paramsMap.put('Param17',String.valueOf(leasingOrder.AnnualRent__c)); 
-        if (leasingOrder.LeasingContractMonths__c == 12) {
+        /*if (leasingOrder.LeasingContractMonths__c == 12) {
             paramsMap.put('Param18', String.valueOf(1)); 
             paramsMap.put('Param19', String.valueOf(0)); 
             paramsMap.put('Param20', String.valueOf(0));
@@ -209,7 +222,51 @@ leasingOrder.LeaseType__c == 'Renewal'
             paramsMap.put('Param18', String.valueOf(years)); 
             paramsMap.put('Param19', String.valueOf(months)); 
             paramsMap.put('Param20', String.valueOf(days));
+}*/
+        Date startDate = leasingOrder.LeasingStartDate__c;
+        Date endDate = leasingOrder.LeasingEndDate__c;
+        Integer totalMonths = 0;
+        Date tempStart = startDate;
+        
+        // Count complete contract months
+        while (true) {
+            Date nextMonthStart = tempStart.addMonths(1);
+            
+            // Standard leasing rule:
+            // A contract month ends one day before the same day of the next month
+            Date contractMonthEnd = nextMonthStart.addDays(-1);
+            
+            // Special case: End-of-month to end-of-month
+            Boolean isStartEOM =
+                tempStart.day() == Date.daysInMonth(tempStart.year(), tempStart.month());
+            
+            Boolean isNextMonthEOM =
+                nextMonthStart.day() == Date.daysInMonth(nextMonthStart.year(), nextMonthStart.month());
+            
+            if (isStartEOM && isNextMonthEOM) {
+                contractMonthEnd = nextMonthStart;
+            }
+            
+            if (contractMonthEnd <= endDate) {
+                totalMonths++;
+                tempStart = nextMonthStart;
+            } else {
+                break;
+            }
         }
+        
+        // Calculate remaining days (inclusive)
+        Integer days = 0;
+        
+        if (tempStart <= endDate) {
+            days = tempStart.daysBetween(endDate) + 1;
+        }
+        
+        Integer years = totalMonths / 12;
+        Integer months = Math.mod(totalMonths, 12);
+        paramsMap.put('Param18', String.valueOf(years)); 
+        paramsMap.put('Param19', String.valueOf(months)); 
+        paramsMap.put('Param20', String.valueOf(days));
         
         paramsMap.put('Param25', '0');
         paramsMap.put('Param21','');
@@ -285,12 +342,28 @@ paramsMap.put('Param26', String.valueOf(leasingOrder.AdminFee__c));
         } else {
             paramsMap.put('Param27', actionType);
         }
+        
+        paramsMap.put('Param28',UserInfo.getUserEmail());
+        if (leasingOrder.RelatedPartyBloomHolding__c) {
+            paramsMap.put('Param29', 'Y');
+        } else {
+            paramsMap.put('Param29', 'N');
+        }
+        paramsMap.put(
+            'Param30',
+            leasingOrder.CalculationMethod__c == 'Daily' ? 'D' :
+            leasingOrder.CalculationMethod__c == 'Monthly' ? 'M' : ''
+        );
+                paramsMap.put('Param31',leasingOrder.CollectionMethod__c == 'Submitted to Landlord' ? 'I' : ''
+                             );
+                paramsMap.put('Param32',leasingOrder.Unit__r.LandlordSAPBPNumber__c );
         return integService.getIntegrationRecord(INTEGRATION_TYPE_LEASINGORDER_SAP_INTEGRATION, actionType,'','', LEASINGORDER_OBJECT_API_NAME, leasingOrder.Id,paramsMap);
     }
     
     public LeasingOrder__c getLeasingOrderforSyncById(Id recordId){
         return [
-            SELECT Id, Account__c, Project__r.Leasing_Company__r.LeasingPostingClosureDate__c
+            SELECT Id, Account__c, Project__r.Leasing_Company__r.LeasingPostingClosureDate__c,
+            CollectionMethod__c, Unit__r.IsThirdParty__c, Unit__r.LandlordSAPBPNumber__c
             FROM LeasingOrder__c 
             WHERE Id = :recordId 
             LIMIT 1
@@ -300,6 +373,21 @@ paramsMap.put('Param26', String.valueOf(leasingOrder.AdminFee__c));
     public List<LeasingOrder__c> getLeasingOrdersByOwners(Set<Id> userIds){
         return [SELECT Id, LeasingOrderNumber__c, OwnerId, Owner.Email, Owner.Name,
                 Name, Unit__r.UnitNumber__c FROM LeasingOrder__c where OwnerId IN :userIds];
+    }
+    
+    public List<LeasingOrder__c> getPendingEjariOrdersByOwners(Set<Id> userIds){
+        return [
+            SELECT Id, LeasingOrderNumber__c, OwnerId, Owner.Email, Owner.Name, Name, Unit__r.UnitNumber__c 
+            FROM LeasingOrder__c 
+            WHERE OwnerId IN :userIds
+            AND RERANumber__c = NULL 
+            AND Owner.Email != NULL 
+            AND Status__c NOT IN ('Cancelled','Terminated','Leased')
+            AND LeasingSAPContractId__c != NULL 
+            AND IntegrationStatus__c = 'Success' 
+            AND PropertyUsage__c = 'Residential' 
+            AND LeasingStartDate__c <= TODAY
+        ];
     }
     public Map<Id, Unit__c> getUnitsWithPropertyUsage(Set<Id> unitIds) {
         
@@ -316,13 +404,13 @@ paramsMap.put('Param26', String.valueOf(leasingOrder.AdminFee__c));
             ]
         );
     }
-
+    
     public Map<Id, List<ContentVersion>> getLeasingOrderAttachments(Set<Id> leasingOrderIds, Map<Id, List<String>> orderToDocumentNames, List<String> types) {
         Map<Id, List<ContentVersion>> orderToContentVersions = new Map<Id, List<ContentVersion>>();
         Map<Id, Id> contentDocToOrderMap = new Map<Id, Id>();
         DocumentService docService = DocumentService.getInstance();
         ContentDocumentService contentDocService = new ContentDocumentService();
-        List<Document__c> docs = docService.getLeasingSignDocuments(leasingOrderIds, types);
+        List<Document__c> docs = docService.getDocumentsByNameAndParentIds(types, leasingOrderIds, LeasingOrder__c.SObjectType);
         Map<Id, String> fileNameMap = new Map<Id, String>();
         for (Document__c doc : docs) {
             List<String> requiredDocs = orderToDocumentNames.get(doc.LeasingOrder__c);

@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">jvishwakarma.info@bloomholding.com,dhanraj.poojary@infobeans.com</value>
+        <value xsi:type="xsd:string">aattia@bloomholding.com,rnakawa@bloomholding.com,myousef@bloomholding.com</value>
     </values>
 </CustomMetadata>

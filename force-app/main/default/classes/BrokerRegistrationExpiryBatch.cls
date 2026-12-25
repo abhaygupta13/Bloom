@@ -22,7 +22,11 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
     private static final string MTD_BROKER_SUSPEND_EMAIL_TEMPLATE_ID { get { return 'BrokerSuspendNotification'; } } // BAPP 
     private static final String Broker_Agreement_Renewal_RT {get { return 'BrokerAgreementRenewal'; }}
     private static final String Broker_Agreement_Renewal_Sub_Category {get { return 'Broker Agreement Renewal'; }}
-
+    
+    private static final String TEMPLATE_TRADE_LICENSE_EXPIRED {get { return 'Trade License Expired'; }}
+    private static final String TEMPLATE_TRADE_LICENSE_EXPIRY {get { return 'Trade License Expiry'; }}
+    private static final String TEMPLATE_ACCOUNT_SUSPENDED {get { return 'Account Suspended'; }}
+    
     
     public Database.QueryLocator start(Database.BatchableContext BC) {
         MetadataService objMetadataService = MetadataService.getInstance();
@@ -37,7 +41,7 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
         Date firstNotificationDate = System.today().addDays(firstNotificationDays);
         Date secondNotificationDate = System.today().addDays(secondNotificationDays);
         Date thirdNotificationDate = System.today().addDays(thirdNotificationDays);
-        String query = 'SELECT Id, Name, Broker_Registration_Expiry_Date__c, Trade_License_Expiry_Date__c,RERACertificateExpiryDate__c,isSuspended__c,AgreementExpiryDate__c,SuspensionStartDate__c,SuspensionEndDate__c,CommercialLicenseExpiryDate__c,Broker_Application__c, (SELECT Id, Name, Email,IsSuspended__c,SuspensionStartDate__c FROM Contacts WHERE BrokerType__c = :BROKER_CONTACT_TYPE_AGENCY_ADMIN OR BrokerContactRole__c INCLUDES (\'SuperAdmin\', \'Admin\')) FROM Account WHERE RecordTypeId = :brokerAccountRecordTypeId AND Broker_Application__c != null';
+        String query = 'SELECT Id, Name, Broker_Registration_Expiry_Date__c, Trade_License_Expiry_Date__c,RERACertificateExpiryDate__c,isSuspended__c,AgreementExpiryDate__c,SuspensionStartDate__c,SuspensionEndDate__c,CommercialLicenseExpiryDate__c,Broker_Application__c, (SELECT Id, Name, Email,IsSuspended__c,SuspensionStartDate__c,BrokerContactRole__c FROM Contacts WHERE BrokerType__c = :BROKER_CONTACT_TYPE_AGENCY_ADMIN OR BrokerContactRole__c INCLUDES (\'SuperAdmin\', \'Admin\')) FROM Account WHERE RecordTypeId = :brokerAccountRecordTypeId AND Broker_Application__c != null';
         query += ' AND (RERACertificateExpiryDate__c =:firstNotificationDate OR RERACertificateExpiryDate__c =:secondNotificationDate OR RERACertificateExpiryDate__c =:secondNotificationDate OR Broker_Registration_Expiry_Date__c = :firstNotificationDate OR Broker_Registration_Expiry_Date__c = :secondNotificationDate OR Trade_License_Expiry_Date__c = :firstNotificationDate OR Trade_License_Expiry_Date__c = :secondNotificationDate OR Trade_License_Expiry_Date__c = :thirdNotificationDate OR CommercialLicenseExpiryDate__c = :firstNotificationDate OR CommercialLicenseExpiryDate__c = :secondNotificationDate  OR Trade_License_Expiry_Date__c = :currentDate OR CommercialLicenseExpiryDate__c = :currentDate OR AgreementExpiryDate__c!=null)';
         
         return Database.getQueryLocator(query);
@@ -78,12 +82,15 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
         List<Case> caseToInsert = new List<Case>();
         
         PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
-        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        List<PushNotification__c> pushNotificationRecords = new List<PushNotification__c>();
         
         NotificationService objNotificationService = NotificationService.getInstance();
-        Set<String> templateNames = new Set<String>{'Trade License Expired','Trade License Expiry','Account Suspended'};
-        Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
-
+        Set<String> templateNames = new Set<String>{
+            TEMPLATE_TRADE_LICENSE_EXPIRED,
+                TEMPLATE_TRADE_LICENSE_EXPIRY,
+                TEMPLATE_ACCOUNT_SUSPENDED
+                };
+                    Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
         
         for(Account acc :scope){
             if(acc.Trade_License_Expiry_Date__c == firstNotificationDate || acc.Trade_License_Expiry_Date__c == secondNotificationDate
@@ -100,20 +107,21 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
             if (acc.Trade_License_Expiry_Date__c != null) {
                 Integer tradeLicenseExpiryDelta = currentDate.daysBetween(acc.Trade_License_Expiry_Date__c);
                 if (tradeLicenseExpiryDelta == 0) {
+                    expiredAccountIds.add(acc.Id);
                     acc.isActive__c = false;
                     acc.isSuspended__c = true; // auto suspend
                     acc.SuspensionStartDate__c = currentDate;
                     
-                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Trade License Expired'),new List<String>{}));
-                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Account Suspended'),new List<String>{}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get(TEMPLATE_TRADE_LICENSE_EXPIRED),new List<String>{}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get(TEMPLATE_ACCOUNT_SUSPENDED),new List<String>{}));
                 }
                 else if(tradeLicenseExpiryDelta == 15){
-                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Trade License Expiry'),new List<String>{String.ValueOf(tradeLicenseExpiryDelta)}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get(TEMPLATE_TRADE_LICENSE_EXPIRY),new List<String>{String.ValueOf(tradeLicenseExpiryDelta)}));
                 }
                 else if(tradeLicenseExpiryDelta == 30){
-                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get('Trade License Expiry'),new List<String>{String.ValueOf(tradeLicenseExpiryDelta)}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(acc, templateMap.get(TEMPLATE_TRADE_LICENSE_EXPIRY),new List<String>{String.ValueOf(tradeLicenseExpiryDelta)}));
                 }
-
+                
             }
             // Keep Suspended if no suspension end date
             else if (acc.SuspensionEndDate__c == null && acc.SuspensionStartDate__c != null && acc.isSuspended__c == false ) {
@@ -130,7 +138,6 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
                 Integer commercialLicenseExpiryDelta = currentDate.daysBetween(acc.CommercialLicenseExpiryDate__c);
                 if (commercialLicenseExpiryDelta == 0) {
                     acc.isActive__c = false;
-                    expiredAccountIds.add(acc.Id);
                 }
             }
             // Create auto SR 15 days before the agreement is expired
@@ -154,12 +161,7 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
             }
             accountsToUpdate.add(acc);
         }
-        
-        if (!pushNotificationRecords.isEmpty()) {
-            insert pushNotificationRecords;
-            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
-        }
-        
+        objPushNotificationService.insertPushNotifications(pushNotificationRecords);
         
         // Deactivate Contacts
         if(!expiredAccountIds.isEmpty()){
@@ -191,7 +193,7 @@ public class BrokerRegistrationExpiryBatch implements Database.Batchable<sObject
         CaseService.getInstance().insertCaseWithTrigger(caseToInsert);
         AccountService.getInstance().updateAccountsWithoutTrigger(accountsToUpdate);
         objEmailService.sendEmail(msgList);
-
+        
     }
     
     public void finish(Database.BatchableContext BC) {

@@ -4,5 +4,15 @@
     <entityName>Case</entityName>
     <fieldName>Status</fieldName>
     <masterLabel>BankAccountDetailsInquiry</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>SubStatus__c</fieldNames>
+        <fieldNames>PendingWith__c</fieldNames>
+        <picklistValueName>In Progress</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>SubStatus__c</fieldNames>
+        <fieldNames>PendingWith__c</fieldNames>
+        <picklistValueName>New</picklistValueName>
+    </pathAssistantSteps>
     <recordTypeName>BankAccountDetailsInquiry</recordTypeName>
 </PathAssistant>

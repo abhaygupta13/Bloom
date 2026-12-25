@@ -44,6 +44,13 @@
                 <booleanValue>false</booleanValue>
             </value>
         </filters>
+        <filters>
+            <field>IsDraftOrder__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
         <inputAssignments>
             <field>Send_to_SAP__c</field>
             <value>

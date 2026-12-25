@@ -2,12 +2,12 @@
 <Layout xmlns="http://soap.sforce.com/2006/04/metadata">
     <excludeButtons>ChangeOwnerOne</excludeButtons>
     <excludeButtons>ChangeRecordType</excludeButtons>
-    <excludeButtons>DataDotComCompanyHierarchy</excludeButtons>
+    <excludeButtons>DataDotComAccountInsights</excludeButtons>
+    <excludeButtons>DataDotComClean</excludeButtons>
     <excludeButtons>DisableCustomerPortalAccount</excludeButtons>
     <excludeButtons>DisablePartnerPortalAccount</excludeButtons>
     <excludeButtons>Edit</excludeButtons>
     <excludeButtons>IncludeOffline</excludeButtons>
-    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>SendSurveyInvitation</excludeButtons>
     <excludeButtons>Share</excludeButtons>
     <layoutSections>
@@ -198,7 +198,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>BPType__c</field>
+                <field>IsCommunity__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>IsSegmentationExcluded__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -367,10 +371,6 @@
         </relatedLists>
         <relatedLists>
             <fields>NAME</fields>
-            <fields>Unit__c</fields>
-            <fields>Status__c</fields>
-            <fields>SubStatus__c</fields>
-            <fields>NetAmount__c</fields>
             <relatedList>SalesOrder__c.Account__c</relatedList>
         </relatedLists>
     </miniLayout>
@@ -453,6 +453,7 @@
         <excludeButtons>Merge</excludeButtons>
         <fields>FULL_NAME</fields>
         <fields>BrokerType__c</fields>
+        <fields>IsActive__c</fields>
         <fields>CONTACT.EMAIL</fields>
         <fields>PrimaryContact__c</fields>
         <fields>CONTACT.PHONE1</fields>
@@ -476,6 +477,9 @@
         <relatedList>Document__c.Account__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>MassMergeCase</excludeButtons>
+        <excludeButtons>NewCase</excludeButtons>
         <fields>CASES.CASE_NUMBER</fields>
         <fields>NAME</fields>
         <fields>CASES.SUBJECT</fields>
@@ -558,6 +562,8 @@
         <relatedList>Sales_Validation__c.Account__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>NewCase</excludeButtons>
         <fields>CASES.CASE_NUMBER</fields>
         <fields>CASES.SUBJECT</fields>
         <fields>CASES.CREATED_DATE</fields>

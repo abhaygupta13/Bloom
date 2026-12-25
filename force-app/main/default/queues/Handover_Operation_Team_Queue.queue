@@ -6,20 +6,15 @@
     <queueMembers>
         <users>
             <user>agurung@bloomholding.com</user>
-            <user>abarhoum@bloomholding.com</user>
             <user>amdiaz@bloomholding.com</user>
-            <user>jpereira@bloomholding.com</user>
-            <user>khamid@bloomholding.com</user>
-            <user>msaaidi@bloomholding.com</user>
-            <user>nalkaabi@bloomholding.com</user>
-            <user>noalkaabi@bloomholding.com</user>
-            <user>slanuza@bloomholding.com</user>
             <user>tawadh@bloomholding.com</user>
-            <user>walamawi@bloomholding.com</user>
         </users>
     </queueMembers>
     <queueSobject>
         <sobjectType>Handover__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceAction__c</sobjectType>
     </queueSobject>
     <queueSobject>
         <sobjectType>Task</sobjectType>

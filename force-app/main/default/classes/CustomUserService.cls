@@ -29,7 +29,7 @@ public inherited sharing class CustomUserService {
     */
     public User__c getUserByEmail(String emailId) {
         List<User__c> userByEmailId = [ SELECT  Is_Azure_Active__c, 
-                                       Account__c,
+                                       User_Account__c,
                                        Contact__c,
                                        Contact__r.IsSuspended__c,
                                        Contact__r.Blacklisted__c,
@@ -40,6 +40,7 @@ public inherited sharing class CustomUserService {
                                       ];
         return userByEmailId.isEmpty() ? null : userByEmailId[0];
     }
+    
     /***
     * Get the Azure user record by Contact Id
     * @param contactId contact id
@@ -50,7 +51,7 @@ public inherited sharing class CustomUserService {
         String userQuery = 'SELECT  Is_Azure_Active__c,' + 
             'Email__c,'+
             'Mobile_Number__c,' + 
-            'Account__c,'+
+            'User_Account__c,'+
             'Contact__c,'+
             'Contact__r.Name,'+
             'Contact__r.Email,'+
@@ -112,7 +113,6 @@ public inherited sharing class CustomUserService {
         return new Map<Id, User__c>(
             [
                 SELECT Id,
-                Username__c,
                 Email__c,
                 Temporary_Password__c,
                 Contact__c,
@@ -127,7 +127,6 @@ public inherited sharing class CustomUserService {
     
     public User__c getUserById(Id userId) {
         return [SELECT Id,
-                Username__c,
                 Email__c,
                 Temporary_Password__c,
                 Contact__c,
@@ -198,7 +197,7 @@ public inherited sharing class CustomUserService {
         paramsMap.put('Param3', Label.AzureUserEmail);
         paramsMap.put('Param4', objUser.Temporary_Password__c);
         paramsMap.put('Param5', 'false');
-        paramsMap.put('Param6', objUser.Username__c);
+        paramsMap.put('Param6', objUser.Email__c);
         paramsMap.put('Param7', objUser.User_Account__c);
         paramsMap.put('Param8', appType);
         paramsMap.put('Param9', objUser.Contact__c);
@@ -212,16 +211,19 @@ public inherited sharing class CustomUserService {
         }
         return userList;
     }
+    public User__c insertUser(User__c objUser){
+         if(objUser != NULL ){
+            objUser = insertUsers(new List<User__c>{objUser})[0];
+        }
+        return objUser;
+    }
     
     public User__c getAppRegistrationUser(AppRegistration__c objAppRegistration) {
         User__c objUser = new User__c();
         objUser.Name = objAppRegistration.FirstName__c + ' ' + objAppRegistration.LastName__c;
-        objUser.Name__c = objAppRegistration.FirstName__c + ' ' + objAppRegistration.LastName__c;
-        objUser.Username__c = objAppRegistration.Email__c;
         objUser.Mobile_Number__c = objAppRegistration.MobilePhoneNumber__c;
         objUser.Contact__c = objAppRegistration.Contact__c;
         objUser.Email__c = objAppRegistration.Email__c;
-        objUser.Account__c = objAppRegistration.Account__c;
         objUser.User_Account__c = objAppRegistration.Account__c;
         objUser.User_Type__c = 'Owner';
         objUser.IsSendToAB2C__c = true;
@@ -229,19 +231,16 @@ public inherited sharing class CustomUserService {
         objUser.AppType__c = 'Super App';
         return objUser;
     }
+    
     // BAPP - Fetch user by contact details
     public List<User__c> getUserByDetails(String email,String mobile,String emiratesId) {
-        if (String.isBlank(email) ||String.isBlank(mobile) ||String.isBlank(emiratesId)) {
-            return new List<User__c>();
-        }
         return [SELECT Id,Name,Is_Azure_Active__c,UUID__c,Contact__c,Contact__r.Email,Contact__r.MobilePhone,Contact__r.Emirates_Id__c,Contact__r.EID_Expiry_Date__c,Contact__r.Blacklisted__c,Contact__r.IsSuspended__c,Contact__r.TerminationApprovalStatus__c,Contact__r.BrokerContactRole__c,
-                Contact__r.SuspensionTenure__c,Contact__r.Account.TypeofEstablishment__c,Contact__r.Account.ShippingCountry FROM User__c WHERE Contact__r.Email = :email AND Contact__r.MobilePhone = :mobile AND Contact__r.Emirates_Id__c = :emiratesId AND IsActive__c = true LIMIT 1];
+                Contact__r.SuspensionTenure__c,Contact__r.Account.TypeofEstablishment__c,Contact__r.Account.ShippingCountry,Contact__r.SuspensionStartDate__c,Contact__r.SuspensionEndDate__c FROM User__c WHERE Contact__r.Emirates_Id__c = :emiratesId AND IsActive__c = true LIMIT 1]; //Contact__r.Email = :email AND Contact__r.MobilePhone = :mobile AND 
     }
+    
+    //BAPP
     public List<User__c> getUserByUUID(String uuid) {
-        if (String.isBlank(uuid)) {
-            return new List<User__c>();
-        }
         return [SELECT Id,Name,Is_Azure_Active__c,UUID__c,Contact__c,Contact__r.Email,Contact__r.MobilePhone,Contact__r.Emirates_Id__c,Contact__r.EID_Expiry_Date__c,Contact__r.Blacklisted__c,Contact__r.IsSuspended__c,Contact__r.TerminationApprovalStatus__c,
-                Contact__r.BrokerContactRole__c,Contact__r.SuspensionTenure__c,Contact__r.Account.TypeofEstablishment__c,Contact__r.Account.ShippingCountry FROM User__c WHERE UUID__c = :uuid AND IsActive__c = true LIMIT 1];
+                Contact__r.BrokerContactRole__c,Contact__r.SuspensionTenure__c,Contact__r.Account.TypeofEstablishment__c,Contact__r.Account.ShippingCountry,Contact__r.SuspensionStartDate__c,Contact__r.SuspensionEndDate__c FROM User__c WHERE UUID__c = :uuid AND IsActive__c = true LIMIT 1];
     }
 }

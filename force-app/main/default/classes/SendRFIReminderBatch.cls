@@ -149,12 +149,7 @@ public class SendRFIReminderBatch implements Database.Batchable<SObject>,Schedul
 
         // Send SMS
         if (!latestRfiForSMS.isEmpty()) {
-            SMSHandler.SMS smsPayload = SMSHandler.getRFIReminderSMS(latestRfiForSMS.values(), applicantsByApp);
-            System.debug('smsPayload 152 >> ' + smsPayload);
-            if (smsPayload != null && smsPayload.messages != null && !smsPayload.messages.isEmpty()) {
-                System.debug('Inside if smsPayload 154 >> ' + smsPayload);
-                System.enqueueJob(new SMSHandler(smsPayload));
-            }
+            SMSHandler.getRFIReminderSMS(latestRfiForSMS.values(), applicantsByApp);
         }
     }
     

@@ -85,7 +85,7 @@ public class OpportunityService {
     @AuraEnabled(cacheable=false)
     public static Opportunity getOpportunityDetailsbyId(String opportunityID){
         
-        Opportunity opportunityObj = [select AccountId, Name, CloseDate, StageName, createdDate, OwnerId, SaleType__c, DealType__c, BookingType__c, AgentType__c, ReferralType__c, BrokerAgentName__c,BrokerAgencyAccount__c, EmployeeName__c,CanAllowBooking__c  from Opportunity where Id =: opportunityID limit 1];
+        Opportunity opportunityObj = [select AccountId, Name,Unit__c, ADHAApplicationNumber__c,CloseDate, StageName, createdDate, OwnerId, SaleType__c, DealType__c, BookingType__c, AgentType__c, ReferralType__c, BrokerAgentName__c,BrokerAgencyAccount__c, EmployeeName__c,CanAllowBooking__c  from Opportunity where Id =: opportunityID limit 1];
         
         return opportunityObj;
     }
@@ -93,7 +93,7 @@ public class OpportunityService {
     public static map<id,Opportunity> getOpportunityDetailsMapbyId(String opportunityID){
         map<id,Opportunity> opportunityMap = new map<id,Opportunity>();
         
-        opportunityMap = new map<id,Opportunity>([select id,Name,StageName,AgentType__c,ReferralType__c,AccountId,Account.CustomerSubType__c,ContactId,ResidentStatus__c,LeadSource,Contact__r.MobilePhone,Contact__r.Email,Contact__r.Name,Contact__r.ResidentStatus__c,ownerId,owner.ManagerId,SaleType__c,BrokerAgentContact__c,BrokerAgencyAccount__c,Financing__c,Account.CustomerType__c from opportunity where id=:opportunityID  ]);
+        opportunityMap = new map<id,Opportunity>([select id,Name,Unit__r.SellingPrice__c,LoanAmount__c,StageName,AgentType__c,ReferralType__c,AccountId,Account.CustomerSubType__c,ContactId,ResidentStatus__c,LeadSource,Contact__r.MobilePhone,Contact__r.Email,Contact__r.Name,Contact__r.ResidentStatus__c,ownerId,owner.ManagerId,SaleType__c,BrokerAgentContact__c,BrokerAgencyAccount__c,Financing__c,Account.CustomerType__c,ADHAApplicationNumber__c,TopUpAmountPaymentMethod__c from opportunity where id=:opportunityID  ]);
         
         return opportunityMap;
     }
@@ -650,4 +650,11 @@ eIdExists = docFiles.containskey(doc.id);
         }
         return oppList;
     }   
+    
+    //Push Notification
+    public map<id,Opportunity> getOpportunityDetailsMapbyIds(Set<Id> opportunityIds){
+        map<id,Opportunity> opportunityMap = new map<id,Opportunity>();
+        opportunityMap = new map<id,Opportunity>([Select Id,BrokerAgentContact__c FROM Opportunity WHERE Id IN :opportunityIds]);
+        return opportunityMap;
+    }
 }

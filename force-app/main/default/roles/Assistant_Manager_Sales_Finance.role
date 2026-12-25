@@ -5,5 +5,5 @@
     <mayForecastManagerShare>false</mayForecastManagerShare>
     <name>Assistant Manager - Sales Finance</name>
     <opportunityAccessLevel>Edit</opportunityAccessLevel>
-    <parentRole>Executive_Director_Finance</parentRole>
+    <parentRole>Senior_Director_Finance</parentRole>
 </Role>

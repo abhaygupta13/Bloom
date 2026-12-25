@@ -36,6 +36,11 @@
         <label>Parking</label>
     </customValue>
     <customValue>
+        <fullName>Car Wash</fullName>
+        <default>false</default>
+        <label>Car Wash</label>
+    </customValue>
+    <customValue>
         <fullName>Showroom</fullName>
         <default>false</default>
         <isActive>false</isActive>

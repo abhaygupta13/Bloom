@@ -1,4 +1,4 @@
-<apex:page controller="OfferDetailsPDFHandler" renderAs="pdf" showHeader="false" sidebar="false" standardStylesheets="false" applyBodyTag="false" applyHtmlTag="false">
+<apex:page controller="OfferDetailsPDFHandler" renderAs="pdf" contentType="application/pdf#OfferDetails.pdf" showHeader="false" sidebar="false" standardStylesheets="false" applyBodyTag="false" applyHtmlTag="false">
     <html>
         <head>
             <style>
@@ -162,7 +162,12 @@
                     </td>
                     <td class="alnright">
                         <div style="float:right;">
-                            <apex:image alt="Logo" value="{!$Resource.BloomLogo}" width="150px" height="50px"/>
+                            <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(logoBase64))}">
+                                        <apex:image alt="Logo" url="/sfc/servlet.shepherd/version/download/{!logoVersionId}" width="150" height="50" />
+                                    </apex:outputPanel>
+                                <apex:outputPanel layout="none" rendered="{!ISBLANK(logoBase64)}">
+                                    <apex:image alt="Logo" value="{!$Resource.BloomLogo}" width="150px" height="50px" />
+                                </apex:outputPanel>
                         </div>
                     </td>
                 </tr>

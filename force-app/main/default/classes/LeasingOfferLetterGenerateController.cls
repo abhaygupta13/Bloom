@@ -69,6 +69,10 @@ public with sharing class LeasingOfferLetterGenerateController {
     public String rentSystem {get; set;}
     public Integer totalAnnualRentPayments {get; set;}
     public String pageBottomNumberMessage {get; set;}
+    public String rentPayableTo {get; set;}
+    public String landlordName {get; set;}
+    public String adminFeePayableTo {get; set;}
+    public Boolean isCordobaOrCarmona {get; set;}
     
     
     public Map<String, List<LeasingPaymentScheduleWrapper>> paymentsByYear { get; set; }
@@ -76,12 +80,24 @@ public with sharing class LeasingOfferLetterGenerateController {
     public LeasingOfferLetterGenerateController(ApexPages.StandardController controller) {
         System.debug('77 LeasingOfferLetterGenerateController init StandardController :- ' + controller.getId());
         this.leaseContract = (LeasingOrder__c) controller.getRecord();
-        if (leaseContract != null) {
+        Id recId = controller.getId() != null ? controller.getId() : (ApexPages.currentPage() != null && ApexPages.currentPage().getParameters().containsKey('id') ? (Id)ApexPages.currentPage().getParameters().get('id') : leaseContract?.Id);
+        if (recId != null) {
             LeasingOrderService leasingOrderService = LeasingOrderService.getInstance();
-            this.leaseContract =leasingOrderService.getLeasingOrderById(this.leaseContract.Id);
+            this.leaseContract = leasingOrderService.getLeasingOrderById(recId);
+        }
+        if (this.leaseContract != null && this.leaseContract.Id != null) {
             System.debug('83 LeasingOfferLetterGenerateController leaseContract :- ' + this.leaseContract.Id + ' ' + this.leaseContract.Name + ' months ' + leaseContract.LeasingContractMonths__c);
             OfferDate = System.today().format(); // Format the current date 
             isMultiyearContract = leaseContract.LeasingContractMonths__c > 12 ? true : false ;
+            String projName = '';
+            if (leaseContract.Project__r != null && String.isNotBlank(leaseContract.Project__r.Name)) {
+                projName = leaseContract.Project__r.Name;
+            } else if (leaseContract.Unit__r != null && leaseContract.Unit__r.Project__r != null && String.isNotBlank(leaseContract.Unit__r.Project__r.Name)) {
+                projName = leaseContract.Unit__r.Project__r.Name;
+            }
+            Boolean isThirdParty = (leaseContract.Unit__r != null && leaseContract.Unit__r.IsThirdParty__c == true);
+            isCordobaOrCarmona = (String.isNotBlank(projName) && 
+                (projName.containsIgnoreCase('Cordoba') || projName.containsIgnoreCase('Carmona'))) || isThirdParty;
             Decimal vatPercentage = leaseContract.Unit__r?.Project__r?.Leasing_Company__r?.LeasingVAT__c ?? 0.0 ;
             if (vatPercentage != null && vatPercentage.scale() > 0 && vatPercentage.stripTrailingZeros().scale() > 0) {
                 // Has decimal places
@@ -91,16 +107,30 @@ public with sharing class LeasingOfferLetterGenerateController {
                 vatPercentageStr = String.valueOf(vatPercentage?.intValue()) + SYMBOL_MODULUS;
             }
             
-            Decimal securityDepositPercentage = leaseContract.Unit__r.Project__r.SecurityDeposit__c ;
-            if (securityDepositPercentage.scale() > 0 && securityDepositPercentage.stripTrailingZeros().scale() > 0) {
+            Decimal securityDepositPercentage = leaseContract.Unit__r?.Project__r?.SecurityDeposit__c ?? 0.0 ;
+            if (securityDepositPercentage != null && securityDepositPercentage.scale() > 0 && securityDepositPercentage.stripTrailingZeros().scale() > 0) {
                 // Has decimal places
                 securityDepositPercentageVar = securityDepositPercentage + SYMBOL_MODULUS;
             } else {
                 // No decimal part (whole number)
-                securityDepositPercentageVar = String.valueOf(securityDepositPercentage.intValue()) + SYMBOL_MODULUS;
+                securityDepositPercentageVar = String.valueOf(securityDepositPercentage?.intValue()) + SYMBOL_MODULUS;
             }
             
             leasingCompanyName = leaseContract.Unit__r?.Project__r?.Leasing_Company__r?.Name ;
+            adminFeePayableTo = String.isNotBlank(leasingCompanyName) ? leasingCompanyName : 'Bloom';
+            rentPayableTo = leasingCompanyName;
+            if (leaseContract.CollectionMethod__c == 'Submitted to Landlord') {
+                String bpNumber = leaseContract.Unit__r?.LandlordSAPBPNumber__c;
+                if (String.isNotBlank(bpNumber)) {
+                    List<Account> landlordAccounts = [SELECT Id, Name FROM Account WHERE SAP_BP_No__c = :bpNumber LIMIT 1];
+                    if (!landlordAccounts.isEmpty()) {
+                        landlordName = landlordAccounts[0].Name;
+                        rentPayableTo = landlordName;
+                    } else {
+                        rentPayableTo = bpNumber;
+                    }
+                }
+            }
             // Fetch related Opportunity
             if (leaseContract.Opportunity__c != null) {
                 offerValidity = leaseContract.OfferValidityDays__c +' '+WORKING_DAYS;
@@ -114,15 +144,19 @@ public with sharing class LeasingOfferLetterGenerateController {
                 corporateContactName = con.Name;
                 accountType = opp.Account.Recordtype.DeveloperName ;
                 System.debug('105 LeasingOfferLetterGenerateController opp :- ' + leaseContract.Opportunity__c + ' AccountType: ' + accountType);
-                Decimal appliedAnnualRenPersqm = leaseContract.RentalAmountAfterDiscount__c/leaseContract.Unit__r?.LeasingUnitSizesqm__c ;
+                Decimal unitSize = leaseContract.Unit__r?.LeasingUnitSizesqm__c;
+                Decimal appliedAnnualRenPersqm = (unitSize != null && unitSize != 0 && leaseContract.RentalAmountAfterDiscount__c != null)
+                    ? leaseContract.RentalAmountAfterDiscount__c / unitSize
+                    : 0.0;
                 annualRentpersqm = leaseContract.CurrencyIsoCode +' '+ formatDecimalWithCommas(appliedAnnualRenPersqm) ;
-                SecurityDeposit = leaseContract.CurrencyIsoCode +' '+ formatDecimalWithCommas(leaseContract.SecurityDeposit__c) ; 
+                SecurityDeposit = leaseContract.CurrencyIsoCode +' '+ formatDecimalWithCommas(leaseContract.SecurityDeposit__c ?? 0.0) ; 
 
               //  SecurityDeposit = leaseContract.CurrencyIsoCode +' '+ formatDecimalWithCommas(leaseContract.SecurityDeposit__c != null ? leaseContract.SecurityDeposit__c : 0 ) ; 
-                Decimal adminFeewithVat = leaseContract.AdminFee__c + (leaseContract.AdminFee__c*vatPercentage)/100 ;
+                Decimal adminFeeVal = leaseContract.AdminFee__c ?? 0.0;
+                Decimal adminFeewithVat = adminFeeVal + (adminFeeVal*vatPercentage)/100 ;
                 System.debug('122 LeasingOfferLetterGenerateController adminFeewithVat :- ' + adminFeewithVat);
-                AdminFee = leaseContract.CurrencyIsoCode +' '+formatDecimalWithCommas(leaseContract.AdminFee__c)+' + '+
-                     leaseContract.CurrencyIsoCode +' '+formatDecimalWithCommas( (leaseContract.AdminFee__c*vatPercentage)/100)+ ' = '+leaseContract.CurrencyIsoCode +' '+formatDecimalWithCommas(adminFeewithVat) ;
+                AdminFee = leaseContract.CurrencyIsoCode +' '+formatDecimalWithCommas(adminFeeVal)+' + '+
+                     leaseContract.CurrencyIsoCode +' '+formatDecimalWithCommas( (adminFeeVal*vatPercentage)/100)+ ' = '+leaseContract.CurrencyIsoCode +' '+formatDecimalWithCommas(adminFeewithVat) ;
                 
                 annualRentWithOutVAT =leaseContract.CurrencyIsoCode +' '+ formatDecimalWithCommas(leaseContract.RentalAmountAfterDiscount__c) ; 
                 annualRentVAT =leaseContract.CurrencyIsoCode +' '+ formatDecimalWithCommas(leaseContract.AnnualRentVATAmount__c) ; 
@@ -136,21 +170,29 @@ public with sharing class LeasingOfferLetterGenerateController {
                 totalRentWithVATVar = annualRentWithOutVAT +' + '+annualRentVAT +' = ' + totalRentWithVAT ;
                 contractTerm = String.ValueOf(leaseContract.LeasingContractMonths__c);
                 termofPayment = leaseContract.PaymentTerm__c;
-                Integer paymentsPerYear = Integer.valueOf(leaseContract.PaymentTerm__c.substringBefore(' '));
-                noOfPayments = String.valueOf(paymentsPerYear);
-                unitNumber = leaseContract.Unit__r.Name;
-                customerType = leaseContract.Unit__r.PropertyUsage__c ;
-                unitType = customerType.toLowerCase();
+                if (String.isNotBlank(leaseContract.PaymentTerm__c)) {
+                    String termPrefix = leaseContract.PaymentTerm__c.substringBefore(' ');
+                    if (termPrefix.isNumeric()) {
+                        noOfPayments = termPrefix;
+                    }
+                }
+                unitNumber = leaseContract.Unit__r != null ? leaseContract.Unit__r.Name : '';
+                customerType = leaseContract.Unit__r != null ? leaseContract.Unit__r.PropertyUsage__c : '';
+                unitType = customerType != null ? customerType.toLowerCase() : '';
                 gracePeriod = (leaseContract.GracePeriod__c == 0 || String.isEmpty(String.ValueOf(leaseContract.GracePeriod__c)))
                     ?  NO_GRACEPERIOD : String.ValueOf(leaseContract.GracePeriod__c) ;
                 
                 Date lsStart = leaseContract.LeasingStartDate__c;
-                leasingStartDate = DateTime.newInstance(lsStart, Time.newInstance(0, 0, 0, 0))
-                    .format('dd-MM-yyyy');
+                if (lsStart != null) {
+                    leasingStartDate = DateTime.newInstance(lsStart, Time.newInstance(0, 0, 0, 0))
+                        .format('dd-MM-yyyy');
+                }
                 
                 Date lsEnd = leaseContract.LeasingEndDate__c;
-                leasingEndDate = DateTime.newInstance(lsEnd, Time.newInstance(0, 0, 0, 0))
-                    .format('dd-MM-yyyy');
+                if (lsEnd != null) {
+                    leasingEndDate = DateTime.newInstance(lsEnd, Time.newInstance(0, 0, 0, 0))
+                        .format('dd-MM-yyyy');
+                }
                 
                 
                 
@@ -305,10 +347,10 @@ public with sharing class LeasingOfferLetterGenerateController {
      public static String generateSRNumber(LeasingOrder__c leasingOrder) {
         if (leasingOrder == null) return null;
        
-         // --- 1️⃣ Extract needed fields ---
+        // 1. Extract needed fields
         String leaseTypeChar = leasingOrder.LeaseType__c == 'Renewal' ? 'R' : 'N';
         String sapCompanyCode = leasingOrder.Project__r?.Leasing_Company__r?.LeasingSAPCompanyCode__c != null ? String.valueOf(leasingOrder.Project__r.Leasing_Company__r.LeasingSAPCompanyCode__c) : '';
-       // --- 2️⃣ Get last 5 digits of LeasingOrderNumber__c ---
+        // 2. Get last 5 digits of LeasingOrderNumber__c
         String orderNumStr = String.isNotBlank(leasingOrder.LeasingOrderNumber__c) ? leasingOrder.LeasingOrderNumber__c : (leasingOrder.Name != null ? leasingOrder.Name : '');
         String digitsOnly = orderNumStr.replaceAll('\\D', '');
         String last5Digits = '';
@@ -317,7 +359,7 @@ public with sharing class LeasingOfferLetterGenerateController {
         } else {
             last5Digits = orderNumStr.length() >= 5 ? orderNumStr.right(5) : orderNumStr.leftPad(5, '0');
         }
-        // --- 3️⃣ Assemble final SR Number using Lease Start Date year ---
+        // 3. Assemble final SR Number using Lease Start Date year
         Integer srYear = leasingOrder.LeasingStartDate__c != null 
             ? leasingOrder.LeasingStartDate__c.year() 
             : (leasingOrder.CreatedDate != null ? leasingOrder.CreatedDate.year() : Date.today().year());

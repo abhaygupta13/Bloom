@@ -46,7 +46,7 @@ public with sharing class BrokerCommissionDocuSignHandler {
         // Fetch already-generated docs for this Commission, filtered by names
         
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> documentsList = docService.getCommissionDocumentsByName(commission.Id, New List<String>(documentTypeIdToNameMap.values()));
+        List<Document__c> documentsList = docService.getDocumentsByNameAndParentIds(new List<String>(documentTypeIdToNameMap.values()), new Set<Id>{ commission.Id }, BrokerCommission__c.SObjectType);
         
         // Build a reverse map for quick lookup: Document_Name__c → Document__c.Id
         Map<String, Id> documentNameToDocId = new Map<String, Id>();

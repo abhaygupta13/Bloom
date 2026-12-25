@@ -31,7 +31,6 @@ public class MicrosoftAzureB2CUtilityTest {
         
         User__c userRecord= BCAPP_TestDataFactory.createUser('testttt');
         userRecord.Email__c=testCase.Email_Address__c;
-        userRecord.Account__c=accountRecord.id;
         
         userRecord.User_Account__c=accountRecord.id;
         
@@ -63,7 +62,7 @@ public class MicrosoftAzureB2CUtilityTest {
     static void testCreateUser() {
         Test.startTest();
         
-        User__c testUser = [SELECT Id,User_Type__c, Email__c,Account__c,Temporary_Password__c  FROM User__c LIMIT 1];
+        User__c testUser = [SELECT Id,User_Type__c, Email__c,User_Account__c,Temporary_Password__c  FROM User__c LIMIT 1];
         MicrosoftAzureB2CUtility.createUser(testUser);
         
         Test.stopTest();

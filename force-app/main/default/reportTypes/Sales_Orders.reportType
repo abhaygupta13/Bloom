@@ -965,11 +965,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Granada_Account__c</field>
-            <table>Account</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Gender_Calculation__c</field>
             <table>Account</table>
         </columns>
@@ -1085,22 +1080,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADMORNExpiryDate__c</field>
+            <field>IsCommunity__c</field>
             <table>Account</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BPType__c</field>
-            <table>Account</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementRenewalStatus__c</field>
-            <table>Account</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementExpiryDate__c</field>
+            <field>IsSegmentationExcluded__c</field>
             <table>Account</table>
         </columns>
         <masterLabel>Accounts</masterLabel>
@@ -1543,16 +1528,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Count_Verified_Receipt__c</field>
-            <table>Account.Opportunities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Amount_Verified_Receipt__c</field>
-            <table>Account.Opportunities</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Broker_Company_Agent_Name__c</field>
             <table>Account.Opportunities</table>
         </columns>
@@ -1581,17 +1556,17 @@
             <field>OpportunityType__c</field>
             <table>Account.Opportunities</table>
         </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ADHAType__c</field>
-            <table>Account.Opportunities</table>
-        </columns>
         <masterLabel>Opportunities</masterLabel>
     </sections>
     <sections>
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>Id</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsDraftOrder__c</field>
             <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
         </columns>
         <columns>
@@ -2381,16 +2356,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Count_Verified_Receipts__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Amount_Verified_Receipt__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>SAP_Buyer_BP_Number__c</field>
             <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
         </columns>
@@ -2876,47 +2841,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADHAPaymentPlanType__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckApproval__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>DBRCheckRemarks__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeStartDate__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>ServiceChargesWaiverEndDate__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UpgradedFrom__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Handover__c</field>
-            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaiver__c</field>
             <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
         </columns>
         <columns>
@@ -2926,7 +2851,47 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ServiceChargeWaivedDays__c</field>
+            <field>ServiceChargeStartDate__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Sales_Order_Pending_Amount_in_Words_Arab__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Handover__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AbuDhabiMunicipalityFees__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BloomSignedReservationFormDate__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ReservationFormCustomerSignedDate__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>TotalInstallmentPercentage__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SentToTreasury__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ResaleCutoffDate__c</field>
             <table>Account.Opportunities.OpportunityUnitsOpportunity__r</table>
         </columns>
         <masterLabel>Sales Orders</masterLabel>
@@ -3215,6 +3180,11 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>TotalRebateAmount__c</field>
+            <table>Account.Opportunities.OpportunityUnitsOpportunity__r.InstallmentLines__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Revisedateformatted__c</field>
             <table>Account.Opportunities.OpportunityUnitsOpportunity__r.InstallmentLines__r</table>
         </columns>
         <masterLabel>Installment Lines</masterLabel>

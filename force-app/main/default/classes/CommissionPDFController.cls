@@ -58,7 +58,6 @@ public class CommissionPDFController {
             Decimal vatAmount = lineTotal != null && bc.VATPercentage__c != null && bc.VATPercentage__c != 0 ? (lineTotal * bc.VATPercentage__c/100) : 0.00;
             Decimal totalWithVat = (lineTotal + vatAmount);
             Decimal sellingPrice;
-
             if((bc.SalesOrder__r.Unit__r.UnitType__c == 'Retail' || bc.SalesOrder__r.Unit__r.UnitType__c == 'Show Room')){
                 sellingPrice = bc.SalesOrder__r.SellingPrice__c;
             }
@@ -212,7 +211,8 @@ public class CommissionPDFController {
                     Id agencyId = firstRecord.SalesOrder__r.Opportunity__r.BrokerAgencyAccount__r.Id;
                     
                     DocumentService docService = DocumentService.getInstance();
-                    List<Document__c> docList = docService.getDocumentByAccountIdAndName(agencyId, 'Company Logo');
+                    List<Document__c> docList = docService.getDocumentsByNameAndParentIds(new List<String>{ 'Company Logo' }, new Set<Id>{ agencyId }, Account.SObjectType);
+
                     
                     if (!docList.isEmpty()) {
                         companyLogoContentVersionId = docList[0].Content_Version_Id__c;

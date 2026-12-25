@@ -116,24 +116,6 @@
                 <identifier>RecordEndDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.CountryRegion__c</fieldItem>
-                <identifier>RecordCountryRegion__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Group__c</fieldItem>
-                <identifier>RecordGroup__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.Category__c</fieldItem>
-                <identifier>RecordCategory__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-47d78c7f-f154-44e9-910b-7270e2b4757a</name>
         <type>Facet</type>
     </flexiPageRegions>

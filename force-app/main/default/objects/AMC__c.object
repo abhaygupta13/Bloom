@@ -167,7 +167,7 @@
     <fields>
         <fullName>EndDate__c</fullName>
         <label>End Date</label>
-        <required>false</required>
+        <required>true</required>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
@@ -187,7 +187,7 @@
     <fields>
         <fullName>StartDate__c</fullName>
         <label>Start Date</label>
-        <required>false</required>
+        <required>true</required>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
@@ -213,6 +213,31 @@
                     <default>false</default>
                     <label>Firefighting/ Fire Alarm</label>
                 </value>
+                <value>
+                    <fullName>General Maintenance Contract</fullName>
+                    <default>false</default>
+                    <label>General Maintenance Contract</label>
+                </value>
+                <value>
+                    <fullName>Housekeeping Contract</fullName>
+                    <default>false</default>
+                    <label>Housekeeping Contract</label>
+                </value>
+                <value>
+                    <fullName>Grease Trap Contract</fullName>
+                    <default>false</default>
+                    <label>Grease Trap Contract</label>
+                </value>
+                <value>
+                    <fullName>Waste Oil Collection Contract</fullName>
+                    <default>false</default>
+                    <label>Waste Oil Collection Contract</label>
+                </value>
+                <value>
+                    <fullName>Exhaust Cleaning Contract</fullName>
+                    <default>false</default>
+                    <label>Exhaust Cleaning Contract</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -232,11 +257,31 @@
         <picklistValues>
             <picklist>Type__c</picklist>
             <values>
+                <fullName>Exhaust Cleaning Contract</fullName>
+                <default>false</default>
+            </values>
+            <values>
                 <fullName>Firefighting%2F Fire Alarm</fullName>
                 <default>false</default>
             </values>
             <values>
+                <fullName>General Maintenance Contract</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Grease Trap Contract</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Housekeeping Contract</fullName>
+                <default>false</default>
+            </values>
+            <values>
                 <fullName>Pest Control</fullName>
+                <default>false</default>
+            </values>
+            <values>
+                <fullName>Waste Oil Collection Contract</fullName>
                 <default>false</default>
             </values>
         </picklistValues>

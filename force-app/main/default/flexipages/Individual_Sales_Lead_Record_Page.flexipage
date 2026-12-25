@@ -105,6 +105,9 @@
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Lead.ClickToDial</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -122,6 +125,10 @@
                 <componentInstanceProperties>
                     <name>hideChatterActions</name>
                     <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
@@ -293,14 +300,28 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.TaxRegistrationNumber__c</fieldItem>
                 <identifier>RecordTaxRegistrationNumber__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.BPType__c</fieldItem>
-                <identifier>RecordBPType__cField</identifier>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.DBRStatus__c</fieldItem>
+                <identifier>RecordDBRStatus__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.PreferredCallbackTime__c</fieldItem>
+                <identifier>RecordPreferredCallbackTime__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d9f34ed5-57de-4b1f-adb6-ead6237462ce</name>
@@ -345,6 +366,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Description</fieldItem>
                 <identifier>RecordDescriptionField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.AdditionalInformation__c</fieldItem>
+                <identifier>RecordAdditionalInformation_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-baea70b1-a65a-4590-9da5-1ba3842363e1</name>
@@ -1283,8 +1314,28 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.CompanyEmirates__c</fieldItem>
+                <identifier>RecordCompanyEmirates_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.CompanyAddress__c</fieldItem>
                 <identifier>RecordCompanyAddress_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CompanyIndustry__c</fieldItem>
+                <identifier>RecordCompanyIndustry_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c058ca9b-5a97-400c-b85c-051a8f25e3c7</name>
@@ -1299,6 +1350,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Position__c</fieldItem>
                 <identifier>RecordPosition_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.YearsOfEmployment__c</fieldItem>
+                <identifier>RecordYearsOfEmployment_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>

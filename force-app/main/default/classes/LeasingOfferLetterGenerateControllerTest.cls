@@ -60,7 +60,8 @@ private class LeasingOfferLetterGenerateControllerTest {
             Project__c              = project.Id,           // associate Unit -> Project (REQUIRED FOR TEST)
             PropertyUsage__c        = 'Residential',        // drives Residential branch in service charges
             NumberOfCarParks__c     = 2,
-            LeasingUnitSizesqm__c   = 100
+            LeasingUnitSizesqm__c   = 100,
+            SAP_Unit_Number__c      = 'SAP-A-1204'
             // TODO: add org-required fields if any (e.g., Status__c)
         );
         insert unit;
@@ -86,6 +87,7 @@ private class LeasingOfferLetterGenerateControllerTest {
             Name                         = 'LC-A-1204',
             Unit__c                      = unit.Id,               // <== UNIT ASSOCIATED TO LEASING ORDER
             Opportunity__c               = opp.Id,                // helper loads Opportunity fields
+            Account__c                   = personAccount.Id,
             OfferValidityDays__c         = 7,
             AnnualRent__c                = 120000,
             AppliedAnnualRent__c         = 115000,
@@ -111,6 +113,12 @@ private class LeasingOfferLetterGenerateControllerTest {
             // TODO: add org-required fields if any (e.g., CurrencyIsoCode for multi-currency orgs)
         );
         insert leasingOrder;
+
+        Document__c doc1 = new Document__c(
+            LeasingOrder__c = leasingOrder.Id,
+            Document_Name__c = 'Leasing Offer'
+        );
+        insert doc1;
 
         // ------------------------------
         // 5) CHILD DATA USED BY THE HELPER
@@ -234,6 +242,9 @@ private class LeasingOfferLetterGenerateControllerTest {
         System.assertEquals(4, serviceCharges.size(), 'Should return four rows.');
         
 
+        // Cordoba/Carmona check
+        System.assertEquals(false, helper.isCordobaOrCarmona, 'Bloom Gardens is not Cordoba or Carmona.');
+
         // Utility formatter
         System.assertEquals('1,234.57', LeasingOfferLetterGenerateController.formatDecimalWithCommas(1234.567));
         System.assertEquals('12.30',    LeasingOfferLetterGenerateController.formatDecimalWithCommas(12.3));
@@ -241,4 +252,77 @@ private class LeasingOfferLetterGenerateControllerTest {
 
         Test.stopTest();
     } 
+
+    @isTest
+    static void test_CordobaProject() {
+        RecordType personAccountRecordType = [SELECT Id FROM RecordType WHERE SObjectType = 'Account' AND DeveloperName = 'PersonAccount' LIMIT 1];
+        Account personAccount = new Account(
+            RecordTypeId = personAccountRecordType.Id,
+            LastName = 'Cordoba Customer', 
+            Phone = '971202521',
+            PersonEmail = 'cordoba@test.com'
+        );
+        insert personAccount;
+
+        Company__c leasingCo = new Company__c(
+            Name  = 'Bloom Leasing Co.',
+            LeasingVAT__c = 5
+        );
+        insert leasingCo;
+
+        Project__c project = new Project__c(
+            Name = 'Cordoba',
+            Leasing_Company__c = leasingCo.Id,
+            City__c = 'Abu Dhabi'
+        );
+        insert project;
+
+        Unit__c unit = new Unit__c(
+            Name = 'CRD-101',
+            Project__c = project.Id,
+            PropertyUsage__c = 'Residential',
+            SAP_Unit_Number__c = 'SAP-CRD-101'
+        );
+        insert unit;
+
+        Opportunity opp = new Opportunity(
+            Name = 'Lease CRD-101',
+            StageName = 'Prospecting',
+            CloseDate = Date.today().addDays(30),
+            AccountId = personAccount.Id
+        );
+        insert opp;
+
+        LeasingOrder__c leasingOrder = new LeasingOrder__c(
+            Name = 'LC-CRD-101',
+            Unit__c = unit.Id,
+            Opportunity__c = opp.Id,
+            Account__c = personAccount.Id,
+            Project__c = project.Id,
+            AnnualRent__c = 100000,
+            RentalAmountAfterDiscount__c = 100000,
+            LeasingContractMonths__c = 12,
+            PaymentTerm__c = '4 Installments',
+            LeasingStartDate__c = System.today() + 30,
+            LeasingEndDate__c = System.today() + 365,
+            Remarks__c = 'Key handover upon first payment.',
+            BloomTeamApprovalStatus__c = 'Approved',
+            CustomerApprovalStatus__c = 'Approved',
+            HandoverCondition__c = 'Fitted',
+            CurrentCondition__c = 'Fitted'
+        );
+        insert leasingOrder;
+
+        Document__c doc2 = new Document__c(
+            LeasingOrder__c = leasingOrder.Id,
+            Document_Name__c = 'Leasing Offer'
+        );
+        insert doc2;
+
+        Test.startTest();
+        ApexPages.StandardController sc = new ApexPages.StandardController(leasingOrder);
+        LeasingOfferLetterGenerateController helper = new LeasingOfferLetterGenerateController(sc);
+        System.assertEquals(true, helper.isCordobaOrCarmona, 'Project Cordoba must set isCordobaOrCarmona to true');
+        Test.stopTest();
+    }
 }

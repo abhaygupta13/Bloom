@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Handover_Phase_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Handover_Phase_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -333,14 +333,14 @@
                     <label>QA De-Snagging</label>
                 </value>
                 <value>
-                    <fullName>Upload SOA</fullName>
+                    <fullName>Review SOA</fullName>
                     <default>false</default>
-                    <label>Upload SOA</label>
+                    <label>Review SOA</label>
                 </value>
                 <value>
-                    <fullName>Upload SPA</fullName>
+                    <fullName>Review SPA</fullName>
                     <default>false</default>
-                    <label>Upload SPA</label>
+                    <label>Review SPA</label>
                 </value>
                 <value>
                     <fullName>Handover Keys to BAM</fullName>
@@ -487,6 +487,11 @@
                     <default>false</default>
                     <label>HO Undertaking Letter</label>
                 </value>
+                <value>
+                    <fullName>Handover Signing Document</fullName>
+                    <default>false</default>
+                    <label>Handover Signing Document</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
         <visibleLines>4</visibleLines>
@@ -553,6 +558,22 @@
         <unique>false</unique>
     </fields>
     <fields>
+        <fullName>HassantukCalculaitonrequired__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Hassantuk Calculaiton required</label>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>Hassantuk_Per_Year_Fee__c</fullName>
+        <label>Hassantuk Per Year Fee</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>2</scale>
+        <trackTrending>false</trackTrending>
+        <type>Currency</type>
+    </fields>
+    <fields>
         <fullName>HomeOrientationByBloomEmailTempId__c</fullName>
         <externalId>false</externalId>
         <label>Home Orientation By Bloom Email Temp Id</label>
@@ -600,6 +621,16 @@
         <type>Checkbox</type>
     </fields>
     <fields>
+        <fullName>PhaseNameInArabic__c</fullName>
+        <externalId>false</externalId>
+        <label>Phase Name In Arabic</label>
+        <length>255</length>
+        <required>false</required>
+        <trackTrending>false</trackTrending>
+        <type>Text</type>
+        <unique>false</unique>
+    </fields>
+    <fields>
         <fullName>Project__c</fullName>
         <deleteConstraint>SetNull</deleteConstraint>
         <label>Project</label>
@@ -614,6 +645,13 @@
         <fullName>RequiredSOAAttachment__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Required SOA Attachment</label>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>SOAGenerateRequired__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>SOA Generate Required</label>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -636,6 +674,13 @@
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>SkipDeveloperNOCinternal_FollowUP__c</fullName>
+        <defaultValue>false</defaultValue>
+        <label>Skip Developer NOC internal FollowUP</label>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>SkipHandoverCHOTasks__c</fullName>
@@ -673,6 +718,15 @@
         </valueSet>
     </fields>
     <label>Handover Phase</label>
+    <listViews>
+        <fullName>Handover_Leasing_Team_Queue_HandoverPhase</fullName>
+        <filterScope>Queue</filterScope>
+        <label>Handover Leasing Team Queue</label>
+        <queue>Handover_Leasing_Team_Queue</queue>
+        <sharedTo>
+            <allInternalUsers></allInternalUsers>
+        </sharedTo>
+    </listViews>
     <nameField>
         <label>Handover Phase Name</label>
         <type>Text</type>

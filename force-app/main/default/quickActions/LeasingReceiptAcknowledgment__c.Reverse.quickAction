@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <fieldOverrides>
-        <field>ActualBounceReversalDate__c</field>
-        <formula>TODAY()</formula>
-    </fieldOverrides>
-    <fieldOverrides>
         <field>MarkDeleteReverse__c</field>
         <formula>True</formula>
     </fieldOverrides>
@@ -25,7 +21,7 @@
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
                 <field>ReceiptReversalCategory__c</field>
-                <uiBehavior>Required</uiBehavior>
+                <uiBehavior>Edit</uiBehavior>
             </quickActionLayoutItems>
             <quickActionLayoutItems>
                 <emptySpace>false</emptySpace>
@@ -48,6 +44,11 @@
                 <emptySpace>false</emptySpace>
                 <field>ReversalApprovalRejectionRemarks__c</field>
                 <uiBehavior>Edit</uiBehavior>
+            </quickActionLayoutItems>
+            <quickActionLayoutItems>
+                <emptySpace>false</emptySpace>
+                <field>ActualBounceReversalDate__c</field>
+                <uiBehavior>Required</uiBehavior>
             </quickActionLayoutItems>
         </quickActionLayoutColumns>
     </quickActionLayout>

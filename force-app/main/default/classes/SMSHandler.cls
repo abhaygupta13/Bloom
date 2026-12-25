@@ -2,7 +2,7 @@
 Class       : SMSHandler
 Author      : Biswajeet
 Description : 
-TestClass   : SMSHandler
+TestClass   : SMSHandlerTest
 ----------------------------------------------------------------------------------------------------------------
 -- History --
 ----------------------------------------------------------------------------------------------------------------
@@ -10,315 +10,213 @@ Sr.No.  version              Date                Details
 1.          V1.0              27/07/23           Initial Version 
 2.          v2.0              19/01/24           updated null check and added Number in English Words. 
 3.			v3.0			  22/01/24			 Added SMS Logic
+4.          V4.0              15/12/2026         Refactored SMS notification logic, centralized integration
+                                                 record creation, handled recipient phone numbers,
+                                                 and removed unnecessary code.
 ****************************************************************************************************************/
-public class SMSHandler implements Queueable, Database.AllowsCallouts {
-    
-    private static final String MTD_OTP_PROCESS_TYPE_BLOOM_APP_REGISTRATION { get { return 'SMSAPI'; } }
-    
-    private SMS sms;
-    
-    public SMSHandler(SMS sms) {
-        this.sms = sms;
+public class SMSHandler {
+
+    private static final String SUPER_APP_OTP_SMS { get { return 'Super App OTP Notification'; } }
+    private static final String LEASING_PAYMENT_REMINDER_SMS { get { return 'Leasing Payment Reminder Notification'; } }
+    private static final String BROKERAGE_AGREEMENT_PENDING_SIGNATURE_SMS { get { return 'Brokerage Agreement Pending Signature Notification'; } }
+    private static final String RFI_SMS { get { return 'RFI Notification'; } }
+
+/**
+ * @description Prepares SMS integration records for sending Super App OTP notifications using the specified SMS template.
+ * @param otpList List of OTP__c records containing OTP details.
+ * @param metaData SMS template identifier used to retrieve the SMS template.
+ * @return void
+ */
+    public static void getSuperAppOTPSMS(List<OTP__c> otpList) {
+        if (otpList != null && !otpList.isEmpty()) {
+            List<IntegrationRecord__c> integrationRecords = new List<IntegrationRecord__c>();
+            NotificationService objNotificationService = NotificationService.getInstance();
+            Map<String, SMSTemplate__c> smsTemplateMap = objNotificationService.getSMSTemplates(new Set<String>{SUPER_APP_OTP_SMS});
+            for(OTP__c objOTP :otpList){
+                integrationRecords.add(objNotificationService.getSMSIntegrationRecord(objOTP, smsTemplateMap.get(SUPER_APP_OTP_SMS), new List<String>{objOTP.OTPCode__c}));
+            } 
+            IntegrationRecordService.getInstance().insertIntegrationRecords(integrationRecords);  
+        }     
     }
-    
-    public void execute(QueueableContext context) {
-        sendSMS(this.sms);
-    }
-    
-    public static void sendSMS(SMS sms) {
-        APISetting__mdt objAPISetting = MetadataService.getInstance().getAPISettingDetails(MTD_OTP_PROCESS_TYPE_BLOOM_APP_REGISTRATION);
-        HttpRequest request = new HttpRequest();
-        request.setEndpoint(objAPISetting.Endpoint__c);
-        System.debug('setEndpoint >>'+objAPISetting.Endpoint__c);
-        request.setHeader('Content-Type','application/json');
-        request.setHeader('client_id', objAPISetting.Client_Id__c);
-        request.setHeader('client_secret', objAPISetting.Client_Secret__c);
-        request.setBody(JSON.serialize(sms));
-        request.setTimeout(120000);
-        request.setMethod('POST');
-        Http http = new Http();            
-        try {
-            HttpResponse response = http.send(request);
-            System.debug('SMS API Response--->>> ' + response.getBody());
-            System.debug('Status--->>>> ' + response.getStatusCode());
-        } catch (Exception exp) {
-            System.debug('SMS Error----->>>>> ' + exp.getMessage());
-        }
-    }
-    
-    public static SMS getSuperAppOTPSMS(List<OTP__c> otpList) {
-        SMS objSMS = new SMS();
-        List<Message> messageList = new List<Message>();
-        for(OTP__c objOTP :otpList){
-            Message objMessage = new Message();
-            objMessage.channel = 'SMS';
-            objMessage.sender = 'Bloom Cares';
-            Destination objDestination = new Destination();
-            Content objContent = new Content();
-            Body objBody = new Body();
-            objDestination.to = objOTP.PhoneNumber__c;
-            objMessage.destinations = new List<Destination>{objDestination};
-                objBody.text = 'Hi, Your OTP for Bloom App is '+ objOTP.OTPCode__c +'. It is valid for 2 miniutes. Do not share it with anyone.';
-            objBody.type = 'TEXT';
-            objContent.body = objBody;
-            objMessage.content = objContent;
-            messageList.add(objMessage);
-        }
-        objSMS.messages = messageList;
-        return objSMS;
-    }
-    
-    public static SMS getBrokerAppOTPSMS(List<OTP__c> otpList) {
-        SMS objSMS = new SMS();
-        List<Message> messageList = new List<Message>();
-        for(OTP__c objOTP :otpList){
-            Message objMessage = new Message();
-            objMessage.channel = 'SMS';
-            objMessage.sender = 'Bloom Cares';
-            Destination objDestination = new Destination();
-            Content objContent = new Content();
-            Body objBody = new Body();
-            objDestination.to = objOTP.PhoneNumber__c;
-            objMessage.destinations = new List<Destination>{objDestination};
-                objBody.text = 'Hi, Your OTP for Bloom App is '+ objOTP.OTPCode__c +'. It is valid for 2 miniutes. Do not share it with anyone.';
-            objBody.type = 'TEXT';
-            objContent.body = objBody;
-            objMessage.content = objContent;
-            messageList.add(objMessage);
-        }
-        objSMS.messages = messageList;
-        return objSMS;
-    }
-    
-    // =========================================================
-    //  BAPP AGREEMENT REMINDER SMS (AGENCY + PARTNER / OWNER)
-    // =========================================================
-    
-    public static SMS getAgreementReminderSMS(List<BrokerApplication__c> apps,Map<Id, List<BrokerApplicant__c>> applicantsByApp) {
-        SMS objSMS = new SMS();
-        List<Message> messageList = new List<Message>();
-    	System.debug('apps 99 >> '+ apps);
-        System.debug('applicantsByApp 99 >> '+ applicantsByApp);
-        MetadataService metadataService = MetadataService.getInstance();
-		BAPPSMSTemplate__mdt template =
-            metadataService.getActiveSMSTemplateByName('Agreement Pending Signature');
-        System.debug('template 104 >> '+ template);
-        if (template == null || String.isBlank(template.Message_Body__c)) {
-            System.debug('return objSMS 106 >> ');
-            return objSMS; // or handle gracefully
-        }
-        for (BrokerApplication__c app : apps) {
-    
-            // ---------------- Merge fields
-            Map<String, String> mergeMap = new Map<String, String>{
-                'Application_Number' => app.ApplicationNumber__c,
-                'Initiation_Date' =>
-                    app.AgreementInitiationDate__c != null
-                        ? String.valueOf(app.AgreementInitiationDate__c)
-                        : '',
-                'Days_Remaining' =>
-                    app.AgreementInitiationDate__c != null
-                        ? String.valueOf(
-                            30 - app.AgreementInitiationDate__c.daysBetween(Date.today())
-                          )
-                        : ''
-            };
-    		System.debug('mergeMap 125 >> '+ mergeMap);
-            String smsText = template.Message_Body__c;
-            for (String key : mergeMap.keySet()) {
-                String value = mergeMap.get(key);
-                smsText = smsText.replace(
-                    '{{' + key + '}}',
-                    value != null ? value : ''
-                );
-            }
-    
-            // =========================
-            // Agency SMS
-            // =========================
-            if (String.isNotBlank(app.CompanyPhone_Number__c)
-                && String.isNotBlank(app.CountryCode__c)) {
-    
-                Message msg = new Message();
-                msg.channel = 'SMS';
-                msg.sender = 'Bloom Cares';
-    
-                Destination dest = new Destination();
-                dest.to = '+' + app.CountryCode__c + app.CompanyPhone_Number__c;
-                System.debug('dest.to 147 >> '+dest.to);
-                Body body = new Body();
-                body.type = 'TEXT';
-                body.text = smsText;
-    
-                Content content = new Content();
-                content.body = body;
-    
-                msg.destinations = new List<Destination>{ dest };
-                msg.content = content;
-    
-                messageList.add(msg);
-            }
-    		System.debug('messageList 160 >> '+ messageList);
-            // =========================
-            // Partner / Owner SMS
-            // =========================
-            if (applicantsByApp != null &&
-                applicantsByApp.containsKey(app.Id)) {
-    
-                for (BrokerApplicant__c ba :
-                     applicantsByApp.get(app.Id)) {
-    				System.debug('ba 169 >> '+ba);
-                    Message msg = new Message();
-                    msg.channel = 'SMS';
-                    msg.sender = 'Bloom Cares';
-    
-                    Destination dest = new Destination();
-                    dest.to = '+' + ba.CountryCode__c + ba.PhoneNumber__c;
-                    System.debug('dest.to 176 >> '+dest.to);
-                    Body body = new Body();
-                    body.type = 'TEXT';
-                    body.text = smsText;
-    
-                    Content content = new Content();
-                    content.body = body;
-    
-                    msg.destinations = new List<Destination>{ dest };
-                    msg.content = content;
-    
-                    messageList.add(msg);
+
+/**
+ * @description Prepares and inserts SMS integration records for brokerage agreement pending signature reminders
+ *               for agencies and their associated partners or owners using the configured SMS template.
+ *              
+ * @param apps List of BrokerApplication__c records requiring agreement reminders.
+ * @param applicantsByApp Map of Broker Application IDs to their associated BrokerApplicant__c records.
+ * @return void
+ */
+     public static void getAgreementReminderSMS(List<BrokerApplication__c> apps, Map<Id, List<BrokerApplicant__c>> applicantsByApp) {
+        NotificationService objNotificationService = NotificationService.getInstance();
+        List<IntegrationRecord__c> integrationRecords = new List<IntegrationRecord__c>();
+        if (apps != null && !apps.isEmpty()) {
+            Map<String, SMSTemplate__c> smsTemplateMap = objNotificationService.getSMSTemplates(new Set<String>{BROKERAGE_AGREEMENT_PENDING_SIGNATURE_SMS});
+            
+            for (BrokerApplication__c app : apps) {
+                // =========================
+                // Agency SMS
+                // =========================
+                List<String> templateValues = new List<String>(); 
+                templateValues.add(app.ApplicationNumber__c);
+                templateValues.add(app.AgreementInitiationDate__c != null ? String.valueOf(app.AgreementInitiationDate__c) : '');
+                templateValues.add(app.AgreementInitiationDate__c != null ? String.valueOf(30 - app.AgreementInitiationDate__c.daysBetween(Date.today())) : '');
+                
+                if (String.isNotBlank(app.CompanyPhone_Number__c) && String.isNotBlank(app.CountryCode__c)) {
+                    integrationRecords.add(objNotificationService.getSMSIntegrationRecord(app, smsTemplateMap.get(BROKERAGE_AGREEMENT_PENDING_SIGNATURE_SMS), templateValues));
                 }
-                    System.debug('messageList 189 >> '+ messageList);
+                // =========================
+                // Partner / Owner SMS
+                // =========================
+                if (applicantsByApp != null && applicantsByApp.containsKey(app.Id)) {
+                    for (BrokerApplicant__c ba : applicantsByApp.get(app.Id)) {
+                        integrationRecords.add(objNotificationService.getSMSIntegrationRecord(ba, smsTemplateMap.get(BROKERAGE_AGREEMENT_PENDING_SIGNATURE_SMS), templateValues));
+                    }
+                }
             }
+            IntegrationRecordService.getInstance().insertIntegrationRecords(integrationRecords);  
         }
-    
-        objSMS.messages = messageList;
-        System.debug('objSMS 194 >> '+ objSMS);
-        return objSMS;
     }
-    // =========================================================
-    // BAPP RFI REMINDER SMS
-    // =========================================================
-    public static SMS getRFIReminderSMS(List<RFI__c> rfiList,Map<Id, List<BrokerApplicant__c>> applicantsByApp) {
-        SMS objSMS = new SMS();
-        System.debug('rfiList 202 >> '+ rfiList);
-        System.debug('applicantsByApp 203 >> '+ applicantsByApp);
-        List<Message> messageList = new List<Message>();
-        if (rfiList == null || rfiList.isEmpty()) {
-            objSMS.messages = messageList;
-            System.debug('Inside If rfiList 207 >> '+ objSMS);
-            return objSMS;
-        }
-    
+
+/**
+ * @description Prepares and inserts SMS integration records for RFI reminders to broker agencies
+ *               and their associated partners or owners using the configured SMS template.
+ * @param rfiList List of RFI__c records requiring SMS notifications.
+ * @param applicantsByApp Map of Broker Application IDs to their associated BrokerApplicant__c records.
+ * @return void
+ */
+    public static void getRFIReminderSMS(List<RFI__c> rfiList,Map<Id, List<BrokerApplicant__c>> applicantsByApp) {
+        NotificationService objNotificationService = NotificationService.getInstance();
+        List<IntegrationRecord__c> integrationRecords = new List<IntegrationRecord__c>();
+        Map<String, SMSTemplate__c> smsTemplateMap = objNotificationService.getSMSTemplates(new Set<String>{RFI_SMS});
         //  DEDUP SET 
         Set<String> sentNumbers = new Set<String>();
-    
-        MetadataService metadataService = MetadataService.getInstance();
-		BAPPSMSTemplate__mdt template =
-            metadataService.getActiveSMSTemplateByName('RFI Raised');
-        System.debug('template 217 >> '+ template);
-        if (template == null || String.isBlank(template.Message_Body__c)) {
-            System.debug('inside if template return objSMS 219 >> '+ objSMS);
-            return objSMS; // or handle gracefully
-        }
-    
-        for (RFI__c rfi : rfiList) {
-            System.debug('rfi 224 >> '+ rfi);
-            BrokerApplication__c app = rfi.BrokerApplication__r;
-            System.debug('app 225 >> '+ app);
-            if (app == null) continue;
-    
-            String smsText = template.Message_Body__c
-                .replace('{{Application_Number}}', app.ApplicationNumber__c)
-                .replace('{{RFI_Date}}', String.valueOf(rfi.CreatedDate.date()))
-                .replace('{{View_RFI_Request}}', Label.BAPP_BloomConnectLoginPageLink);
-    		System.debug('smsText 233 >> '+ smsText);
-            // =========================
-            // Agency SMS (DEDUPED)
-            // =========================
-            if (String.isNotBlank(app.CompanyPhone_Number__c)
-                && String.isNotBlank(app.CountryCode__c)) {
-    			System.debug('inside if 239 >> ');
-                String agencyNumber = '+' + app.CountryCode__c + app.CompanyPhone_Number__c;
-    			System.debug('agencyNumber 241 >> '+agencyNumber);
-                if (!sentNumbers.contains(agencyNumber)) {
-                    sentNumbers.add(agencyNumber);
-                    System.debug('sentNumbers 244 >> '+sentNumbers);
-                    messageList.add(buildSMS(agencyNumber, smsText));
-                    System.debug('messageList 246 >> '+messageList);
-                }
-            }
-    
-            // =========================
-            // Partner / Owner SMS (DEDUPED)
-            // =========================
-            if (applicantsByApp != null && applicantsByApp.containsKey(app.Id)) {
-    			System.debug('Inside If applicantsByApp  254 >> '+ applicantsByApp);
-                for (BrokerApplicant__c ba : applicantsByApp.get(app.Id)) {
-				System.debug('ba 256 >> '+ ba);    
-                    String applicantNumber =
-                        '+' + ba.CountryCode__c + ba.PhoneNumber__c;
-    			System.debug('applicantNumber  259 >> '+ applicantNumber);
-                    if (sentNumbers.contains(applicantNumber)) {
-                        System.debug('Inside If sentNumbers  261 >> '+ sentNumbers);
-                        continue; // prevent duplicate SMS
+
+        if (rfiList != null && !rfiList.isEmpty()) {
+            for (RFI__c rfi : rfiList) {
+                BrokerApplication__c app = rfi.BrokerApplication__r;
+                if (app != null) {  
+                    List<String> templateValues = new List<String>();
+                    templateValues.add(app.ApplicationNumber__c);
+                    templateValues.add(Label.BAPP_BloomConnectLoginPageLink);
+                    // =========================
+                    // Agency SMS (DEDUPED)
+                    // =========================
+                    if (String.isNotBlank(app.CompanyPhone_Number__c) && String.isNotBlank(app.CountryCode__c)) {
+                        String agencyNumber = '+' + app.CountryCode__c + app.CompanyPhone_Number__c;
+                        if (!sentNumbers.contains(agencyNumber)) {
+                        sentNumbers.add(agencyNumber);
+                        }
+                        integrationRecords.add(objNotificationService.getSMSIntegrationRecord(app, smsTemplateMap.get(RFI_SMS), templateValues));
                     }
+            
+                    // =========================
+                    // Partner / Owner SMS (DEDUPED)
+                    // =========================
+                    if (applicantsByApp != null && applicantsByApp.containsKey(app.Id)) {
+                        for (BrokerApplicant__c ba : applicantsByApp.get(app.Id)) { 
+                            String applicantNumber = '+' + ba.CountryCode__c + ba.PhoneNumber__c; 
+                            
+                            if (sentNumbers.contains(applicantNumber)) {
+                                continue; // prevent duplicate SMS
+                            }
     
-                    sentNumbers.add(applicantNumber);
-                    System.debug('sentNumbers 266 >> '+ sentNumbers);
-                    messageList.add(buildSMS(applicantNumber, smsText));
-                    System.debug('messageList 268 >> '+ messageList);
+                            sentNumbers.add(applicantNumber);
+                            integrationRecords.add(objNotificationService.getSMSIntegrationRecord(ba, smsTemplateMap.get(RFI_SMS), templateValues));   
+                        }
+                    }
                 }
             }
         }
-    
-        objSMS.messages = messageList;
-        System.debug('objSMS 274 >> '+ objSMS);
-        return objSMS;
+        IntegrationRecordService.getInstance().insertIntegrationRecords(integrationRecords);  
     }
-    private static Message buildSMS(String phoneNumber, String text) {
-        Message msg = new Message();
-        msg.channel = 'SMS';
-        msg.sender = 'Bloom Cares';
-    
-        Destination dest = new Destination();
-        
-        dest.to = phoneNumber;
-        System.debug('dest.to 285 >> '+ dest.to);
-    
-        Body body = new Body();
-        body.type = 'TEXT';
-        body.text = text;
-    
-        Content content = new Content();
-        content.body = body;
-    
-        msg.destinations = new List<Destination>{ dest };
-        msg.content = content;
-    	System.debug('msg 296 >> '+ msg);
-        return msg;
+
+/**
+ * @description Prepares SMS integration records for eligible leasing payment reminders.
+ * @param schedules List of payment plan schedules.
+ * @return void
+ */
+    public static void getLeasingPaymentReminderSMS(List<PaymentPlanSchedule__c> schedules) {
+        NotificationService objNotificationService = NotificationService.getInstance();
+        List<IntegrationRecord__c> integrationRecords = new List<IntegrationRecord__c>();
+        if (schedules != null && !schedules.isEmpty()) {
+            Map<String, SMSTemplate__c> smsTemplateMap = objNotificationService.getSMSTemplates(new Set<String>{LEASING_PAYMENT_REMINDER_SMS});
+
+            for (PaymentPlanSchedule__c schedule : schedules) {
+                String phone = schedule.LeasingOrder__r.Account__r.PersonMobilePhone;
+                if (String.isBlank(phone)) {
+                    phone = schedule.LeasingOrder__r.Account__r.Phone;
+                }
+                if (String.isBlank(phone)) {
+                    continue;
+                }
+
+                // Do not send SMS if payment is already settled / zero balance
+                if (schedule.DueAmount__c != null && schedule.DueAmount__c <= 0) {
+                    continue;
+                }
+
+                // Safeguard: Check if Leasing Order status is active operational (skip Cancelled, Terminated, Offers, etc.)
+                if (schedule.LeasingOrder__r != null && schedule.LeasingOrder__r.isSet('Status__c') && !LeasingPaymentReminderBatch.ALLOWED_LEASING_STATUSES.contains(schedule.LeasingOrder__r.Status__c)) {
+                    continue;
+                }
+
+                // Clean and format phone number to international format (e.g. 9715xxxxxxxx)
+                phone = Utility.getInstance().cleanPhoneNumber(phone);
+                if (phone.startsWith('05') && phone.length() == 10) {
+                    phone = '971' + phone.substring(1);
+                } else if (phone.startsWith('5') && phone.length() == 9) {
+                    phone = '971' + phone;
+                }
+
+                // Strictly allow only valid UAE / Dubai mobile numbers (must start with 9715 and be exactly 12 digits)
+                if (!phone.startsWith('9715') || phone.length() != 12) {
+                    continue;
+                }
+
+                List<String> leasingPaymentReminderSMSValues = prepareLeasingPaymentReminderSMSValues(schedule);
+                schedule.LeasingOrder__r.Account__r.PersonMobilePhone = phone;
+                integrationRecords.add(objNotificationService.getSMSIntegrationRecord(schedule, smsTemplateMap.get(LEASING_PAYMENT_REMINDER_SMS), leasingPaymentReminderSMSValues));
+            }
+            IntegrationRecordService.getInstance().insertIntegrationRecords(integrationRecords); 
+        }
     }
-    
-    public class SMS {
-        public Message[] messages;
-    }
-    
-    public class Message {
-        public String channel;	//SMS
-        public String sender;	//Bloom Cares
-        public Destination[] destinations;
-        public Content content;
-    }
-    
-    public class Destination {
-        public String to;	//971528970361
-    }
-    
-    public class Content {
-        public Body body;
-    }
-    
-    public class Body {
-        public String text;	//May the Force be with you.
-        public String type;	//TEXT
+
+/**
+ * @description Prepares SMS template values for leasing payment reminders.
+ * @param schedule Payment plan schedule record.
+ * @return List<String> containing amount, unit number, project name and due date.
+ */
+    public static List<String> prepareLeasingPaymentReminderSMSValues(PaymentPlanSchedule__c schedule) {
+        List<String> leasingPaymentReminderSMSValues = new List<String>();
+        // Amount
+        Decimal amountVal = schedule.DueAmount__c != null && schedule.DueAmount__c > 0 
+            ? schedule.DueAmount__c 
+            : (schedule.Amount__c != null ? schedule.Amount__c : 0);
+        String formattedAmount = 'AED ' + amountVal.setScale(2).format();
+
+        // Unit Number
+        String unitNumber = schedule.LeasingOrder__r.Unit__r.LeasingUnitNumber__c != null 
+            ? schedule.LeasingOrder__r.Unit__r.LeasingUnitNumber__c 
+            : (schedule.LeasingOrder__r.Unit__r.Name != null ? schedule.LeasingOrder__r.Unit__r.Name : '');
+
+        // Project Name
+        String projectName = schedule.LeasingOrder__r.Project__r.Name != null 
+            ? schedule.LeasingOrder__r.Project__r.Name 
+            : (schedule.LeasingOrder__r.PropertyName__c != null ? schedule.LeasingOrder__r.PropertyName__c : '');
+
+        // Due Date (e.g. 16 September 2026)
+        Date dueDate = schedule.DueDate__c != null ? schedule.DueDate__c : schedule.PaymentStartDate__c;
+        String formattedDate = '';
+        if (dueDate != null) {
+            formattedDate = DateTime.newInstance(dueDate.year(), dueDate.month(), dueDate.day()).format('dd MMMM yyyy');
+        }
+
+        leasingPaymentReminderSMSValues.add(formattedAmount);
+        leasingPaymentReminderSMSValues.add(unitNumber);
+        leasingPaymentReminderSMSValues.add(projectName);
+        leasingPaymentReminderSMSValues.add(formattedDate);
+
+        return leasingPaymentReminderSMSValues;
     }
 }

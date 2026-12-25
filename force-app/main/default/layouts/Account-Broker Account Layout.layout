@@ -336,19 +336,11 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>ADMORNExpiryDate__c</field>
+                <field>IsCommunity__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>BPType__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>AgreementRenewalStatus__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>AgreementExpiryDate__c</field>
+                <field>IsSegmentationExcluded__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -550,8 +542,10 @@
     <relatedLists>
         <excludeButtons>MassAddToCampaign</excludeButtons>
         <excludeButtons>Merge</excludeButtons>
+        <excludeButtons>NewContact</excludeButtons>
         <fields>FULL_NAME</fields>
         <fields>BrokerType__c</fields>
+        <fields>IsActive__c</fields>
         <fields>CONTACT.EMAIL</fields>
         <fields>PrimaryContact__c</fields>
         <fields>CONTACT.PHONE1</fields>
@@ -592,6 +586,9 @@
         <relatedList>Lead.BrokerAgency__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>MassMergeCase</excludeButtons>
+        <excludeButtons>NewCase</excludeButtons>
         <fields>CASES.CASE_NUMBER</fields>
         <fields>NAME</fields>
         <fields>CASES.SUBJECT</fields>
@@ -606,6 +603,8 @@
         <relatedList>CommissionLineItem__c.BrokerAgency__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>NewCase</excludeButtons>
         <fields>CASES.CASE_NUMBER</fields>
         <fields>CASES.SUBJECT</fields>
         <fields>CASES.CREATED_DATE</fields>

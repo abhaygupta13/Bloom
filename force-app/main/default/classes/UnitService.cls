@@ -7,7 +7,6 @@
 * Version       Author      Date             Comment                                                                       
 * 1.0           Biswajeet   07AUG2024        Initial draft 
 * 2.0           Jayprakash  20AUG2024        Implemented GIS Integration
-* 3.0 			Dhanraj		06APR2026		 Added method for Direct/Indirect filtering of units
 *****************************************************************************************************/
 public without sharing class UnitService {
     
@@ -48,7 +47,7 @@ public without sharing class UnitService {
                 SellingPrice__c,MarketPrice__c,NumberOfBedrooms__c,UnitType__c,TotalArea__c,
                 TerraceArea__c,MeasuredInternalArea__c,LockedBy__c,LockExpiryTime__c,
                 NumberOfCarParks__c,Project__r.Amenities__c,Project__r.VirtualTour__c,
-                UnitCategory__c,Project__r.VideoLink__c,Is_Chiller_Enabled__c,LeasingUnitStatus__c from Unit__c where id in :unitIds];
+                UnitCategory__c,Project__r.VideoLink__c,Is_Chiller_Enabled__c,LeasingUnitStatus__c, Project__r.Contractor__c from Unit__c where id in :unitIds];
     }
     
     public static List<Unit__c> getUnitByBuilding(String buildingName){
@@ -183,14 +182,14 @@ public without sharing class UnitService {
     //Get unit records by unit ids
     public List<Unit__c> getUnitsByIds(set<Id> unitIds){
         return [SELECT Id, Name,SAP_Unit_Number__c,Project__c,BuildingSectionName__r.Project__c,Active_Sales_Order__r.Account__c,Active_Sales_Order__c,GIS_Plot_No__c,UnitType__c,UnitModel__c,PlotArea__c,ADMPlotNumber__c,
-                GIS_Object_Id__c,Status__c,SaleableArea__c,SellingPrice__c,Send_to_GIS__c,Net_Amount_Selling_Price__c,HandoverPhase__c,
+                GIS_Object_Id__c,Status__c,SaleableArea__c,SellingPrice__c,Send_to_GIS__c,Net_Amount_Selling_Price__c,HandoverPhase__c,ADHAUnitNumber__c,
                 Project__r.Name,Project__r.GIS_Service_URL__c,Customer_Name__c, Location__Longitude__s, Location__Latitude__s FROM Unit__c WHERE Id IN :unitIds];
     }
     
     //Get unit records by unit names
     public List<Unit__c> getUnitsByNames(set<String> unitNames){
         return [SELECT Id, Name,GIS_Plot_No__c,UnitType__c,UnitModel__c,PlotArea__c,ADMPlotNumber__c,
-                GIS_Object_Id__c,Status__c,SaleableArea__c,SellingPrice__c,Send_to_GIS__c,
+                GIS_Object_Id__c,Status__c,SaleableArea__c,SellingPrice__c,Send_to_GIS__c,ADHAUnitNumber__c,
                 Project__r.Name,Project__r.GIS_Service_URL__c,Customer_Name__c, Location__Longitude__s, Location__Latitude__s FROM Unit__c WHERE name IN :unitNames];
     } 
     
@@ -248,9 +247,18 @@ public without sharing class UnitService {
     }    
     //Get units by project id
     
-    public List<Unit__c> getAvailableUnitsByProjectId(Id projectId){
+    public List<Unit__c> getAvailableUnitsByProjectId(Id projectId, String directType){
         Id currentUserId = UserInfo.getUserId();
-        return [SELECT Id, Name, UnitType__c, UnitCategory__c, NumberOfBedrooms__c, Internal_Saleable_Area__c, External_Saleable_Area__c, SellingPrice__c, Direct_Indirect__c FROM Unit__c WHERE Project__c = :projectId AND (Status__c = 'Available' OR (Status__c = 'Blocked' AND BlockedBy__c = :currentUserId))];
+        String query = 'SELECT Id, Name, UnitType__c, UnitCategory__c, NumberOfBedrooms__c, ' +
+            'Internal_Saleable_Area__c, External_Saleable_Area__c, SellingPrice__c, Direct_Indirect__c ' +
+            'FROM Unit__c WHERE Project__c = :projectId ' +
+            'AND (Status__c = \'Available\' OR (Status__c = \'Blocked\' AND BlockedBy__c = :currentUserId))';
+        
+        if (String.isNotBlank(directType)) {
+            query += ' AND Direct_Indirect__c = :directType';
+        }
+        
+        return Database.query(query);
     }
     
     //Get units by project & Unit Model
@@ -262,7 +270,18 @@ public without sharing class UnitService {
     //Get units by project Unit Model & Direct/Indirect Type
     public List<Unit__c> getAvailableUnitsByProjectAndUnitModel(Id projectId, String unitModel, String directType){
         Id currentUserId = UserInfo.getUserId();
-        return [SELECT Id, Name, UnitType__c, UnitCategory__c, NumberOfBedrooms__c, Internal_Saleable_Area__c, External_Saleable_Area__c, SellingPrice__c, Direct_Indirect__c FROM Unit__c WHERE Project__c = :projectId AND UnitModel__c = :unitModel AND (Status__c = 'Available' OR (Status__c = 'Blocked' AND BlockedBy__c = :currentUserId)) AND Direct_Indirect__c =: directType];
+        
+        String query = 'SELECT Id, Name, UnitType__c, UnitCategory__c, NumberOfBedrooms__c, ' +
+            'Internal_Saleable_Area__c, External_Saleable_Area__c, SellingPrice__c, Direct_Indirect__c ' +
+            'FROM Unit__c WHERE Project__c = :projectId ' +
+            'AND UnitModel__c = :unitModel ' +
+            'AND (Status__c = \'Available\' OR (Status__c = \'Blocked\' AND BlockedBy__c = :currentUserId))';
+        
+        if (String.isNotBlank(directType)) {
+            query += ' AND Direct_Indirect__c = :directType';
+        }
+        
+        return Database.query(query);
     }    
     
     //Get unit records by unit id
@@ -303,8 +322,8 @@ public without sharing class UnitService {
                 AND Id IN (SELECT Unit__c FROM Handover__c WHERE Unit__c != null AND Is_BCC_Announcement_Sent__c = false) LIMIT 10000];
     }
    public List<Unit__c> getBCCUnitsWithHandoverPhaseAndProjectId(String projectId, String handoverPhaseId) {
-    return [SELECT Id, Name, HandoverPhase__c, BuildingSectionName__r.Name, Status__c, 
-            Active_Sales_Order__r.Name, Owner.Name, CreatedDate, Project__c,
+    return [SELECT Id, Name,HandoverPhase__c, Location__Longitude__s, Location__Latitude__s, BuildingSectionName__c,BuildingSectionName__r.Name, Status__c,Active_Sales_Order__c, Active_Sales_Order__r.Name,
+                OwnerId,Owner.Name,CreatedDate,Project__c,Unit_Status__c,
             (SELECT Id, Name, CustomerEmail__c, 
                     Unit__r.Name, Unit__r.Status__c, 
                     Sales_Order__r.Name, Building_Phase__r.Name,
@@ -314,7 +333,7 @@ public without sharing class UnitService {
                 FROM Unit__c 
             WHERE HandoverPhase__c = :handoverPhaseId 
             AND Project__c = :projectId
-            AND Id IN (SELECT Unit__c FROM Handover__c WHERE Is_BCC_Announcement_Sent__c = false) 
+            AND Id IN (SELECT Unit__c FROM Handover__c WHERE Unit__c != null AND Is_BCC_Announcement_Sent__c = false) 
             ];
     }
     
@@ -354,7 +373,12 @@ public without sharing class UnitService {
     
     public List<Unit__c> getUnitDetails (string unitId){
         
-        List<Unit__c> units = [select Id,Project__c, Building__c, BuildingSectionName__r.Project__c,Is_Chiller_Enabled__c,Name from Unit__c where Id=:unitId];
+        List<Unit__c> units = [select Id,Project__c, Building__c, BuildingSectionName__r.Project__c,Is_Chiller_Enabled__c,Name,
+                               SAP_Unit_Number__c, NumberOfBedrooms__c,hasValidSalesorder__c, ADM_Fee_Included__c,
+                               Internal_Saleable_Area__c, UnitType__c, MeasuredArea__c,PropertyUsage__c, UnitModel__c, FloorNumber__c, UnitView__c,
+                               PropertyStatus__c, SaleableArea__c, TotalRooms__c,UnitCategory__c, MeasuredInternalArea__c, TerraceArea__c,
+                               TotalArea__c, UnitPlotArea__c, SellingPrice__c,AffectionPlan__c, MarketingPlan__c,AnticipatedServiceCharges__c, BuildingSectionName__c,
+                               BuildingSectionName__r.PropertyManagementFee__c,External_Saleable_Area__c, Direct_Indirect__c from Unit__c where Id=:unitId];
         return units;
     }
     
@@ -385,7 +409,7 @@ public without sharing class UnitService {
     
     public Unit__c getUnitNVehicleParkingsByUnitIds(Id unitId){
         return [
-            SELECT Id, Name, Project__c, Project__r.Name, NumberOfCarParks__c, ActiveTenant__c,ActiveTenant__r.Name, BuildingSectionName__r.Name,Active_Sales_Order__r.Account__c,Active_Sales_Order__r.Account__r.Name
+            SELECT Id, Name, Project__c, Project__r.Name, NumberOfCarParks__c, ActiveTenant__c,ActiveTenant__r.Name, Building__r.Name, BuildingSectionName__r.Name,Active_Sales_Order__r.Account__c,Active_Sales_Order__r.Account__r.Name
             FROM Unit__c WHERE Id = :unitId
         ];
     }
@@ -527,5 +551,31 @@ public Map<Id, Unit__c> getUnitsWithFloorPlan(Set<Id> unitIds) {
         return unitVsDocumentsMap;
     }
 
-   
+   	public List<String> getUnitModelsByProjectIdAndPhaseId(Id projectId, Id buildingId) {
+        List<String> unitModelList = new List<String>();
+        for (AggregateResult ar : [SELECT UnitModel__c FROM Unit__c WHERE Project__c = :projectId AND BuildingSectionName__c = :buildingId GROUP BY UnitModel__c])  {
+            unitModelList.add(string.valueof(ar.get('UnitModel__c')));
+        }
+        return unitModelList;
+    }
+    
+    public List<Unit__c> getSalesAvailableUnits(Id projectId, Id buildingId, String unitModel, String directType) {
+        Id currentUserId = UserInfo.getUserId();
+        
+        String query = 'SELECT Id, Name, UnitType__c, UnitCategory__c, NumberOfBedrooms__c, ' +
+            'Internal_Saleable_Area__c, External_Saleable_Area__c, SellingPrice__c, Direct_Indirect__c, BuildingSectionName__c, BuildingSectionName__r.Name ' +
+            'FROM Unit__c WHERE Project__c = :projectId ' +
+            'AND (Status__c = \'Available\' OR (Status__c = \'Blocked\' AND BlockedBy__c = :currentUserId))';
+        
+        if(String.isNotBlank(unitModel)) {
+            query += ' AND UnitModel__c = :unitModel';
+        }
+        if(buildingId != null) {
+            query += ' AND BuildingSectionName__c = :buildingId';
+        }
+        if (String.isNotBlank(directType)) {
+            query += ' AND (Direct_Indirect__c = :directType OR Direct_Indirect__c = null)';
+        }
+        return Database.query(query);
+    } 
 }

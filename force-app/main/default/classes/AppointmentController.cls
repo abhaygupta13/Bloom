@@ -7,7 +7,7 @@
  * Version       Author      Date             Comment
  * 1.0           Vishwas   06AUG2026        Initial draft
  *****************************************************************************************************/
-public with sharing class AppointmentController {
+public without sharing class AppointmentController {
     
     private static final string APPOINTMENT_STR { get { return 'Appointment'; } }
     private static final string AVAILABLE_STR { get { return 'Available'; } }
@@ -29,10 +29,11 @@ public with sharing class AppointmentController {
             appointment.WhoId = getAppointmentPrefillContext(recordId).get('whoId');
             appointment.WhatId = getAppointmentPrefillContext(recordId).get('whatId');
             
-            return ActivityService.getInstance().insertEvent(appointment);
-            
+            return ActivityService.getInstance().insertEvent(appointment);   
         } catch (AuraHandledException err) {
             throw err;
+        } catch(DmlException e) {
+            throw new AuraHandledException(e.getDmlMessage(0));
         } catch (Exception e) {
             throw new AuraHandledException('Could not create appointment: ' + e.getMessage());
         }

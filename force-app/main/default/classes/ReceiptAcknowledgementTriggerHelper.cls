@@ -13,12 +13,8 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
     private static final string BOUNCE_CHEQUE_FEE_CC_EMAILS { get { return 'BounceChequeFeeCCEmails'; } }
     private static final string DOWNPAYMENT_BOUNCE_CHEQUE_FEE_CC_EMAILS { get { return 'DownpaymentBounceChequeFeeCCEmails'; } }
     private static final string MTD_CHEQUE_BOUNCE_EMAIL_TEMPLATE_ID { get { return 'ChequeBouncedETId'; } }
-    private static final string MTD_CHEQUE_BOUNCE_POOR_QUALITY_EMAIL_TEMPLATE_ID { get { return 'ChequeBouncedPoorQualityETId'; } }
-    private static final string MTD_CHEQUE_BOUNCE_SIGN_MISSING_EMAIL_TEMPLATE_ID { get { return 'ChequeBouncedSignMissingETId'; } }
-    private static final Set<String> POOR_QUALITY_EMAIL_REASONS_SET = new Set<String>{'Poor Quality','Swift Confirmation Awaited'};
-        private static final String CHEQUE_PRESENTED_BY_MISTAKE { get { return 'Cheque Presented by Mistake'; } }
+    private static final String CHEQUE_PRESENTED_BY_MISTAKE { get { return 'Cheque Presented by Mistake'; } }
     private static final String BOUNCED_CHEQUE { get { return 'Bounced Cheque'; } }
-    private static final String SIGNATURE_MISSING { get { return 'Signature Missing'; } }
     private static final String REVERSED_STR { get { return 'Reversed'; } }
     private static final String CLEARED_STR { get { return 'Cleared'; } }
     private static final String RECEIVED_STR { get { return 'Received'; } }
@@ -120,7 +116,7 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
         Update allocationRecordList;
     }
     
-    //Send email notification and create record of Sales Order Other Charges when the cheque bounced
+    // send email notification and create record of Sales Order Other Charges when the cheque bounced
     public static void sendChequeBounceNotification(Map<Id,SObject> newMap,Map<Id,SObject> oldMap){
         Map<String, String> reasonMap = new Map<String, String>{
             'Cheque Presented by Mistake' => 'Cheque_Presented_by_Mistake',
@@ -147,13 +143,9 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
         String downpaymentBounceChequeFeeCCEmails = objMetadataService.getAppSettingTextValue(DOWNPAYMENT_BOUNCE_CHEQUE_FEE_CC_EMAILS);
         List<String> downpaymentBounceChequeCCEmailAddressList = downpaymentBounceChequeFeeCCEmails.split(',');
         Id chequeBounceETId = objMetadataService.getAppSettingTextValue(MTD_CHEQUE_BOUNCE_EMAIL_TEMPLATE_ID);
-        Id ChequeBouncedPoorQualityETId = objMetadataService.getAppSettingTextValue(MTD_CHEQUE_BOUNCE_POOR_QUALITY_EMAIL_TEMPLATE_ID);
-        Id ChequeBouncedSignMissingETId = objMetadataService.getAppSettingTextValue(MTD_CHEQUE_BOUNCE_SIGN_MISSING_EMAIL_TEMPLATE_ID);
-        EmailService objEmailService = EmailService.getInstance();
+		EmailService objEmailService = EmailService.getInstance();
         List<Messaging.SingleEmailMessage> msgList =new List<Messaging.SingleEmailMessage>();
         EmailTemplate chequeBounceET = objEmailService.getEmailTemplateById(chequeBounceETId);
-        EmailTemplate ChequeBouncedPoorQualityET = objEmailService.getEmailTemplateById(ChequeBouncedPoorQualityETId);
-        EmailTemplate ChequeBouncedSignMissingET = objEmailService.getEmailTemplateById(ChequeBouncedSignMissingETId);
         
         for(Id acknowledgementRecordId : newMap.keySet()){
             ReceiptAcknowledgement__c acknowledgementRecord = (ReceiptAcknowledgement__c)newMap.get(acknowledgementRecordId);
@@ -168,7 +160,7 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
             
             for(ReceiptAcknowledgement__c objRA : receiptList){
                 String emailSubject = chequeBounceET.Subject;
-                String emailBody = POOR_QUALITY_EMAIL_REASONS_SET.contains(objRA.Reason__c) ? ChequeBouncedPoorQualityET.HtmlValue : objRA.Reason__c == SIGNATURE_MISSING ? ChequeBouncedSignMissingET.HtmlValue : chequeBounceET.HtmlValue;
+                String emailBody = chequeBounceET.HtmlValue;
                 emailSubject = emailSubject.replace('[Project_Name]', objRA.SalesOrder__r != null && objRA.SalesOrder__r.Unit__r != null && objRA.SalesOrder__r.Unit__r.Project__r != null ? objRA.SalesOrder__r.Unit__r.Project__r.Name : '');
                 emailSubject = emailSubject.replace('[Project_Arabic]', objRA.SalesOrder__r != null && objRA.SalesOrder__r.Unit__r != null && objRA.SalesOrder__r.Unit__r.Project__r != null ? objRA.SalesOrder__r.Unit__r.Project__r.ProjectNameArabic__c : '');
                 emailSubject = emailSubject.replace('[Unit_Name]', objRA.Unit__r != null ? objRA.Unit__r.Name : '');
@@ -189,8 +181,8 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
                 Boolean isReceiptAccPostHandover = objRA.Bank_Account__r.Type__c == POST_HANDOVER_STR;
                 selectedBank.BankNameCorporate__c = isReceiptAccPostHandover ? objRA.Bank_Account__r.BankNameCorporate__c : objRA.SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BankNameCorporate__c;
                 selectedBank.Name = isReceiptAccPostHandover ? objRA.Bank_Account__r.BeneficiaryNameCorporate__c : objRA.SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.BeneficiaryNameCorporate__c;
-                selectedBank.AccountNumberCorporate__c = isReceiptAccPostHandover ? objRA.Bank_Account__r.AccountNumberCorporate__c : objRA.SalesOrder__r.Virtual_Bank_Account_Number__c;
-                selectedBank.IBANNoCorporate__c = isReceiptAccPostHandover ? objRA.Bank_Account__r.IBANNoCorporate__c : objRA.SalesOrder__r.Virtual_Account_IBAN__c;
+                selectedBank.AccountNumberCorporate__c = isReceiptAccPostHandover ? objRA.Bank_Account__r.AccountNumberCorporate__c : (String.isNotBlank(objRA.SalesOrder__r.Virtual_Bank_Account_Number__c) ? objRA.SalesOrder__r.Virtual_Bank_Account_Number__c : objRA.SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.AccountNumberCorporate__c);
+                selectedBank.IBANNoCorporate__c = isReceiptAccPostHandover ? objRA.Bank_Account__r.IBANNoCorporate__c : (String.isNotBlank(objRA.SalesOrder__r.Virtual_Account_IBAN__c) ? objRA.SalesOrder__r.Virtual_Account_IBAN__c : objRA.SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.IBANNoCorporate__c);                
                 selectedBank.SwiftCodeCorporate__c = isReceiptAccPostHandover ? objRA.Bank_Account__r.SwiftCodeCorporate__c : objRA.SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__r.SwiftCodeCorporate__c;
                 // fetch Bounce cheque Bank details
                 selectedBankBounceCheque.BankNameCorporate__c = objRA.SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.BankNameCorporate__c;
@@ -291,13 +283,9 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
                 if(objReceiptAllocation.InstallmentLine__c != NULL && objReceiptAllocation.InstallmentLine__r.SAP_Document_No__c == NULL){
                     installmentIds.add(objReceiptAllocation.InstallmentLine__c);
                 }else if(objReceiptAllocation.SalesOrderOtherCharges__c != NULL && objReceiptAllocation.SalesOrderOtherCharges__r.SAP_Document_No__c == NULL){
-                    //salesOrderOtherChargesList.add(new SalesOrderOtherCharges__c(Id = objReceiptAllocation.SalesOrderOtherCharges__c, SendtoSAP__c = true));
-                
-                      salesOrderOtherChargesMap.put(objReceiptAllocation.SalesOrderOtherCharges__c, new SalesOrderOtherCharges__c(Id = objReceiptAllocation.SalesOrderOtherCharges__c, SendtoSAP__c = true));
-
+                    salesOrderOtherChargesMap.put(objReceiptAllocation.SalesOrderOtherCharges__c, new SalesOrderOtherCharges__c(Id = objReceiptAllocation.SalesOrderOtherCharges__c, SendtoSAP__c = true));
                 }
             }
-            //SalesOrderOtherChargesService.getInstance().updateOtherCharges(salesOrderOtherChargesList);
             SalesOrderOtherChargesService.getInstance().updateOtherCharges(salesOrderOtherChargesMap.values());
             
             if(!installmentIds.isEmpty()){
@@ -318,7 +306,7 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
         }
     }
     
-    public static void sendSOCToSap(Set<Id> socIds){
+    public static void sendSOCToSapdovera(Set<Id> socIds){
         SalesOrderOtherChargesService salesOrderOtherChargeService = SalesOrderOtherChargesService.getInstance();
         List<SalesOrderOtherCharges__c> listSalesOrderOtherCharge = salesOrderOtherChargeService.getSalesOrderOtherChargesByIds(socIds); 
         if(!listSalesOrderOtherCharge.isEmpty()){
@@ -343,12 +331,16 @@ public without sharing class ReceiptAcknowledgementTriggerHelper {
         objIntegrationRecordService.insertIntegrationRecords(objIntegrationRecordList);
     }
     
+       
     public static void beforeInsertAction(List<ReceiptAcknowledgement__c> newList){
         for(ReceiptAcknowledgement__c ra : newList){
             if(ra.Finance_Verified__c && ra.ReceiptPostingDate__c <= System.today()){
                 ra.SendtoSAP__c = true;
                 ra.IntegrationStatus__c = 'In Progress';
                 ra.IntegrationMessage__c = '';
+            }
+            if(ra.PaymentType__c!='Transfer of rights - Resale'){
+                ra.Status__c = 'Received';    
             }
         }
     }

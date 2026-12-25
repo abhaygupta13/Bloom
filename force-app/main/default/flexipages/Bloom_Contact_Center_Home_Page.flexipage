@@ -63,6 +63,19 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>contactCenterScheduleUpload</componentName>
+                <identifier>c_contactCenterScheduleUpload</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Email}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>yhamid@bloomholding.com</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>home:assistant</componentName>
                 <identifier>home_assistant</identifier>
             </componentInstance>

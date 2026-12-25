@@ -41,6 +41,7 @@ public inherited sharing class ServiceRequestTaskHandler {
     private static final string SUPER_APP_OPERATION_TEAM_CASE_ASSIGNMENT { get { return 'Super App Operation Team Case Assignment'; } }
     private static final string PROCESS_TYPE_SALES { get { return 'Sales'; } }
      private static final string VEHICLE_PARKING_REQUEST_RT_DEV_NAME { get { return 'VehicleParkingRequest'; } }
+    private static final string POST_SALE_PAYMENT_DEFERRAL_RT { get { return 'Post_Sale_Payment_Deferral'; } }
 
     
     private static ServiceRequestTaskHandler instance; 
@@ -170,6 +171,7 @@ public inherited sharing class ServiceRequestTaskHandler {
         attachmentCaseIds.add(Utility.getRecordTypeIdByDevName(Case.SObjectType,POP_SHARE_SR_RT));
         attachmentCaseIds.add(Utility.getRecordTypeIdByDevName(Case.SObjectType,BANK_ACC_DTAIL_SR_RT));
         attachmentCaseIds.add(Utility.getRecordTypeIdByDevName(Case.SObjectType,GENERAL_ENQUIRY_RT));
+        attachmentCaseIds.add(Utility.getRecordTypeIdByDevName(Case.SObjectType,POST_SALE_PAYMENT_DEFERRAL_RT));
         
         List<Case> casesToUpdate = new List<Case>();
         List<Messaging.SingleEmailMessage> emailList = new list<Messaging.SingleEmailMessage>(); 
@@ -198,21 +200,14 @@ public inherited sharing class ServiceRequestTaskHandler {
             if (hasNextCatalogActions && caseCatalogVsNextAction.containsKey(caseObj.ServiceCatalog__c)) {
                 ServiceAction__c nextAction = caseCatalogVsNextAction.get(caseObj.ServiceCatalog__c);   
                 Task tsk = new Task();
-                List<Task> tsks= objActivityService.fetchOpenTaskFromServiceAction(nextAction,caseobj.id);
-                System.debug(LoggingLevel.ERROR, 'ANPR TASK DEBUG 3 - NEXT ACTION=' + nextAction.Id + ', Subject=' + nextAction.TaskSubject__c + ', SubType=' + nextAction.TaskSubType__c + ', Department=' + nextAction.Department__c + ', Owner=' + nextAction.OwnerId + ', AssignToOwner=' + nextAction.AssignToOwner__c );
+                List<Task> tsks= objActivityService.fetchOpenTaskFromServiceAction(nextAction,caseobj.id); 
                 List<Task> closedTasksForDept = objActivityService.fetchClosedTaskByDept(nextAction.Department__c,caseobj.id);
-                // ================= ANPR DEBUG =================
-                System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - Case = ' + caseObj.Id + ', Case Owner = ' + caseObj.OwnerId + ', nextAction = ' + nextAction.Id + ', AssignToOwner = ' + nextAction.AssignToOwner__c );
-                System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - Existing Tasks = ' + tsks.size() );
-                System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - Closed Dept Tasks = ' + closedTasksForDept.size() );
-                // ============================================== 
                 //if there are no existing tasks for this service action, only then create a new task
                 if(tsks.isEmpty()){
                     if(superAppKYCRequestIds != null && updatedKycCaseMap.containsKey(caseObj.Id) && nextAction.Order__c == 2){
                         caseObj.OwnerId = updatedKycCaseMap.get(caseObj.Id).OwnerId;
                     }
                     tsk = objActivityService.createTaskFromServiceAction(nextAction);
-                    System.debug(LoggingLevel.ERROR, 'ANPR TASK DEBUG 5 - TASK CREATED IN MEMORY' + ', Subject=' + tsk.Subject + ', SubType=' + tsk.SubType__c );
                     tsk.WhatId = caseObj.Id; 
                     tsk.Type = 'Other';
                     tsk.Department__c = nextAction.Department__c;
@@ -233,9 +228,7 @@ public inherited sharing class ServiceRequestTaskHandler {
                           }
                         
                     }
-                    System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - FINAL TASK OWNER = ' + tsk.OwnerId );
                     taskToInsert.add(tsk); 
-                    System.debug(LoggingLevel.ERROR, 'ANPR TASK CHECK - taskToInsert SIZE = ' + taskToInsert.size() );
                 }
                 else{
                     tsk=tsks[0];  
@@ -385,7 +378,26 @@ public inherited sharing class ServiceRequestTaskHandler {
                                         }                             
                                     }
                                 }
+                                 else if(caseObj.RecordTypeId == Utility.getRecordTypeIdByDevName(Case.SObjectType,POST_SALE_PAYMENT_DEFERRAL_RT) ){
+                                PostSalePaymentDeferalCaseHandler postSaleObj = PostSalePaymentDeferalCaseHandler.getInstance();
+                                List<Messaging.EmailFileAttachment> filteredAttachments = new List<Messaging.EmailFileAttachment>();
+                                email = objEmailService.getSingleEmailMessageWithoutTargetObjectId(emailTemplateId,noReplyOWDId,caseobj.Id,toAddress,null,null);
+                                
+                                for(Messaging.EmailFileAttachment att : attachments){
+                                    if(att != null && att.getFileName() != null && 
+                                       att.getFileName().toLowerCase().contains('payment deferral fees receipt')){
+                                           filteredAttachments.add(att);
+                                       }
+                                }
+                                
+                                if(!filteredAttachments.isEmpty()){
+                                    email.setFileAttachments(filteredAttachments);
+                                }
+                                
+                                
                             }
+                            }
+                           
                         } else if(((caseObj.RecordTypeId == Utility.getRecordTypeIdByDevName(Case.SObjectType,CHEQUE_REPLACEMENT_REQUEST_RT)) ) ){
                             //&& caseObj.PreviousChequeInOffice__c == 'Yes'){
                             System.debug('::::: Email with Attachment ::::: ');
@@ -408,6 +420,8 @@ public inherited sharing class ServiceRequestTaskHandler {
                         }
                         else if((caseObj.RecordTypeId == Utility.getRecordTypeIdByDevName(Case.SObjectType,LPF_WAIVER_REQUEST_RT) && caseObj.LPFWaiverRequestApprovalStatus__c == 'Approved')) {
                             Id emailTempId = objMetadataService.getAppSettingTextValue(SERVICE_REQUEST_CUSTOMER_CLOSURE_EMAIL_TEMPLATE_ID);
+                            if(caseObj.FinanceDocumentsUploadedManually__c != 'Yes'){
+                                ChequeReplacementRequestCaseHandler.getInstance().createDocuments(new List<Case>{caseObj},caseObj.Sales_Order__c);}
                             List<Messaging.EmailFileAttachment> attachments = objEmailService.getCaseAttachmentsByDocName(caseobj.Id, new List<String>{'Statement of Account'});
                             if(attachments != null){
                                 ChequeReplacementRequestCaseHandler objChequeReplacementRequestHandler = ChequeReplacementRequestCaseHandler.getInstance();
@@ -417,7 +431,10 @@ public inherited sharing class ServiceRequestTaskHandler {
                         } else if((caseObj.RecordTypeId == Utility.getRecordTypeIdByDevName(Case.SObjectType,SOA_REQUEST_RT)) 
                                   || (caseObj.RecordTypeId == Utility.getRecordTypeIdByDevName(Case.SObjectType,LPF_WAIVER_REQUEST_RT) && caseObj.LPFWaiverRequestApprovalStatus__c == 'Approved')) {
                             Id emailTempId = objMetadataService.getAppSettingTextValue(SERVICE_REQUEST_CUSTOMER_CLOSURE_EMAIL_TEMPLATE_ID);
-                            List<Messaging.EmailFileAttachment> attachments = objEmailService.getCaseAttachmentsByDocName(caseobj.Id, new List<String>{'Statement of Account'});
+                              if(caseObj.FinanceDocumentsUploadedManually__c != 'Yes'){
+                                      SOARequestCaseHandler.getInstance().createDocuments(new List<Case>{caseObj},caseObj.Sales_Order__c);
+                              }
+                             List<Messaging.EmailFileAttachment> attachments = objEmailService.getCaseAttachmentsByDocName(caseobj.Id, new List<String>{'Statement of Account'});
                             if(attachments != null){
                                 SOARequestCaseHandler objChequeReplacementRequestHandler = SOARequestCaseHandler.getInstance(); 
                                 email = objChequeReplacementRequestHandler.sendClosureEmail(emailTempId, noReplyOWDId, caseobj.Id, toAddress, jointOwnerEmail, null,attachments);
@@ -432,6 +449,7 @@ public inherited sharing class ServiceRequestTaskHandler {
                         } else if (caseObj.RecordTypeId != Utility.getRecordTypeIdByDevName(Case.SObjectType,SALES_OPERATION_CATEGORY)){
                             email = objEmailService.getSingleEmailMessageWithoutTargetObjectId(emailTemplateId, noReplyOWDId, caseobj.Id, toAddress, null, null);
                         }
+                       
 
                         if(caseObj.RecordTypeId == Utility.getRecordTypeIdByDevName(Case.SObjectType,TAWTHEEQ_ENROLLMENT_RT)) {
                             Id emailTempId = objMetadataService.getAppSettingTextValue(TAWTHEEQ_ENROLLMENT_SR_CLOSURE_LEASING_ETID);
@@ -487,6 +505,12 @@ public inherited sharing class ServiceRequestTaskHandler {
         if (!tasksToClose.isEmpty()) {
             activityService.closeTasks(tasksToClose); 
         }
+    }
+    public void closeAllOpenTasks(Set<Id> caseIds) {
+        if (caseIds == null || caseIds.isEmpty()) return;
+        ActivityService activityService = ActivityService.getInstance();
+        List<Task> taskList = activityService.getOpenTasksBywhatIds(caseIds);
+        activityService.closeTasks(taskList); 
     }
     public void reassignCurrentTask(Id caseId,String commentBody,String reason,Id userId) {
         ActivityService activityService = ActivityService.getInstance();

@@ -25,9 +25,6 @@ global class BCAPP_MoveoutUserDeactivationBatch implements database.batchable<so
         for(Case eachCase:lstCases){
             setInventoryId.add(eachCase.Unit__c);
             setUserID.add(eachCase.Account.User__c);
-            if(!test.isrunningtest()){
-                MicrosoftAzureB2CUtility.deactivateUser(eachCase.Id,eachCase.Account.User__r.Azure_UserId__c);
-            }
         }   
 
         for(User__c eachuser:[SELECT isActive__c FROM User__c where ID IN:setUserID]){

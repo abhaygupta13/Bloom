@@ -137,7 +137,6 @@ public class BCAPP_MoveInServiceHandlerTest {
             Name = 'Test User', 
             Email__c = 'testuser@example.com', 
             user_account__c = acc.Id,
-            Username__c = 'testuser@example.com',
             User_Type__c = 'Owner'
         );
         insert customUser;

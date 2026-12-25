@@ -455,9 +455,9 @@ public static void testNotifyCustomersCoverage() {
     hoPhase.HomeOrientationByBloomEmailTempId__c = '00X000000000008AAA';
     insert hoPhase;
 
-    Handover__c ho = [SELECT Id, Sub_Status__c, Handover_Phase__c FROM Handover__c WHERE Customer_Email__c = 'test@gmail.com' LIMIT 1];
+    Handover__c ho = [SELECT Id,Hassantukrenewalfeespaid__c,Cut_Off_Date_Confirm__c,Cutoff_Date__c,CutoffDateChangeReason__c, Sub_Status__c, Handover_Phase__c FROM Handover__c WHERE Customer_Email__c = 'test@gmail.com' LIMIT 1];
     ho.Handover_Phase__c = hoPhase.Id;
-    ho.Sub_Status__c = 'New';
+   
     update ho;
 
     System.runAs(adminUser) {
@@ -485,19 +485,21 @@ public static void testNotifyCustomersCoverage() {
 
         // Branch 5: Handover Completed
         ho.Sub_Status__c = 'Handover Completed';
+        ho.Cut_Off_Date_Confirm__c= true;
+        ho.Hassantukrenewalfeespaid__c= 'NO';
         ho.CongratulationOnHandoverEmailsent__c = false;
         update ho;
 
       
 
         // Branch 6B: CHO De-Snagging - Customer Delegate to BLoom
-        ho.Sub_Status__c = 'CHO De-Snagging';
+       
         ho.Customer_Availability_for_CHO__c = 'Customer Delegate to BLoom';
         ho.PropertyHomeOrientationByBloom__c = false;
         update ho;
 
         // Branch 6C: CHO De-Snagging - Customer Not available
-        ho.Sub_Status__c = 'CHO Snagging';
+     
         ho.Customer_Availability_for_CHO__c = 'Customer Not available';
         ho.PropertyHomeOrientationWOCustomer__c = false;
         update ho;

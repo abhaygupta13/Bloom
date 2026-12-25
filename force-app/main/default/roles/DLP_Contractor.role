@@ -5,5 +5,5 @@
     <mayForecastManagerShare>false</mayForecastManagerShare>
     <name>DLP Contractor</name>
     <opportunityAccessLevel>Edit</opportunityAccessLevel>
-    <parentRole>Manager_Handover_DLP</parentRole>
+    <parentRole>Senior_Manager_Handover_DLP</parentRole>
 </Role>

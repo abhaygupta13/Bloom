@@ -247,7 +247,7 @@ public inherited sharing class ChequeReplacementRequestCaseHandler {
         Map<Id, ContentVersion> contentVersionMap;
         if(salesOrderId != NULL) {
             SOACVId = SalesSOAPDFController.generateAndAttachPdf(salesOrderId);
-            paymentReceiptCVId = DocumentGenerationPDFHandler.generateAndAttachPdf(salesOrderId, 'generateReceipt');
+            paymentReceiptCVId = SalesReceiptController.generateAndAttachPdf(salesOrderId);
             System.debug('SOACVId ::::: '+ SOACVId);
             List<Id> contentVersionIdList = new List<Id>();
             if((SOACVId != NULL && SOACVId != '') || (paymentReceiptCVId != NULL && paymentReceiptCVId != '')){

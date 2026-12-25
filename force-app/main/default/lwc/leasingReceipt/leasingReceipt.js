@@ -5,6 +5,7 @@ import LEASING_RECEIPT_OBJECT from '@salesforce/schema/LeasingReceiptAcknowledgm
 import PAYMENT_TYPE_FIELD from '@salesforce/schema/LeasingReceiptAcknowledgment__c.PaymentType__c';
 import BEING_TOWARDS_FIELD from '@salesforce/schema/LeasingReceiptAcknowledgment__c.BeingTowards__c';
 import BANK_NAME_FIELD from '@salesforce/schema/LeasingReceiptAcknowledgment__c.BankName__c';
+import COLLECTION_METHOD_FIELD from '@salesforce/schema/LeasingReceiptAcknowledgment__c.CollectionMethod__c';
 import loadData from '@salesforce/apex/LeasingReceiptController.loadData';
 import saveReceipt from '@salesforce/apex/LeasingReceiptController.saveReceipt';
 import { CloseActionScreenEvent } from 'lightning/actions';
@@ -25,10 +26,19 @@ export default class LeasingReceipt extends LightningElement {
     paymentTypeOptions = [];
     recordTypeId;
     beingTowardsOptions = [];
+    rawBeingTowardsOptions = [];
     beingTowardsValues = [];
+    collectionMethod;
+    orderCollectionMethod = 'Collected under Bloom Name';
+    collectionMethodOptions = [
+        { label: 'Collected under Bloom Name', value: 'Collected under Bloom Name' },
+        { label: 'Submitted to Landlord', value: 'Submitted to Landlord' }
+    ];
+    isThirdParty = false;
     isIntercompany = false;
     isBankChargesApplicable = false;
     isSaveDisabled = false;
+    allowPdcAsAdvance = false;
     receivingEntity;
     bankCharges;
     accountName;
@@ -73,6 +83,16 @@ export default class LeasingReceipt extends LightningElement {
     wiredBankNames({ data, error }) {
         if (data) {
             this.bankNameOptions = data.values;
+        }
+    }
+
+    @wire(getPicklistValues, {
+        recordTypeId: '$recordTypeId',
+        fieldApiName: COLLECTION_METHOD_FIELD
+    })
+    wiredCollectionMethods({ data, error }) {
+        if (data) {
+            this.collectionMethodOptions = data.values;
         }
     }
 
@@ -139,7 +159,8 @@ export default class LeasingReceipt extends LightningElement {
     wiredBeingTowards({ data, error }) {
 
         if (data) {
-            this.beingTowardsOptions = data.values;
+            this.rawBeingTowardsOptions = data.values;
+            this.buildBeingTowardsOptions();
         }
     }
 
@@ -161,13 +182,99 @@ export default class LeasingReceipt extends LightningElement {
         }
     }
 
+    get isCollectionMethodDisabled() {
+        return this.orderCollectionMethod === 'Collected under Bloom Name';
+    }
+
+    handleCollectionMethod(event) {
+        if (!this.isThirdParty || this.isCollectionMethodDisabled) {
+            this.collectionMethod = this.isThirdParty ? 'Collected under Bloom Name' : null;
+            return;
+        }
+        this.collectionMethod = event.detail.value;
+        this.checkCollectionMethod();
+    }
+
     handleBeingTowards(event) {
         this.beingTowardsValues = event.detail.value;
+        // Preserve existing Collection Method logic.
+  this.checkCollectionMethod();
+  // Third Party + Collected under Bloom Name:
+  // allow only one Being Towards value.
+  if (
+    this.isThirdParty &&
+    this.collectionMethod === 'Collected under Bloom Name' &&
+    this.beingTowardsValues.length > 1
+  ) {
+    const bloomCollectionFee = this.beingTowardsValues.find(
+      val =>
+        val &&
+        (
+          val.toLowerCase().includes('admin') ||
+          val.toLowerCase().includes('security')
+        )
+    );
+    this.beingTowardsValues = [
+      bloomCollectionFee || this.beingTowardsValues[0]
+    ];
+    this.dispatchEvent(
+      new ShowToastEvent({
+        title: 'Notice',
+        message: 'Only one Being Towards value can be selected when Collection Method is Collected under Bloom Name.',
+        variant: 'warning'
+      })
+    );
+  }
         this.filterRows();
+
+        }
+  checkCollectionMethod() {
+    if (!this.isThirdParty) {
+      this.collectionMethod = null;
+      return;
+    }
+    if (this.orderCollectionMethod === 'Collected under Bloom Name') {
+      this.collectionMethod = 'Collected under Bloom Name';
+      return;
+    }
+    const hasBloomCollectionFee = this.beingTowardsValues && this.beingTowardsValues.some(val =>
+      val && (val.toLowerCase().includes('admin') || val.toLowerCase().includes('security'))
+    );
+    if (hasBloomCollectionFee) {
+      this.collectionMethod = 'Collected under Bloom Name';
+    } else {
+      this.collectionMethod = this.orderCollectionMethod || 'Submitted to Landlord';
+    }
+    }
+
+    checkIfAdvanceDate() {
+        if (this.leasingStartDate) {
+            const leasingStart = new Date(this.leasingStartDate);
+            leasingStart.setHours(0, 0, 0, 0);
+
+            if (this.chequeDate) {
+                const cDate = new Date(this.chequeDate);
+                cDate.setHours(0, 0, 0, 0);
+                if (cDate < leasingStart) {
+                    this.isAdvance = true;
+                    return true;
+                }
+            }
+            if (this.verifyDate) {
+                const pDate = new Date(this.verifyDate);
+                pDate.setHours(0, 0, 0, 0);
+                if (pDate < leasingStart) {
+                    this.isAdvance = true;
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     handleChequeDate(event) {
         this.chequeDate = event.target.value;
+        this.checkIfAdvanceDate();
         
         // Clear custom validity when user changes the date
         const chequeDateField = this.template.querySelector('.date-field');
@@ -180,6 +287,7 @@ export default class LeasingReceipt extends LightningElement {
     handleVerifyDate(event) {
         this.verifyDate = event.target.value;
         this.receiptDate = this.verifyDate;
+        this.checkIfAdvanceDate();
         
         // Clear custom validity when user changes the date
         const dateFields = this.template.querySelectorAll('.date-field');
@@ -228,12 +336,26 @@ export default class LeasingReceipt extends LightningElement {
                 this.bankAccountNumber = result.bankAccountNumber;
                 this.sapContract = result.sapContract;
                 this.leasingStartDate = result.leasingStartDate;
+                this.allowPdcAsAdvance = result.allowPdcAsAdvance === true;
+                this.isThirdParty = result.isThirdParty === true;
+                if (!this.isThirdParty) {
+                    this.orderCollectionMethod = null;
+                    this.collectionMethod = null;
+                } else {
+                    this.orderCollectionMethod = result.collectionMethod || 'Submitted to Landlord';
+                    this.collectionMethod = this.orderCollectionMethod;
+                }
 
                 this.allRows = result?.rows;
+                this.buildBeingTowardsOptions();
                 this.filterRows();
+                this.checkIfAdvanceDate();
 
                 if (!this.rows || this.rows.length === 0) {
                     this.isAdvance = true;
+                }
+                if (this.isThirdParty) {
+                    this.isAdvance = false;
                 }
 
                 console.log('Rows:', this.rows);
@@ -266,28 +388,36 @@ export default class LeasingReceipt extends LightningElement {
         this.amount = event.target.value;
     }
 
-    // handleApply(event){
+    handleApply(event){
+        const index = event.target.dataset.index;
+        const checked = event.target.checked;
 
-    //     const index = event.target.dataset.index;
-    //     const checked = event.target.checked;
+        let updatedRows = JSON.parse(JSON.stringify(this.rows));
 
-    //     let updatedRows = JSON.parse(JSON.stringify(this.rows));
+        updatedRows[index].apply = checked;
 
-    //     updatedRows[index].apply = checked;
+        if (checked) {
+            updatedRows[index].appliedAmount = updatedRows[index].totalAmount;
+        } else {
+            updatedRows[index].appliedAmount = null;
+        }
 
-    //     this.rows = updatedRows;
-    // }
+        this.rows = updatedRows;
+    }
 
     handleAppliedAmount(event) {
-
         const index = event.target.dataset.index;
         const value = event.target.value;
 
         let updatedRows = JSON.parse(JSON.stringify(this.rows));
 
+        const appliedAmount = value ? Number(value) : null;
+        const totalAmount = Number(updatedRows[index].totalAmount);
+
         updatedRows[index] = {
             ...updatedRows[index],
-            appliedAmount: value ? Number(value) : null
+            appliedAmount: appliedAmount,
+            apply: appliedAmount !== null && appliedAmount === totalAmount
         };
 
         this.rows = updatedRows;
@@ -304,13 +434,14 @@ export default class LeasingReceipt extends LightningElement {
     }
 
     handleSave() {
+        this.checkIfAdvanceDate();
 
         if (this.verifyDate && this.leasingStartDate) {
 
             const postingDate = new Date(this.verifyDate);
             const leasingStart = new Date(this.leasingStartDate);
             console.log('274');
-            if (postingDate < leasingStart) {
+            if (postingDate < leasingStart && !this.isAdvance) {
                 console.log('true');
 
                 this.dispatchEvent(
@@ -352,7 +483,7 @@ export default class LeasingReceipt extends LightningElement {
                     const postingDate = new Date(this.verifyDate);
                     postingDate.setHours(0, 0, 0, 0);
 
-                    if (postingDate > today) {
+                    if (postingDate > today && !this.allowPdcAsAdvance) {
                         isDateValid = false;
                         dateFields[1].setCustomValidity('Posting Date cannot be in future for advance payment');
                     } else {
@@ -365,7 +496,7 @@ export default class LeasingReceipt extends LightningElement {
                     const chequeDate = new Date(this.chequeDate);
                     chequeDate.setHours(0, 0, 0, 0);
 
-                    if (chequeDate > today) {
+                    if (chequeDate > today && !this.allowPdcAsAdvance) {
                         isDateValid = false;
                         dateFields[0].setCustomValidity('Maturity/Value/Cheque Date cannot be in future for advance payment');
                     } else {
@@ -380,8 +511,8 @@ export default class LeasingReceipt extends LightningElement {
                 dateFields[1].setCustomValidity('');
             }
 
-            // Restrict allocation to future due dates when cheque date is today
-            if (this.chequeDate) {
+            // Restrict allocation to future due dates when cheque date is today (Only if NOT advance payment)
+            if (this.chequeDate && !this.isAdvance) {
                 const chequeDate = new Date(this.chequeDate);
                 chequeDate.setHours(0, 0, 0, 0);
 
@@ -478,9 +609,10 @@ export default class LeasingReceipt extends LightningElement {
                 IsIntercompanyTransaction__c: this.isIntercompany,
                 ReceivingEntity__c: this.receivingEntity,
                 BankChargesApplicable__c: this.isBankChargesApplicable,
-                IsAdvancePayment__c: this.isAdvance,
+                IsAdvancePayment__c: this.isThirdParty ? false : this.isAdvance,
                 BankCharges__c: this.bankCharges,
-                Note__c : this.note
+                Note__c : this.note,
+                CollectionMethod__c: this.isThirdParty ? this.collectionMethod : null
             };
             // Validate that if isAdvance is true, at least one row should have appliedAmount
             if (!this.isAdvance) {
@@ -558,6 +690,57 @@ export default class LeasingReceipt extends LightningElement {
         }
     }
 
+    buildBeingTowardsOptions() {
+        if (!this.allRows || !this.rawBeingTowardsOptions || this.rawBeingTowardsOptions.length === 0) {
+            return;
+        }
+
+        const validPicklistMap = new Map();
+        this.rawBeingTowardsOptions.forEach(opt => {
+            validPicklistMap.set(opt.value.toLowerCase(), opt);
+        });
+
+        const dynamicOptions = [];
+        const addedValues = new Set();
+
+        // 1. Only include 'Rent Installment' if active payment schedules exist on this order
+        const hasSchedules = this.allRows.some(row => row.type === 'schedule');
+        if (hasSchedules) {
+            const rentOpt = validPicklistMap.get('rent installment');
+            const rentVal = rentOpt ? rentOpt.value : 'Rent Installment';
+            const rentLabel = rentOpt ? rentOpt.label : 'Rent Installment';
+            dynamicOptions.push({ label: rentLabel, value: rentVal });
+            addedValues.add(rentVal.toLowerCase());
+        }
+
+        // 2. Only include Other Charges that actually exist on this Leasing Order
+        this.allRows.forEach(row => {
+            if (row.type === 'charge' && row.subType) {
+                const subTypeLower = row.subType.toLowerCase();
+                if (!addedValues.has(subTypeLower)) {
+                    if (validPicklistMap.has(subTypeLower)) {
+                        const matchedOpt = validPicklistMap.get(subTypeLower);
+                        dynamicOptions.push({ label: matchedOpt.label, value: matchedOpt.value });
+                        addedValues.add(matchedOpt.value.toLowerCase());
+                    } else {
+                        dynamicOptions.push({ label: row.subType, value: row.subType });
+                        addedValues.add(subTypeLower);
+                    }
+                }
+            }
+        });
+
+        // 3. Fallback: if no schedules or charges exist on the order, default to Rent Installment
+        if (dynamicOptions.length === 0) {
+            const rentOpt = validPicklistMap.get('rent installment');
+            const rentVal = rentOpt ? rentOpt.value : 'Rent Installment';
+            const rentLabel = rentOpt ? rentOpt.label : 'Rent Installment';
+            dynamicOptions.push({ label: rentLabel, value: rentVal });
+        }
+
+        this.beingTowardsOptions = dynamicOptions;
+    }
+
         filterRows() {
             try {
                 console.log(this.beingTowardsValues)
@@ -575,7 +758,11 @@ export default class LeasingReceipt extends LightningElement {
                         )
                     ];
                 }
-                this.isAdvance = !this.rows || this.rows.length === 0;
+                if (!this.rows || this.rows.length === 0) {
+                    this.isAdvance = true;
+                } else {
+                    this.checkIfAdvanceDate();
+                }
             } catch (e) {
                 console.log(e.body.message)
             }
@@ -584,5 +771,12 @@ export default class LeasingReceipt extends LightningElement {
 get saveButtonLabel() {
             return this.isSaveDisabled ? 'Saving...' : 'Save';
         }
+
+        get maxBeingTowardsSelections() {
+  return this.isThirdParty &&
+    this.collectionMethod === 'Collected under Bloom Name'
+    ? 1
+    : undefined;
+}
 
     }

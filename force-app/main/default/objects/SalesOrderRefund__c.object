@@ -154,8 +154,8 @@
     <enableFeeds>false</enableFeeds>
     <enableHistory>false</enableHistory>
     <enableLicensing>false</enableLicensing>
-    <enableReports>false</enableReports>
-    <enableSearch>false</enableSearch>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
     <externalSharingModel>Private</externalSharingModel>
@@ -231,6 +231,13 @@
         <type>Lookup</type>
     </fields>
     <fields>
+        <fullName>RefundDate__c</fullName>
+        <label>Refund Date</label>
+        <required>false</required>
+        <trackTrending>false</trackTrending>
+        <type>Date</type>
+    </fields>
+    <fields>
         <fullName>Remarks__c</fullName>
         <label>Remarks</label>
         <required>false</required>
@@ -279,13 +286,30 @@
         </valueSet>
     </fields>
     <label>Sales Order Refund</label>
+    <listViews>
+        <fullName>All</fullName>
+        <columns>NAME</columns>
+        <columns>SalesOrder__c</columns>
+        <columns>Receipt__c</columns>
+        <columns>Amount__c</columns>
+        <columns>OWNER.ALIAS</columns>
+        <columns>RefundDate__c</columns>
+        <columns>Status__c</columns>
+        <filterScope>Everything</filterScope>
+        <label>All</label>
+    </listViews>
     <nameField>
         <displayFormat>RF-{000000}</displayFormat>
         <label>Sales Order Refund #</label>
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Sales order Refunds</pluralLabel>
-    <searchLayouts/>
+    <searchLayouts>
+        <searchResultsAdditionalFields>SalesOrder__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Amount__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>Receipt__c</searchResultsAdditionalFields>
+        <searchResultsAdditionalFields>RefundDate__c</searchResultsAdditionalFields>
+    </searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
     <visibility>Public</visibility>
 </CustomObject>

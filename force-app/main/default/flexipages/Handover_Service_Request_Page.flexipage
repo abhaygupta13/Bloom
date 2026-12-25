@@ -25,18 +25,15 @@
                         <valueListItems>
                             <value>Case.CaseCloseAction</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!$User.Profile.Name}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>CRM Operations</rightValue>
-                                </criteria>
                                 <criteria>
                                     <leftValue>{!Record.Status}</leftValue>
                                     <operator>NE</operator>
                                     <rightValue>Closed</rightValue>
                                 </criteria>
                             </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Case.Cancel</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -54,6 +51,10 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>hideChatterActions</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideSlackAction</name>
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -159,20 +160,32 @@
         </itemInstances>
         <itemInstances>
             <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.No_of_Withdrawal_Cheques__c</fieldItem>
                 <identifier>RecordNo_of_Withdrawal_Cheques__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.RelevantDate__c</fieldItem>
-                <identifier>RecordRelevantDate__cField</identifier>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IsDocumentAvailable__c</fieldItem>
+                <identifier>RecordIsDocumentAvailable__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
             <fieldInstance>
-                <fieldItem>Record.FloorPlan__c</fieldItem>
-                <identifier>RecordFloorPlan__cField</identifier>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.NameofCorporate__c</fieldItem>
+                <identifier>RecordNameofCorporate__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-96jspkqstwf</name>
@@ -237,6 +250,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Resolution_Code__c</fieldItem>
                 <identifier>RecordResolution_Code_cField2</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StopEmailsToCustomer__c</fieldItem>
+                <identifier>RecordStopEmailsToCustomer_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-7i8eatrz89c</name>

@@ -516,11 +516,6 @@
         <label>Indonesia</label>
     </customValue>
     <customValue>
-        <fullName>Iran</fullName>
-        <default>false</default>
-        <label>Iran</label>
-    </customValue>
-    <customValue>
         <fullName>Iraq</fullName>
         <default>false</default>
         <label>Iraq</label>
@@ -619,11 +614,6 @@
         <fullName>Liberia</fullName>
         <default>false</default>
         <label>Liberia</label>
-    </customValue>
-    <customValue>
-        <fullName>Libya</fullName>
-        <default>false</default>
-        <label>Libya</label>
     </customValue>
     <customValue>
         <fullName>Liechtenstein</fullName>
@@ -816,11 +806,6 @@
         <label>Norfolk Island</label>
     </customValue>
     <customValue>
-        <fullName>North Korea</fullName>
-        <default>false</default>
-        <label>North Korea</label>
-    </customValue>
-    <customValue>
         <fullName>Northern Mariana Islands</fullName>
         <default>false</default>
         <label>Northern Mariana Islands</label>
@@ -1001,11 +986,6 @@
         <label>Solomon Islands</label>
     </customValue>
     <customValue>
-        <fullName>Somalia</fullName>
-        <default>false</default>
-        <label>Somalia</label>
-    </customValue>
-    <customValue>
         <fullName>South Africa</fullName>
         <default>false</default>
         <label>South Africa</label>
@@ -1029,11 +1009,6 @@
         <fullName>Sri Lanka</fullName>
         <default>false</default>
         <label>Sri Lanka</label>
-    </customValue>
-    <customValue>
-        <fullName>Sudan</fullName>
-        <default>false</default>
-        <label>Sudan</label>
     </customValue>
     <customValue>
         <fullName>Suriname</fullName>
@@ -1246,10 +1221,36 @@
         <label>Republic of Korea</label>
     </customValue>
     <customValue>
-        <fullName>الهند</fullName>
+        <fullName>Sudan</fullName>
+        <default>false</default>
+        <label>Sudan</label>
+    </customValue>
+    <customValue>
+        <fullName>Iran</fullName>
+        <default>false</default>
+        <label>Iran</label>
+    </customValue>
+    <customValue>
+        <fullName>Viet Nam</fullName>
+        <default>false</default>
+        <label>Viet Nam</label>
+    </customValue>
+    <customValue>
+        <fullName>Venezuela, Bolivarian Republic of</fullName>
+        <default>false</default>
+        <label>Venezuela, Bolivarian Republic of</label>
+    </customValue>
+    <customValue>
+        <fullName>Czechia</fullName>
         <default>false</default>
         <isActive>false</isActive>
-        <label>الهند</label>
+        <label>Czechia</label>
+    </customValue>
+    <customValue>
+        <fullName>الإمارات العربية المتحدة</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>الإمارات العربية المتحدة</label>
     </customValue>
     <customValue>
         <fullName>Hong Kong SAR China</fullName>
@@ -1258,10 +1259,28 @@
         <label>Hong Kong SAR China</label>
     </customValue>
     <customValue>
-        <fullName>الإمارات العربية المتحدة</fullName>
+        <fullName>الهند</fullName>
         <default>false</default>
         <isActive>false</isActive>
-        <label>الإمارات العربية المتحدة</label>
+        <label>الهند</label>
+    </customValue>
+    <customValue>
+        <fullName>Somalia</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Somalia</label>
+    </customValue>
+    <customValue>
+        <fullName>North Korea</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>North Korea</label>
+    </customValue>
+    <customValue>
+        <fullName>Libya</fullName>
+        <default>false</default>
+        <isActive>false</isActive>
+        <label>Libya</label>
     </customValue>
     <masterLabel>Country Picklist</masterLabel>
     <sorted>false</sorted>

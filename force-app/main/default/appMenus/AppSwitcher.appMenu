@@ -53,19 +53,15 @@
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
+        <name>standard__LightningInstrumentation</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
         <name>standard__LightningBolt</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>CPQIntegrationUserApp</name>
-        <type>ConnectedApp</type>
-    </appMenuItems>
-    <appMenuItems>
         <name>standard__SalesforceCMS</name>
-        <type>CustomApplication</type>
-    </appMenuItems>
-    <appMenuItems>
-        <name>standard__AppLauncher</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
@@ -89,15 +85,11 @@
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>Bloom_Finance</name>
+        <name>Bloom_Sales_Finance</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
         <name>Bloom_Contact_Center</name>
-        <type>CustomApplication</type>
-    </appMenuItems>
-    <appMenuItems>
-        <name>Bloom_IT_Administration</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
@@ -329,12 +321,16 @@
         <type>ConnectedApp</type>
     </appMenuItems>
     <appMenuItems>
-        <name>Bloom_Community_App</name>
+        <name>Bloom_Community</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
         <name>ADHA_System_Integration</name>
         <type>ConnectedApp</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>BFM_Nectar_Integration_App</name>
+        <type>ExternalClientApplication</type>
     </appMenuItems>
     <appMenuItems>
         <name>Bloom_Collections</name>
@@ -357,7 +353,11 @@
         <type>ConnectedApp</type>
     </appMenuItems>
     <appMenuItems>
-        <name>Bloom_FM</name>
+        <name>Community_Payment_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Bloom_Facility_Management</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
@@ -373,19 +373,39 @@
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>Field_Service_Console</name>
+        <name>standard__DigitalWallet</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>Middleware_Integration_App</name>
+        <name>standard__IndustriesEpc</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>standard__IndustriesEcm</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Bloom_Asset_Management</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>NICE_CTI_Integration_App</name>
         <type>ExternalClientApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>BloomLandscapeApp</name>
+        <name>Bloom_Lead_Management</name>
         <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>TestApp</name>
+        <name>Bloom_Leasing_Finance</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Bloom_Retail_Leasing</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Broker_Portal_Integration_App</name>
         <type>ExternalClientApplication</type>
     </appMenuItems>
     <appMenuItems>
@@ -397,15 +417,79 @@
         <type>ConnectedApp</type>
     </appMenuItems>
     <appMenuItems>
-        <name>Boomi_Integration_App</name>
+        <name>Bloom_Landscape</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>MS_Teams_Integration_App</name>
         <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Super_App_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Property_Website_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>ADHA_Team</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>MuleSoft_Super_App_Integration</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Bloom_ISKANFAB_Team</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>standard__ScaleTestApp</name>
+        <type>CustomApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>standard__AlmDevops</name>
+        <type>CustomApplication</type>
     </appMenuItems>
     <appMenuItems>
         <name>ADHA_Integration_App</name>
         <type>ExternalClientApplication</type>
     </appMenuItems>
     <appMenuItems>
-        <name>standard__ScaleTestApp</name>
-        <type>CustomApplication</type>
+        <name>Community_App_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Infobip_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>SAP_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Azure_B2C_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>GIS_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Nectar_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Moodys_Integration_App</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>NICE_Ternio_Integration</name>
+        <type>ExternalClientApplication</type>
+    </appMenuItems>
+    <appMenuItems>
+        <name>Platform_Event_Integration_App</name>
+        <type>ExternalClientApplication</type>
     </appMenuItems>
 </AppMenu>

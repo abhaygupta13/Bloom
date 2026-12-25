@@ -296,18 +296,6 @@
                 <identifier>RecordEvaluationFees__cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.RelevantDate__c</fieldItem>
-                <identifier>RecordRelevantDate__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldItem>Record.DocumentUploaded__c</fieldItem>
-                <identifier>RecordDocumentUploaded__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
         <name>Facet-63d5ff80-00a6-48b0-9b39-c430bb21cb02</name>
         <type>Facet</type>
     </flexiPageRegions>

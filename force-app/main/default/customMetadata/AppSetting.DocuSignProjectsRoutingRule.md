@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">Almeria,Carmona,Granada 2,Granada,Toledo,Casares,Seville,Olvera,Marbella,Malaga,Bloom Arjaan,Al Nabbagh Residential Project</value>
+        <value xsi:type="xsd:string">Almeria,Carmona,Granada 2,Granada,Toledo,Casares,Seville,Olvera,Marbella,Malaga,Bloom Arjaan</value>
     </values>
 </CustomMetadata>

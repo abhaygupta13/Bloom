@@ -1357,12 +1357,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsMortgageReleased__c</field>
+            <field>UnitTypeArabic__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>DLPExpiryDate__c</field>
+            <field>IsAvailableForCommunity__c</field>
             <table>Unit__c</table>
         </columns>
         <columns>
@@ -1377,7 +1377,37 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IsAvailableForBloomApp__c</field>
+            <field>ADHAUnitNumber__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>FacadeOption__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Typology__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>AllowedExpansionGFA__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BlockSubStatus__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>IsMortgageReleased__c</field>
+            <table>Unit__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Owneremail__c</field>
             <table>Unit__c</table>
         </columns>
         <masterLabel>Units</masterLabel>

@@ -215,7 +215,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>TotalAppliedAmount__c</field>
+                <field>UnitNumber__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -270,10 +270,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Unit__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>Unit_Number__c</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>

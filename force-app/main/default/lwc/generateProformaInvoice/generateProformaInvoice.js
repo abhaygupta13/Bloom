@@ -1,54 +1,52 @@
-import { LightningElement, track, api, wire } from 'lwc';
+import { LightningElement, api, wire } from 'lwc';
+import generateProformaInvoicePdf from '@salesforce/apex/LeasingProformaInvoicePDFHandler.generateAndAttachPdf';
+import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { CurrentPageReference } from 'lightning/navigation';
-import generateAndAttachPdf from '@salesforce/apex/InstallmentLineController.generateAndAttachPdf';
-import { CloseActionScreenEvent } from 'lightning/actions';
+import { refreshApex } from '@salesforce/apex';
+
 export default class GenerateProformaInvoice extends LightningElement {
-@api recordId;
-    fullUrl ='';
-    identifier='salesProformaPDF';
+    @api recordId;
+    isLoading = false;
 
     @wire(CurrentPageReference)
     getStateParameters(currentPageReference) {
-
         if (currentPageReference) {
-            this.recordId = currentPageReference.state.recordId;
+            this.recordId = currentPageReference.state?.recordId || this.recordId;
         }
-    }
-    closeTheAction(event) {
-
-       // this.dispatchEvent(new CloseActionScreenEvent());
-
     }
 
     connectedCallback() {
-        this.fullUrl = '/apex/SalesProformaInvoicePDF?id=' + this.recordId  + '&docName=ProformaInvoice';
-        this. attachedGeneratedFile();
+        this.handleGeneratePDF();
     }
 
-    attachedGeneratedFile(){
-      
-        generateAndAttachPdf({installmentId:this.recordId,identifier:this.identifier})
-        .then(result=>{
-            this.result = result;
-         
-          this.dispatchEvent(
-            new ShowToastEvent({
-              title: 'success',
-              message: 'Document Generated Successfully!',
-              variant: 'success'
+    handleGeneratePDF() {
+        this.isLoading = true;
+        generateProformaInvoicePdf({ recordId: this.recordId })
+            .then((fileId) => {
+                this.isLoading = false;
+                this.showToast('Success', 'Proforma Invoice generated & attached successfully!', 'success');
+                setTimeout(() => this.closeQuickAction(), 100);
+                return refreshApex(this.recordId);
             })
-          );
+            .catch((error) => {
+                console.error('Error generating Proforma Invoice:', error);
+                this.isLoading = false;
+                const msg = error?.body?.message || error?.message || 'Error generating Proforma Invoice.';
+                this.showToast('Error', msg, 'error');
+                setTimeout(() => this.closeQuickAction(), 2000);
+            });
+    }
 
-        }).catch(error=>{
-          this.error = error;
-          this.dispatchEvent(
-            new ShowToastEvent({
-              title: 'error',
-              message: this.error,
-              variant: 'error'
-            })
-          );
-        })
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({
+            title,
+            message,
+            variant
+        }));
+    }
+
+    closeQuickAction() {
+        this.dispatchEvent(new CloseActionScreenEvent());
     }
 }

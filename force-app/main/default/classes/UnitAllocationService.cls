@@ -89,4 +89,9 @@ public without sharing class UnitAllocationService {
         ];
         return !rows.isEmpty();
     }
+
+     public Unit_Allocation__c getResidentById(Id residentId) {
+        List<Unit_Allocation__c> residents = [SELECT Id, Account__c, Active__c FROM Unit_Allocation__c WHERE Id = :residentId LIMIT 1];
+        return residents.isEmpty() ? null : residents[0];
+    }
 }

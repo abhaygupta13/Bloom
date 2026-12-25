@@ -323,7 +323,7 @@ public without sharing class DefaultNoticeReminderBatch implements Database.Batc
 
         List<Id> salesOrderIdListToUpdate = new List<Id>();
         salesOrderIdListToUpdate.addAll(salesordersToupdateSet);
-        List<Document__c> documentListToUpdate = objDocumentService.getAllSalesOrderDocuments(salesOrderIdListToUpdate);
+        List<Document__c> documentListToUpdate = objDocumentService.getDocumentsByParentIds(new Set<Id>(salesOrderIdListToUpdate), SalesOrder__c.SObjectType);
         for(Document__c docRec : documentListToUpdate){
             if(soIdToCaseToUpdate.containsKey(docRec.SalesOrder__c)){
                 docRec.Case__c = soIdToCaseToUpdate.get(docRec.SalesOrder__c).Id;

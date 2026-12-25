@@ -12,7 +12,7 @@
     </values>
     <values>
         <field>NumberValue__c</field>
-        <value xsi:type="xsd:double">1497924.0</value>
+        <value xsi:type="xsd:double">819142.0</value>
     </values>
     <values>
         <field>SLA_Terminal_Status__c</field>
@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">test group</value>
+        <value xsi:type="xsd:string">SPA Stamper Group</value>
     </values>
 </CustomMetadata>

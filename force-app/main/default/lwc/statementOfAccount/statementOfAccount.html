@@ -1,6 +1,46 @@
 <template>
-<div>
-    <iframe scrolling="auto" style="width:100%" height="1000"
-												src={fullUrl}></iframe>
-</div>
+    <section role="dialog"
+             tabindex="-1"
+             aria-modal="true"
+             aria-label="Statement of Account Preview"
+             class="slds-modal slds-fade-in-open">
+
+        <div class="slds-modal__container preview-modal-container">
+
+            <header class="slds-modal__header preview-modal-header">
+                <button class="slds-button slds-button_icon slds-modal__close"
+                        title="Close preview"
+                        onclick={handleClosePreview}>
+                    <lightning-icon
+                        icon-name="utility:close"
+                        alternative-text="Close preview"
+                        size="small">
+                    </lightning-icon>
+                    <span class="slds-assistive-text">Close</span>
+                </button>
+
+                <h2 class="slds-modal__title slds-text-heading_medium">
+                    Statement of Account
+                </h2>
+            </header>
+
+            <div class="slds-modal__content preview-modal-content">
+                <iframe src={previewUrl}
+                        title="Statement of Account"
+                        class="sales-offer-preview-frame">
+                </iframe>
+            </div>
+
+            <footer class="slds-modal__footer preview-modal-footer">
+                <lightning-button
+                    onclick={handleClosePreview}
+                    variant="neutral"
+                    label="Close">
+                </lightning-button>
+            </footer>
+
+        </div>
+    </section>
+
+    <div class="slds-backdrop slds-backdrop_open"></div>
 </template>

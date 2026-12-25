@@ -38,7 +38,7 @@
                 <field>Sub_category__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>Resolution_Typology__c</field>
             </layoutItems>
             <layoutItems>
@@ -242,6 +242,9 @@
     <quickActionList/>
     <relatedLists>
         <relatedList>RelatedFileList</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <relatedList>RelatedEntityHistoryList</relatedList>
     </relatedLists>
     <relatedLists>
         <relatedList>RelatedNoteList</relatedList>

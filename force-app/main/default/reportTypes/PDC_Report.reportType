@@ -26,6 +26,11 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>FundingEntity__c</field>
+            <table>LeasingReceiptAcknowledgment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <displayNameOverride>Bank Account number</displayNameOverride>
             <field>BankAccount__c.AccountNumberCorporate__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
@@ -80,6 +85,11 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>SAPReversalDocumentNumber__c</field>
+            <table>LeasingReceiptAcknowledgment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>OnHold__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
@@ -95,17 +105,22 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>SAPReversalDocumentNumber__c</field>
+            <field>MarkDeleteReverse__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Note__c</field>
+            <field>IsBounceChequeActionTaken__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>IntegrationTriggeredDate__c</field>
+            <field>ChequeNumber__c</field>
+            <table>LeasingReceiptAcknowledgment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ReferenceNumber__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
         <masterLabel>Leasing Receipt Acknowledgment s</masterLabel>

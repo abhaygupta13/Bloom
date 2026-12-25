@@ -64,7 +64,6 @@ private class BCAPP_QuickPayAPITest {
 
         // Create mapped community user needed by Unit_Allocation__c
         s.appUser = BCAPP_TestDataFactory.createUser('az-qpay');
-        s.appUser.Account__c = s.acc.Id;
         s.appUser.User_Account__c = s.acc.Id;
         s.appUser.User_Type__c = 'Owner';
         s.appUser.Email__c = 'test123@yopmail.com';

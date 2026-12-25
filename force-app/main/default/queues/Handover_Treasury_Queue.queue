@@ -13,6 +13,9 @@
         <sobjectType>Handover__c</sobjectType>
     </queueSobject>
     <queueSobject>
+        <sobjectType>ServiceAction__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
         <sobjectType>Task</sobjectType>
     </queueSobject>
 </Queue>

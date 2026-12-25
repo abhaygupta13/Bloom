@@ -41,7 +41,7 @@ public class BAPPCopyDocumentsJob implements Queueable, Database.AllowsCallouts 
 
     // Query Case Documents
     DocumentService objDocumentService = DocumentService.getInstance();
-    List<Document__c> caseDocs = objDocumentService.getDocumentsByCaseIds(caseIds);
+    List<Document__c> caseDocs = objDocumentService.getDocumentsByParentIds(caseIds, Case.SObjectType);
 
     Map<String, Document__c> caseDocMap = new Map<String, Document__c>();
     Set<Id> versionIds = new Set<Id>();
@@ -60,8 +60,7 @@ public class BAPPCopyDocumentsJob implements Queueable, Database.AllowsCallouts 
     Map<Id, ContentVersion> versionMap = new Map<Id, ContentVersion>([SELECT Id, Title, VersionData FROM ContentVersion WHERE Id IN :versionIds]);
 
     // Fetch existing Documents for all target records (Account or Contact)
-    String targetField = (targetType == 'Account') ? 'Account__c' : 'Contact__c';  
-    List<Document__c> targetDocs = objDocumentService.getDocumentsByObjectIds(targetIds, targetField);
+    List<Document__c> targetDocs = objDocumentService.getDocumentsByParentIds(targetIds, targetType == 'Account' ? Account.SObjectType : Contact.SObjectType);
 
     List<ContentVersion> newVersions = new List<ContentVersion>();
     List<Document__c> docsToUpdate = new List<Document__c>();
@@ -132,7 +131,6 @@ public class BAPPCopyDocumentsJob implements Queueable, Database.AllowsCallouts 
             }
 
             if (!docsToUpdate.isEmpty()) {
-                system.debug('docsToUpdate-->'+docsToUpdate);
                 try {
                     Map<Id, Document__c> uniqueMap = new Map<Id, Document__c>();
                     for (Document__c d : docsToUpdate)

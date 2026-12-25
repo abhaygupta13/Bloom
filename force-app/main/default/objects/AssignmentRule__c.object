@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Assignment_Rule_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Assignment_Rule_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -164,7 +164,7 @@
     <enableHistory>true</enableHistory>
     <enableLicensing>false</enableLicensing>
     <enableReports>true</enableReports>
-    <enableSearch>true</enableSearch>
+    <enableSearch>false</enableSearch>
     <enableSharing>true</enableSharing>
     <enableStreamingApi>true</enableStreamingApi>
     <externalSharingModel>Private</externalSharingModel>
@@ -200,6 +200,20 @@
         <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>LastAssignedNumber__c</fullName>
+        <description>Last assigned number given by this assignment rule.</description>
+        <externalId>false</externalId>
+        <label>Last Assigned Number</label>
+        <precision>18</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackFeedHistory>false</trackFeedHistory>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Number</type>
+        <unique>false</unique>
     </fields>
     <fields>
         <fullName>ProcessName__c</fullName>
@@ -290,11 +304,6 @@
                     <label>Super App Registration Case Assignment</label>
                 </value>
                 <value>
-                    <fullName>Handover CRM Agent Assignment</fullName>
-                    <default>false</default>
-                    <label>Handover CRM Agent Assignment</label>
-                </value>
-                <value>
                     <fullName>BLC Common Area SR Assignment</fullName>
                     <default>false</default>
                     <label>BLC Common Area SR Assignment</label>
@@ -313,6 +322,16 @@
                     <fullName>CRM Complaint Case Assignment</fullName>
                     <default>false</default>
                     <label>CRM Complaint Case Assignment</label>
+                </value>
+                <value>
+                    <fullName>Handover CRM Agent Assignment</fullName>
+                    <default>false</default>
+                    <label>Handover CRM Agent Assignment</label>
+                </value>
+                <value>
+                    <fullName>ADHA Case Assignment</fullName>
+                    <default>false</default>
+                    <label>ADHA Case Assignment</label>
                 </value>
             </valueSetDefinition>
             <valueSettings>
@@ -390,6 +409,10 @@
             <valueSettings>
                 <controllingFieldValue>Case</controllingFieldValue>
                 <valueName>CRM Complaint Case Assignment</valueName>
+            </valueSettings>
+            <valueSettings>
+                <controllingFieldValue>Case</controllingFieldValue>
+                <valueName>ADHA Case Assignment</valueName>
             </valueSettings>
             <valueSettings>
                 <controllingFieldValue>Handover</controllingFieldValue>
@@ -509,37 +532,6 @@
     </fields>
     <label>Assignment Rule</label>
     <listViews>
-        <fullName>ADHA_Lead_Assignment_Rules</fullName>
-        <columns>NAME</columns>
-        <columns>ProcessType__c</columns>
-        <columns>RecordType__c</columns>
-        <columns>ProcessName__c</columns>
-        <columns>IsActive__c</columns>
-        <columns>CREATEDBY_USER</columns>
-        <columns>CREATED_DATE</columns>
-        <columns>Project__c</columns>
-        <filterScope>Everything</filterScope>
-        <filters>
-            <field>ProcessName__c</field>
-            <operation>equals</operation>
-            <value>ADHA Lead Assignment</value>
-        </filters>
-        <label>ADHA Lead Assignment Rules</label>
-    </listViews>
-    <listViews>
-        <fullName>AllAssignmentRules</fullName>
-        <columns>NAME</columns>
-        <columns>ProcessName__c</columns>
-        <columns>ProcessType__c</columns>
-        <columns>RecordType__c</columns>
-        <columns>IsActive__c</columns>
-        <columns>DefaultQueueID__c</columns>
-        <columns>DefaultUser__c</columns>
-        <columns>Project__c</columns>
-        <filterScope>Everything</filterScope>
-        <label>All</label>
-    </listViews>
-    <listViews>
         <fullName>CRM_Assignment_Rules</fullName>
         <columns>NAME</columns>
         <columns>RecordType__c</columns>
@@ -551,12 +543,12 @@
         <filters>
             <field>ProcessName__c</field>
             <operation>equals</operation>
-            <value>CRM Case Assignment</value>
+            <value>CRM Case Assignment,CRM Complaint Case Assignment</value>
         </filters>
         <label>CRM Assignment Rules</label>
         <sharedTo>
             <role>Assistant_Manager_CRM</role>
-            <role>Customer_Experience_Manager</role>
+            <role>Senior_Customer_Experience_Manager</role>
         </sharedTo>
     </listViews>
     <listViews>
@@ -583,7 +575,7 @@
         <label>CRM Resale Case Assignment Rules</label>
         <sharedTo>
             <role>Assistant_Manager_CRM</role>
-            <role>Customer_Experience_Manager</role>
+            <role>Senior_Customer_Experience_Manager</role>
         </sharedTo>
     </listViews>
     <listViews>
@@ -630,6 +622,17 @@
         <label>General Complaint Case Assignment Rules</label>
     </listViews>
     <listViews>
+        <fullName>Handover_CRM_Assignment_Rule</fullName>
+        <columns>NAME</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>RecordType__c</field>
+            <operation>equals</operation>
+            <value>Handover</value>
+        </filters>
+        <label>Handover CRM Assignment Rule</label>
+    </listViews>
+    <listViews>
         <fullName>Leasing_Lead_Assignment_Rules</fullName>
         <columns>NAME</columns>
         <columns>RecordType__c</columns>
@@ -641,6 +644,7 @@
         <columns>PropertyType__c</columns>
         <columns>UPDATEDBY_USER</columns>
         <columns>LAST_UPDATE</columns>
+        <columns>DefaultUser__c</columns>
         <filterScope>Everything</filterScope>
         <filters>
             <field>ProcessType__c</field>
@@ -687,13 +691,7 @@
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Assignment Rules</pluralLabel>
-    <searchLayouts>
-        <searchResultsAdditionalFields>IsActive__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>ProcessName__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>ProcessType__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>RecordType__c</searchResultsAdditionalFields>
-        <searchResultsAdditionalFields>Project__c</searchResultsAdditionalFields>
-    </searchLayouts>
+    <searchLayouts/>
     <sharingModel>ReadWrite</sharingModel>
     <visibility>Public</visibility>
 </CustomObject>

@@ -129,16 +129,16 @@
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Offer_Lines_Record_Page1</content>
-        <formFactor>Large</formFactor>
+        <content>Offer_Lines_Record_Page</content>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Offer_Lines_Record_Page1</content>
-        <formFactor>Small</formFactor>
+        <content>Offer_Lines_Record_Page</content>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -164,7 +164,7 @@
         <fullName>BudgetControl__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Budget Control</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -173,7 +173,7 @@
         <inlineHelpText>Budget Task Name that this offer line has to be mapped to.</inlineHelpText>
         <label>Budget Task Name</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -227,7 +227,7 @@
         <defaultValue>false</defaultValue>
         <description>To be checked if the range has to be validated summarizing all the values in the booking</description>
         <label>Bulk ?</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -235,7 +235,7 @@
         <fullName>CustomerType__c</fullName>
         <label>Customer Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -286,7 +286,7 @@
         <label>Description</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -295,7 +295,7 @@
         <fullName>DiscountType__c</fullName>
         <label>Discount Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -324,7 +324,7 @@
         <fullName>LeadSource__c</fullName>
         <label>Lead Source</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -340,7 +340,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -349,7 +349,7 @@
         <fullName>Nationality__c</fullName>
         <label>Nationality</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -364,7 +364,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>0</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -549,7 +549,7 @@
         <fullName>OfferValueType__c</fullName>
         <label>Offer Value Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -617,7 +617,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <label>Range on Field</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -626,7 +626,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <fullName>ResidentStatus__c</fullName>
         <label>Resident Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -650,7 +650,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <fullName>UnitModel__c</fullName>
         <label>Unit Model</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -662,7 +662,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <fullName>UnitType__c</fullName>
         <label>Unit Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -678,7 +678,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <relationshipLabel>Offers Lines</relationshipLabel>
         <relationshipName>OffersLinesUnit</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -689,7 +689,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -700,7 +700,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
         <label>Voucher Name</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -719,7 +719,7 @@ Please provide the amount for Vouchers, Premium, Points etc.</inlineHelpText>
     <nameField>
         <displayFormat>OL{0000000}</displayFormat>
         <label>Offer Lines Name</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Offers Lines</pluralLabel>

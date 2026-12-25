@@ -7,6 +7,7 @@ private class LeasingOtherChargesTriggerHandlerTest {
         //Creating Unit__c
         Unit__c objUnit = new Unit__c();
         objUnit.Name = 'Test unit'; 
+        objUnit.SAP_Unit_Number__c = 'TEST-U1';
         insert objUnit;
         
         // Create a minimal LeasingOrder__c record
@@ -63,7 +64,7 @@ private class LeasingOtherChargesTriggerHandlerTest {
         List<LeasingOrdersOtherCharges__c> newCharges = new List<LeasingOrdersOtherCharges__c>{
             new LeasingOrdersOtherCharges__c(
                 LeasingOrder__c = contract.Id,
-                Type__c = 'Admin Fee',
+                Type__c = 'Base Rent',
                 ChargeAmount__c = 300,
                 VATAmount__c = 15,
                 isVATApplied__c = true
@@ -101,7 +102,7 @@ private class LeasingOtherChargesTriggerHandlerTest {
         List<LeasingOrdersOtherCharges__c> todaysCharges = new List<LeasingOrdersOtherCharges__c>{
             new LeasingOrdersOtherCharges__c(
                 LeasingOrder__c = contract.Id,
-                Type__c = 'Admin Fee',
+                Type__c = 'Base Rent Commercial',
                 ChargeAmount__c = 200,
                 PaymentStatus__c = 'Not Invoiced',
                 VATAmount__c = 10,
@@ -145,4 +146,37 @@ private class LeasingOtherChargesTriggerHandlerTest {
         }
     }
     
+    @isTest
+    static void testTriggerHelperCoverage() {
+        LeasingOrder__c contract = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+        LeasingOrdersOtherCharges__c charge = [SELECT Id, PostingDate__c, ClearedAmount__c, TotalAmount__c, PaymentStatus__c, RefDocno__c, Paymentdoc__c FROM LeasingOrdersOtherCharges__c WHERE LeasingOrder__c = :contract.Id LIMIT 1];
+        
+        Test.startTest();
+        // 1. Change PostingDate to cover closure period checks
+        charge.PostingDate__c = Date.today().addMonths(2);
+        charge.ClearedAmount__c = 10;
+        update charge;
+        
+        // 2. Paid status
+        charge.ClearedAmount__c = charge.TotalAmount__c;
+        charge.PaymentDocumentNumber__c = 'DOC123';
+        update charge;
+        
+        // 3. Update RefDocno to test Un Paid status
+        charge.RefDocno__c = 'REF-12345';
+        charge.PaymentDocumentNumber__c = null;
+        update charge;
+        
+        // 4. Update Paymentdoc to test Reversed status
+        charge.Paymentdoc__c = 'DOC-999';
+        update charge;
+        
+        // 5. Update SendToSAP
+        charge.SendToSAP__c = true;
+        update charge;
+
+        // 6. Direct call to createDocuments
+        LeasingOtherChargesTriggerHelper.createDocuments(new List<LeasingOrdersOtherCharges__c>{charge}, new Map<Id, LeasingOrdersOtherCharges__c>{charge.Id => charge});
+        Test.stopTest();
+    }
 }

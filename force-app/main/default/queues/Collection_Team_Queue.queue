@@ -5,6 +5,7 @@
     <name>Collection Team</name>
     <queueMembers>
         <users>
+            <user>aalblooshi@bloomholding.com</user>
             <user>helmasri@bloomholding.com</user>
             <user>myousef@bloomholding.com</user>
         </users>
@@ -20,9 +21,6 @@
     </queueSobject>
     <queueSobject>
         <sobjectType>FollowUp__c</sobjectType>
-    </queueSobject>
-    <queueSobject>
-        <sobjectType>Handover__c</sobjectType>
     </queueSobject>
     <queueSobject>
         <sobjectType>ServiceAction__c</sobjectType>

@@ -171,6 +171,11 @@
             <field>AutomationType</field>
             <table>EmailMessage</table>
         </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>View__c</field>
+            <table>EmailMessage</table>
+        </columns>
         <masterLabel>Email Messages</masterLabel>
     </sections>
 </ReportType>

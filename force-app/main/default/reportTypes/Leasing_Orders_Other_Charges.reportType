@@ -213,27 +213,7 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Paymentdocumentnumber__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Overdue_days__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IntegrationTriggeredDate__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>RelatedPartyBloomHolding__c</field>
-            <table>LeasingOrdersOtherCharges__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IsPosting__c</field>
+            <field>PostedToSAP__c</field>
             <table>LeasingOrdersOtherCharges__c</table>
         </columns>
         <masterLabel>Leasing Orders Other Charges</masterLabel>

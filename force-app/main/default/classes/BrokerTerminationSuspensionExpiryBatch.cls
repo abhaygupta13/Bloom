@@ -1,5 +1,14 @@
-global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchable<SObject>{//, Schedulable{
+/*****************************************************************************************
+Class       : BrokerTerminationSuspensionExpiryBatch
+Author      : Swapnil Patil
+Description : Batch and schedulable class for managing broker termination, suspension,
+document expiry notifications, automatic suspension/reactivation, pending
+commission validation, email notifications, and push notifications.
+Created Date: 09/07/2026
+*****************************************************************************************/
+Public without sharing class BrokerTerminationSuspensionExpiryBatch implements Database.Batchable<SObject>, Schedulable{
     
+    private static final string CONTACT_RT_DEV_NAME_BROKER { get { return 'Broker'; } }    
     private static final string MTD_BROKER_TERMINATION_COMPLETION_EMAIL_TEMPLATE_ID { get { return 'BrokerTerminationCompletionEmailTemplate'; } }
     private static final string MTD_BROKER_PASSPORT_EXPIRY_EMAIL_TEMPLATE_ID  { get { return 'BrokerPassportDocExpiryEmailTemplate'; } }
     private static final string MTD_BROKER_NATIONAL_ID_EXPIRY_EMAIL_TEMPLATE_ID  { get { return 'NationalIdExpiryEmailTemplate'; } }
@@ -11,15 +20,18 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
     private static final string MTD_BROKER_REG_EXPIRY_SECOND_NOTIFICATION_DAYS { get { return 'SecondNotificationDays'; } }
     private static final string MTD_BROKER_REG_EXPIRY_THIRD_NOTIFICATION_DAYS { get { return 'ThirdNotificationDays'; } }
     
+    private static final String TEMPLATE_NATIONAL_ID_EXPIRED {get { return 'National ID Expired'; }}
+    private static final String TEMPLATE_NATIONAL_ID_EXPIRY {get { return 'National ID Expiry'; }}
     
-    global Database.QueryLocator start(Database.BatchableContext bc) {
+    
+    Public Database.QueryLocator start(Database.BatchableContext bc) {
+        Id brokerContactRecordTypeId = Utility.getRecordTypeIdByDevName(Contact.SObjectType, CONTACT_RT_DEV_NAME_BROKER);
         return Database.getQueryLocator([SELECT Id,Email,PassportExpiryDate__c,EID_Expiry_Date__c,AccountId,Blacklisted__c,TerminationApprovalStatus__c,Broker_Restriction_Type__c,BrokerContactRole__c,
-                                         IsSuspended__c,SuspensionStartDate__c,SuspensionEndDate__c,BRN_RERA_Expiry_Date__c FROM Contact WHERE AccountId != null AND RecordType.Name = 'Broker']);
+                                         IsSuspended__c,SuspensionStartDate__c,SuspensionEndDate__c,BRN_RERA_Expiry_Date__c FROM Contact WHERE AccountId != null AND RecordTypeId = :brokerContactRecordTypeId]);
     }
     
-    global void execute(Database.BatchableContext bc, List<Contact> scope) {
+    Public void execute(Database.BatchableContext bc, List<Contact> scope) {
         Date currentDate = System.today();
-        //List<Contact> contactsToUpdate = new List<Contact>();
         MetadataService objMetadataService = MetadataService.getInstance();
         EmailService objEmailService = EmailService.getInstance();
         Id brokerTerminationCompletedTemplateId  = objMetadataService.getAppSettingTextValue(MTD_BROKER_TERMINATION_COMPLETION_EMAIL_TEMPLATE_ID);
@@ -40,13 +52,11 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
         Date thirdNotificationDate = System.today().addDays(thirdNotificationDays);
         
         PushNotificationService objPushNotificationService = PushNotificationService.getInstance();
-        List<Push_Notification__c> pushNotificationRecords = new List<Push_Notification__c>();
+        List<PushNotification__c> pushNotificationRecords = new List<PushNotification__c>();
         
         NotificationService objNotificationService = NotificationService.getInstance();
-        Set<String> templateNames = new Set<String>{'National ID Expired','National ID Expiry'};
-        Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
-
-        
+        Set<String> templateNames = new Set<String>{TEMPLATE_NATIONAL_ID_EXPIRED,TEMPLATE_NATIONAL_ID_EXPIRY};        
+            Map<String, PushNotificationTemplate__c> templateMap = objNotificationService.getPushNotificationTemplates(templateNames);
         
         Set<Id> contactIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
@@ -76,14 +86,11 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
             if (con.TerminationApprovalStatus__c == 'Approved' && con.Blacklisted__c == false && con.Broker_Restriction_Type__c == 'Terminate') {
                 List<BrokerCommission__c> pendingCommissions = pendingCommissionMap.containsKey(con.Id) ? pendingCommissionMap.get(con.Id) : new List<BrokerCommission__c>();
                 // No pending commissions means fully paid
-                system.debug('Condition true');
                 if (pendingCommissions.isEmpty()) {
-                    system.debug('pendingCommissions>>>>'+pendingCommissions);
                     Contact upd = contactsToUpdate.containsKey(con.Id) ? contactsToUpdate.get(con.Id) : new Contact(Id = con.Id);
                     upd.Blacklisted__c = true;
                     upd.IsActive__c = false;
                     contactsToUpdate.put(con.Id, upd);
-                    //contactsToUpdate.add(new Contact(Id = con.Id, Blacklisted__c = true, IsActive__c = false));
                     if(con.Email != null){
                         emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(brokerTerminationCompletedTemplateId,noReplyOWEId,null,con.Id,null,null,null));
                     }
@@ -95,18 +102,17 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
                     upd.IsSuspended__c = true;
                     upd.SuspensionStartDate__c = currentDate;
                     contactsToUpdate.put(con.Id, upd);
-                    //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = true,SuspensionStartDate__c = currentDate));
                     emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(brokerSuspendTemplateId,noReplyOWEId,null,con.Id,null,null,null));
-                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get('National ID Expired'),new List<String>{}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get(TEMPLATE_NATIONAL_ID_EXPIRED),new List<String>{}));
                 }
             }
             if(con.EID_Expiry_Date__c!=null){
-               Integer eidExpiryDelta = currentDate.daysBetween(con.EID_Expiry_Date__c);
+                Integer eidExpiryDelta = currentDate.daysBetween(con.EID_Expiry_Date__c);
                 if(eidExpiryDelta == 15){
-                  pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get('National ID Expiry'),new List<String>{String.ValueOf(eidExpiryDelta)}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get(TEMPLATE_NATIONAL_ID_EXPIRY),new List<String>{String.ValueOf(eidExpiryDelta)}));
                 }
                 if(eidExpiryDelta == 30){
-                  pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get('National ID Expiry'),new List<String>{String.ValueOf(eidExpiryDelta)}));
+                    pushNotificationRecords.add(objPushNotificationService.getPushNotificationRecord(con, templateMap.get(TEMPLATE_NATIONAL_ID_EXPIRY),new List<String>{String.ValueOf(eidExpiryDelta)}));
                 }
                 
             }
@@ -117,20 +123,15 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
                                              upd.IsSuspended__c = true;
                                              upd.SuspensionStartDate__c = currentDate;
                                              contactsToUpdate.put(con.Id, upd);
-                                             //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = true,SuspensionStartDate__c = currentDate));
                                              emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(brokerSuspendTemplateId,noReplyOWEId,null,con.Id,null,null,null));
                                          }
             }
             if(con.BRN_RERA_Expiry_Date__c == currentDate && con.IsSuspended__c == false){
-                system.debug('con.BRN_RERA_Expiry_Date__c-->'+con.BRN_RERA_Expiry_Date__c);
                 if(con.Email != null){
-                    system.debug('con.Email-->'+con.Email);
                     Contact upd = contactsToUpdate.containsKey(con.Id) ? contactsToUpdate.get(con.Id) : new Contact(Id = con.Id);
                     upd.IsSuspended__c = true;
                     upd.SuspensionStartDate__c = currentDate;
                     contactsToUpdate.put(con.Id, upd);
-                    
-                    //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = true,SuspensionStartDate__c = currentDate));
                     emailList.add(objEmailService.getSingleEmailMessageWithTargetObjectAsRecipient(brokerSuspendTemplateId,noReplyOWEId,null,con.Id,null,null,null));
                 }
             }
@@ -139,8 +140,6 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
                 Contact upd = contactsToUpdate.containsKey(con.Id) ? contactsToUpdate.get(con.Id) : new Contact(Id = con.Id);
                 upd.IsSuspended__c = true;
                 contactsToUpdate.put(con.Id, upd);
-                
-                //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = true));
             }
             // Auto Reactivate when:
             if (con.SuspensionEndDate__c != null && con.SuspensionEndDate__c == currentDate
@@ -149,26 +148,21 @@ global class BrokerTerminationSuspensionExpiryBatch implements Database.Batchabl
                     upd.IsSuspended__c = false;
                     upd.IsActive__c = true;
                     contactsToUpdate.put(con.Id, upd);
-                    
-                    //contactsToUpdate.add(new Contact(Id = con.Id, IsSuspended__c = false,IsActive__c = true));
                 }
             
         }
-        if (!pushNotificationRecords.isEmpty()) {
-            insert pushNotificationRecords;
-            system.debug('pushNotificationRecords-->'+pushNotificationRecords);
-        }
+        objPushNotificationService.insertPushNotifications(pushNotificationRecords);
+        
         
         ContactService.updateExistingContacts(contactsToUpdate.values());
         objEmailService.sendEmail(emailList);
     }
     
-    global void finish(Database.BatchableContext bc) {
+    Public void finish(Database.BatchableContext bc) {
     }
     
     // Scheduler Method
-    /*global void execute(SchedulableContext sc) {
-
-Database.executeBatch(new BrokerTerminationBatch(), 200);
-}*/
+    Public void execute(SchedulableContext sc) {
+        Database.executeBatch(new BrokerTerminationSuspensionExpiryBatch(), 200);
+    }
 }

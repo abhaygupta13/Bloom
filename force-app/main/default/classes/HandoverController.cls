@@ -12,7 +12,7 @@ Sr.No.  version    ¯          Date                Details
 ****************************************************************************************************************/
 public without sharing class HandoverController {
     
-    private static final string DOCUMENT_TYPE_HO_SOA { get { return 'SOA'; } }
+    private static final string DOCUMENT_TYPE_HO_SOA { get { return 'SOA'; } } 
     private static final string DOCUMENT_TYPE_PROJECT_BCC { get { return 'BCC Announcement'; } }
     private static final string DOCUMENT_TYPE_CHO_DeSnagging_Report { get { return 'CHO Desnagging Report'; } }
     private static final string DOCUMENT_TYPE_GUIDELINES_ARABIC { get { return 'Guideline 1 Arabic'; } }
@@ -44,7 +44,6 @@ public without sharing class HandoverController {
             Map<Id, List<Id>> HandoverPhaseToHandoverMap = new Map<Id, List<Id>>();
             Map<Id, Handover__c> handoverMap = new Map<Id, Handover__c>(objHandoverService.getHandoverRecordsByUnitId(new Set<Id>(recordIds)));
             Set<Id> templateIds = new Set<Id>();
-            System.debug('handovermap'+handoverMap.values());
             for(Handover__c ho : handoverMap.values()) {
                 if(ho.Handover_Phase__r.BCCEmailTemplateId__c != null) {
                     templateIds.add(ho.Handover_Phase__r.BCCEmailTemplateId__c);
@@ -72,7 +71,7 @@ public without sharing class HandoverController {
                 
                 List<Document__c> docList = new List<Document__c>();
                 if (!handoverPhaseIds.isEmpty()) { 
-                    docList = objDocumentService.getDocumentsByParentIdsAndType(handoverPhaseIds, DOCUMENT_TYPE_PROJECT_BCC, HandoverPhase__c.SobjectType);
+                    docList = objDocumentService.getDocumentsByParentIdsAndDocumentType(handoverPhaseIds, new List<String>{DOCUMENT_TYPE_PROJECT_BCC}, HandoverPhase__c.SobjectType);
                     
                 }
                 
@@ -127,7 +126,7 @@ public without sharing class HandoverController {
                     mail.setToAddresses(new List<String>{objHandover.Contact__c});
                     mail.setSubject(getDynamicSubject(mailTemplate.Subject, objHandover));
                     mail.setUseSignature(true);
-                    mail.setHtmlBody(getDynamicBody(mailTemplate.HtmlValue, objHandover,null));
+                    mail.setHtmlBody(getDynamicBody(mailTemplate.HtmlValue, objHandover,null,null,null));
                     mail.setWhatId(objHandover.Id);
                     mail.setSaveAsActivity(true);
                     mail.setOrgWideEmailAddressId(orgWideEmailAddressId); 
@@ -198,171 +197,221 @@ public without sharing class HandoverController {
             throw new AuraHandledException('Error sending emails: ' + e.getMessage());
         }
     }
+   @AuraEnabled
+public static Boolean updateNoticeOfCompletionDate(List<Id> recordIds) {
+   
+        HandoverService objHandoverService = HandoverService.getInstance();
+        Map<Id, Handover__c> handoverMap = new Map<Id, Handover__c>(
+            objHandoverService.getNOCHOByHandoverIds(new Set<Id>(recordIds))
+        );
+
+        List<Handover__c> handoversToUpdateNOCDate = new List<Handover__c>();
+        for (Handover__c ho : handoverMap.values()) {
+            ho.Notice_of_Completion_Date__c = Date.today();
+            handoversToUpdateNOCDate.add(ho);
+        }
+            objHandoverService.updateHandovers(handoversToUpdateNOCDate);
+       
+        return true;
+   
+}
     
     @AuraEnabled
-    public static String sendNOCCHOEmail(List<Id> recordIds, Id ProjectId, List<Id> salesorderIds) {
-        Savepoint sp = Database.setSavepoint();
-        try {
-            HandoverService objHandoverService = HandoverService.getInstance();
-            EmailService objEmailService = EmailService.getInstance();
-            MetadataService handoverMetadataService = MetadataService.getInstance();
-            DocumentService objDocumentService = DocumentService.getInstance();
-            ContentService objContentService = ContentService.getInstance();
-            UnitService objUnitService = UnitService.getInstance();
-            EmailMessageService objEmailMessageService = EmailMessageService.getInstance();
-            
-            Id orgWideEmailAddressId = handoverMetadataService.getAppSettingTextValue(MDT_HANDOVER_ORG_WIDE_EMAIL_ADDRESS_ID);
-                       
-            List<Handover__c> handoverUpdateList = new List<Handover__c>();
-            List<Attachment> attachmentListOnActivity = new List<Attachment>();
-            List<Messaging.SendEmailResult> emailResultList = new List<Messaging.SendEmailResult>();
-            List<Messaging.SingleEmailMessage> mailList = new List<Messaging.SingleEmailMessage>();
-            List<Handover__c> successfulHandovers = new List<Handover__c>();
-            List<Unit__c> unitsToUpdate = new List<Unit__c>();
-            Set<Id> templateIds = new Set<Id>();
-            Map<Id, Handover__c> handoverMap = new Map<Id, Handover__c>(objHandoverService.getNOCHOByHandoverIds(new Set<Id>(recordIds)));
-            for(Handover__c ho : handoverMap.values()) {
-                if(ho.Handover_Phase__r.NOCCHOEmailtemplateId__c != null) {
-                    templateIds.add(ho.Handover_Phase__r.NOCCHOEmailtemplateId__c);
-                }
+public static String sendNOCCHOEmail(List<Id> recordIds, Id ProjectId, List<Id> salesorderIds) {
+    Savepoint sp = Database.setSavepoint();
+    try {
+        HandoverService objHandoverService = HandoverService.getInstance();
+        SalesOrderService objSalesOrderService = SalesOrderService.getInstance();
+        EmailService objEmailService = EmailService.getInstance();
+        MetadataService handoverMetadataService = MetadataService.getInstance();
+        DocumentService objDocumentService = DocumentService.getInstance();
+        ContentService objContentService = ContentService.getInstance();
+        UnitService objUnitService = UnitService.getInstance();
+        EmailMessageService objEmailMessageService = EmailMessageService.getInstance();
+        
+        Id orgWideEmailAddressId = handoverMetadataService.getAppSettingTextValue(MDT_HANDOVER_ORG_WIDE_EMAIL_ADDRESS_ID);
+                 
+        List<Handover__c> handoverUpdateList = new List<Handover__c>();
+        List<Attachment> attachmentListOnActivity = new List<Attachment>();
+        List<Messaging.SendEmailResult> emailResultList = new List<Messaging.SendEmailResult>();
+        List<Messaging.SingleEmailMessage> mailList = new List<Messaging.SingleEmailMessage>();
+        List<Handover__c> successfulHandovers = new List<Handover__c>();
+        List<Unit__c> unitsToUpdate = new List<Unit__c>();
+        List<Salesorder__c> SalesorderToUpdate = new List<Salesorder__c>();
+        Map<Id, Decimal> soToHandoverAmtMap = new Map<Id, Decimal>();
+        Map<Id, Decimal> soToVatAmtMap = new Map<Id, Decimal>();
+        Map<Id, Decimal> soToTotalAmtMap = new Map<Id, Decimal>();
+        Set<Id> templateIds = new Set<Id>();
+        List<Handover__c> handoversForSOA = new List<Handover__c>();
+        
+        Map<Id, Handover__c> handoverMap = new Map<Id, Handover__c>(objHandoverService.getNOCHOByHandoverIds(new Set<Id>(recordIds)));
+         String hoNextStatusAfterNotice;
+        List<Handover__c> handoversToUpdateDates = new List<Handover__c>();
+        for (Handover__c ho : handoverMap.values()) {
+                       hoNextStatusAfterNotice = (ho.Handover_Phase__r != null) ? ho.Handover_Phase__r.AfterHONoticeSubstatus__c : null;
+                        ho.Is_Orientation_Letter_Sent__c = true;
+                        ho.Is_Notice_of_Completion_Sent__c=true;
+                        ho.Home_Orientation_Invitation_Date__c = Date.today();
+                        ho.HomeOrientationInvitationDate__c = Date.today().addDays(14);
+                        ho.Sub_Status__c = hoNextStatusAfterNotice;          
+                        ho.Unit_is_Ready__c = true;
+                        ho.NOC_Date__c = Date.today().addDays(30);
+                        ho.Cutoff_Date__c =  Date.today().addDays(30);
+                        handoversToUpdateDates.add(ho);
+                     if (ho.Handover_Phase__r?.SOAGenerateRequired__c == true) {
+                handoversForSOA.add(ho);
             }
-            Map<Id, EmailTemplate> templateMap = new Map<Id, EmailTemplate>();
-            if(!templateIds.isEmpty()){
-                templateMap = objEmailService.getEmailTemplatesByIds(templateIds);
+                    
+                    if (ho.Unit__c != null) {
+                        unitsToUpdate.add(new Unit__c(Id = ho.Unit__c, NOCExpiryDate__c = Date.today().addYears(1)));
+                    }
+                   if (ho.Sales_Order__c != null) {
+                        SalesorderToUpdate.add(new Salesorder__c(Id = ho.Sales_Order__c, Cutoff_Date__c = Date.today().addDays(30)));
+                    }
+            
+            if (ho.Handover_Phase__r?.NOCCHOEmailtemplateId__c != null) {
+                templateIds.add(ho.Handover_Phase__r.NOCCHOEmailtemplateId__c);
             }
-            System.debug('templateMap'+templateMap);
-            // 1. Convert incoming List to Set
-            Set<Id> salesOrderIdsSet = new Set<Id>(salesorderIds);
-            List<InstallmentLines__c> allInstallments = objHandoverService.getSOInstallmentPendingAmt(salesOrderIdsSet);
-            Map<Id, Decimal> soToPendingAmountMap = new Map<Id, Decimal>();
-            
-            for(InstallmentLines__c line : allInstallments) {
-                Decimal pending = (line.PendingAmount__c != null) ? line.PendingAmount__c : 0;
-                soToPendingAmountMap.put(line.SalesOrder__c, pending);
-            }
-            
-            // 2. Fetch Shared Project Documents (Guidelines) into the correct variable
-            List<Document__c> projectDocList = new List<Document__c>();
-            if (ProjectId != null) {
-                projectDocList = objDocumentService.getDocumentsByParentIdsAndType(new Set<Id>{ProjectId}, DOCUMENT_TYPE_GUIDELINES_ARABIC, Project__c.SobjectType);
-                projectDocList.addAll(objDocumentService.getDocumentsByParentIdsAndType(new Set<Id>{ProjectId}, DOCUMENT_TYPE_GUIDELINES_ENGLISH, Project__c.SobjectType));
-            }
-           
-            // 3. Fetch and Map Handover-Specific Documents (SOA)
-            List<Document__c> handoverDocList = objDocumentService.getDocumentsByParentIdsAndType(handoverMap.keySet(), DOCUMENT_TYPE_HO_SOA, Handover__c.SobjectType);
-            Map<Id, List<Document__c>> handoverToDocsMap = new Map<Id, List<Document__c>>();
-            for (Document__c docRec : handoverDocList) {
-                if (!handoverToDocsMap.containsKey(docRec.Handover__c)) {
-                    handoverToDocsMap.put(docRec.Handover__c, new List<Document__c>());
-                }
-                handoverToDocsMap.get(docRec.Handover__c).add(docRec);
-            }
-            
-            // 4. Build Content Document ID Set for Mass Querying Content Versions
-            Set<Id> contentDocumentIds = new Set<Id>();
-            for (Document__c d : projectDocList) {
-                contentDocumentIds.add(d.ContentDocumentId__c);
-            }
-            for (Document__c d : handoverDocList) {
-                contentDocumentIds.add(d.ContentDocumentId__c);
-            }
-            
-            Map<Id, ContentVersion> cvMap = objContentService.getContentVersionsByContentDocumentIds(contentDocumentIds);
-            
-            mailList = buildNOCCHOandoverEmails(handoverMap.values(), projectDocList,handoverToDocsMap,cvMap, soToPendingAmountMap,templateMap, orgWideEmailAddressId);
-            
-            // 6. Send Emails
-            emailResultList = objEmailService.sendEmail(mailList);
-            for (Messaging.SendEmailResult res : emailResultList) {
-                if (!res.isSuccess()) {
-                    String locErr = res.getErrors()[0].getMessage();
-                    throw new AuraHandledException('Email failed: ' + locErr);
-                }
-            }
-            
-            
-            Map<Id, EmailMessage> objEmailMessageMap = objEmailMessageService.getLatestEmailMessageByRelatedIds(handoverMap.keyset());
-            
-            if(!emailResultList.isEmpty()){ 
-                for(Integer i = 0; i < emailResultList.size(); i++){
-                    if(emailResultList[i].isSuccess()){
-                        Id handoverId = mailList[i].whatId;
-                        
-                        Handover__c currentHandover = handoverMap.get(handoverId);
-                        String hoNextStatusAfterNotice = (currentHandover.Handover_Phase__r != null)  ? currentHandover.Handover_Phase__r.AfterHONoticeSubstatus__c: null;
-                        successfulHandovers.add(currentHandover);
-                        
-                        if(objEmailMessageMap.containsKey(handoverId)){
-                            EmailMessage objEmailMessage = objEmailMessageMap.get(handoverId);
-                            
-                            
-                            List<Document__c> docsForActivity = new List<Document__c>();
-                            docsForActivity.addAll(projectDocList);
-                            if (handoverToDocsMap.containsKey(handoverId)) {
-                                docsForActivity.addAll(handoverToDocsMap.get(handoverId));
-                            }
-                            
-                            for (Document__c objDocument : docsForActivity) {
-                                ContentVersion objCV = cvMap.get(objDocument.ContentDocumentId__c);
-                                if (objCV == null) continue;
-                                
-                                Attachment att = new Attachment();
-                                att.ParentId = objEmailMessage.Id;
-                                att.Body = objCV.VersionData;
-                                
-                                String baseName = objCV.Title;
-                                String extension = (objCV.FileExtension != null) ? objCV.FileExtension.toLowerCase() : 'pdf';
-                                
-                                while (baseName.toLowerCase().endsWith('.' + extension + '.' + extension)) {
-                                    baseName = baseName.substring(0, baseName.length() - (extension.length() + 1));
-                                }
-                                
-                                if (!baseName.toLowerCase().endsWith('.' + extension)) {
-                                    baseName += '.' + extension;
-                                }
-                                
-                                att.Name = baseName;
-                                attachmentListOnActivity.add(att);
-                            }
-                        }
-                        
-                        handoverUpdateList.add(new Handover__c(
-                            Id = handoverId,
-                            Is_Notice_of_Completion_Sent__c = true,
-                            Is_Orientation_Letter_Sent__c = true,
-                            Home_Orientation_Invitation_Date__c = Date.today(),
-                            HomeOrientationInvitationDate__c = Date.today().addDays(14),
-                            Sub_Status__c = hoNextStatusAfterNotice,            
-                            Notice_of_Completion_Date__c = Date.today(),
-                            Unit_is_Ready__c = true,
-                            NOC_Date__c = Date.today().addDays(30)
-                        ));
-                        
-                        if(currentHandover.Unit__c != null) {
-                            unitsToUpdate.add(new Unit__c(Id = currentHandover.Unit__c, NOCExpiryDate__c = Date.today().addYears(1)));
-                        }
-                    } 
-                }
-            }
-            
-            
-            if (!successfulHandovers.isEmpty()) {
-                sendHandoverNoticeDoorEmails(successfulHandovers, handoverUpdateList, orgWideEmailAddressId);
-            }
-            
-            
-            objEmailMessageService.insertEmailAttachment(attachmentListOnActivity);
-            objHandoverService.updateHandovers(handoverUpdateList);
-            objUnitService.updateUnitsWithoutTrigger(unitsToUpdate);
-            
-            
-            return EMAIL_PPROGRESS_MSG;
-            
-        } catch (Exception e) {
-            Database.rollback(sp);
-            throw new AuraHandledException('Failed to send orientation emails: ' + e.getLineNumber()+ ' ' + e.getMessage());
         }
+        
+          objHandoverService.updateHandovers(handoversToUpdateDates);
+        if (!handoversForSOA.isEmpty()) {
+            objHandoverService.generateAndAttachSOA(handoversForSOA);
+        }
+        
+        
+        Map<Id, EmailTemplate> templateMap = new Map<Id, EmailTemplate>();
+        if (!templateIds.isEmpty()) {
+            templateMap = objEmailService.getEmailTemplatesByIds(templateIds);
+        }
+       
+        Set<Id> salesOrderIdsSet = new Set<Id>(salesorderIds);
+        List<InstallmentLines__c> allInstallments = objHandoverService.getSOInstallmentPendingAmt(salesOrderIdsSet);
+        Map<Id, List<InstallmentLines__c>> salesOrderToInstallments = new Map<Id, List<InstallmentLines__c>>();
+        for (InstallmentLines__c line : allInstallments) {
+            if (line.SalesOrder__c != null) {
+                if (!salesOrderToInstallments.containsKey(line.SalesOrder__c)) {
+                    salesOrderToInstallments.put(line.SalesOrder__c, new List<InstallmentLines__c>());
+                }
+                salesOrderToInstallments.get(line.SalesOrder__c).add(line);
+            }
+        }
+        
+
+        for (Id soId : salesOrderToInstallments.keySet()) {
+            Decimal handoverAmt = 0.00;
+            Decimal vatAmt = 0.00;
+            
+            for (InstallmentLines__c il : salesOrderToInstallments.get(soId)) {
+                Decimal pendingVal = il.PendingAmount__c != null ? il.PendingAmount__c : 0.00;
+                if (il.Installment_Type__c == 'Tax') {
+                    vatAmt += pendingVal;
+                } else {
+                    handoverAmt += pendingVal;
+                }
+            }
+            soToHandoverAmtMap.put(soId, handoverAmt);
+            soToVatAmtMap.put(soId, vatAmt);
+            soToTotalAmtMap.put(soId, handoverAmt + vatAmt);
+        }
+       
+      
+        List<Document__c> projectDocList = new List<Document__c>();
+        if (ProjectId != null) {
+            projectDocList = objDocumentService.getDocumentsByParentIdsAndDocumentType(new Set<Id>{ProjectId}, new List<String>{DOCUMENT_TYPE_GUIDELINES_ARABIC, DOCUMENT_TYPE_GUIDELINES_ENGLISH}, Project__c.SobjectType);
+        }
+       
+        
+        List<Document__c> handoverDocList = objDocumentService.getDocumentsByParentIdsAndDocumentType(handoverMap.keySet(), new List<String>{DOCUMENT_TYPE_HO_SOA}, Handover__c.SobjectType);
+        Map<Id, List<Document__c>> handoverToDocsMap = new Map<Id, List<Document__c>>();
+        for (Document__c docRec : handoverDocList) {
+            if (!handoverToDocsMap.containsKey(docRec.Handover__c)) {
+                handoverToDocsMap.put(docRec.Handover__c, new List<Document__c>());
+            }
+            handoverToDocsMap.get(docRec.Handover__c).add(docRec);
+        }
+        
+        
+        Set<Id> contentDocumentIds = new Set<Id>();
+        for (Document__c d : projectDocList) {
+            contentDocumentIds.add(d.ContentDocumentId__c);
+        }
+        for (Document__c d : handoverDocList) {
+            contentDocumentIds.add(d.ContentDocumentId__c);
+        }
+        
+        Map<Id, ContentVersion> cvMap = objContentService.getContentVersionsByContentDocumentIds(contentDocumentIds);
+        
+        mailList = buildNOCCHOandoverEmails(handoversToUpdateDates, projectDocList, handoverToDocsMap, cvMap, soToHandoverAmtMap, soToVatAmtMap, soToTotalAmtMap, templateMap, orgWideEmailAddressId);
+        
+        
+        emailResultList = objEmailService.sendEmail(mailList);
+        for (Messaging.SendEmailResult res : emailResultList) {
+            if (!res.isSuccess()) {
+                String locErr = res.getErrors()[0].getMessage();
+                throw new AuraHandledException('Email failed: ' + locErr);
+            }
+        }
+        
+        Map<Id, EmailMessage> objEmailMessageMap = objEmailMessageService.getLatestEmailMessageByRelatedIds(handoverMap.keyset());
+        
+        if (!emailResultList.isEmpty()) { 
+            for (Integer i = 0; i < emailResultList.size(); i++) {
+                if (emailResultList[i].isSuccess()) {
+                    Id handoverId = mailList[i].whatId;
+                    
+                    Handover__c currentHandover = handoverMap.get(handoverId);
+                  //  String hoNextStatusAfterNotice = (currentHandover.Handover_Phase__r != null) ? currentHandover.Handover_Phase__r.AfterHONoticeSubstatus__c : null;
+                    successfulHandovers.add(currentHandover);
+                    
+                    if (objEmailMessageMap.containsKey(handoverId)) {
+                        EmailMessage objEmailMessage = objEmailMessageMap.get(handoverId);
+                        List<Document__c> docsForActivity = new List<Document__c>();
+                        docsForActivity.addAll(projectDocList);
+                        if (handoverToDocsMap.containsKey(handoverId)) {
+                            docsForActivity.addAll(handoverToDocsMap.get(handoverId));
+                        }
+                        
+                        for (Document__c objDocument : docsForActivity) {
+                            ContentVersion objCV = cvMap.get(objDocument.ContentDocumentId__c);
+                            if (objCV == null) continue;
+                            
+                            Attachment att = new Attachment();
+                            att.ParentId = objEmailMessage.Id;
+                            att.Body = objCV.VersionData;
+                            
+                            String baseName = objCV.Title;
+                            String extension = (objCV.FileExtension != null) ? objCV.FileExtension.toLowerCase() : 'pdf';
+                            
+                            while (baseName.toLowerCase().endsWith('.' + extension + '.' + extension)) {
+                                baseName = baseName.substring(0, baseName.length() - (extension.length() + 1));
+                            }
+                            if (!baseName.toLowerCase().endsWith('.' + extension)) {
+                                baseName += '.' + extension;
+                            }
+                            att.Name = baseName;
+                            attachmentListOnActivity.add(att);
+                        }
+                    }
+                  
+                } 
+            }
+        }
+        
+        if (!successfulHandovers.isEmpty()) {
+            sendHandoverNoticeDoorEmails(successfulHandovers, handoverUpdateList, orgWideEmailAddressId);
+        }
+        
+        objEmailMessageService.insertEmailAttachment(attachmentListOnActivity);
+        objUnitService.updateUnitsWithoutTrigger(unitsToUpdate);
+        objSalesOrderService.updateSalesOrdersWithoutTrigger(SalesorderToUpdate);
+        return EMAIL_PPROGRESS_MSG;
+        
+    } catch (Exception e) {
+        Database.rollback(sp);
+        throw new AuraHandledException('Failed to send notice emails: ' + e.getLineNumber() + ' ' + e.getMessage());
     }
+}
     
     public static String getDynamicSubject(String subject, Handover__c handover){
         subject = subject.replace('{{{Handover__c.Unit_Code__c}}}',String.isNotBlank(handover.Unit_Code__c) ? handover.Unit_Code__c :'N/A');
@@ -374,7 +423,7 @@ public without sharing class HandoverController {
         return subject;
     }
     
-    public static String getDynamicBody(String body, Handover__c handover,Decimal pendingAmount){
+    public static String getDynamicBody(String body, Handover__c handover,Decimal handoverAmt,Decimal vatAmt,Decimal totalAmt){
         
         body = body.replace('{{{Handover__c.Name}}}', String.isNotBlank(handover.Name)?handover.Name : 'N/A');//Done
         body = body.replace('{{{Handover__c.Englishformatteddate__c}}}', handover.Englishformatteddate__c != null ?handover.Englishformatteddate__c : 'N/A');
@@ -427,12 +476,14 @@ public without sharing class HandoverController {
         body = body.replace('{{{Handover__c.Location__c}}}',String.isNotBlank(handover.LocationName__c) ? handover.LocationName__c : 'N/A');// done
         body = body.replace('{{{Handover__c.Bloom_Phone__c}}}', String.isNotBlank(handover.BloomPhone__c) ? handover.BloomPhone__c : 'N/A');
         body = body.replace('{{{Handover__c.Bloom_Email__c}}}', String.isNotBlank(handover.BloomEmail__c) ? handover.BloomEmail__c : 'N/A');
-        
+        body = body.replace('{{{Handover__c.VirtualAccountNumber}}}',String.isNotBlank(handover.Unit__r.Virtual_Bank_Account_number__c) ? handover.Unit__r.Virtual_Bank_Account_number__c : 'N/A');
+        body = body.replace('{{{Handover__c.VirtualAccountIBAN}}}', String.isNotBlank(handover.Unit__r.Virtual_Account_IBAN__c) ? handover.Unit__r.Virtual_Account_IBAN__c : 'N/A');
         // format() adds thousand separators (commas) and follows locale settings
-        String formattedAmount = (pendingAmount != null) ? pendingAmount.setScale(2).format() : '0.00';
         
-        body = body.replace('{{{Handover__c.Pending_Amount}}}', formattedAmount);
-        
+        body = body.replace('{{{Handover__c.handoveramount}}}', (handoverAmt != null) ? handoverAmt.setScale(2).format() : '0.00');
+        body = body.replace('{{{Handover__c.VAT_Amount}}}',(vatAmt != null) ? vatAmt.setScale(2).format() : '0.00');       
+        body  = body.replace('{{{Handover__c.Total_Amount}}}',(totalAmt != null) ? totalAmt.setScale(2).format() : '0.00');
+                          
         return body;
     }
     
@@ -478,9 +529,10 @@ public without sharing class HandoverController {
                 Set<Id> handoverIds = new Map<Id, Handover__c>(handoverList).keySet();
                 Map<Id, Map<String, Id>> docMapByHandover = new Map<Id, Map<String, Id>>();
                 
-                List<Document__c> docList = DocumentService.getInstance().getDocumentWithContentVersion(
-                    handoverIds, 
-                    new String[]{DOCUMENT_TYPE_HO_SOA}
+                List<Document__c> docList = DocumentService.getInstance().getDocumentsByNameAndParentIdsWithAttachments(
+                    new List<String>{DOCUMENT_TYPE_HO_SOA},
+                    handoverIds,
+                    Handover__c.SobjectType
                 );
                 
                 for(Document__c doc : docList) {
@@ -500,7 +552,7 @@ public without sharing class HandoverController {
                     wrap.activeSalesOrder = (ho.Sales_Order__r != null) ? ho.Sales_Order__r.Name : '';
                     wrap.salesorder = ho.Sales_Order__c;
                     wrap.projectId = ho.Project__c;
-                    wrap.buildingName = (ho.Building_Phase__r != null) ? ho.Building_Phase__r.Name : '';
+                    wrap.buildingName = (ho.unit__r.Building_Phase_Name__c != null) ? ho.unit__r.Building_Phase_Name__c : '';
                     wrap.OwnerName = String.isNotBlank(ho.Owner_Name__c) ? ho.Owner_Name__c : '';
                     wrap.createdDate = String.valueOf(ho.CreatedDate);
                     wrap.SOADocId = '';
@@ -643,7 +695,10 @@ public without sharing class HandoverController {
     }
     
     
-    private static List<Messaging.SingleEmailMessage> buildNOCCHOandoverEmails(List<Handover__c> handovers,List<Document__c> projectDocList,Map<Id, List<Document__c>> handoverToDocsMap, Map<Id, ContentVersion> cvMap,Map<Id, Decimal> soToPendingAmountMap, Map<Id, EmailTemplate> templateMap,Id orgWideEmailAddressId) {
+    private static List<Messaging.SingleEmailMessage> buildNOCCHOandoverEmails(List<Handover__c> handovers,List<Document__c> projectDocList,Map<Id, List<Document__c>> handoverToDocsMap, Map<Id, ContentVersion> cvMap,Map<Id, Decimal> soToHandoverAmtMap, 
+        Map<Id, Decimal> soToVatAmtMap, 
+        Map<Id, Decimal> soToTotalAmtMap, 
+        Map<Id, EmailTemplate> templateMap,Id orgWideEmailAddressId) {
         List<Messaging.SingleEmailMessage> mailList = new List<Messaging.SingleEmailMessage>();
         
         for (Handover__c objHandover : handovers) {
@@ -690,8 +745,10 @@ public without sharing class HandoverController {
             if(objHandover.HO_Agent_Assigned_User__c!=null){
                 mail.setBccAddresses(new List<String>{objHandover.HO_Agent_Assigned_User__c}); 
             }
-            Decimal amt = soToPendingAmountMap.containsKey(objHandover.Sales_Order__c) ? soToPendingAmountMap.get(objHandover.Sales_Order__c) : 0;
-            mail.setHtmlBody(getDynamicBody(mailTemplate.HtmlValue, objHandover, amt));
+           Decimal handoverAmt = (objHandover.Sales_Order__c != null && soToHandoverAmtMap.containsKey(objHandover.Sales_Order__c)) ? soToHandoverAmtMap.get(objHandover.Sales_Order__c) : 0.00;
+            Decimal vatAmt = (objHandover.Sales_Order__c != null && soToVatAmtMap.containsKey(objHandover.Sales_Order__c)) ? soToVatAmtMap.get(objHandover.Sales_Order__c) : 0.00;
+            Decimal totalAmt = (objHandover.Sales_Order__c != null && soToTotalAmtMap.containsKey(objHandover.Sales_Order__c)) ? soToTotalAmtMap.get(objHandover.Sales_Order__c) : 0.00;
+            mail.setHtmlBody(getDynamicBody(mailTemplate.HtmlValue, objHandover, handoverAmt,vatAmt,totalAmt));
             mail.setSubject(getDynamicSubject(mailTemplate.Subject, objHandover));
             mail.setUseSignature(true);
             mail.setWhatId(objHandover.Id);
@@ -722,7 +779,7 @@ public without sharing class HandoverController {
                 Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
                 
                 String customSubject = getDynamicSubject(mailTemplate.Subject, ho);
-                String customBody = getDynamicBody(mailTemplate.HtmlValue, ho, null);
+                String customBody = getDynamicBody(mailTemplate.HtmlValue, ho, null,null,null);
                 
                 mail.setSubject(customSubject);
                 mail.setHtmlBody(customBody);

@@ -3,16 +3,16 @@
     <enableCanAnswerContainUsername>true</enableCanAnswerContainUsername>
     <enableEnhancedConcealPersonalInfo>true</enableEnhancedConcealPersonalInfo>
     <enableEnhancedPermsetMgmt>true</enableEnhancedPermsetMgmt>
-    <enableEnhancedProfileMgmt>false</enableEnhancedProfileMgmt>
+    <enableEnhancedProfileMgmt>true</enableEnhancedProfileMgmt>
     <enableEnhcUiUserAccessPolicies>false</enableEnhcUiUserAccessPolicies>
     <enableNewProfileUI>true</enableNewProfileUI>
     <enableProfileFiltering>true</enableProfileFiltering>
     <enableRestrictEmailDomains>false</enableRestrictEmailDomains>
     <enableScrambleUserData>false</enableScrambleUserData>
     <enableUserSelfDeactivate>false</enableUserSelfDeactivate>
-    <enhancedPermSetList>false</enhancedPermSetList>
-    <enhancedUserListView>false</enhancedUserListView>
-    <enhancedUserRoleListView>false</enhancedUserRoleListView>
+    <enhancedPermSetList>true</enhancedPermSetList>
+    <enhancedUserListView>true</enhancedUserListView>
+    <enhancedUserRoleListView>true</enhancedUserRoleListView>
     <groupSummaryUIEnhancement>true</groupSummaryUIEnhancement>
     <permsetsInFieldCreation>false</permsetsInFieldCreation>
     <psaExpirationUIEnabled>false</psaExpirationUIEnabled>

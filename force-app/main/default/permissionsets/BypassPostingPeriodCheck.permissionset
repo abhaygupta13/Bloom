@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>BypassPostingPeriodCheck</name>
+    </customPermissions>
+    <description>Grants only the BypassPostingPeriodCheck Custom Permission: set or change Verify Date on Leasing Receipt Acknowledgment inside a closed posting period. Requested for Kannan Parthasarathy (2026-12-11). Assign on Functional Lead approval only.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Bypass Posting Period Check</label>
+</PermissionSet>

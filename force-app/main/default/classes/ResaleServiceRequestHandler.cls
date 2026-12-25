@@ -8,11 +8,17 @@ Updated date -  latest 26/03
 *****************************************************************************************/ 
 public inherited sharing class ResaleServiceRequestHandler { 
     private static final String MTD_OWE_NO_REPLY_BLOOM_SALES_ID { get { return 'BloomNoReplySalesOWEmailId'; } }
+    private static final List<String> REQUIRED_SALES_ORDER_DOC_NAMES = new List<String>{
+        'MOU', 'Buyer Passport', 'CIF', 'Undertaking Letter', 'Resale Cancellation',
+        'POA Document', 'Buyer Emirates ID', 'Unit Registration', 'Title Deed', 'Passport'
+    };
     private static final string ACCOUNT_RT_DEV_NAME_PERSON_ACCOUNT { get { return 'PersonAccount'; } }
     private static final string ACCOUNT_RT_DEV_NAME_ORGANIZATION_ACCOUNT { get { return 'OrganizationAccount'; } }
     private static final string RESALE_PROPERTY_UNDER_CONSTRUCTION_RT { get { return 'Resale_Property_Under_Construction'; } }
     private static final string MTD_NEW_SERVICE_REQUEST_ACKNOWLEDGEMENT_EMAIL_TEMPLATE_ID { get { return 'NewServiceRequestAssignmentId'; } }
     private static final string MERGED_INSTALLMENT_CONDITION_TYPE  {get {return 'P145'; }}
+    private static final string MTD_RESALE_CANCELLATION_EMAIL_TEMPLATE_ID { get { return 'ResaleCancellationEmailTemplateId'; } }
+    private static final string MTD_RESALE_CANCELLATION_RECIPIENTS{get { return 'ResaleCancellationRecipients'; } }
     private static final string MTD_CUSTOMER_APPOINTMENT_BOOKING_EMAIL_TEMPLATE_ID { get { return 'CustomerAppointmentBookingTemplateId'; } }
     List<String> requiredDocTypes = new List<String>{'MOU','Buyer Passport','CIF','Undertaking Letter','Resale Cancellation', 'POA Document','Buyer Emirates ID'};
     
@@ -128,6 +134,7 @@ public inherited sharing class ResaleServiceRequestHandler {
             Decimal resaleToCompleteAmt = 0;
             Decimal billingToCompleteAmt = 0;
             Decimal actualInstallmentDuePercent = 0;
+            Decimal totalAmt = 0;
             
             List<InstallmentLines__c> insDueTillDate = insServiceObj.getInstallmentLinesDueTillDateBySalesOrder(salesOrderObj.id);
             
@@ -157,10 +164,12 @@ public inherited sharing class ResaleServiceRequestHandler {
                 Decimal resaleToCompletePercent = higherResaleThreshold-percentagePaid;
                 newCase.ResaleToCompleteAmount__c = netAmount - billingToCompleteAmt;
                 newCase.BillingToCompleteAmount__c = billingToCompleteAmt;
+                 
             }
             else{
                  newCase.ResaleToCompleteAmount__c = 0;
                  newCase.BillingToCompleteAmount__c = billingToCompleteAmt;
+         
             }
             
             
@@ -194,7 +203,10 @@ public inherited sharing class ResaleServiceRequestHandler {
         CaseService caseServiceObj = CaseService.getInstance();
         newCase = caseServiceObj.insertCase(newCase);
         if(!Test.isRunningTest() && newCase.Id != null  && newCase.BillingToCompleteAmount__c != null && newCase.BillingToCompleteAmount__c > 0){
-            Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(newCase.Id, 'BillingToCompleteAmountInArabic__c', newCase.BillingToCompleteAmount__c));
+            IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(newCase.Id, 'BillingToCompleteAmountInArabic__c', newCase.BillingToCompleteAmount__c) });
+        }
+             if(!Test.isRunningTest() && newCase.Id != null  && newCase.TotalCollection__c != null && newCase.TotalCollection__c > 0){
+            IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(newCase.Id, 'TotalCollectioninArabic__c', newCase.TotalCollection__c) });
         }
       
         Map<Id,Handover__c> handoverMap = objHandoverService.getHandoverWithSalesOrders(new Set<Id>{salesOrderObj.Id});
@@ -252,7 +264,11 @@ public inherited sharing class ResaleServiceRequestHandler {
         if (step == '2') {
             resaleHandler.createNewCustomerAndSalesOrderRecord(caseRecord);
             if(!Test.isRunningTest() && caseRecord.Id != null  && caseRecord.BillingToCompleteAmount__c != null && caseRecord.BillingToCompleteAmount__c > 0){
-                Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(caseRecord.Id, 'BillingToCompleteAmountInArabic__c', caseRecord.BillingToCompleteAmount__c));
+                IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseRecord.Id, 'BillingToCompleteAmountInArabic__c', caseRecord.BillingToCompleteAmount__c) });
+                
+            }
+            if(!Test.isRunningTest() && caseRecord.Id != null  && caseRecord.TotalCollection__c != null && caseRecord.TotalCollection__c > 0){
+                IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseRecord.Id, 'TotalCollectioninArabic__c', caseRecord.TotalCollection__c) });
             }
         }
         else if(step=='3'){
@@ -262,7 +278,7 @@ public inherited sharing class ResaleServiceRequestHandler {
         else if (step == '4') {
             resaleHandler.cancelAndReassignSalesOrdersForResale(caseRecord);
         }
-        else if (step == 'Final') {
+         else if (step == 'Final') {
             resaleHandler.updateBrokerDetails(caseRecord);
             resaleHandler.cancelAndReassignSalesOrdersForResale(caseRecord);
         }
@@ -406,12 +422,15 @@ public inherited sharing class ResaleServiceRequestHandler {
             if(caseRecord.Step__c=='2'){
                 createNewCustomerAndSalesOrderRecord(caseRecord);
                 if(!Test.isRunningTest() && caseRecord.Id != null  && caseRecord.BillingToCompleteAmount__c != null && caseRecord.BillingToCompleteAmount__c > 0){
-                    Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(caseRecord.Id, 'BillingToCompleteAmountInArabic__c', caseRecord.BillingToCompleteAmount__c));
+                    IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseRecord.Id, 'BillingToCompleteAmountInArabic__c', caseRecord.BillingToCompleteAmount__c) });
                 }
+              if(!Test.isRunningTest() && caseRecord.Id != null  && caseRecord.TotalCollection__c != null && caseRecord.TotalCollection__c > 0){
+                  IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseRecord.Id, 'TotalCollectioninArabic__c', caseRecord.TotalCollection__c) });
+            }
                Case caseRec= CaseService.getInstance().getCaseById(caseRecord.Id);
                 SalesOrder__c SalesOrderRec = SalesOrderService.getInstance().getSalesOrderByCaseId(caseRec.NewSalesOrder__c);
           if(!Test.isRunningTest() && SalesOrderRec.Id != null  && SalesOrderRec.Sales_Order_Pending_Amount__c != null && SalesOrderRec.Sales_Order_Pending_Amount__c > 0){
-                Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(SalesOrderRec.Id, 'Sales_Order_Pending_Amount_in_Words_Arab__c', SalesOrderRec.Sales_Order_Pending_Amount__c));
+              IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(SalesOrderRec.Id, 'Sales_Order_Pending_Amount_in_Words_Arab__c', SalesOrderRec.Sales_Order_Pending_Amount__c) });
                 }
             }
             if(caseRecord.Step__c =='3'){
@@ -425,7 +444,6 @@ public inherited sharing class ResaleServiceRequestHandler {
                updateBrokerDetails(caseRecord);
           
         }
-        
             handleNextSteps(caseRecord); 
         }
         
@@ -496,12 +514,16 @@ public inherited sharing class ResaleServiceRequestHandler {
             if(caseRecord.Step__c=='2'){
                 resaleUnderConstructionObj.createNewCustomerAndSalesOrderRecord(caseRecord);
                 if(!Test.isRunningTest() && caseRecord.Id != null  && caseRecord.BillingToCompleteAmount__c != null && caseRecord.BillingToCompleteAmount__c > 0){
-                    Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(caseRecord.Id, 'BillingToCompleteAmountInArabic__c', caseRecord.BillingToCompleteAmount__c));
+                    IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseRecord.Id, 'BillingToCompleteAmountInArabic__c', caseRecord.BillingToCompleteAmount__c) });
                 }
+               if(!Test.isRunningTest() && caseRecord.Id != null  && caseRecord.TotalCollection__c != null && caseRecord.TotalCollection__c > 0){
+				IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseRecord.Id, 'TotalCollectioninArabic__c', caseRecord.TotalCollection__c) });
+
+            }
                  Case caseRec= CaseService.getInstance().getCaseById(caseRecord.Id);
                 SalesOrder__c SalesOrderRec = SalesOrderService.getInstance().getSalesOrderByCaseId(caseRec.NewSalesOrder__c);
           if(!Test.isRunningTest() && SalesOrderRec.Id != null  && SalesOrderRec.Sales_Order_Pending_Amount__c != null && SalesOrderRec.Sales_Order_Pending_Amount__c > 0){
-                Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(SalesOrderRec.Id, 'Sales_Order_Pending_Amount_in_Words_Arab__c', SalesOrderRec.Sales_Order_Pending_Amount__c));
+              IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(SalesOrderRec.Id, 'Sales_Order_Pending_Amount_in_Words_Arab__c', SalesOrderRec.Sales_Order_Pending_Amount__c) });
                 }
             }
              if(caseRecord.Step__c =='4'){
@@ -511,11 +533,10 @@ public inherited sharing class ResaleServiceRequestHandler {
             if(caseRecord.Step__c =='5') {
                 resaleUnderConstructionObj.cancelAndReassignSalesOrdersForResale(caseRecord);
             }
-            if (caseRecord.Step__c == 'Final') {
+               if (caseRecord.Step__c == 'Final') {
             resaleUnderConstructionObj.updateBrokerDetails(caseRecord);
           
         }
-        
             
             handleNextSteps(caseRecord);
         }
@@ -598,7 +619,8 @@ public inherited sharing class ResaleServiceRequestHandler {
             }
 
             if(!Test.isRunningTest() && caseObj.Id != null  && caseObj.ResalePrice__c != null && caseObj.ResalePrice__c > 0){
-                Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(caseObj.Id, 'ResalePriceInArabicWords__c', caseObj.ResalePrice__c));
+				IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseObj.Id, 'ResalePriceInArabicWords__c', caseObj.ResalePrice__c) });
+
             }
         }
         
@@ -709,7 +731,8 @@ public inherited sharing class ResaleServiceRequestHandler {
                        }
             }
             if(!Test.isRunningTest() && caseObj.Id != null  && caseObj.ResalePrice__c != null && caseObj.ResalePrice__c > 0){
-                Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(caseObj.Id, 'ResalePriceInArabicWords__c', caseObj.ResalePrice__c));
+				IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseObj.Id, 'ResalePriceInArabicWords__c', caseObj.ResalePrice__c) });
+
             }
         }
         
@@ -828,7 +851,8 @@ public inherited sharing class ResaleServiceRequestHandler {
                        }
             }
             if(!Test.isRunningTest() && caseObj.Id != null  && caseObj.ResalePrice__c != null && caseObj.ResalePrice__c > 0){
-                Id jobId = System.enqueueJob(new GetAmountInWordsQueueable(caseObj.Id, 'ResalePriceInArabicWords__c', caseObj.ResalePrice__c));
+				IntegrationRecordService.getInstance().insertIntegrationRecords(new List<IntegrationRecord__c>{ TranslationHandler.getInstance().getIntegrationRecord(caseObj.Id, 'ResalePriceInArabicWords__c', caseObj.ResalePrice__c) });
+
             }
         }
         
@@ -1195,61 +1219,33 @@ private Boolean validatePersonDetails(Case caseObj) {
         
         return response;
     }
-    public Map<String, Object> validateBuyerLegalApproval(Case caseRec){
-        
-        Map<String, Object> response = new Map<String, Object>();
-        CaseService caseServiceObj = CaseService.getInstance();
-        List<Account> primaryBuyerAcct = new List<Account>();
-        AccountService objAccountService = AccountService.getInstance();
-        Account newCustomerAccount = new Account();
-      
-        if(caseRec.NewCustomerAccount__r.IsPersonAccount){
-            primaryBuyerAcct = objAccountService.getDuplicatePersonAccounts(caseRec.EmiratesID__c, caseRec.PassportNumber__c, caseRec.Nationality__c);   
-        }
-        else{
-            primaryBuyerAcct = objAccountService.getDuplicateOrganizationAccounts(caseRec.Trade_License_No__c, caseRec.Registration_Authority__c);   
-        }
-        
-        
-        if(!primaryBuyerAcct.isEmpty()){
-            newCustomerAccount = primaryBuyerAcct[0];
-            if(newCustomerAccount.Legal_Status__c == 'With Legal'){
-                response = handleBuyerLegalApproval(caseRec);
+      public Map<String, Object> validateBuyerLegalApproval(Case caseRec) {
+        if (caseRec.NewCustomerAccount__c != null &&
+            caseRec.NewCustomerAccount__r.Legal_Status__c == 'With Legal') {
+                return handleBuyerLegalApproval(caseRec);
             }
-            else{
-                response.put('status', 'success');
-                response.put('message', 'Case moved to next review successfully.'); 
-            }
-            Case caseToUpdate = new Case();
-            caseToUpdate.id = caseRec.id;
-            caseToUpdate.NewCustomerAccount__c = newCustomerAccount.id;
-            caseServiceObj.updateCaseWithoutTrigger(new List<Case> {caseToUpdate});
-        } 
-        else {
-            response.put('status', 'success');
-            response.put('message', 'Case moved to next review successfully.');
-        }
         
-        return response;
-        
-    }
+        return new Map<String, Object>{
+            'status' => 'success',
+                'message' => 'Case moved to next review successfully.'
+                };
+                    }
+
+ 
     public static Map<String, Object> handleBuyerLegalApproval(Case caseRecord) {
-        Map<String, Object> response = new Map<String, Object>(); 
+        String approvalStatus = caseRecord.BuyerLegalApprovalStatus__c;
         
-        if (String.isEmpty(caseRecord.BuyerLegalApprovalStatus__c)) { 
-            response.put('status', 'error');
-            response.put('message', 'Since the new buyer account is with legal, Please submit for Legal Review approval.');
-        } else if (caseRecord.BuyerLegalApprovalStatus__c == 'Approved') {
-            
-            response.put('status', 'success');
-            response.put('message', 'Case moved to next review successfully.');
-        } else {
-            response.put('status', 'error');
-            response.put('message', 'Cannot move to next review since the Buyer Legal Review approval is Rejected/Pending.');
-        }
+        Boolean isApproved = approvalStatus == 'Approved';
         
-        return response;
-    }
+        return new Map<String, Object>{
+            'status' => isApproved ? 'success' : 'error',
+                'message' => isApproved
+                ? 'Case moved to next review successfully.'
+                : String.isBlank(approvalStatus)
+                    ? 'Since the new buyer account is with legal, please submit for Legal Review approval.'
+                    : 'Cannot move to next review since the Buyer Legal Review approval is Rejected/Pending.'
+                        };
+                            }
     public Map<String, Object> handlePaymentReviewApproval(Case caseRecord) {
         Map<String, Object> response = new Map<String, Object>();
         
@@ -1270,7 +1266,8 @@ private Boolean validatePersonDetails(Case caseObj) {
     public static List<ContentDocumentLink> validateDocumentByName(Case caseRecord, String docName) {
         Map<String, Object> response = new Map<String, Object>();
         DocumentService docServiceObj = DocumentService.getInstance();
-        Document__c doc = docServiceObj.getCaseDocumentByName(caseRecord.Id,docName);
+        List<Document__c> documents = docServiceObj.getDocumentsByNameAndParentIds(new List<String>{ docName }, new Set<Id>{ caseRecord.Id }, Case.SObjectType);
+        Document__c doc = (documents != null && !documents.isEmpty()) ? documents[0] : null;
         List<ContentDocumentLink> cdl = [SELECT ContentDocumentId, LinkedEntityId FROM ContentDocumentLink WHERE LinkedEntityId = :doc.id];
         return cdl;
     }
@@ -1280,7 +1277,7 @@ private Boolean validatePersonDetails(Case caseObj) {
         List<String> documentNames = new List<String>{ 'Buyer Emirates ID','Seller Emirates ID', 'MOU', 'Buyer Passport','Seller Passport' };
             
             // Method returns a List<Document__c>
-            Map<Id, Document__c> documentMap = new Map<Id, Document__c> (docServiceObj.getCaseDocumentsByNames(caseRecord.Id, documentNames));
+            Map<Id, Document__c> documentMap = new Map<Id, Document__c> (docServiceObj.getDocumentsByNameAndParentIds(documentNames, new Set<Id>{ caseRecord.Id }, Case.SObjectType));
         
         // Query ContentDocumentLink for all these document Ids
         List<ContentDocumentLink> cdl = [
@@ -1330,7 +1327,7 @@ private Boolean validatePersonDetails(Case caseObj) {
         public void createSalesOrderDocument(Id salesOrderId) {
     DocumentService objSalesOrderDocumentService = DocumentService.getInstance();
 
-    List<DocumentType__c> salesOrderDocTypes = objSalesOrderDocumentService.getDocTypesByTypeNames('SalesOrder__c', requiredDocTypes);
+    List<DocumentType__c> salesOrderDocTypes = (requiredDocTypes != null && !requiredDocTypes.isEmpty()) ? objSalesOrderDocumentService.getActiveDocumentTypesByTypeAndObjectType('SalesOrder__c', requiredDocTypes) : new List<DocumentType__c>();
     List<Document__c> documentSalesOrderList = new List<Document__c>();
     for (DocumentType__c docType : salesOrderDocTypes) {
         documentSalesOrderList.add(new Document__c(SalesOrder__c = salesOrderId, DocumentType__c = docType.Id, Document_Name__c = docType.Type__c));
@@ -1340,7 +1337,7 @@ private Boolean validatePersonDetails(Case caseObj) {
     public void caseDocumentsToNewSalesOrder(Id caseId, Id salesOrderId) {
     DocumentService docService = DocumentService.getInstance();
     List<Document__c> caseDocuments = docService.getCaseDocumentsWithFiles(caseId);
-    List<Document__c> salesOrderDocuments = docService.getSalesOrderDocuments(salesOrderId);
+    List<Document__c> salesOrderDocuments = docService.getDocumentsByNameAndParentIds(REQUIRED_SALES_ORDER_DOC_NAMES, new Set<Id>{ salesOrderId }, SalesOrder__c.SObjectType);
     Map<String, Document__c> soDocsByName = new Map<String, Document__c>();
     for (Document__c soDoc : salesOrderDocuments) {
         if (!String.isBlank(soDoc.Document_Name__c)) {
@@ -1352,7 +1349,7 @@ private Boolean validatePersonDetails(Case caseObj) {
         String docName = caseDoc.Document_Name__c.trim().toLowerCase();
         Document__c targetSoDoc = soDocsByName.get(docName);
         if (targetSoDoc != null && caseDoc.ContentDocumentId__c != null){
-        docService.insertContentDocumentLink(caseDoc.ContentDocumentId__c,targetSoDoc.Id);
+        ContentService.getInstance().insertContentDocumentLink(caseDoc.ContentDocumentId__c,targetSoDoc.Id);
         targetSoDoc.ContentDocumentId__c = caseDoc.ContentDocumentId__c;
         docsToUpdate.add(targetSoDoc);
         }}
@@ -1386,11 +1383,11 @@ private Boolean validatePersonDetails(Case caseObj) {
         else{
             newOppty.name =  caseRec.NewCustomerAccount__r.name;
             newOppty.AccountId = caseRec.NewCustomerAccount__c;
-        newOppty.StageName ='New';
+            newOppty.StageName ='New';
             newOppty.Name =   caseRec.NewCustomerAccount__r.name;   
-            }
+        }
         
-        
+             
         newOppty.LeadChannel__c = caseRec.Sales_Order__r.Opportunity__r.LeadChannel__c;
         newOppty.BrokerAgencyAccount__c = caseRec.Sales_Order__r.Opportunity__r.BrokerAgencyAccount__c;
         
@@ -1402,6 +1399,7 @@ private Boolean validatePersonDetails(Case caseObj) {
             newOppty.AgentType__c = 'Direct';
         }
         newOppty.Sale_Type__c  ='Resale';
+        newOppty.SaleSubType__c = caseRec.TypeOfResale__c;
         OpportunityService oppServiceObj = OpportunityService.getInstance();  
         
       
@@ -1411,7 +1409,7 @@ private Boolean validatePersonDetails(Case caseObj) {
         SalesOrder__c ordr = new SalesOrder__c ();
         
         if(caseRec.NewCustomerAccount__c!=null){
-            ordr.Account__c  =   caseRec.NewCustomerAccount__c; 
+           ordr.Account__c  =   caseRec.NewCustomerAccount__c; 
         }
 
 
@@ -1464,7 +1462,7 @@ private Boolean validatePersonDetails(Case caseObj) {
             ordr.PaymentPlan__c = caseRec.Sales_Order__r.PaymentPlan__c;
         }
         
-       /* if (caseRec.TypeOfResale__c == 'Gifting' ||
+        if (caseRec.TypeOfResale__c == 'Gifting' ||
             caseRec.TypeOfResale__c == 'Addition of Kin' ||
             caseRec.TypeOfResale__c == 'Deletion of Kin') {
                 
@@ -1489,7 +1487,7 @@ private Boolean validatePersonDetails(Case caseObj) {
                      ordr.ServiceChargeStartDate__c =  System.today().addDays(1);
                     
                     
-                }*/
+                }
         
         
         //ordr.ADM_DLD_Pre_Registered__c = caseRec.Sales_Order__r.ADM_DLD_Pre_Registered__c;
@@ -1617,6 +1615,7 @@ private Boolean validatePersonDetails(Case caseObj) {
         }
         Boolean hasBothInstallments = !handoverInstallments.isEmpty() && !posthandoverInstallments.isEmpty();
         Boolean isUnderConstruction = caseRec.ProjectStatus__c == 'Under Construction';
+        Boolean giftingResale = caseRec.TypeOfResale__c == 'Gifting';
         
         Boolean isValidResaleType =
             caseRec.TypeOfResale__c == 'Resale' ||
@@ -1639,7 +1638,7 @@ private Boolean validatePersonDetails(Case caseObj) {
         if (hasBothInstallments) {
             
             Boolean shouldProcessPHPP =
-                !isUnderConstruction || (isUnderConstruction && isValidResaleType);
+                !isUnderConstruction && !giftingResale|| (isUnderConstruction && isValidResaleType);
             
             if (shouldProcessPHPP) {
                 if (isDataMigration) {
@@ -1648,8 +1647,10 @@ private Boolean validatePersonDetails(Case caseObj) {
                     calculateInstallmentsAndReceiptsForPHPP(caseRec.Sales_Order__c, ordr, caseRec);
                 }
             }
-            
-        } else {
+            else{
+                  calculateInstallmentsAndReceipts(caseRec.Sales_Order__c, ordr, caseRec);
+            }
+      } else {
             calculateInstallmentsAndReceipts(caseRec.Sales_Order__c, ordr, caseRec);
         }
        
@@ -2025,7 +2026,9 @@ private Boolean validatePersonDetails(Case caseObj) {
    system.debug('installmentsToInsert'+  installmentsToInsert +'acknowledgementsToInsert'+acknowledgementsToInsert+'allocationsToInsert'+allocationsToInsert);        
         if (!installmentsToInsert.isEmpty()) lineServiceObj.insertInstallmentWithoutTrigger(installmentsToInsert);
        
-        if (!acknowledgementsToInsert.isEmpty()) receiptServiceObj.insertReceiptAcknowledgementWithoutTrigger(acknowledgementsToInsert);
+        //if (!acknowledgementsToInsert.isEmpty()) receiptServiceObj.insertReceiptAcknowledgementWithoutTrigger(acknowledgementsToInsert);
+       
+        if (!acknowledgementsToInsert.isEmpty()) receiptServiceObj.insertReceiptAcknowledgements(acknowledgementsToInsert);
         if (!allocationsToInsert.isEmpty()) insertAllocations(allocationsToInsert, lineIds, ackIds);
       
     }
@@ -2045,7 +2048,9 @@ private Boolean validatePersonDetails(Case caseObj) {
         Set<Id> lineIds = new Set<Id>();
         
         Boolean hasMergedLine = false;
-        Boolean hasSecondLine = true;
+        Boolean hasSecondLine = false;
+          
+     
         
         List<InstallmentLines__c> installmentsToInsert = new List<InstallmentLines__c>();
         List<ReceiptAcknowledgement__c> acknowledgementsToInsert = new List<ReceiptAcknowledgement__c>();
@@ -2115,6 +2120,7 @@ private Boolean validatePersonDetails(Case caseObj) {
                 mergedLine.Installment_Amount_Excluding_ADM__c = sum(mergedLine.Installment_Amount_Excluding_ADM__c, actualLine.Installment_Amount_Excluding_ADM__c);  
                         
             } else {
+               
                 hasSecondLine = true;
                 secondLine.AmountReceived__c = sum(secondLine.AmountReceived__c, actualLine.AmountReceived__c);
                 secondLine.ClearedAmount__c = sum(secondLine.ClearedAmount__c, actualLine.ClearedAmount__c);
@@ -2135,7 +2141,8 @@ private Boolean validatePersonDetails(Case caseObj) {
         }     
          
             if(hasSecondLine){
-                 if(actualSalesOrder.Sales_Price_Excluding_ADM__c!=null & mergedAmt!=null){
+                 if(actualSalesOrder.Sales_Price_Excluding_ADM__c!=null & mergedAmt!=null
+                   && mergedAmt < actualSalesOrder.Sales_Price_Excluding_ADM__c){
                   secondLine.InstallmentAmount__c = actualSalesOrder.Sales_Price_Excluding_ADM__c -  mergedAmt;   
                   secondLine.InstallmentPercentage__c = 100 - mergedPercent;
                   secondLine.Type__c = 'Handover';
@@ -2165,7 +2172,8 @@ private Boolean validatePersonDetails(Case caseObj) {
         
         if (!installmentsToInsert.isEmpty()) lineServiceObj.insertInstallmentWithoutTrigger(installmentsToInsert);
        
-        if (!acknowledgementsToInsert.isEmpty() && !Test.isRunningTest()) receiptServiceObj.insertReceiptAcknowledgementWithoutTrigger(acknowledgementsToInsert);
+        //if (!acknowledgementsToInsert.isEmpty() && !Test.isRunningTest()) receiptServiceObj.insertReceiptAcknowledgementWithoutTrigger(acknowledgementsToInsert);
+        if (!acknowledgementsToInsert.isEmpty() && !Test.isRunningTest()) receiptServiceObj.insertReceiptAcknowledgements(acknowledgementsToInsert);
         if (!allocationsToInsert.isEmpty() && !Test.isRunningTest()) insertAllocations(allocationsToInsert, lineIds, ackIds);
       
     }
@@ -2189,7 +2197,11 @@ private Boolean validatePersonDetails(Case caseObj) {
         Set<Id> lineIds = new Set<Id>();
         
         Boolean hasMergedLine = false;
-        Boolean hasSecondLine = true;
+        Boolean hasSecondLine = false;
+            
+            if(caseRec.TotalCollection__c < caseRec.Sales_Order__r.NetAmount__c){
+               hasSecondLine = true; 
+            }
         
         List<InstallmentLines__c> installmentsToInsert = new List<InstallmentLines__c>();
         List<ReceiptAcknowledgement__c> acknowledgementsToInsert = new List<ReceiptAcknowledgement__c>();
@@ -2257,6 +2269,7 @@ private Boolean validatePersonDetails(Case caseObj) {
                 mergedLine.Installment_Amount_Excluding_ADM__c = sum(mergedLine.Installment_Amount_Excluding_ADM__c, actualLine.Installment_Amount_Excluding_ADM__c);  
                         
             } else {
+                if(totalCollection < caseRec.Sales_Order__r.NetAmount__c){
                 hasSecondLine = true;
                 secondLine.AmountReceived__c =0;
                 secondLine.ClearedAmount__c = 0;
@@ -2271,7 +2284,7 @@ private Boolean validatePersonDetails(Case caseObj) {
                }
                 secondLine.BrokerPayoutPercentage__c = sum(secondLine.BrokerPayoutPercentage__c, actualLine.BrokerPayoutPercentage__c);
                 secondLine.Installment_Amount_Excluding_ADM__c = sum(secondLine.Installment_Amount_Excluding_ADM__c, actualLine.Installment_Amount_Excluding_ADM__c);
-                
+            }  
             } 
         
         }     
@@ -2304,7 +2317,8 @@ private Boolean validatePersonDetails(Case caseObj) {
         
         if (!installmentsToInsert.isEmpty()) lineServiceObj.insertInstallmentWithoutTrigger(installmentsToInsert);
        
-        if (!acknowledgementsToInsert.isEmpty()) receiptServiceObj.insertReceiptAcknowledgementWithoutTrigger(acknowledgementsToInsert);
+        //if (!acknowledgementsToInsert.isEmpty()) receiptServiceObj.insertReceiptAcknowledgementWithoutTrigger(acknowledgementsToInsert);
+        if (!acknowledgementsToInsert.isEmpty()) receiptServiceObj.insertReceiptAcknowledgements(acknowledgementsToInsert);
         if (!allocationsToInsert.isEmpty()) insertAllocations(allocationsToInsert, lineIds, ackIds);
       
     } 
@@ -2490,7 +2504,10 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
         
         SalesOrderService salesOrderService = SalesOrderService.getInstance();
         OpportunityService oppServiceObj = OpportunityService.getInstance();
-        List<SalesOrder__c> ordersToUpdate = new List<SalesOrder__c>();
+        List<SalesOrder__c> oldOrdersToUpdate = new List<SalesOrder__c>();
+        
+        List<SalesOrder__c> newOrdersToUpdate = new List<SalesOrder__c>();
+        
         List<Opportunity> oppToUpdate = new List<Opportunity> ();
         List<InstallmentLines__c> insToUpdate = new List<InstallmentLines__c> ();
         List<ReceiptAcknowledgement__c> receiptsToUpdate = new  List<ReceiptAcknowledgement__c>();
@@ -2502,19 +2519,34 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
         ReceiptAcknowledgementService receiptService = ReceiptAcknowledgementService.getInstance();
         ReceiptAllocationService allocService =  ReceiptAllocationService.getInstance();
         SalesOrderOtherChargesService otherChargeService = SalesOrderOtherChargesService.getInstance();
-        //List<InstallmentLines__c> resaleIns = lineService.getPaidInstallmentLinesBySalesOrder(new Set<Id>{caseObj.NewSalesOrder__c});
-        List<InstallmentLines__c> resaleIns =  lineService.getOldInstallmentLinesBySalesOrderandDueDate(new Set<Id>{caseObj.NewSalesOrder__c});          
-        List<ReceiptAcknowledgement__c> receipts =  receiptService.getAllReceiptAcknowledgementBySalesOrders(new Set<Id>{caseObj.NewSalesOrder__c});
-        List<ReceiptAllocation__c> allocs =  allocService.getAllReceiptAllocationBySO(caseObj.NewSalesOrder__c);
-        List<SalesOrderOtherCharges__c> charges = otherChargeService.getSalesOrderChargesBySalesOrder(caseObj.NewSalesOrder__c);
+       //List<InstallmentLines__c> resaleIns = lineService.getPaidInstallmentLinesBySalesOrder(new Set<Id>{caseObj.NewSalesOrder__c});
+       List<InstallmentLines__c> resaleIns =  lineService.getOldInstallmentLinesBySalesOrderandDueDate(new Set<Id>{caseObj.NewSalesOrder__c});          
+       List<ReceiptAcknowledgement__c> receipts =  receiptService.getAllReceiptAcknowledgementBySalesOrders(new Set<Id>{caseObj.NewSalesOrder__c});
+       List<ReceiptAllocation__c> allocs =  allocService.getAllReceiptAllocationBySO(caseObj.NewSalesOrder__c);
+       List<SalesOrderOtherCharges__c> charges = otherChargeService.getSalesOrderChargesBySalesOrder(caseObj.NewSalesOrder__c);
+        List<InstallmentLines__c> oldResaleIns = lineService.getOldInstallmentLinesBySalesOrderandRevisedDate(new Set<Id>{caseObj.Sales_Order__c});//priti
+        List<InstallmentLines__c> newResaleIns = lineService.getOldInstallmentLinesBySalesOrderandSAPConditionType(new Set<Id>{caseObj.NewSalesOrder__c});//priti
+        Map<Id, InstallmentLines__c> oldInstallmentLineItemMap = new Map<Id, InstallmentLines__c>();//priti
+        Map<Id, InstallmentLines__c> installmentToUpdateMap = new Map<Id, InstallmentLines__c>();
+        
         Date todayDate = Date.today();
         DateTime dt = DateTime.newInstance(todayDate.year(), todayDate.month(), todayDate.day()+1);
         
         String formattedDate = dt.format('ddMMyy');
-       
+        Set<Id> soldUnitIds = new Set<Id>();
+        Map<Id, SalesOrder__c> unitToSoldSOMap = new Map<Id, SalesOrder__c>();
+        
+        if(!oldResaleIns.isEmpty()){
+            for(InstallmentLines__c installment : oldResaleIns){
+                if(!oldInstallmentLineItemMap.containsKey(installment.PaymentInstallments__c)){
+                    oldInstallmentLineItemMap.put(installment.PaymentInstallments__c, installment);
+                }
+            }
+        }
+        
         // Cancel original sales order
         if (caseObj.Sales_Order__c != null) {
-            ordersToUpdate.add(new SalesOrder__c(
+            oldOrdersToUpdate.add(new SalesOrder__c(
                 Id = caseObj.Sales_Order__c,
                 Status__c = 'Cancelled',
                 //Resale__c  = true,
@@ -2537,42 +2569,64 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
                ordrToUpdate.ADMFeeAmount__c =
                 (caseObj.ADMTotalFees__c != null ? caseObj.ADMTotalFees__c : 0) +
                 (caseObj.ADMAdminFees__c != null ? caseObj.ADMAdminFees__c : 0);
-            ordrToUpdate.Send_to_SAP__c = true;
+           // ordrToUpdate.Send_to_SAP__c = true;
             ordrToUpdate.Resale__c = true;
             ordrToUpdate.Name = caseObj.Unit__r.name + '-' + formattedDate;
-           
-            if(!caseObj.Sales_Order__r.Handover__r.Is_Property_keys_given__c){
-              updateHandoverDetails(caseObj,ordrToUpdate);
-            }
-           
-            
-            /*if(caseObj.TypeOfResale__c == 'Resale' 
+            if(caseObj.TypeOfResale__c == 'Resale' 
                ||caseObj.TypeOfResale__c =='Swap'){
                    ordrToUpdate.ServiceChargeStartDate__c  =System.today().addDays(2);    
-               }*/
-            ordersToUpdate.add(ordrToUpdate);
+               }
+            newOrdersToUpdate.add(ordrToUpdate);
     
            
-            unitToUpdate.add(new Unit__c(
+            /*unitToUpdate.add(new Unit__c(
                 Id = caseObj.Unit__c,
                 Active_Sales_Order__c = caseObj.NewSalesOrder__c
                 
-            ));
+            ));*/
             oppToUpdate.add(new Opportunity(
                 Id = caseObj.NewSalesOrder__r.Opportunity__c,
                 StageName ='Closed Won',
                 CloseDate = System.today()
                 //AgentType__c = 'Direct'
             ));
+            if (caseObj.Unit__c != null) {
+                soldUnitIds.add(caseObj.Unit__c);
+                unitToSoldSOMap.put(caseObj.Unit__c, ordrToUpdate);
+            }
         }
+        
+        if(!oldResaleIns.isEmpty() 
+           && !newResaleIns.isEmpty()){
+            for(InstallmentLines__c line :newResaleIns){   
+                if( oldInstallmentLineItemMap.containsKey(line.PaymentInstallments__c) 
+                   && line.InstallmentDate__c != oldInstallmentLineItemMap.get(line.PaymentInstallments__c).Due_Date__c ){ 
+                       InstallmentLines__c lineToUpdate = new InstallmentLines__c();
+                       lineToUpdate.id  =line.id;
+                       if(oldInstallmentLineItemMap.get(line.PaymentInstallments__c).Due_Date__c > System.today()){
+                       lineToUpdate.InstallmentDate__c = oldInstallmentLineItemMap.get(line.PaymentInstallments__c).Due_Date__c;    
+                       }
+                       else{
+                           lineToUpdate.InstallmentDate__c = System.today().addDays(1);
+                       }
+                       
+                       insToUpdate.add(lineToUpdate);  
+                       installmentToUpdateMap.put(line.id,line);
+                       
+                   } 
+                
+            	}    
+           }
+        
         if(!resaleIns.isEmpty()){
             for(InstallmentLines__c line :resaleIns){
-            InstallmentLines__c lineToUpdate = new InstallmentLines__c();
-            lineToUpdate.id  =line.id;
-            lineToUpdate.InstallmentDate__c = System.today().addDays(1);
-            insToUpdate.add(lineToUpdate);    
-            }
-          
+                if(!installmentToUpdateMap.containsKey(line.id)){
+                  InstallmentLines__c lineToUpdate = new InstallmentLines__c();
+                  lineToUpdate.id  =line.id;
+                  lineToUpdate.InstallmentDate__c = System.today().addDays(1);
+                  insToUpdate.add(lineToUpdate);    
+            	}
+        	}
         }
         if(!receipts.isEmpty()){
             for(ReceiptAcknowledgement__c rc : receipts){
@@ -2605,32 +2659,173 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
         }
         
         if(!Test.isRunningTest()){
-            if (!ordersToUpdate.isEmpty()) {
-                salesOrderService.updateSalesOrdersWithoutTrigger(ordersToUpdate);
-                
+       /* if (!ordersToUpdate.isEmpty()) {
+            //salesOrderService.updateSalesOrdersWithoutTrigger(ordersToUpdate);
+             salesOrderService.updateSalesOrders(ordersToUpdate);
+        }*/
+            if(!oldOrdersToUpdate.isEmpty()){
+                salesOrderService.updateSalesOrders(oldOrdersToUpdate); 
             }
-            if (!oppToUpdate.isEmpty()){
-                oppServiceObj.updateOpportunitiesWithoutTrigger(oppToUpdate);
+            if(!newOrdersToUpdate.isEmpty()){
+                salesOrderService.updateSalesOrders(newOrdersToUpdate); 
             }
-            if(!insToUpdate.isEmpty()){
-                lineService.updateInstallmentLines(insToUpdate);
+        if (!oppToUpdate.isEmpty()){
+            oppServiceObj.updateOpportunitiesWithoutTrigger(oppToUpdate);
+        }
+        if(!insToUpdate.isEmpty()){
+            lineService.updateInstallmentLines(insToUpdate);
+        }
+        if(!receiptsToUpdate.isEmpty()){
+            receiptService.updateReceiptAcknowledgementWithoutTrigger(receiptsToUpdate);
+        }
+         if(!allocsToUpdate.isEmpty()){
+             allocService.updateReceiptAllocationsWithoutTrigger(allocsToUpdate);
+            
+        }
+         if(!chargesToUpdate.isEmpty()){
+            otherChargeService.upsertSalesOrderOtherCharges(chargesToUpdate);
+        }
+       /* if(!unitToUpdate.isEmpty()){
+            UnitService.getInstance().updateUnitsWithoutTrigger(unitToUpdate);
+        } */
+            
+             if (!soldUnitIds.isEmpty()) {
+                updateSalesorderOnHandover(soldUnitIds, unitToSoldSOMap);
             }
-            if(!receiptsToUpdate.isEmpty()){
-                receiptService.updateReceiptAcknowledgementWithoutTrigger(receiptsToUpdate);
-            }
-            if(!allocsToUpdate.isEmpty()){
-                allocService.updateReceiptAllocationsWithoutTrigger(allocsToUpdate);
-                
-            }
-            if(!chargesToUpdate.isEmpty()){
-                otherChargeService.upsertSalesOrderOtherCharges(chargesToUpdate);
-            }
-            if(!unitToUpdate.isEmpty()){
-                UnitService.getInstance().updateUnitsWithoutTrigger(unitToUpdate);
-            } 
+        }
         }   
-    }   
-    public void updateBrokerDetails(Case caseObj) {
+    
+    // Define a wrapper to hold amount + charge type
+    public class ChargeWrapper {
+        public Decimal amount; 
+        public String chargeType;
+        
+        public ChargeWrapper(Decimal amount, String chargeType) {
+            this.amount = amount;
+            this.chargeType = chargeType;
+        }
+    }
+    
+    public Decimal sum(Decimal value1, Decimal value2) {
+        return (value1 == null ? 0 : value1) + (value2 == null ? 0 : value2);
+    }
+    
+    public void updateHandoverRecords(List<Case> caseList) {
+
+        if(caseList == null || caseList.isEmpty()){
+            return;
+        }
+
+        Map<Id, Case> salesOrderCaseMap = new Map<Id, Case>();
+
+        for(Case c : caseList){
+            if(c.Sales_Order__c != null &&
+            c.NewSalesOrder__c != null &&
+            c.NewCustomerAccount__c != null){
+                salesOrderCaseMap.put(c.Sales_Order__c, c);
+            }
+        }
+
+        if(salesOrderCaseMap.isEmpty()){
+            return;
+        }
+
+    
+    List<Handover__c> handoversToUpdate = [SELECT Id,Sales_Order__c,Account__c,Sub_Status__c,Previous_HO_Status__c,Is_Property_keys_given__c FROM Handover__c WHERE Sales_Order__c IN :salesOrderCaseMap.keySet() AND Sub_Status__c = 'Under Resale'];//AND Is_Property_keys_given__c = false];
+
+        for(Handover__c handover : handoversToUpdate){
+        Case relatedCase = salesOrderCaseMap.get(handover.Sales_Order__c);
+
+            if(relatedCase != null){
+                handover.Sales_Order__c = relatedCase.NewSalesOrder__c;
+                handover.Account__c = relatedCase.NewCustomerAccount__c; 
+                handover.Sub_Status__c = handover.Previous_HO_Status__c;
+                handover.Previous_HO_Status__c = 'Under Resale';
+            }
+        }
+
+        if(!handoversToUpdate.isEmpty()){
+            HandoverService.getInstance().updateHandoversWithoutTrigger(handoversToUpdate);
+        }
+     return;
+    }
+    public void cancelDraftSalesOrders(Set<Id> caseIds) {
+        CaseService caseObjService = CaseService.getInstance();
+        List<Case> caseList = caseObjService.getCaseByIds(caseIds);
+        List<SalesOrder__c> ordersToUpdate = new List<SalesOrder__c> ();
+        List<InstallmentLines__c> installmentsToUpdate = new List<InstallmentLines__c> ();
+        Set<Id> soIds = new Set<Id>();
+        for(Case caseObj : caseList){
+            if(caseObj.NewSalesOrder__c!=null && caseObj.NewSalesOrder__r.IsDraftOrder__c ){
+                SalesOrder__c ordr = new SalesOrder__c();
+                ordr.id = caseObj.NewSalesOrder__c;
+                ordr.Status__c = 'Cancelled';
+                soIds.add(caseObj.NewSalesOrder__c);
+                ordersToUpdate.add(ordr);
+            }
+        }
+        List<InstallmentLines__c> installments = InstallmentLineService.getInstance().getAllInstallmentLinesBySalesOrder(soIds);
+        
+        for(InstallmentLines__c line : installments){
+            InstallmentLines__c insToUpdate = new InstallmentLines__c();
+            insToUpdate.Id = line.id;
+            insToUpdate.External_Id__c = '';
+            installmentsToUpdate.add(insToUpdate);
+            
+        }
+       
+             SalesOrderService.getInstance().updateSalesOrdersWithoutTrigger(ordersToUpdate); 
+             InstallmentLineService.getInstance().updateInstallmentLines(installmentsToUpdate);
+             sendResaleCancellationEmailNotification(caseList[0]);
+        
+    }
+    
+    public void sendResaleCancellationEmailNotification(Case caseRec) { 
+        Set<String> uniqueToAddresses = new Set<String>();
+        List<String> bccAddresses = new List<String>();
+        MetadataService objMetadataService = MetadataService.getInstance();
+        ActivityService activityService = ActivityService.getInstance();
+        Id bloomNoReplySalesOWEId = objMetadataService.getAppSettingTextValue(MTD_OWE_NO_REPLY_BLOOM_SALES_ID);
+        EmailService objEmailService = EmailService.getInstance();
+        EmailTemplate emailTemplate = objEmailService.getEmailTemplateById(objMetadataService.getAppSettingTextValue(MTD_RESALE_CANCELLATION_EMAIL_TEMPLATE_ID));
+        String emailSubject = 'Resale Cancellation ' + caseRec.CaseNumber;
+        String emailBody = emailTemplate.HtmlValue;
+        
+        List<Task> taskList = activityService.getTasksByCaseIds(new Set<Id>{caseRec.Id});
+        for (Task taskObj : taskList) {
+            if(taskObj.Owner.Email != null){
+            	uniqueToAddresses.add(taskObj.Owner.Email);
+            }    
+        }
+        
+        List<String> toAddresses = new List<String>(uniqueToAddresses);
+        
+        String fixedRecipientAddresses = objMetadataService.getAppSettingTextValue(MTD_RESALE_CANCELLATION_RECIPIENTS);
+        
+        if (String.isNotBlank(fixedRecipientAddresses)) { 
+            
+            for (String emailAddress : fixedRecipientAddresses.split(';')) {
+                if (String.isNotBlank(emailAddress)) {
+                    bccAddresses.add(emailAddress.trim());
+                }
+            }
+        }
+          
+        if (!toAddresses.isEmpty()) {
+            emailBody = objEmailService.replaceResaleServiceEmailFields(emailBody,caseRec);
+            Messaging.SingleEmailMessage mail = objEmailService.getSingleEmailMessage(toAddresses, emailSubject, emailBody, bloomNoReplySalesOWEId);
+            mail.setSaveAsActivity(true); 
+            
+            if (!bccAddresses.isEmpty()) {
+                mail.setBccAddresses(bccAddresses);
+            }
+            
+            Messaging.SingleEmailMessage[] messages =   new List<Messaging.SingleEmailMessage> {mail};
+            Messaging.SendEmailResult[] results =  objEmailService.sendEmail(messages);
+        }    
+    }
+    
+     public void updateBrokerDetails(Case caseObj) {
         
         SalesOrderService salesOrderService = SalesOrderService.getInstance();
         List<SalesOrder__c> ordersToUpdate = new List<SalesOrder__c>();
@@ -2651,80 +2846,40 @@ charges.add(new ChargeWrapper(project.AdminFee__c* 0.01, 'ADM Admin Fee'));
             }   
         }       
     }
-    
-    // Define a wrapper to hold amount + charge type
-    public class ChargeWrapper {
-        public Decimal amount; 
-        public String chargeType;
-        
-        public ChargeWrapper(Decimal amount, String chargeType) {
-            this.amount = amount;
-            this.chargeType = chargeType;
+  public static void updateSalesorderOnHandover(Set<Id> unitIds, Map<Id, SalesOrder__c> unitToSoldSOMap) {
+        if (unitIds.isEmpty()) return;
+        HandoverService objHandoverService = HandoverService.getInstance();
+        List<Handover__c> updatedHandovers = new List<Handover__c>();
+         List<Handover__c> handoversToUpdate = objHandoverService.getHandoversByUnitIds(unitIds);
+        Set<Id> soIds = new Set<Id>();
+    for (SalesOrder__c so : unitToSoldSOMap.values()) {
+        if (so.Id != null) {
+            soIds.add(so.Id);
         }
     }
-    
-    public Decimal sum(Decimal value1, Decimal value2) {
-        return (value1 == null ? 0 : value1) + (value2 == null ? 0 : value2);
-    }
-    
-  
-
-    public void cancelDraftSalesOrders(Set<Id> caseIds) {
-        CaseService caseObjService = CaseService.getInstance();
-        List<Case> caseList = caseObjService.getCaseByIds(caseIds);
-        List<SalesOrder__c> ordersToUpdate = new List<SalesOrder__c> ();
-        for(Case caseObj : caseList){
-            if(caseObj.NewSalesOrder__c!=null && caseObj.NewSalesOrder__r.IsDraftOrder__c ){
-                SalesOrder__c ordr = new SalesOrder__c();
-                ordr.id = caseObj.NewSalesOrder__c;
-                ordr.Status__c = 'Cancelled';
-                ordersToUpdate.add(ordr);
+         SalesOrderService salesOrderServiceInstance = SalesOrderService.getInstance();
+        Map<Id, SalesOrder__c> salesOrderMap = salesOrderServiceInstance.getSalesOrdersMap(soIds);
+        
+        
+        for (Handover__c ho :handoversToUpdate) {
+            if (ho.Unit__r != null && unitToSoldSOMap.containsKey(ho.Unit__c) && ho.Is_Property_keys_given__c==false) {
+                SalesOrder__c currentSo = unitToSoldSOMap.get(ho.Unit__c);
+                ho.Sales_Order__c = currentSo.Id;
+               if (salesOrderMap.containsKey(currentSo.Id)) {
+                ho.Account__c = salesOrderMap.get(currentSo.Id).Account__c;
             }
+            
+            if (ho.Sub_Status__c == 'Under Resale') {
+                ho.Sub_Status__c = ho.Previous_HO_Status__c;
+                ho.Previous_HO_Status__c = 'Under Resale';   
+            }
+            }  
+            updatedHandovers.add(ho);
         }
-       
-             SalesOrderService.getInstance().updateSalesOrdersWithoutTrigger(ordersToUpdate); 
         
-    }
-  private void updateHandoverDetails(
-    Case caseRec,
-    SalesOrder__c orderToUpdate
-) {
-    orderToUpdate.Handover__c = caseRec.Sales_Order__r.Handover__c;
-
-    if (caseRec.InitialOwnerRemoved__c == 'Yes' &&
-        (caseRec.TypeOfResale__c == 'Addition of Kin' ||
-         caseRec.TypeOfResale__c == 'Deletion of Kin')) {
-
-        SalesOrder__c oldOrder = caseRec.Sales_Order__r;
-
-        if (oldOrder.Offer__c != null) {
-            orderToUpdate.Offer__c = oldOrder.Offer__c;
-        }
-
-        if (oldOrder.ServiceChargesWaiverEndDate__c != null) {
-            orderToUpdate.ServiceChargesWaiverEndDate__c =
-                oldOrder.ServiceChargesWaiverEndDate__c;
-        }
-
-        if (oldOrder.ServiceChargesWaiverStartDate__c != null) {
-            orderToUpdate.ServiceChargesWaiverStartDate__c =
-                oldOrder.ServiceChargesWaiverStartDate__c;
-        }
-
-        if (oldOrder.ServiceChargeWaivedYears__c != null) {
-            orderToUpdate.ServiceChargeWaivedYears__c =
-                oldOrder.ServiceChargeWaivedYears__c;
-        }
-
-        if (oldOrder.ServiceChargeStartDate__c != null) {
-            orderToUpdate.ServiceChargeStartDate__c =
-                oldOrder.ServiceChargeStartDate__c;
-        }
-
-    } else {
-        orderToUpdate.ServiceChargeStartDate__c =
-            System.today().addDays(2);
-    }
+        objHandoverService.updateHandovers(updatedHandovers);
+    
 }
+
     
 }

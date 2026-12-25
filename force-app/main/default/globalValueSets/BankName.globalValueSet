@@ -141,9 +141,19 @@
         <label>Noor Bank</label>
     </customValue>
     <customValue>
+        <fullName>Other</fullName>
+        <default>false</default>
+        <label>Other</label>
+    </customValue>
+    <customValue>
         <fullName>RAK Bank</fullName>
         <default>false</default>
         <label>RAK Bank</label>
+    </customValue>
+    <customValue>
+        <fullName>Ruya community Islamic bank LLC</fullName>
+        <default>false</default>
+        <label>Ruya community Islamic bank LLC</label>
     </customValue>
     <customValue>
         <fullName>SAMBADIAMOND – Samba Financial Group UAE</fullName>
@@ -171,6 +181,11 @@
         <label>Standard Chartered Bank</label>
     </customValue>
     <customValue>
+        <fullName>UBS</fullName>
+        <default>false</default>
+        <label>UBS</label>
+    </customValue>
+    <customValue>
         <fullName>United Arab Bank</fullName>
         <default>false</default>
         <label>United Arab Bank</label>
@@ -184,16 +199,6 @@
         <fullName>WIO Bank PJSC</fullName>
         <default>false</default>
         <label>WIO Bank PJSC</label>
-    </customValue>
-    <customValue>
-        <fullName>UBS</fullName>
-        <default>false</default>
-        <label>UBS</label>
-    </customValue>
-    <customValue>
-        <fullName>Other</fullName>
-        <default>false</default>
-        <label>Other</label>
     </customValue>
     <customValue>
         <fullName>Not Disclosed</fullName>

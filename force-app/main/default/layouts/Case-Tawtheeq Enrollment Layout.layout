@@ -120,7 +120,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>isDocumentAvailable__c</field>
+                <field>IsDocumentAvailable__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -129,14 +129,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>RelevantDate__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>FloorPlan__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>Created_By_Profile_Name__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -153,10 +145,6 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>NameofCorporate__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>DocumentUploaded__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>

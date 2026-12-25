@@ -252,12 +252,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -318,10 +322,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -406,6 +406,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -504,6 +508,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -522,6 +530,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -546,6 +566,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -593,8 +629,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -610,7 +647,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -632,6 +668,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -656,17 +693,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -837,12 +882,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -903,10 +952,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -991,6 +1036,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -1089,6 +1138,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -1107,6 +1160,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -1131,6 +1196,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -1178,8 +1259,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -1195,7 +1277,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -1217,6 +1298,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -1241,17 +1323,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -1426,12 +1516,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -1492,10 +1586,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -1580,6 +1670,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -1678,6 +1772,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -1696,6 +1794,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -1720,6 +1830,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -1768,8 +1894,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -1785,7 +1912,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -1807,6 +1933,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -1831,17 +1958,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -2012,12 +2147,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -2078,10 +2217,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -2166,6 +2301,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -2264,6 +2403,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -2282,6 +2425,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -2306,6 +2461,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -2353,8 +2524,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -2370,7 +2542,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -2392,6 +2563,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -2416,17 +2588,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -2601,12 +2781,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -2667,10 +2851,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -2755,6 +2935,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -2853,6 +3037,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -2871,6 +3059,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -2895,6 +3095,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -2943,8 +3159,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -2960,7 +3177,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -2982,6 +3198,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -3006,17 +3223,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -3187,12 +3412,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -3253,10 +3482,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -3341,6 +3566,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -3439,6 +3668,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -3457,6 +3690,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -3481,6 +3726,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -3528,8 +3789,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -3545,7 +3807,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -3567,6 +3828,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -3591,17 +3853,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -3776,12 +4046,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -3842,10 +4116,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -3930,6 +4200,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -4028,6 +4302,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -4046,6 +4324,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -4070,6 +4360,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4118,8 +4424,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -4135,7 +4442,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -4157,6 +4463,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -4181,17 +4488,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -4362,12 +4677,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -4428,10 +4747,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -4516,6 +4831,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -4614,6 +4933,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -4632,6 +4955,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -4656,6 +4991,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -4703,8 +5054,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -4720,7 +5072,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -4742,6 +5093,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -4766,17 +5118,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -4951,12 +5311,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -5017,10 +5381,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -5105,6 +5465,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -5203,6 +5567,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -5221,6 +5589,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -5245,6 +5625,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -5293,8 +5689,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -5310,7 +5707,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -5332,6 +5728,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -5356,17 +5753,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -5537,12 +5942,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -5603,10 +6012,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -5691,6 +6096,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -5789,6 +6198,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -5807,6 +6220,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -5831,6 +6256,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -5878,8 +6319,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -5895,7 +6337,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -5917,6 +6358,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -5941,17 +6383,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -6126,12 +6576,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -6192,10 +6646,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -6280,6 +6730,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -6378,6 +6832,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -6396,6 +6854,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -6420,6 +6890,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -6468,8 +6954,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -6485,7 +6972,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -6507,6 +6993,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -6531,17 +7018,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>
@@ -6712,12 +7207,16 @@
             <label>ADHA Status</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00NFV000SEmR7g4</field>
-            <label>ADHA Type</label>
+            <field>00NNM003uUpTZ3g</field>
+            <label>Alternate Contact Name</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGlf</field>
-            <label>Amount Verified Receipt</label>
+            <field>00NNM003uUpXlCi</field>
+            <label>Alternate Contact Number</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003uUpbxLk</field>
+            <label>Alternate Contact Relationship</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000ZP4D</field>
@@ -6778,10 +7277,6 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gtm</field>
             <label>Contact</label>
-        </opportunityListFieldsLabelMappings>
-        <opportunityListFieldsLabelMappings>
-            <field>00N8d00000XlGla</field>
-            <label>Count Verified Receipt</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00NJ7000000arT1</field>
@@ -6866,6 +7361,10 @@
         <opportunityListFieldsLabelMappings>
             <field>00NNM00000ACH8c</field>
             <label>Leasing Documents Approved</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003AP9ozeq</field>
+            <label>Loan Amount</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5gty</field>
@@ -6964,6 +7463,10 @@
             <label>Sales Manager</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
+            <field>00NNM00P4j0AkA4</field>
+            <label>Sale Sub-Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
             <field>00N8d00000W5guC</field>
             <label>Sale Type</label>
         </opportunityListFieldsLabelMappings>
@@ -6982,6 +7485,18 @@
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD7</field>
             <label>Time Extend Approval Units</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM003wRei6zQ</field>
+            <label>Top-Up Amount Payment Method</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM002RDvsttA</field>
+            <label>Top Up Type</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>00NNM007P4SckA4</field>
+            <label>Unit</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>00N8d00000XnWD9</field>
@@ -7006,6 +7521,22 @@
         <opportunityListFieldsLabelMappings>
             <field>PARTNER.NAME</field>
             <label>Partner Account</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <label>Important</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <label>Days In Stage</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <label>Recent Activity</label>
+        </opportunityListFieldsLabelMappings>
+        <opportunityListFieldsLabelMappings>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
+            <label>Age</label>
         </opportunityListFieldsLabelMappings>
         <opportunityListFieldsLabelMappings>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
@@ -7053,8 +7584,9 @@
             <field>OPPORTUNITY.LAST_UPDATE</field>
             <field>00NJ7000000cYN2</field>
             <field>00NJ7000000cYMr</field>
-            <field>00NFV000SEmR7g4</field>
-            <field>00N8d00000XlGlf</field>
+            <field>00NNM003uUpTZ3g</field>
+            <field>00NNM003uUpXlCi</field>
+            <field>00NNM003uUpbxLk</field>
             <field>00NJ7000000ZP4D</field>
             <field>00N8d00000XnW2W</field>
             <field>00N8d00000W5gtf</field>
@@ -7070,7 +7602,6 @@
             <field>00N8d00000W5h1s</field>
             <field>00N8d00000W5gtl</field>
             <field>00N8d00000W5gtm</field>
-            <field>00N8d00000XlGla</field>
             <field>00NJ7000000arT1</field>
             <field>00N8d00000W5h1t</field>
             <field>00N8d00000W5h1u</field>
@@ -7092,6 +7623,7 @@
             <field>00N8d00000W5gtx</field>
             <field>00N8d00000W5h1v</field>
             <field>00NNM00000ACH8c</field>
+            <field>00NNM003AP9ozeq</field>
             <field>00N8d00000W5gty</field>
             <field>00N8d00000W5h1w</field>
             <field>00N8d00000W5h1x</field>
@@ -7116,17 +7648,25 @@
             <field>00N8d00000Fqjts</field>
             <field>00N8d00000XnXDS</field>
             <field>00N8d00000W5guD</field>
+            <field>00NNM00P4j0AkA4</field>
             <field>00N8d00000W5guC</field>
             <field>00N8d00000XnT0O</field>
             <field>00N8d00000XnSxU</field>
             <field>00N8d00000XnWD8</field>
             <field>00N8d00000XnWD7</field>
+            <field>00NNM003wRei6zQ</field>
+            <field>00NNM002RDvsttA</field>
+            <field>00NNM007P4SckA4</field>
             <field>00N8d00000XnWD9</field>
             <field>00N8d00000W5guE</field>
             <field>00N8d00000W5h1z</field>
             <field>00N8d00000W5guF</field>
             <field>00N8d00000W5h20</field>
             <field>PARTNER.NAME</field>
+            <field>OPPORTUNITY.ISPRIORITYRECORD</field>
+            <field>OPPORTUNITY.LAST_STG_CHG_DAYS</field>
+            <field>OPPORTUNITY.LAST_ACTIVITY_DAYS</field>
+            <field>OPPORTUNITY.AGE_IN_DAYS</field>
             <field>OPPORTUNITY.LAST_STAGE_CHANGE</field>
             <field>OPPORTUNITY.PUSH_COUNT</field>
         </opportunityListFieldsUnselectedSettings>

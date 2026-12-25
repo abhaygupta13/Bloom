@@ -180,6 +180,11 @@
             <field>Source</field>
             <table>EmailMessage</table>
         </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>View__c</field>
+            <table>EmailMessage</table>
+        </columns>
         <masterLabel>Email Messages</masterLabel>
     </sections>
     <sections>
@@ -601,6 +606,16 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>MobilePhone__c</field>
+            <table>EmailMessage.EmailMessageRelationContactRecipient</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>NationalIdExpiryDate__c</field>
+            <table>EmailMessage.EmailMessageRelationContactRecipient</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>NationalIdNumber__c</field>
             <table>EmailMessage.EmailMessageRelationContactRecipient</table>
         </columns>
         <columns>
@@ -1626,11 +1641,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>SAP_Update_Flag__c</field>
-            <table>EmailMessage.EmailMessageRelationContactRecipient</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Granada_Account__c</field>
             <table>EmailMessage.EmailMessageRelationContactRecipient</table>
         </columns>
         <columns>

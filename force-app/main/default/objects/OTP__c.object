@@ -128,16 +128,22 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
-        <type>Default</type>
-    </actionOverrides>
-    <actionOverrides>
-        <actionName>View</actionName>
-        <formFactor>Large</formFactor>
-        <type>Default</type>
-    </actionOverrides>
-    <actionOverrides>
-        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>OTP_Record_Page</content>
         <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Action override created by Lightning App Builder during activation.</comment>
+        <content>OTP_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
         <type>Default</type>
     </actionOverrides>
     <allowInChatterGroups>true</allowInChatterGroups>
@@ -163,7 +169,7 @@
         <relationshipLabel>OTP</relationshipLabel>
         <relationshipName>OTP</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -172,7 +178,7 @@
         <description>Identifies whether the OTP is to be sent over Phone or Email</description>
         <label>Communication Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>MultiselectPicklist</type>
         <valueSet>
@@ -206,7 +212,7 @@
         <relationshipLabel>OTP</relationshipLabel>
         <relationshipName>OTP</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -217,7 +223,7 @@
         <label>Customer Key</label>
         <length>20</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -228,7 +234,7 @@
         <externalId>false</externalId>
         <label>Email</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Email</type>
         <unique>false</unique>
@@ -238,7 +244,7 @@
         <description>This indicates the date and time up to which the OTP code is valid</description>
         <label>OTP Code Expiration</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -249,7 +255,7 @@
         <label>OTP Code</label>
         <length>10</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -260,7 +266,7 @@
         <label>ParentId</label>
         <length>50</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -270,7 +276,7 @@
         <description>Stores the Phone number which is required when the OTP is to be sent on WhatsApp or SMS</description>
         <label>Phone Number</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Phone</type>
     </fields>
@@ -280,7 +286,7 @@
 Example: OTP generation for Email verification during the &apos;registration&apos; process</description>
         <label>Process Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -301,6 +307,11 @@ Example: OTP generation for Email verification during the &apos;registration&apo
                     <default>false</default>
                     <label>Forgot Password</label>
                 </value>
+                <value>
+                    <fullName>ADHA Login Verification</fullName>
+                    <default>false</default>
+                    <label>ADHA Login Verification</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -312,7 +323,7 @@ Example: OTP generation for Email verification during the &apos;registration&apo
         <label>Transaction Id</label>
         <length>20</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>true</unique>
@@ -322,7 +333,7 @@ Example: OTP generation for Email verification during the &apos;registration&apo
         <defaultValue>false</defaultValue>
         <description>This field is used to indicate whether a specific OTP is already Verified</description>
         <label>Verified</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -330,7 +341,7 @@ Example: OTP generation for Email verification during the &apos;registration&apo
     <nameField>
         <displayFormat>O-{000000}</displayFormat>
         <label>OTP Name</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>OTP</pluralLabel>

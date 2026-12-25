@@ -1,17 +1,6 @@
 public with sharing class BAPPUpdateAgentInfoHandler {
-
-    // ---------- Constants ----------
-    private static final String BROKER_AGENT_REGISTRATION_AND_UPDATE = 'BrokerAgentRegistrationAndUpdate';
-    private static final String BLOOM_BROKER_MANAGEMENT_BBM = MetadataService.getInstance().getAppSettingTextValue('BLOOM_BROKER_MANAGEMENT_BBM');
-    private static final String QUEUE = 'Queue';
-    private static final String NOT_APPROVED = 'Not Approved';
-    private static final String STATUS_NEW = 'New';
-    private static final String BROKER_AGENT_DETAILS_UPDATE = 'Broker Agent Details Update';
-    private static final String PORTAL = 'Portal';
-    private static final String SUBMITTED = 'Submitted';
-    private static final String PENDING = 'Pending';
-    private static final String CONTENT_TYPE = 'Content-Type';
-
+private static final String SERVICE_REQUEST = 'Service Request';
+    
     public class UpdateAgentRequest {
         public String accountId;
         public String contactId;
@@ -173,7 +162,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
                 ContactService.getInstance().updateContacts(new List<Contact>{ targetContact });
             }
         // --- Normalize SubType (remove spaces) ---
-          String normalizedSubType = BROKER_AGENT_REGISTRATION_AND_UPDATE;
+          String normalizedSubType = 'BrokerAgentRegistrationAndUpdate';
         
         // --- Fetch matching Service Catalog record ---
         ServiceCatalog__c sc;
@@ -191,7 +180,13 @@ public with sharing class BAPPUpdateAgentInfoHandler {
 			// BBM QUEUE LOGIC - Fetch BBM Queue Id
             Id bbmQueueId;
             try {
-                bbmQueueId = QueueService.getInstance().getGroupByDeveloperNameAndType(BLOOM_BROKER_MANAGEMENT_BBM, QUEUE).Id;
+                bbmQueueId = [
+                    SELECT Id
+                    FROM Group
+                    WHERE Type = 'Queue'
+                    AND DeveloperName = 'Bloom_Broker_Management_BBM'
+                    LIMIT 1
+                ].Id;
             } catch (Exception e) {
                 bbmQueueId = null;
             }
@@ -200,19 +195,20 @@ public with sharing class BAPPUpdateAgentInfoHandler {
             Boolean didCaseCreate = false;
             if(canCreateCaseForTarget){
                 if(String.isBlank(req.caseId) && shouldCreateCase ){
-                    Id recordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGENT_REGISTRATION_AND_UPDATE);
+                    Id recordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgentRegistrationAndUpdate');
                     c = new Case(
                         AccountId = req.accountId,
                         ContactId = req.contactId,
                         TypeofEstablishment__c = targetContact.Account.TypeOfEstablishment__c,
+                        CustomerName__c = targetContact.Account.Name,
                         Description = req.caseDescription,
                         BrokerContactRole__c = String.isNotBlank(req.roleToUpdate) ? req.roleToUpdate : targetContact.BrokerContactRole__c,
-                        ApprovalStatus__c = NOT_APPROVED,
-                        Status = STATUS_NEW,
+                        ApprovalStatus__c = 'Not Approved',
+                        Status = 'New',
                 		Draft__c = true,
                         RecordTypeId = recordTypeId,
-                        Subject = BROKER_AGENT_DETAILS_UPDATE,
-                        Origin = PORTAL,
+                        Subject = 'Broker Agent Details Update',
+                        Origin = 'Portal',
                         SubType__c = req.subCategory,
                         Type = req.category,
                         Broker_Agent__c = String.isNotBlank(req.contactIdToUpdate) ? req.contactIdToUpdate : null,
@@ -220,6 +216,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
                         NationalIDExpiryDate__c = parseDate(req.nationalIdExpiryDate),
                         PassportExpiryDate__c = parseDate(req.passportExpiryDate),
                         BRN_RERA_Expiry_Date__c = parseDate(req.brnReraExpiryDate),
+                        CaseType__c = SERVICE_REQUEST,
                         OwnerId = bbmQueueId
                     );
                     Case insertedCase = CaseService.getInstance().insertCase(c);
@@ -251,10 +248,10 @@ public with sharing class BAPPUpdateAgentInfoHandler {
                      
                     	Boolean isSubmitted = false;
 
-                        if (String.isNotBlank(req.caseStatus) && req.caseStatus == SUBMITTED) {
+                        if (String.isNotBlank(req.caseStatus) && req.caseStatus == 'Submitted') {
                             //c.Status = 'New';
                             c.Draft__c = false;
-                            c.ApprovalStatus__c = PENDING;
+                            c.ApprovalStatus__c = 'Pending';
                             isSubmitted = true;
                         }
                         
@@ -371,7 +368,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
 
             gen.writeEndObject(); // main object
 
-            RestContext.response.addHeader(CONTENT_TYPE,'application/json;charset=UTF-8');
+            RestContext.response.addHeader('Content-Type','application/json;charset=UTF-8');
             RestContext.response.responseBody = Blob.valueOf(gen.getAsString());
             RestContext.response.statusCode = 200;
 
@@ -391,7 +388,7 @@ public with sharing class BAPPUpdateAgentInfoHandler {
     
     private static void sendError(String message){
         Map<String,Object> res = new Map<String,Object>{'status'=>'error','message'=>message};
-        RestContext.response.addHeader(CONTENT_TYPE,'application/json;charset=UTF-8');
+        RestContext.response.addHeader('Content-Type','application/json;charset=UTF-8');
         RestContext.response.responseBody = Blob.valueOf(JSON.serialize(res));
         RestContext.response.statusCode = 400;
     }

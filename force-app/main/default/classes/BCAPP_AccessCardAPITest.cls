@@ -23,7 +23,6 @@ private class BCAPP_AccessCardAPITest {
 
         // User__c referenced by helper via User_Account__c
         data.appUser = BCAPP_TestDataFactory.createUser('az-123');
-        data.appUser.Account__c = data.acc.Id;
         data.appUser.User_Account__c = data.acc.Id;
         data.appUser.User_Type__c = 'Owner';
         insert data.appUser;

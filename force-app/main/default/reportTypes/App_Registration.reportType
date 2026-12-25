@@ -2,8 +2,8 @@
 <ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
     <baseObject>AppRegistration__c</baseObject>
     <category>accounts</category>
-    <deployed>false</deployed>
-    <description>App registration records list</description>
+    <deployed>true</deployed>
+    <description>App registration records</description>
     <label>App Registration</label>
     <sections>
         <columns>
@@ -19,6 +19,11 @@
         <columns>
             <checkedByDefault>true</checkedByDefault>
             <field>Name</field>
+            <table>AppRegistration__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>ApprovedDate__c</field>
             <table>AppRegistration__c</table>
         </columns>
         <columns>

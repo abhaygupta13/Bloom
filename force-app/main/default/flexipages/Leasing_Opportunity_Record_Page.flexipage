@@ -31,6 +31,10 @@
                     <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>5</value>
                 </componentInstanceProperties>
@@ -106,6 +110,26 @@
                 <identifier>RecordCloseDateField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LeadNumber__c</fieldItem>
+                <identifier>RecordLeadNumber_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.OpportunityType__c</fieldItem>
+                <identifier>RecordOpportunityType_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-eefcbb29-d25b-4ac8-8f4c-7d283f7daa6d</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -154,10 +178,40 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
+                    <value>required</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.StageName</fieldItem>
+                <identifier>RecordStageNameField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LeadNumber__c</fieldItem>
-                <identifier>RecordLeadNumber_cField</identifier>
+                <fieldItem>Record.LossReason__c</fieldItem>
+                <identifier>RecordLossReason_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LossComments__c</fieldItem>
+                <identifier>RecordLossComments_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.WinReason__c</fieldItem>
+                <identifier>RecordWinReason_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ae3f6c2d-aeae-470d-ac8b-c0dd7297bbed</name>

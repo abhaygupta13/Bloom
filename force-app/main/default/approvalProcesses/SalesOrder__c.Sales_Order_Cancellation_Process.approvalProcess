@@ -82,6 +82,10 @@
         </approvalActions>
         <assignedApprover>
             <approver>
+                <name>cshafiq@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
                 <name>helmasri@bloomholding.com</name>
                 <type>user</type>
             </approver>
@@ -129,7 +133,15 @@
         </approvalActions>
         <assignedApprover>
             <approver>
+                <name>jpereira@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
                 <name>talshuaibi@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
+                <name>tawadh@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
@@ -207,7 +219,15 @@
         </approvalActions>
         <assignedApprover>
             <approver>
+                <name>jpereira@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
                 <name>talshuaibi@bloomholding.com</name>
+                <type>user</type>
+            </approver>
+            <approver>
+                <name>tawadh@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
@@ -245,6 +265,10 @@
             </action>
         </approvalActions>
         <assignedApprover>
+            <approver>
+                <name>cshafiq@bloomholding.com</name>
+                <type>user</type>
+            </approver>
             <approver>
                 <name>helmasri@bloomholding.com</name>
                 <type>user</type>
@@ -293,7 +317,7 @@
         </approvalActions>
         <assignedApprover>
             <approver>
-                <name>snayak.spa@bloomholding.com</name>
+                <name>mdoei@bloomholding.com</name>
                 <type>user</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>

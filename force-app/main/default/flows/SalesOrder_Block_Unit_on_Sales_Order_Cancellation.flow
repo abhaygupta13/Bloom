@@ -155,7 +155,7 @@
         <inputAssignments>
             <field>BlockedBy__c</field>
             <value>
-                <elementReference>$Record.SalesManager__r.Id</elementReference>
+                <elementReference>$Record.SalesManager__r.Manager.Id</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

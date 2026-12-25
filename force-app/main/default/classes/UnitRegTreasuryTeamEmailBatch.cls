@@ -9,14 +9,22 @@ public class UnitRegTreasuryTeamEmailBatch implements Database.Batchable<SObject
     private static final String MTD_NO_REPLY_OWEID_SETTING { get { return 'NoReplySalesIT'; }}
     private static final string MTD_UNIT_REGISTRATION_TREASURY_EMAIL_TEMPLATE_ID { get { return 'UnitRegistrationTreasuryEmailTemplateId'; } }
     private static final string MTD_TREASURY_TEAM_EMAIL_ADDSS { get { return 'TreasuryTeamEmailAddresses'; } }
+    private static final String MTD_TREASURY_BATCH_START_DATE { get { return 'TreasuryBatchStartDate'; }}
     // Query to fetch records
     public Database.QueryLocator start(Database.BatchableContext bc) {
-        Date yesterdayDate = System.today().addDays(-1);
+        MetadataService objMetadataService = MetadataService.getInstance();
+        Date cutOffDate = System.today();
+        Date treasuryBatchStartDate = cutOffDate;
+        treasuryBatchStartDate = objMetadataService.getAppSettingDateValue(MTD_TREASURY_BATCH_START_DATE);
+        
         return Database.getQueryLocator([
             Select Id, Name,Account__c,Account__r.Name,Unit__c,Unit__r.Name,Unit__r.ADMPlotNumber__c,Unit__r.Project__r.Name,FundMovedToGRDate__c,SellingPrice__c,
             OwnerSharePercentage__c
             FROM SalesOrder__c
-            WHERE FundMovedToGRDate__c = :yesterdayDate
+            WHERE FundMovedToGRDate__c != null
+            AND FundMovedToGRDate__c >= :treasuryBatchStartDate
+            AND FundMovedToGRDate__c < :cutOffDate
+            AND SentToTreasury__c = false
         ]);
     }
     
@@ -93,8 +101,17 @@ public class UnitRegTreasuryTeamEmailBatch implements Database.Batchable<SObject
             emailBody = emailBody.replace('{{REGISTRATION_TABLE}}', salesOrderTable);
             Messaging.SingleEmailMessage email = objEmailService.getSingleEmailMessage(toAddresses, emailSubject, emailBody, noReplyOWDId); 
             email.setFileAttachments(new Messaging.EmailFileAttachment[] { attachment});
-            
-            Messaging.SendEmailResult[] results = objEmailService.sendEmail(new List<Messaging.SingleEmailMessage>{email});        
+        
+        Messaging.SendEmailResult[] results = objEmailService.sendEmail(new List<Messaging.SingleEmailMessage>{email});
+        
+        // Mark as sent only if the email went out; otherwise they stay pending for the next release day
+        if (results != null && !results.isEmpty() && results[0].isSuccess()) {
+            List<SalesOrder__c> toUpdate = new List<SalesOrder__c>();
+            for (SalesOrder__c so : scope) {
+                toUpdate.add(new SalesOrder__c(Id = so.Id, SentToTreasury__c = true));
+            }
+            update toUpdate;
+        }        
     }
     
     public void finish(Database.BatchableContext bc) {
@@ -102,6 +119,6 @@ public class UnitRegTreasuryTeamEmailBatch implements Database.Batchable<SObject
     }
     
     public void execute(SchedulableContext sc) {
-        Database.executeBatch(new UnitRegTreasuryTeamEmailBatch(),5);
+        Database.executeBatch(new UnitRegTreasuryTeamEmailBatch(),200);
     }
 }

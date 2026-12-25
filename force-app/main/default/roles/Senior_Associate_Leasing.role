@@ -5,5 +5,5 @@
     <mayForecastManagerShare>false</mayForecastManagerShare>
     <name>Senior Associate - Leasing</name>
     <opportunityAccessLevel>Edit</opportunityAccessLevel>
-    <parentRole>Leasing_Manager</parentRole>
+    <parentRole>Senior_Leasing_Manager</parentRole>
 </Role>

@@ -9,10 +9,13 @@ Test Class  : ContentServiceTest
 ------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
 1.          V1.0             29AUG2024           Initial Version 
+2.          V1.1             23DEC2026           Mayank - Added getContentVersionsByCreatorAndDescription
 *****************************************************************************************/
 public inherited sharing class ContentService {
     
     private static ContentService instance;
+    private static final String CONTENT_ORIGIN_CHATTER = 'H';
+    private static final String SHARE_TYPE_INFERRED = 'I';
     
     private ContentService() {
         
@@ -27,7 +30,7 @@ public inherited sharing class ContentService {
     
     public static List<ContentDocumentLink> getContentDocumentLink(Set<Id> documentIds) {
         DocumentService docService = DocumentService.getInstance();
-        List<Document__c> documentList = docService.getDocumentsWithContentDocIds(documentIds);
+        List<Document__c> documentList = (documentIds != null && !documentIds.isEmpty()) ? docService.getDocumentsWithContentDocIds(documentIds) : new List<Document__c>();
         
         Set<Id> contentDocIds = new Set<Id>();
         for (Document__c doc : documentList) {
@@ -66,6 +69,7 @@ return new List<ContentDocumentLink>();
 }*/
     
     
+    
     /** Inserts a single ContentVersion and returns the inserted record (Id populated). */
     public ContentVersion insertContentVersion(ContentVersion cv) {
         if (cv == null) return null;
@@ -78,6 +82,61 @@ return new List<ContentDocumentLink>();
             insert cdlList;
         }
         return cdlList;
+    }
+    
+        /**
+    * @description Inserts a file from base64 data as a Chatter-origin ContentVersion.
+    * @param base64 the file content as a base64 string
+    * @param fileName the file name, used as the title and path
+    * @return the inserted ContentVersion
+    */
+    public ContentVersion insertContentVersion(String base64, String fileName) {
+        ContentVersion cv = new ContentVersion();
+        cv.VersionData = EncodingUtil.base64Decode(base64);
+        cv.Title = fileName;
+        cv.Origin = CONTENT_ORIGIN_CHATTER;
+        cv.PathOnClient = '/' + fileName;
+        insert cv;
+        return cv;
+    }
+
+    /**
+    * @description Links a file to a record with Inferred share type.
+    * @param contentDocumentId the ContentDocument to link
+    * @param recordId the record to link the file to
+    * @return the inserted ContentDocumentLink
+    */
+    public ContentDocumentLink insertContentDocumentLink(Id contentDocumentId, Id recordId) {
+        ContentDocumentLink cdl = new ContentDocumentLink();
+        cdl.ContentDocumentId = contentDocumentId;
+        cdl.LinkedEntityId = recordId;
+        cdl.ShareType = SHARE_TYPE_INFERRED;
+        insert cdl;
+        return cdl;
+    }
+
+    /**
+    * @description Inserts a list of ContentVersion records (all or nothing).
+    * @param contentVersionList the records to insert
+    * @return the inserted records
+    */
+    public List<ContentVersion> insertContentVersions(List<ContentVersion> contentVersionList) {
+        if (contentVersionList != null && !contentVersionList.isEmpty()) {
+            insert contentVersionList;
+        }
+        return contentVersionList;
+    }
+
+    /**
+    * @description Returns inserted ContentVersion records with their ContentDocumentId and first publish location.
+    * @param versionIds the ContentVersion Ids
+    * @return the matching records, or an empty list when no Ids are given
+    */
+    public List<ContentVersion> getInsertedContentVersions(Set<Id> versionIds) {
+        if (versionIds == null || versionIds.isEmpty()) {
+            return new List<ContentVersion>();
+        }
+        return [SELECT Id, ContentDocumentId, PathOnClient, FirstPublishLocationId FROM ContentVersion WHERE Id IN :versionIds];
     }
     
     public void deleteContentDocumentLink(List<ContentDocumentLink> cdlList) {
@@ -161,13 +220,14 @@ return new List<ContentDocumentLink>();
     ];
 }
 
-    public ContentVersion getContentVersionById(Id cvId){
-        return [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :cvId LIMIT 1];
-    }
     
     // Fetch content verison by ids
     public List<ContentVersion> getContentVersionByIds(List<ContentVersion> cvList){
         return [SELECT Id, Title,  ContentDocumentId FROM ContentVersion WHERE Id IN : cvList];
+    }
+
+    public List<ContentVersion> getContentVersionByCVId(Id cvId){
+        return [SELECT Id, Title, ContentDocumentId, VersionData, FileExtension FROM ContentVersion WHERE Id =: cvId LIMIT 1];
     }
     
     // Fetch contentDocumentLink
@@ -210,6 +270,10 @@ return new List<ContentDocumentLink>();
         cd.PreferencesAllowOriginalDownload=true;
         insert cd;
         return cd;
+    }
+    
+    public List<ContentVersion> getContentVersionsByCreatorAndDescription(Id createdById, String description) {
+        return [SELECT Id, ContentDocumentId FROM ContentVersion WHERE CreatedById = :createdById AND Description = :description AND IsLatest = true];
     }
     
     //Delete Content Documents

@@ -207,7 +207,7 @@ public class IntegrationControllerTest {
         Building__c building = TestDataFactory.createBuilding('Building 1', objProject.Id);
         insert building;
         
-        Unit__c unitRec = new Unit__c(Name='TestU', LeasingAnnualRent__c=10000,
+        Unit__c unitRec = new Unit__c(Name='TestU', LeasingAnnualRent__c=10000, SAP_Unit_Number__c = '1223',
                                       Project__c= objProject.Id, Building__c = building.Id, LeasingUnitStatus__c = 'Available',
                                       IsAvailableforLeasing__c = true, PropertyUsage__c = 'Commercial' );
         insert unitRec;

@@ -4,6 +4,7 @@ import { CloseActionScreenEvent } from 'lightning/actions';
 import getApplicableSubStatus from '@salesforce/apex/reUsableSubStatusController.getSubStatusValues';
 //import getApplicableRejectedReason from '@salesforce/apex/reUsableSubStatusController.getRejectedSubstatusvalue';
 import getSobjectDetails from '@salesforce/apex/reUsableSubStatusController.getSobjectFieldInfo';
+import getAdhaSubStatusConfig from '@salesforce/apex/reUsableSubStatusController.getAdhaSubStatusConfig';
 import saveData from '@salesforce/apex/reUsableSubStatusController.updateSobjectRec';
 import { getRecord, getFieldValue, getRecordNotifyChange } from 'lightning/uiRecordApi';
 import CUSTOMER_SIGNED_SPA_DATE_FIELD from '@salesforce/schema/SalesOrder__c.CustomerSignedSPADate__c';
@@ -13,6 +14,15 @@ import validationMsgGen from '@salesforce/apex/Utilities.genericValidationMsgGen
 import subStatus_SO_Validation from '@salesforce/label/c.subStatus_SO_Validation';
 
 const fields = [CUSTOMER_SIGNED_SPA_DATE_FIELD, ACCOUNTID_FIELD, OPPID_FIELD];
+
+// ADHA: constants
+const ADHA_STATUS = {
+  CUSTOMER_SIGNED: 'Reservation Form Customer Signed',
+  BLOOM_SIGNED: 'Bloom Signed Reservation Form'
+};
+
+const RES_FORM_CUST_SIGNED_DATE_API = 'ReservationFormCustomerSignedDate__c';
+const BLOOM_SIGNED_RES_FORM_DATE_API = 'BloomSignedReservationFormDate__c';
 
 export default class ReUsableSubStatusUpdate extends LightningElement {
   @api recordId;
@@ -38,13 +48,40 @@ export default class ReUsableSubStatusUpdate extends LightningElement {
   salesOrderData;
   @track customerSignedSpaDate;
   validationMsgValue = 'Not Allowed';
+    // ADHA: state
+  isAdhaBooked = false;
+  showResCustSignedDate = false;
+  showBloomSignedDate = false;
+  resFormCustomerSignedDate;
+  bloomSignedResFormDate;
 
-  renderedCallback() {
+  
+  // ADHA: check new-project override first, otherwise run the existing flow
+  initSubStatus() {
+    getAdhaSubStatusConfig({ recordId: this.recordId })
+      .then((cfg) => {
+        if (cfg && cfg.isApplicable) {
+          this.isAdhaBooked = true;
+          this.nextApplicableStatusOptions = cfg.subStatusOptions.map(v => ({ label: v, value: v }));
+          this.resFormCustomerSignedDate = cfg.reservationFormCustomerSignedDate;
+          this.bloomSignedResFormDate = cfg.bloomSignedReservationFormDate;
+        } else {
+          this.fetchApplicableSubStatus();
+        }
+      })
+      .catch((error) => {
+        console.error('Adha config error, falling back to default flow:', error);
+        this.fetchApplicableSubStatus();
+      });
+  }
 
+    renderedCallback() {
     if (this.recordId !== undefined && this.callOnce) {
-      this.fetchApplicableSubStatus();
+      this.callOnce = false;
+      this.initSubStatus();
     }
   }
+
   @wire(getRecord, { recordId: '$recordId', fields })
   wiredRecord({ error, data }) {
     if (data) {
@@ -158,6 +195,10 @@ export default class ReUsableSubStatusUpdate extends LightningElement {
     } else if (event.target.label === 'Customer Signed SPA Date') {
       this.customerSignedSpaDate = event.target.value;
 
+    }else if (event.target.label === 'Reservation Form Customer Signed Date') { // ADHA
+      this.resFormCustomerSignedDate = event.target.value;
+    } else if (event.target.label === 'Bloom Signed Reservation Form Date') {    // ADHA
+      this.bloomSignedResFormDate = event.target.value;
     }
 
     const containsRejectKeyword = this.selectedSubStatus.includes("Reject");
@@ -168,6 +209,13 @@ export default class ReUsableSubStatusUpdate extends LightningElement {
     }
     const containsSpasignedKeywordv = this.selectedSubStatus === "Customer Signed SPA";
     const containscustomerSpasignedKeywordv = this.selectedSubStatus === "SPA Signed-Cheques Received";
+
+    // ADHA: date field visibility
+    if (this.isAdhaBooked) {
+      this.showResCustSignedDate = this.selectedSubStatus === ADHA_STATUS.CUSTOMER_SIGNED;
+      this.showBloomSignedDate = this.selectedSubStatus === ADHA_STATUS.BLOOM_SIGNED;
+    }
+
     if (containsSpasignedKeywordv || containscustomerSpasignedKeywordv) {
       this.showSpasignDate = true;
     } else {
@@ -221,6 +269,17 @@ export default class ReUsableSubStatusUpdate extends LightningElement {
       return; // Stop the submission process
     }
 
+    // ADHA: mandatory date checks
+    if (this.showResCustSignedDate && !this.resFormCustomerSignedDate) {
+      this.showError('Reservation Form Customer Signed Date is mandatory for the selected Sub Status.');
+      return;
+    }
+    if (this.showBloomSignedDate && !this.bloomSignedResFormDate) {
+      this.showError('Bloom Signed Reservation Form Date is mandatory for the selected Sub Status.');
+      return;
+    }
+
+
 
     let obj = new Object();
     obj.sobjectType = this.sObjectName;
@@ -236,7 +295,16 @@ export default class ReUsableSubStatusUpdate extends LightningElement {
     obj[this.customSingedspaApiName] = this.customerSignedSpaDate;
     obj[this.rejectReasonApiName] = this.rejectedResonValue;
     
-    
+    // ADHA: write only the date relevant to the selected status
+    if (this.isAdhaBooked) {
+      if (this.showResCustSignedDate) {
+        obj[RES_FORM_CUST_SIGNED_DATE_API] = this.resFormCustomerSignedDate;
+      }
+      if (this.showBloomSignedDate) {
+        obj[BLOOM_SIGNED_RES_FORM_DATE_API] = this.bloomSignedResFormDate;
+      }
+    }
+
     saveData({ record: obj, sobjectConfigInfo: this.sobjectConfigInfo })
       .then(result => {        
         console.log('record' + result);       
@@ -272,6 +340,10 @@ export default class ReUsableSubStatusUpdate extends LightningElement {
   handleCancel() {
     // Add your cancel button implementation here
     this.dispatchEvent(new CloseActionScreenEvent());
+  }
+    showError(message) {
+    this.isLoading = false;
+    this.dispatchEvent(new ShowToastEvent({ title: 'Error', message, variant: 'error' }));
   }
 
   async validationCheck() {

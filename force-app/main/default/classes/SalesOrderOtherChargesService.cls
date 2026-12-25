@@ -43,7 +43,7 @@ public inherited sharing class SalesOrderOtherChargesService {
     
     public  List<SalesOrderOtherCharges__c> getSalesOrderChargesByInstallment(Set<Id> setInstallmentIds, String chargeType){
         return [SELECT Id, Installment_Line__c, Name, Due_Date__c, StartDate__c, EndDate__c, TotalLatePaymentFee__c, TypeOfCharge__c, SendtoSAP__c
-                FROM SalesOrderOtherCharges__c WHERE Installment_Line__c IN :setInstallmentIds AND TypeOfCharge__c =: chargeType];
+                FROM SalesOrderOtherCharges__c WHERE Installment_Line__c IN :setInstallmentIds AND TypeOfCharge__c =: chargeType AND Status__c != 'Reversed'];
     }
     
     public  List<SalesOrderOtherCharges__c> getSalesOrderChargesByProjectIds(Set<Id> projectIdList, List<String> salesOrderStatusValueList, String chargeType){
@@ -135,7 +135,7 @@ public inherited sharing class SalesOrderOtherChargesService {
     
     public List<SalesOrderOtherCharges__c> getActiveSalesOrderChargesBySalesOrderId(Id salesOrderId){
         return [SELECT Id,Name,SalesOrder__r.Name,SalesOrder__r.Unit__r.Project__r.Name,SalesOrder__r.Unit__r.Name,Account__r.Name,Account__r.isPersonAccount,Status__c,
-                PendingAmount__c, AmountReceived__c, TypeOfCharge__c, Account__r.PersonContactId,Account__r.PersonContact.Name,Account__r.NameinArabic__c,SalesOrder__r.Contact__c,SalesOrder__r.Contact__r.Name,Amount__c,format(Amount__c) pendingamount,Due_Date__c,
+                PendingAmount__c, AmountReceived__c, InvoicedAmount__c, TypeOfCharge__c, Account__r.PersonContactId,Account__r.PersonContact.Name,Account__r.NameinArabic__c,SalesOrder__r.Contact__c,SalesOrder__r.Contact__r.Name,Amount__c,format(Amount__c) pendingamount,Due_Date__c,
                 SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_ADM_Charges__r.SalesMID__c, SalesOrder__r.Unit__r.BuildingSectionName__r.BounceChequeAccount__r.SalesMID__c
                 FROM SalesOrderOtherCharges__c WHERE SalesOrder__c = :salesOrderId AND Status__c != 'Reversed' AND TypeOfCharge__c != 'Technology Fee'];
     }

@@ -7,7 +7,46 @@
                     <name>actionNames</name>
                     <valueList>
                         <valueListItems>
+                            <value>LeasingOrdersOtherCharges__c.Generate_Proforma_Invoice</value>
+                            <visibilityRule>
+                                <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Finance</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>System Administrator</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Support Administrator</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
+                        <valueListItems>
                             <value>LeasingOrdersOtherCharges__c.Generate_Tax_Invoice</value>
+                            <visibilityRule>
+                                <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>CONTAINS</operator>
+                                    <rightValue>Finance</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>System Administrator</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Support Administrator</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>LeasingOrdersOtherCharges__c.Resync</value>
@@ -22,7 +61,17 @@
                         <valueListItems>
                             <value>LeasingOrdersOtherCharges__c.Reverse</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <booleanFilter>(1 OR 6) AND 2 AND 3 AND 4 AND 5</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!$User.Username}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>mkandy@bloomholding.com</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.IsReversed__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>false</rightValue>
+                                </criteria>
                                 <criteria>
                                     <leftValue>{!Record.PaymentStatus__c}</leftValue>
                                     <operator>EQUAL</operator>
@@ -36,17 +85,15 @@
                                     <leftValue>{!Record.Paymentdoc__c}</leftValue>
                                     <operator>EQUAL</operator>
                                 </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Username}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>mfraij@bloomholding.com</rightValue>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>LeasingOrdersOtherCharges__c.FuturePosting</value>
-                            <visibilityRule>
-                                <criteria>
-                                    <leftValue>{!Record.PaymentStatus__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Not Invoiced</rightValue>
-                                </criteria>
-                            </visibilityRule>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -161,10 +208,32 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LeasingOtherChargesUniqueId__c</fieldItem>
                 <identifier>RecordLeasingOtherChargesUniqueId_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LeasingOtherChargesUniqueId__c</fieldItem>
+                <identifier>RecordLeasingOtherChargesUniqueId_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -215,30 +284,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Paymentdocumentnumber__c</fieldItem>
-                <identifier>RecordPaymentdocumentnumber__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>EQUAL</operator>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Paymentdocumentnumber__c</fieldItem>
-                <identifier>RecordPaymentdocumentnumber_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>NE</operator>
-                    </criteria>
-                </visibilityRule>
+                <fieldItem>Record.PostedToSAP__c</fieldItem>
+                <identifier>RecordPostedToSAP__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -249,60 +296,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Note__c</fieldItem>
                 <identifier>RecordNote__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>EQUAL</operator>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Note__c</fieldItem>
-                <identifier>RecordNote_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>NE</operator>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.RelatedPartyBloomHolding__c</fieldItem>
-                <identifier>RecordRelatedPartyBloomHolding__cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>EQUAL</operator>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.RelatedPartyBloomHolding__c</fieldItem>
-                <identifier>RecordRelatedPartyBloomHolding_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>NE</operator>
-                    </criteria>
-                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-b64f5ff5-fc71-4c99-a285-0c1953ba48ab</name>
@@ -427,28 +420,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.DueDate__c</fieldItem>
-                <identifier>RecordDueDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.OwnerId</fieldItem>
                 <identifier>RecordOwnerIdField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SendtoSAP__c</fieldItem>
-                <identifier>RecordSendtoSAP_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-d92c1833-e9a1-4570-b274-72c91773fb98</name>
@@ -521,6 +494,38 @@
                 <identifier>RecordDueAmount_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VATAmount__c</fieldItem>
+                <identifier>RecordVATAmount_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.VATAmount__c</fieldItem>
+                <identifier>RecordVATAmount_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-7ce2764e-f6d7-4e8a-9321-aad3e7b06f47</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -581,38 +586,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.isVATApplied__c</fieldItem>
                 <identifier>RecordisVATApplied_cField2</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>NE</operator>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VATAmount__c</fieldItem>
-                <identifier>RecordVATAmount_cField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RefDocno__c}</leftValue>
-                        <operator>EQUAL</operator>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.VATAmount__c</fieldItem>
-                <identifier>RecordVATAmount_cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.RefDocno__c}</leftValue>
@@ -699,6 +672,60 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ReversedReason__c</fieldItem>
                 <identifier>RecordReversedReason_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ReversedReason__c</fieldItem>
+                <identifier>RecordReversedReason_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Paymentdoc__c</fieldItem>
+                <identifier>RecordPaymentdoc_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Paymentdoc__c</fieldItem>
+                <identifier>RecordPaymentdoc_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-ceb3e56e-1726-4127-8164-e9f1c9b17fc3</name>
@@ -897,44 +924,10 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
-                <identifier>RecordIntegrationTriggeredDate__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-e43f2aec-9632-4057-ae56-1e9f89bf8693</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.IntegrationMessage__c</fieldItem>
-                <identifier>RecordIntegrationMessage_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>readonly</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.IntegrationStatus__c</fieldItem>
-                <identifier>RecordIntegrationStatus_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Paymentdoc__c</fieldItem>
-                <identifier>RecordPaymentdoc_cField</identifier>
+                <fieldItem>Record.Paymentdocumentnumber__c</fieldItem>
+                <identifier>RecordPaymentdocumentnumber_cField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.RefDocno__c}</leftValue>
@@ -949,8 +942,108 @@
                     <name>uiBehavior</name>
                     <value>readonly</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Paymentdoc__c</fieldItem>
-                <identifier>RecordPaymentdoc_cField2</identifier>
+                <fieldItem>Record.Paymentdocumentnumber__c</fieldItem>
+                <identifier>RecordPaymentdocumentnumber_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
+                <identifier>RecordIntegrationTriggeredDate_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
+                <identifier>RecordIntegrationTriggeredDate_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-e43f2aec-9632-4057-ae56-1e9f89bf8693</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationMessage__c</fieldItem>
+                <identifier>RecordIntegrationMessage_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationMessage__c</fieldItem>
+                <identifier>RecordIntegrationMessage_cField2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationStatus__c</fieldItem>
+                <identifier>RecordIntegrationStatus_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.RefDocno__c}</leftValue>
+                        <operator>EQUAL</operator>
+                    </criteria>
+                </visibilityRule>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationStatus__c</fieldItem>
+                <identifier>RecordIntegrationStatus_cField2</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.RefDocno__c}</leftValue>
@@ -1258,6 +1351,14 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>LeasingOrdersOtherCharges__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Histories</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>relatedListComponentOverride</name>
                     <value>NONE</value>
                 </componentInstanceProperties>
@@ -1269,11 +1370,11 @@
                     <name>showActionBar</name>
                     <value>true</value>
                 </componentInstanceProperties>
-                <componentName>force:relatedListContainer</componentName>
-                <identifier>force_relatedListContainer</identifier>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-60c975e3-62b3-40c3-bafb-bc636a336e04</name>
+        <name>Facet-ab6a1958-2173-47a6-94f2-79657ffc2c7b</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1327,14 +1428,14 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-60c975e3-62b3-40c3-bafb-bc636a336e04</value>
+                    <value>Facet-ab6a1958-2173-47a6-94f2-79657ffc2c7b</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>History related</value>
+                    <value>History</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab3</identifier>
+                <identifier>flexipage_tab4</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>

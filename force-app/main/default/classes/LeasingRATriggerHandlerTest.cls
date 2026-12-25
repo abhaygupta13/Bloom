@@ -3,7 +3,8 @@ Class       : LeasingRATriggerHandlerTest
 Author      : 
 Description : 
 Test Class  : 
-Created Date: 
+Created Date:
+History     : 11-12-2026  Added posting period tests for VerifyDate__c (change-only check, BypassPostingPeriodCheck)
 *****************************************************************************************/
 @isTest
 private class LeasingRATriggerHandlerTest {
@@ -22,7 +23,13 @@ private class LeasingRATriggerHandlerTest {
            
             SecondaryMobilePhone__pc = '9876543210',
             
-            TertiaryMobilePhone__pc = '1122334455'
+            TertiaryMobilePhone__pc = '1122334455',
+            // Required by Account VR Person_Account_Mailing_Address_Required (active in Dev since 2026-11-24)
+            PersonMailingStreet = 'Test Street',
+            PersonMailingCity = 'Abu Dhabi',
+            PersonMailingState = 'Abu Dhabi',
+            PersonMailingPostalCode = '00000',
+            PersonMailingCountry = 'United Arab Emirates'
         );
         insert acc;
         
@@ -170,5 +177,134 @@ private class LeasingRATriggerHandlerTest {
         
         receipt.SAPDocumentNumber__c = '1234';
         update receipt;
+    }
+    @isTest
+    static void insertPaymentAllocationTest2(){
+        LeasingOrder__c order = [Select Id from LeasingOrder__c limit 1];
+        LeasingReceiptAcknowledgment__c receipt = [Select id from LeasingReceiptAcknowledgment__c where LeasingOrder__c =: order.Id Limit 1 ];
+        PaymentPlanSchedule__c pps = [Select Id from PaymentPlanSchedule__c limit 1];
+        LeasingReceiptAllocation__c allocation = new LeasingReceiptAllocation__c(LeasingOrder__c = order.id, PaymentPlanSchedule__c = pps.id, LeasingReceiptAcknowledgment__c = receipt.Id, AmountApplied__c = 1000);
+        insert allocation;
+        
+        receipt.SAPReversalDocumentNumber__c = '1234';
+        update receipt;
+    }
+
+    // ---------- Posting period check on VerifyDate__c (v1.1, 11-12-2026) ----------
+    private static final String POSTING_ERROR = 'Posting date is outside the posting range.';
+
+    // Links the test Leasing Order to a Company whose posting period is closed up to the given date.
+    private static void closePostingPeriod(Date closureDate){
+        Company__c company = new Company__c(Name = 'Test Leasing Company', LeasingPostingClosureDate__c = closureDate);
+        insert company;
+        Project__c project = [SELECT Id FROM Project__c LIMIT 1];
+        project.Leasing_Company__c = company.Id;
+        update project;
+        LeasingOrder__c lo = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+        lo.Project__c = project.Id;
+        update lo;
+    }
+
+    private static LeasingReceiptAcknowledgment__c getReceipt(){
+        return [SELECT Id, VerifyDate__c FROM LeasingReceiptAcknowledgment__c LIMIT 1];
+    }
+
+    private static String saveAndGetError(LeasingReceiptAcknowledgment__c receipt){
+        try {
+            update receipt;
+            return null;
+        } catch (DmlException e) {
+            return e.getMessage();
+        }
+    }
+
+    @isTest
+    static void editOtherFieldOnClosedPeriodReceiptAllowedTest(){
+        LeasingReceiptAcknowledgment__c receipt = getReceipt();
+        receipt.VerifyDate__c = Date.today();
+        update receipt;                       // period still open
+        closePostingPeriod(Date.today());     // now this month is closed
+
+        Test.startTest();
+        receipt = getReceipt();
+        receipt.Note__c = 'Edited after period close';
+        String error = saveAndGetError(receipt);
+        Test.stopTest();
+
+        Assert.isNull(error, 'Editing a non-date field must not fire the posting period check');
+        Assert.areEqual('Edited after period close', [SELECT Note__c FROM LeasingReceiptAcknowledgment__c WHERE Id = :receipt.Id].Note__c);
+    }
+
+    @isTest
+    static void changeVerifyDateIntoClosedPeriodBlockedTest(){
+        closePostingPeriod(Date.today());
+
+        Test.startTest();
+        LeasingReceiptAcknowledgment__c receipt = getReceipt();
+        receipt.VerifyDate__c = Date.today();
+        String error = saveAndGetError(receipt);
+        Test.stopTest();
+
+        Assert.isNotNull(error, 'Verify Date in a closed period must be blocked');
+        Assert.isTrue(error.contains(POSTING_ERROR), 'Unexpected error: ' + error);
+    }
+
+    @isTest
+    static void changeVerifyDateIntoOpenPeriodAllowedTest(){
+        closePostingPeriod(Date.today());
+
+        Test.startTest();
+        LeasingReceiptAcknowledgment__c receipt = getReceipt();
+        receipt.VerifyDate__c = Date.today().addMonths(1);
+        String error = saveAndGetError(receipt);
+        Test.stopTest();
+
+        Assert.isNull(error, 'Verify Date in an open period must save');
+    }
+
+    @isTest
+    static void insertWithVerifyDateInClosedPeriodBlockedTest(){
+        closePostingPeriod(Date.today());
+        LeasingOrder__c lo = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+
+        Test.startTest();
+        String error;
+        try {
+            insert new LeasingReceiptAcknowledgment__c(LeasingOrder__c = lo.Id, Amount__c = 500, VerifyDate__c = Date.today());
+        } catch (DmlException e) {
+            error = e.getMessage();
+        }
+        Test.stopTest();
+
+        Assert.isNotNull(error, 'Insert with Verify Date in a closed period must be blocked');
+        Assert.isTrue(error.contains(POSTING_ERROR), 'Unexpected error: ' + error);
+    }
+
+    @isTest
+    static void bypassUserCanChangeVerifyDateInClosedPeriodTest(){
+        closePostingPeriod(Date.today());
+
+        Profile adminProfile = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1];
+        User bypassUser = new User(
+            ProfileId = adminProfile.Id, LastName = 'BypassPosting', Alias = 'bypPost',
+            Email = 'bypass.posting@example.com', Username = 'bypass.posting.' + System.now().getTime() + '@example.com',
+            TimeZoneSidKey = 'Asia/Dubai', LocaleSidKey = 'en_US', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US');
+        insert bypassUser;
+        PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'BypassPostingPeriodCheck' LIMIT 1];
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert new PermissionSetAssignment(AssigneeId = bypassUser.Id, PermissionSetId = ps.Id);
+        }
+
+        String error;
+        Test.startTest();
+        System.runAs(bypassUser) {
+            LeasingReceiptAcknowledgment__c receipt = getReceipt();
+            receipt.VerifyDate__c = Date.today();
+            error = saveAndGetError(receipt);
+        }
+        Test.stopTest();
+
+        Assert.isNull(error, 'User with BypassPostingPeriodCheck must be able to set Verify Date in a closed period');
+        Assert.areEqual(Date.today(), getReceipt().VerifyDate__c);
     }
 }

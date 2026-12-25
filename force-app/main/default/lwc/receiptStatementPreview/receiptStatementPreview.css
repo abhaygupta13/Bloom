@@ -1,0 +1,7 @@
+:host { display: block; }
+
+.sales-offer-preview-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+}

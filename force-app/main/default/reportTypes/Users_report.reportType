@@ -176,11 +176,6 @@
             <field>LastPasswordChangedDate__c</field>
             <table>User__c</table>
         </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UUID__c</field>
-            <table>User__c</table>
-        </columns>
         <masterLabel>Users</masterLabel>
     </sections>
 </ReportType>

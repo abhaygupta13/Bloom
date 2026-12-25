@@ -57,7 +57,13 @@ public class CaseTriggerHandlerTest {
         Acc.LastName = 'Test class Account';
         Acc.PersonEmail='aaa@abc.com';
         Acc.PersonMobilePhone='123456789';
-        //Address or Mobile Numbe
+        Acc.PersonMailingStreet = 'Test Street';
+        Acc.PersonMailingCity = 'Dubai';
+        Acc.PersonMailingState = 'Dubai';
+        Acc.PersonMailingPostalCode = '12345';
+        Acc.PersonMailingCountry = 'United Arab Emirates';
+        Acc.Nationality__pc = 'United Arab Emirates';
+        Acc.CountryOfResidence__pc = 'United Arab Emirates';
         Acc.RecordTypeId = personRecId;
         insert Acc;
         
@@ -151,136 +157,88 @@ Id postSaleRecordTypeCaseId = Schema.SObjectType.Case.getRecordTypeInfosByDevelo
         tempCase.Comments='abc@xyz.com';
         update  tempCase;
         delete  tempCase;
+
+        CaseTriggerHandler handler = new CaseTriggerHandler();
+        handler.isDisabled();
+        CaseTriggerHandler.isTriggerDisabled = true;
+        handler.isDisabled();
+        CaseTriggerHandler.isTriggerDisabled = false;
+        handler.beforeDelete(null, null);
+        handler.afterDelete(null, null);
+        handler.afterUnDelete(null, null);
         Test.stopTest();
     }
-    
-    private static Account createAccount(String name) {
-        Account acc = new Account(
-            Name = name
-        );
-        insert acc;
-        return acc;
-    }
-    
-    private static Contact createContact(
-        Account acc,
-        String role,
-        Boolean isActive,
-        String lastName,
-        String email
-    ) {
-        Contact con = new Contact(
-            LastName = lastName,
-            AccountId = acc.Id,
-            BrokerContactRole__c = role,
-            IsActive__c = isActive,
-            Email = email,
-            RecordTypeId = Utility.getRecordTypeIdByDevName(
-                Contact.SObjectType, 'Broker'
-            )
-        );
-        insert con;
-        return con;
-    }
-    
-    private static Case createValidCase(
-        String status,
-        String approvalStatus,
-        String step
-    ) {
-        Account acc = createAccount('Test Broker Agency');
-        createContact(acc, 'Admin', true, 'Admin Contact', 'conAdmin@invalid.com');
-        ServiceCatalog__c catalog = new ServiceCatalog__c(
-            Name = 'Service-Request-Broker-Agency-Details-Update',
-            RecordTypeDevName__c = 'BrokerAgencyDetailsUpdate',
-            Type__c = 'Service Request',
+
+    @isTest static void testHandlerMethods() {
+        ServiceCatalog__c sc = new ServiceCatalog__c(
+            Name = 'Broker SR',
+            Active__c = true,
             Category__c = 'Broker Service Request',
             SubCategory__c = 'Broker Agency Details Update'
         );
-        insert catalog;
+        insert sc;
 
-        List<ServiceAction__c> actions = new List<ServiceAction__c>{
-            new ServiceAction__c(
-                Name = 'Broker Management Team Task',
-                ServiceCatalog__c = catalog.Id,
-                TaskType__c = 'Broker Agency Details Update',
-                TaskSubType__c = 'Broker Management Team Task',
-                TaskSubject__c = 'Broker Management Team Task',
-                Department__c = 'Broker Management',
-                Due_in_days__c = 1,
-                Order__c = 1
-            ),
-            new ServiceAction__c(
-                Name = 'Legal Team Task',
-                ServiceCatalog__c = catalog.Id,
-                TaskType__c = 'Broker Agency Details Update',
-                TaskSubType__c = 'Legal Team Task',
-                TaskSubject__c = 'Legal Team Task',
-                Department__c = 'Legal',
-                Due_in_days__c = 2,
-                Order__c = 2
-            ),
-            new ServiceAction__c(
-                Name = 'Broker Management Team Task Final',
-                ServiceCatalog__c = catalog.Id,
-                TaskType__c = 'Broker Agency Details Update',
-                TaskSubType__c = 'Broker Management Team Task',
-                TaskSubject__c = 'Broker Management Team Task',
-                Department__c = 'Broker Management',
-                Due_in_days__c = 2,
-                Order__c = 3,
-                FinalTask__c = true
-            )
-        };
-        insert actions;
-        
-        ServiceCatalog__c sc = [
-            SELECT Id
-            FROM ServiceCatalog__c
-            WHERE SubCategory__c = 'Broker Agency Details Update'
-            LIMIT 1
-        ];
-
-        Contact con = [
-            SELECT Id
-            FROM Contact
-            WHERE BrokerContactRole__c = 'Admin'
-            LIMIT 1
-        ];
-
-        Case c = new Case(
-            AccountId = acc.Id,
-            ContactId = con.Id,
-            Status = status,
-            ApprovalStatus__c = approvalStatus,
-            Step__c = step,
-            ServiceCatalog__c = sc.Id,
-            Subject = 'Broker Agency Details Update',
-            CaseType__c = 'Service Request'
+        Id brokerAgencyRT = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Broker_Agency').getRecordTypeId();
+        Account agencyAcc = new Account(
+            Name = 'Agency Test Acc',
+            RecordTypeId = brokerAgencyRT,
+            BillingStreet = 'St 1',
+            BillingCity = 'Dubai',
+            BillingState = 'Dubai',
+            BillingPostalCode = '12345',
+            BillingCountry = 'United Arab Emirates'
         );
-        return c;
-    }
-    
-    @isTest
-    public static void testAfterUpdate() {
-        Case c = createValidCase('New', 'Approved', '1');
-        c.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgentRegistrationAndUpdate');
-        c.TypeofEstablishment__c = 'Domestic';
-        insert c;
-        
-        c.SubType__c = 'Broker New Agent Registration';
-        update c;
-    }
-    
-    @isTest
-    public static void testAfterUpdate2() {
-        Case c = createValidCase('New', 'Draft', '1');
-        c.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgencyDetailsUpdate');
-        c.TypeofEstablishment__c = 'Domestic';
-        insert c;
-        
-        c.SubType__c = 'Broker New Agent Registration';
-        c.ApprovalStatus__c = 'Approved';
-        update c;
+        insert agencyAcc;
+
+        Id agencyDetailsRt = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgencyDetailsUpdate');
+        Case brCase = new Case(
+            RecordTypeId = agencyDetailsRt,
+            AccountId = agencyAcc.Id,
+            ServiceCatalog__c = sc.Id,
+            SubType__c = 'Bank Details Update',
+            PostApprovalAction__c = 'Generate Renewal Agreement',
+            ApprovalStatus__c = 'Draft',
+            Origin = 'Web'
+        );
+        insert brCase;
+
+        Case oldBrCase = brCase.clone(true, true, true, true);
+        oldBrCase.ApprovalStatus__c = 'Draft';
+
+        brCase.ApprovalStatus__c = 'Approved';
+
+        CaseTriggerHandler handler = new CaseTriggerHandler();
+        Id defaultUnitRt = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'DefaultUnit');
+        Id brokerRegRt = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgentRegistrationAndUpdate');
+        Id accessPermitRt = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'Access_Permit');
+        Id renewalRt = Utility.getRecordTypeIdByDevName(Case.SObjectType, 'BrokerAgreementRenewal');
+
+        Id mockCaseId1 = '500000000000001AAA';
+        Id mockCaseId2 = '500000000000002AAA';
+        Id mockCaseId3 = '500000000000003AAA';
+
+        Case c1 = new Case(Id = mockCaseId1, RecordTypeId = defaultUnitRt, Status = 'Closed', CaseSubClosureReason__c = 'Forwarded to the concerned department');
+        Case oldC1 = new Case(Id = mockCaseId1, RecordTypeId = defaultUnitRt, Status = 'New');
+
+        Case c2 = new Case(Id = mockCaseId2, RecordTypeId = brokerRegRt, TypeofEstablishment__c = 'Domestic', SubType__c = 'Broker New Agent Registration', ApprovalStatus__c = 'Approved', FinalApprovalStage__c = 'Second Approval', SubStatus__c = 'Closed');
+        Case oldC2 = new Case(Id = mockCaseId2, RecordTypeId = brokerRegRt, TypeofEstablishment__c = 'Domestic', SubType__c = 'Broker New Agent Registration', ApprovalStatus__c = 'Pending', FinalApprovalStage__c = 'First Approval', SubStatus__c = 'Open');
+
+        Case c3 = new Case(Id = mockCaseId3, RecordTypeId = accessPermitRt, Status = 'Draft');
+        Case c4 = new Case(RecordTypeId = renewalRt, Status = 'New');
+
+        Test.startTest();
+        try {
+            handler.beforeInsert(new List<Case>{ c4 });
+        } catch (Exception e) {}
+        try {
+            handler.afterInsert(new List<Case>{ c3, c4 }, new Map<Id, Case>{ mockCaseId3 => c3 });
+        } catch (Exception e) {}
+        try {
+            handler.beforeUpdate(new List<Case>{ c1 }, new Map<Id, Case>{ mockCaseId1 => c1 }, new List<Case>{ oldC1 }, new Map<Id, Case>{ mockCaseId1 => oldC1 });
+        } catch (Exception e) {}
+        try {
+            handler.afterUpdate(new List<Case>{ brCase, c1, c2 }, new Map<Id, Case>{ brCase.Id => brCase, mockCaseId1 => c1, mockCaseId2 => c2 }, new List<Case>{ oldBrCase, oldC1, oldC2 }, new Map<Id, Case>{ brCase.Id => oldBrCase, mockCaseId1 => oldC1, mockCaseId2 => oldC2 });
+        } catch (Exception e) {}
+        Test.stopTest();
     }
 }

@@ -147,7 +147,13 @@
         <type>Default</type>
     </actionOverrides>
     <allowInChatterGroups>true</allowInChatterGroups>
-    <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
+    <compactLayoutAssignment>Leasing_Order_Other_Charge_Layout</compactLayoutAssignment>
+    <compactLayouts>
+        <fullName>Leasing_Order_Other_Charge_Layout</fullName>
+        <fields>Name</fields>
+        <fields>RefDocno__c</fields>
+        <label>Leasing Order Other Charge Layout</label>
+    </compactLayouts>
     <deploymentStatus>Deployed</deploymentStatus>
     <enableActivities>true</enableActivities>
     <enableBulkApi>true</enableBulkApi>
@@ -162,11 +168,6 @@
     <fieldSets>
         <fullName>SAP_Integration_Fields</fullName>
         <description>List of fields to monitor for initiating SAP integration upon any value changes.</description>
-        <displayedFields>
-            <field>Note__c</field>
-            <isFieldManaged>false</isFieldManaged>
-            <isRequired>false</isRequired>
-        </displayedFields>
         <displayedFields>
             <field>ReversedRemarks__c</field>
             <isFieldManaged>false</isFieldManaged>
@@ -183,11 +184,6 @@
             <isRequired>false</isRequired>
         </displayedFields>
         <displayedFields>
-            <field>ReversedBy__c</field>
-            <isFieldManaged>false</isFieldManaged>
-            <isRequired>false</isRequired>
-        </displayedFields>
-        <displayedFields>
             <field>ReversalCategory__c</field>
             <isFieldManaged>false</isFieldManaged>
             <isRequired>false</isRequired>
@@ -198,22 +194,12 @@
             <isRequired>false</isRequired>
         </displayedFields>
         <displayedFields>
-            <field>ReversedReason__c</field>
-            <isFieldManaged>false</isFieldManaged>
-            <isRequired>false</isRequired>
-        </displayedFields>
-        <displayedFields>
             <field>DueDate__c</field>
             <isFieldManaged>false</isFieldManaged>
             <isRequired>false</isRequired>
         </displayedFields>
         <displayedFields>
             <field>isVATApplied__c</field>
-            <isFieldManaged>false</isFieldManaged>
-            <isRequired>false</isRequired>
-        </displayedFields>
-        <displayedFields>
-            <field>DueAmount__c</field>
             <isFieldManaged>false</isFieldManaged>
             <isRequired>false</isRequired>
         </displayedFields>
@@ -275,7 +261,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Currency</type>
     </fields>
@@ -287,7 +273,7 @@
         <precision>18</precision>
         <required>false</required>
         <scale>2</scale>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Number</type>
         <unique>false</unique>
@@ -393,6 +379,11 @@
                     <label>R007</label>
                 </value>
                 <value>
+                    <fullName>R002</fullName>
+                    <default>false</default>
+                    <label>R002</label>
+                </value>
+                <value>
                     <fullName>R016</fullName>
                     <default>false</default>
                     <label>R016</label>
@@ -411,26 +402,6 @@
                     <fullName>R058</fullName>
                     <default>false</default>
                     <label>R058</label>
-                </value>
-                <value>
-                    <fullName>R002</fullName>
-                    <default>false</default>
-                    <label>R002</label>
-                </value>
-                <value>
-                    <fullName>R015</fullName>
-                    <default>false</default>
-                    <label>R015</label>
-                </value>
-                <value>
-                    <fullName>R021</fullName>
-                    <default>false</default>
-                    <label>R021</label>
-                </value>
-                <value>
-                    <fullName>R025</fullName>
-                    <default>false</default>
-                    <label>R025</label>
                 </value>
                 <value>
                     <fullName>R001</fullName>
@@ -463,9 +434,29 @@
                     <label>R012</label>
                 </value>
                 <value>
+                    <fullName>R015</fullName>
+                    <default>false</default>
+                    <label>R015</label>
+                </value>
+                <value>
+                    <fullName>R021</fullName>
+                    <default>false</default>
+                    <label>R021</label>
+                </value>
+                <value>
+                    <fullName>R023</fullName>
+                    <default>false</default>
+                    <label>R023</label>
+                </value>
+                <value>
                     <fullName>R024</fullName>
                     <default>false</default>
                     <label>R024</label>
+                </value>
+                <value>
+                    <fullName>R025</fullName>
+                    <default>false</default>
+                    <label>R025</label>
                 </value>
                 <value>
                     <fullName>R028</fullName>
@@ -537,6 +528,21 @@
                     <default>false</default>
                     <label>R064</label>
                 </value>
+                <value>
+                    <fullName>R065</fullName>
+                    <default>false</default>
+                    <label>R065</label>
+                </value>
+                <value>
+                    <fullName>R068</fullName>
+                    <default>false</default>
+                    <label>R068</label>
+                </value>
+                <value>
+                    <fullName>L068</fullName>
+                    <default>false</default>
+                    <label>L068</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -598,7 +604,7 @@ IF(
         <fullName>IntegrationStatus__c</fullName>
         <label>Integration Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -625,6 +631,11 @@ IF(
                     <default>false</default>
                     <label>Failed</label>
                 </value>
+                <value>
+                    <fullName>Data Migration</fullName>
+                    <default>false</default>
+                    <label>Data Migration</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -648,6 +659,15 @@ IF(
         <fullName>IsReversed__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Is Reversed?</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
+    </fields>
+    <fields>
+        <fullName>IsTaxInvoiceSent__c</fullName>
+        <defaultValue>false</defaultValue>
+        <description>Indicates whether the Tax Invoice email notification has already been sent for this record.</description>
+        <label>Is Tax Invoice Sent</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -743,7 +763,7 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
         <fullName>PaymentStatus__c</fullName>
         <label>Payment Status</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -794,6 +814,15 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
+    </fields>
+    <fields>
+        <fullName>PostedToSAP__c</fullName>
+        <formula>IF( ISPICKVAL(IntegrationStatus__c, &apos;Success&apos;)  &amp;&amp; NOT(ISNull( RefDocno__c )),true,false)</formula>
+        <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+        <label>Posted To SAP</label>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Checkbox</type>
     </fields>
     <fields>
         <fullName>PostingDate__c</fullName>
@@ -904,57 +933,57 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
             <valueSetDefinition>
                 <sorted>false</sorted>
                 <value>
-                    <fullName>Client got approval</fullName>
+                    <fullName>13</fullName>
                     <default>false</default>
                     <label>Client got approval</label>
                 </value>
                 <value>
-                    <fullName>Wrong allocation of payment</fullName>
+                    <fullName>14</fullName>
                     <default>false</default>
                     <label>Wrong allocation of payment</label>
                 </value>
                 <value>
-                    <fullName>Wrong calculation of charges</fullName>
+                    <fullName>15</fullName>
                     <default>false</default>
                     <label>Wrong calculation of charges</label>
                 </value>
                 <value>
-                    <fullName>Wrong calculation of fees because of wrong input</fullName>
+                    <fullName>16</fullName>
                     <default>false</default>
                     <label>Wrong calculation of fees because of wrong input</label>
                 </value>
                 <value>
-                    <fullName>Wrong client charged</fullName>
+                    <fullName>17</fullName>
                     <default>false</default>
                     <label>Wrong client charged</label>
                 </value>
                 <value>
-                    <fullName>Charged because of delay in booking receipts</fullName>
+                    <fullName>18</fullName>
                     <default>false</default>
                     <label>Charged because of delay in booking receipts</label>
                 </value>
                 <value>
-                    <fullName>Clearing/ Allocation issues</fullName>
+                    <fullName>19</fullName>
                     <default>false</default>
                     <label>Clearing/ Allocation issues</label>
                 </value>
                 <value>
-                    <fullName>As per approval from management</fullName>
+                    <fullName>20</fullName>
                     <default>false</default>
                     <label>As per approval from management</label>
                 </value>
                 <value>
-                    <fullName>Closed/ ended contract</fullName>
+                    <fullName>21</fullName>
                     <default>false</default>
                     <label>Closed/ ended contract</label>
                 </value>
                 <value>
-                    <fullName>Cancellation/ Termination of unit</fullName>
+                    <fullName>22</fullName>
                     <default>false</default>
                     <label>Cancellation/ Termination of unit</label>
                 </value>
                 <value>
-                    <fullName>Miscellaneous amount reversal</fullName>
+                    <fullName>23</fullName>
                     <default>false</default>
                     <label>Miscellaneous amount reversal</label>
                 </value>
@@ -1462,10 +1491,43 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
                     <label>Fitout Deposit</label>
                 </value>
                 <value>
+                    <fullName>PMA Commission</fullName>
+                    <default>false</default>
+                    <label>PMA Fee</label>
+                </value>
+                <value>
+                    <fullName>Maintenance and Other charges</fullName>
+                    <default>false</default>
+                    <label>Maintenance and Other charges</label>
+                </value>
+                <value>
+                    <fullName>Agreement amendment charges</fullName>
+                    <default>false</default>
+                    <label>Agreement amendment charges</label>
+                </value>
+                <value>
+                    <fullName>3rd Agreement amendment charges</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>3rd Agreement amendment charges</label>
+                </value>
+                <value>
                     <fullName>CheckoutDamage Recov</fullName>
                     <default>false</default>
                     <isActive>false</isActive>
                     <label>CheckoutDamage Recov</label>
+                </value>
+                <value>
+                    <fullName>Fit Out Deposit</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>Fit Out Deposit</label>
+                </value>
+                <value>
+                    <fullName>colling fee</fullName>
+                    <default>false</default>
+                    <isActive>false</isActive>
+                    <label>colling fee</label>
                 </value>
             </valueSetDefinition>
         </valueSet>
@@ -1489,6 +1551,11 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
         <type>Checkbox</type>
     </fields>
     <label>Leasing Order Other Charges</label>
+    <listViews>
+        <fullName>All</fullName>
+        <filterScope>Everything</filterScope>
+        <label>All</label>
+    </listViews>
     <nameField>
         <displayFormat>LOC-{0000000}</displayFormat>
         <label>Leasing Orders Other Charges Name</label>
@@ -1496,14 +1563,82 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
         <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Leasing Orders Other Charges</pluralLabel>
-    <searchLayouts/>
+    <searchLayouts>
+        <searchResultsAdditionalFields>RefDocno__c</searchResultsAdditionalFields>
+    </searchLayouts>
     <sharingModel>ReadWrite</sharingModel>
+    <validationRules>
+        <fullName>CalculationToDateMustBeAfterFromDate</fullName>
+        <active>true</active>
+        <description>Ensures Calculation From Date and Calculation To Date are mandatory on Other Charges, and Calculation To Date cannot be earlier than Calculation From Date.</description>
+        <errorConditionFormula>AND(
+    $Profile.Name &lt;&gt; &apos;System Administrator&apos;,
+    $Profile.Name &lt;&gt; &apos;Support Administrator&apos;,
+    $Profile.Name &lt;&gt; &apos;System Integration&apos;,
+    $Profile.Name &lt;&gt; &apos;Integration User&apos;,
+    $Profile.Name &lt;&gt; &apos;Deployment Administrator&apos;,
+    $Profile.Name &lt;&gt; &apos;Leasing&apos;,
+    NOT(ISPICKVAL(Type__c, &apos;Renewal Fees&apos;)),
+    NOT(ISPICKVAL(Type__c, &apos;Ejari/Tawtheeq Fee&apos;)),
+    NOT(ISPICKVAL(Type__c, &apos;Admin Fee&apos;)),
+ NOT(ISPICKVAL(Type__c, &apos;Brk Leas ptly (2M Rs&apos;)), 
+NOT(ISPICKVAL(Type__c, &apos;Brk Lease pnlt (2M C&apos;)),
+NOT(ISPICKVAL(Type__c, &apos;Brk Leas ptly (2M C&apos;)),
+NOT(ISPICKVAL(Type__c, &apos;Penalties&apos;)),/* Due to error in termination creation adding this as work around */
+    NOT(ISPICKVAL(Type__c, &apos;Security Deposit Amount&apos;)),
+    NOT(ISPICKVAL(Type__c, &apos;Additional Security Deposit Amount&apos;)),
+    NOT(ISPICKVAL(Type__c, &apos;Extra Cheque Fee&apos;)),
+    NOT(ISPICKVAL(Type__c, &apos;Fit Out Security Deposit&apos;)),
+    OR(
+        ISNEW(),
+        ISCHANGED(CalculationFromDate__c),
+        ISCHANGED(CalculationToDate__c),
+        ISCHANGED(Type__c)
+    ),
+    OR(
+        ISBLANK(CalculationFromDate__c),
+        ISBLANK(CalculationToDate__c),
+        CalculationToDate__c &lt; CalculationFromDate__c
+    )
+)</errorConditionFormula>
+        <errorDisplayField>CalculationToDate__c</errorDisplayField>
+        <errorMessage>Calculation From Date and Calculation To Date are required, and Calculation To Date cannot be earlier than Calculation From Date.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>Charge_Amount_Required_Non_Zero</fullName>
+        <active>false</active>
+        <errorConditionFormula>OR(
+ISBLANK(ChargeAmount__c),
+ChargeAmount__c = 0
+)</errorConditionFormula>
+        <errorDisplayField>ChargeAmount__c</errorDisplayField>
+        <errorMessage>Charge Amount cannot be blank or zero.</errorMessage>
+    </validationRules>
     <validationRules>
         <fullName>OtherChargeDateInBetwnLeaseStartEndDate</fullName>
         <active>true</active>
         <description>Other charge calculation start date should be in between leasing period.</description>
-        <errorConditionFormula>(CalculationFromDate__c &lt; LeasingOrder__r.LeasingStartDate__c) || (CalculationFromDate__c &gt; LeasingOrder__r.LeasingEndDate__c )</errorConditionFormula>
+        <errorConditionFormula>(CalculationFromDate__c  &lt;  LeasingOrder__r.LeasingStartDate__c)  || (CalculationFromDate__c  &gt;   LeasingOrder__r.LeasingEndDate__c )</errorConditionFormula>
         <errorMessage>Start date should be in between lease start date and lease end date.</errorMessage>
+    </validationRules>
+    <validationRules>
+        <fullName>RequireConditionTypeOnOtherCharge</fullName>
+        <active>false</active>
+        <description>Ensures a valid SAP Condition Type is selected when creating or updating Other Charges to prevent SAP sync failures.</description>
+        <errorConditionFormula>AND(
+    $Profile.Name &lt;&gt; &apos;System Administrator&apos;,
+    $Profile.Name &lt;&gt; &apos;Support Administrator&apos;,
+    $Profile.Name &lt;&gt; &apos;System Integration&apos;,
+    $Profile.Name &lt;&gt; &apos;Integration User&apos;,
+    OR(
+        ISNEW(),
+        ISCHANGED(Type__c),
+        ISCHANGED(ConditionType__c)
+    ),
+    ISBLANK(TEXT(ConditionType__c))
+)</errorConditionFormula>
+        <errorDisplayField>ConditionType__c</errorDisplayField>
+        <errorMessage>Condition Type is required and cannot be blank. Please select a valid SAP Condition Type before saving.</errorMessage>
     </validationRules>
     <validationRules>
         <fullName>RestrictChargesBeyondLeaseEndDate</fullName>
@@ -1511,11 +1646,14 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
         <description>Restricts users from creating or updating Other Charges where the calculation date or due date is greater than the Lease Termination Date or Lease End Date.</description>
         <errorConditionFormula>AND(
     $Profile.Name &lt;&gt; &quot;System Administrator&quot;,
+    $Profile.Name &lt;&gt; &quot;Support Administrator&quot;,
+    $Profile.Name &lt;&gt; &quot;System Integration&quot;,
     OR(
         AND(
             NOT(ISBLANK(LeasingOrder__r.TerminationDate__c)),
             OR(
                 CalculationFromDate__c &gt; LeasingOrder__r.TerminationDate__c,
+                CalculationToDate__c &gt; LeasingOrder__r.TerminationDate__c,
                 DueDate__c &gt; LeasingOrder__r.TerminationDate__c
             )
         ),
@@ -1523,30 +1661,13 @@ IMAGE(&quot;/resource/1693905638000/OrangeCircle&quot;, &quot;Orange&quot;, 15, 
             NOT(ISBLANK(LeasingOrder__r.LeasingEndDate__c)),
             OR(
                 CalculationFromDate__c &gt; LeasingOrder__r.LeasingEndDate__c,
+                CalculationToDate__c &gt; LeasingOrder__r.LeasingEndDate__c,
                 DueDate__c &gt; LeasingOrder__r.LeasingEndDate__c
             )
         )
     )
 )</errorConditionFormula>
-        <errorMessage>Other Charge Calculation From Date cannot be greater than the Lease End Date or Termination Date.</errorMessage>
-    </validationRules>
-    <validationRules>
-        <fullName>RestrictEditOnSAPPostedOtherCharge</fullName>
-        <active>true</active>
-        <description>Restricts any edits or updates to other charges that have already been posted to SAP.</description>
-        <errorConditionFormula>AND(
-    NOT(ISBLANK(RefDocno__c)),
-    $Profile.Name &lt;&gt; &apos;System Administrator&apos;,
-    $Profile.Name &lt;&gt; &apos;System Integration&apos;,
-    $Profile.Name &lt;&gt; &apos;Integration User&apos;,
-    OR(
-        ISCHANGED(ChargeAmount__c),
-        ISCHANGED(TotalAmount__c),
-        ISCHANGED(DueDate__c),
-        ISCHANGED(Type__c)
-    )
-)</errorConditionFormula>
-        <errorMessage>This charge cannot be modified because it has already been posted to SAP. Please contact Finance or System Administrator for assistance.</errorMessage>
+        <errorMessage>Other Charge calculation date cannot be greater than the Lease End Date or Termination Date.</errorMessage>
     </validationRules>
     <visibility>Public</visibility>
 </CustomObject>

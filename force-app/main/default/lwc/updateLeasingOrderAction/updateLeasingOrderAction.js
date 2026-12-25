@@ -51,10 +51,87 @@ export default class UpdateLeasingOrderComponent extends NavigationMixin(Lightni
 @track subCategory;
 @track fitOutDays;
 @track unitHandOverDate;
- @track permittedUse;
-
+@track permittedUse;
 @track categoryOptions = [];
 @track subCategoryOptions = [];
+  @track collectionMethod = '';
+  @track isThirdPartyUnit = false;
+  @track landlordSAPBPNumber = '';
+  @track securityDepositPayableTo = 'Bloom';
+  @track pmaStartDate = '';
+  @track pmaEndDate = '';
+  get collectionMethodOptions() {
+    return [
+      { label: 'Collected under Bloom Name', value: 'Collected under Bloom Name' },
+      { label: 'Submitted to Landlord', value: 'Submitted to Landlord' }
+    ];
+  }
+  handleCollectionMethodChange(event) {
+    this.collectionMethod = event.detail.value;
+  }
+
+  get leasingStartDateFormatted() {
+    return this.formatDateDisplay(this.leasingStartDate);
+  }
+  get leasingEndDateFormatted() {
+    return this.formatDateDisplay(this.leasingEndDate);
+  }
+  formatDateDisplay(dateStr) {
+    if (!dateStr) return '';
+    const cleanStr = String(dateStr).split('T')[0].trim();
+    const parts = cleanStr.split('-');
+    if (parts.length === 3) {
+      const day = parts[2].padStart(2, '0');
+      const month = parts[1].padStart(2, '0');
+      const year = parts[0];
+      return `${day}/${month}/${year}`;
+    }
+    return dateStr;
+  }
+
+  get pmaDateErrorMessage() {
+    if (!this.isThirdPartyUnit || !this.pmaStartDate) {
+      return null;
+    }
+    if (!this.leasingStartDate) {
+      return null;
+    }
+    // Scenario 1 (Only PMA Start Date exists):
+    if (!this.pmaEndDate) {
+      if (this.leasingStartDate < this.pmaStartDate) {
+        return `Leasing Order start date must be equal to or later than the ${this.pmaStartDateFormatted}.`;
+      }
+      return null;
+    }
+    // Scenario 2 (Both PMA Start & End Dates exist):
+    if (
+      this.leasingStartDate < this.pmaStartDate ||
+      this.leasingStartDate > this.pmaEndDate ||
+      (this.leasingEndDate && (this.leasingEndDate > this.pmaEndDate || this.leasingEndDate < this.pmaStartDate))
+    ) {
+      return `Leasing Order period must fall between ${this.pmaStartDateFormatted} and ${this.pmaEndDateFormatted}.`;
+    }
+    return null;
+  }
+
+  get hasPmaDateMismatch() {
+    return this.pmaDateErrorMessage != null;
+  }
+
+  get pmaStartDateFormatted() {
+    return this.formatDateDisplay(this.pmaStartDate);
+  }
+
+  get pmaEndDateFormatted() {
+    return this.formatDateDisplay(this.pmaEndDate);
+  }
+
+  get securityDepositPayableToOptions() {
+    return [
+      { label: 'Bloom', value: 'Bloom' },
+      { label: 'Landlord', value: 'Landlord' }
+    ];
+  }
 
     autoLoadUnits = true;
     esclationAlert = false;
@@ -63,64 +140,64 @@ export default class UpdateLeasingOrderComponent extends NavigationMixin(Lightni
     originalAdditionalSecurityDeposit;
 
     handleIsCompanyEntityChange(event) {
-    this.isCompanyEntity = event.target.checked;
+  this.isCompanyEntity = event.target.checked;
 }
-
 @wire(getObjectInfo, { objectApiName: LEASING_ORDER_OBJECT })
 objectInfo;
-
 @wire(getPicklistValues, {
-    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
-    fieldApiName: CATEGORY_FIELD
+  recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+  fieldApiName: CATEGORY_FIELD
 })
 wiredCategoryPicklist({ data, error }) {
-    if (data) {
-        this.categoryOptions = data.values.map(item => ({
-            label: item.label,
-            value: item.value
-        }));
-
-        console.log(
-            'Category Options:',
-            JSON.stringify(this.categoryOptions)
-        );
-    } else if (error) {
-        console.error(
-            'Category Picklist Error:',
-            JSON.stringify(error)
-        );
-    }
+  if (data) {
+    this.categoryOptions = data.values.map(item => ({
+      label: item.label,
+      value: item.value
+    }));
+    console.log(
+      'Category Options:',
+      JSON.stringify(this.categoryOptions)
+    );
+  } else if (error) {
+    console.error(
+      'Category Picklist Error:',
+      JSON.stringify(error)
+    );
+  }
 }
-
 @wire(getPicklistValues, {
-    recordTypeId: '$objectInfo.data.defaultRecordTypeId',
-    fieldApiName: SUBCATEGORY_FIELD
+  recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+  fieldApiName: SUBCATEGORY_FIELD
 })
 wiredSubCategoryPicklist({ data, error }) {
-    if (data) {
-        this.subCategoryOptions = data.values.map(item => ({
-            label: item.label,
-            value: item.value
-        }));
-
-        console.log(
-            'Sub Category Options:',
-            JSON.stringify(this.subCategoryOptions)
-        );
-    } else if (error) {
-        console.error(
-            'Sub Category Picklist Error:',
-            JSON.stringify(error)
-        );
-    }
+  if (data) {
+    this.subCategoryOptions = data.values.map(item => ({
+      label: item.label,
+      value: item.value
+    }));
+    console.log(
+      'Sub Category Options:',
+      JSON.stringify(this.subCategoryOptions)
+    );
+  } else if (error) {
+    console.error(
+      'Sub Category Picklist Error:',
+      JSON.stringify(error)
+    );
+  }
 }
-
 handleCompanyEntityNameChange(event) {
-    this.companyEntityName = event.target.value;
+  this.companyEntityName = event.target.value;
 }
 
     handleStepClick(event) {
         const selectedStep = event.target.value;
+        if (this.currentStep === 'step2' && selectedStep !== 'step1' && selectedStep !== 'step2') {
+            if (this.pmaDateErrorMessage) {
+                this.showToast('Validation Error', this.pmaDateErrorMessage, 'error');
+                return;
+            }
+        }
         this.currentStep = selectedStep;
     }
 
@@ -187,9 +264,13 @@ handleCompanyEntityNameChange(event) {
     ];
 
     @track unitBedRoomsSetList = [
-
+        { label: 'Studio', value: 'Studio' },
+        { label: '1', value: '1' },
         { label: '2', value: '2' },
-        { label: '3', value: '3' }
+        { label: '3', value: '3' },
+        { label: '4', value: '4' },
+        { label: '5', value: '5' },
+        { label: '6', value: '6' }
     ];
 
     @track propertyValue = [
@@ -300,6 +381,15 @@ handleCompanyEntityNameChange(event) {
             this.recordProjectId = data.Project__c;
             this.recordBuildingId = data.Building__c;
             this.category = data.Category__c;
+      this.collectionMethod = data.CollectionMethod__c || '';
+      this.isThirdPartyUnit = data.Unit__r?.IsThirdParty__c === true;
+      this.landlordSAPBPNumber = data.Unit__r?.LandlordSAPBPNumber__c || '';
+      this.pmaStartDate = data.Unit__r?.PMAStartDate__c || '';
+      this.pmaEndDate = data.Unit__r?.PMAEndDate__c || '';
+      this.securityDepositPayableTo = data.SecurityDepositPayableTo__c || (this.isThirdPartyUnit ? 'Landlord' : 'Bloom');
+      if (this.isThirdPartyUnit && !this.collectionMethod) {
+        this.collectionMethod = 'Collected under Bloom Name';
+      }
 this.subCategory = data.SubCategory__c;
 this.fitOutDays = data.FitOutdays__c;
 this.unitHandOverDate = data.UnitHandOverDate__c;
@@ -308,7 +398,15 @@ this.permittedUse = data.PermittedUse__c;
             this.selectedBedrooms = data.Unit__r.NumberOfBedrooms__c ? String(data.Unit__r.NumberOfBedrooms__c) : '';
             this.selectedPropertyType = data.Unit__r.PropertyUsage__c || '';
             this.searchUnitNumber = data.Unit__r.LeasingUnitNumber__c || '';
-            this.selectedUnit = { Id: data.Unit__c, LeasingAnnualRent__c: data.AnnualRent__c, Project__r: { Name: data.Project__r?.Name } };
+           this.selectedUnit = {
+        Id: data.Unit__c,
+        LeasingAnnualRent__c: data.AnnualRent__c,
+        Project__r: { Name: data.Project__r?.Name },
+        IsThirdParty__c: data.Unit__r?.IsThirdParty__c,
+        LandlordSAPBPNumber__c: data.Unit__r?.LandlordSAPBPNumber__c,
+        PMAStartDate__c: data.Unit__r?.PMAStartDate__c,
+        PMAEndDate__c: data.Unit__r?.PMAEndDate__c
+      };
             this.appliedAnnualRent = data.AppliedAnnualRent__c;
             this.originalAppliedAnnualRent = data.AppliedAnnualRent__c;
             this.discountType = data.DiscountType__c;
@@ -330,7 +428,7 @@ this.permittedUse = data.PermittedUse__c;
             this.originalExtraChequeFee = this.extraChequeFee;
             this.fitOutSecurityDeposit = data.FitOutSecurityDeposit__c;
             this.relatedPartyBloomHolding = data.RelatedPartyBloomHolding__c;
-            this.isCompanyEntity =  data.IsCompanyEntity__c || false;
+            this.isCompanyEntity = data.IsCompanyEntity__c || false;
 this.companyEntityName = data.CompanyEntityName__c || '';
             //this.gracePeriod = data.GracePeriod__c;
             this.gracePeriod = (data.GracePeriod__c/30).toString();
@@ -591,8 +689,8 @@ this.companyEntityName = data.CompanyEntityName__c || '';
     }
 
      get showCommercialRetailFields() {
-    return this.selectedPropertyType === 'Commercial' ||
-           this.selectedPropertyType === 'Retail';
+  return this.selectedPropertyType === 'Commercial' ||
+      this.selectedPropertyType === 'Retail';
 }
 
     handleProjectChange(event) {
@@ -711,6 +809,22 @@ this.companyEntityName = data.CompanyEntityName__c || '';
 
         if (this.selectedUnit) {
             this.leasingContractName = `${this.accountName} - ${this.selectedUnit.LeasingUnitNumber__c}`;
+            this.isThirdPartyUnit = this.selectedUnit.IsThirdParty__c === true;
+            this.landlordSAPBPNumber = this.selectedUnit.LandlordSAPBPNumber__c || '';
+            this.pmaStartDate = this.selectedUnit.PMAStartDate__c || '';
+            this.pmaEndDate = this.selectedUnit.PMAEndDate__c || '';
+            if (this.isThirdPartyUnit && !this.collectionMethod) {
+                this.collectionMethod = 'Collected under Bloom Name';
+            } else if (!this.isThirdPartyUnit) {
+                this.collectionMethod = '';
+                this.pmaStartDate = '';
+                this.pmaEndDate = '';
+            }
+            if (this.isThirdPartyUnit) {
+                this.securityDepositPayableTo = (this.collectionMethod === 'Submitted to Landlord') ? 'Landlord' : 'Bloom';
+            } else {
+                this.securityDepositPayableTo = 'Bloom';
+            }
         }
         this.appliedAnnualRent = Number(this.selectedUnit?.LeasingAnnualRent__c) || 0;
         this.recalcChargesFromApplied();
@@ -781,6 +895,18 @@ this.companyEntityName = data.CompanyEntityName__c || '';
             }, true);
 
         if (allValid) {
+            if (this.isThirdPartyUnit && !this.collectionMethod) {
+                this.showToast('Validation Error', 'Please select a Collection Method for 3rd Party Managed Unit.', 'error');
+                return;
+            }
+            if (this.pmaDateErrorMessage) {
+                this.showToast(
+                    'Validation Error',
+                    this.pmaDateErrorMessage,
+                    'error'
+                );
+                return;
+            }
             this.currentStep = 'step3'
         }
                 return;
@@ -794,6 +920,18 @@ this.companyEntityName = data.CompanyEntityName__c || '';
                 }, true);
 
             if (allValid) {
+                if (this.isThirdPartyUnit && !this.collectionMethod) {
+                    this.showToast('Validation Error', 'Please select a Collection Method for 3rd Party Managed Unit.', 'error');
+                    return;
+                }
+                if (this.pmaDateErrorMessage) {
+                    this.showToast(
+                        'Validation Error',
+                        this.pmaDateErrorMessage,
+                        'error'
+                    );
+                    return;
+                }
                 this.currentStep = 'step3';
             }
         }) 
@@ -946,6 +1084,10 @@ this.companyEntityName = data.CompanyEntityName__c || '';
                 this.ejariFee = value;
                 break;
 
+            case 'securityDepositPayableTo':
+                this.securityDepositPayableTo = value;
+                break;
+
 
             default:
                 this[fieldName] = event.detail.value;
@@ -987,6 +1129,16 @@ this.companyEntityName = data.CompanyEntityName__c || '';
             this.showToast('Error', 'Please select a unit', 'error');
             return;
         }
+
+        if (this.isThirdPartyUnit && !this.collectionMethod) {
+            this.showToast('Validation Error', 'Please select a Collection Method for 3rd Party Managed Unit.', 'error');
+            return;
+        }
+
+        if (this.pmaDateErrorMessage) {
+            this.showToast('Validation Error', this.pmaDateErrorMessage, 'error');
+            return;
+        }
                 if(!this.esclationAlert && this.showRentSchedule){
             alert('Kindly confirm if Esclation percentage is correctly applied.');
             this.esclationAlert = true;
@@ -1022,6 +1174,8 @@ companyEntityName: this.companyEntityName,
             leasingOfferId: this.selectedLeasingOfferId,
             //securityDeposit: this.computedSecurityDeposit,
             securityDeposit: this.securityDeposit,
+            securityDepositPayableTo: this.securityDepositPayableTo,
+            collectionMethod: this.collectionMethod,
             securityDepositType: this.securityDepositType,
             securityDepositPercent: this.securityDepositPercent,
             extraChequeFee: this.extraChequeFee,
@@ -1034,11 +1188,12 @@ companyEntityName: this.companyEntityName,
             ejariFee: this.ejariFee,
             serviceCharge: this.serviceCharge,
             category: this.category,
-    subCategory: this.subCategory,
-    fitOutDays: this.fitOutDays,
-    unitHandOverDate: this.unitHandOverDate,
-    permittedUse: this.permittedUse,
-            projectName: this.projectName,
+  subCategory: this.subCategory,
+  fitOutDays: this.fitOutDays,
+  unitHandOverDate: this.unitHandOverDate,
+      permittedUse: this.permittedUse,
+      projectName: this.projectName,
+      collectionMethod: this.collectionMethod
         };
 
         try {
@@ -1122,6 +1277,21 @@ const formatDate = (d) =>
     showToast(title, msg, variant) {
         this.dispatchEvent(new ShowToastEvent({ title, message: msg, variant }));
     }
+
+    navigateToRecordPage(event) {
+        const recordId = event.target.dataset.id;
+        if (!recordId) return;
+        this[NavigationMixin.GenerateUrl]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: recordId,
+                objectApiName: 'Unit__c',
+                actionName: 'view'
+            }
+        }).then(url => {
+            window.open(url, '_blank');
+        });
+    }
     get disablPath() {
 
         return (this.pageNumber == 1 || this.steps == []);
@@ -1158,6 +1328,10 @@ const formatDate = (d) =>
             }, true);
 
         if (allValid) {
+            if (this.isThirdPartyUnit && !this.collectionMethod) {
+                this.showToast('Validation Error', 'Please select a Collection Method for 3rd Party Managed Unit.', 'error');
+                return;
+            }
             this.currentStep = 'step3'
         }
         // this.currentStep = 'step3'

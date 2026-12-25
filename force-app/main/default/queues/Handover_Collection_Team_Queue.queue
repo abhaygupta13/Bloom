@@ -5,6 +5,7 @@
     <name>Handover Collection Team Queue</name>
     <queueMembers>
         <users>
+            <user>aalblooshi@bloomholding.com</user>
             <user>helmasri@bloomholding.com</user>
             <user>haljneibi@bloomholding.com</user>
             <user>myousef@bloomholding.com</user>
@@ -12,5 +13,11 @@
     </queueMembers>
     <queueSobject>
         <sobjectType>Handover__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>ServiceAction__c</sobjectType>
+    </queueSobject>
+    <queueSobject>
+        <sobjectType>Task</sobjectType>
     </queueSobject>
 </Queue>

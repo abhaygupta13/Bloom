@@ -17,7 +17,23 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>HandoverRoundRobin</apexClass>
+        <apexClass>HandoverConstants</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>HandoverController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>HandoverHandler</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>HandoverOnsiteAPI</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>HandoverService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -639,11 +655,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>SalesOrder__c.Amount_Verified_Receipt__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>SalesOrder__c.ApprovePendingDate__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -760,11 +771,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>SalesOrder__c.CorporateDiscount__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>SalesOrder__c.Count_Verified_Receipts__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

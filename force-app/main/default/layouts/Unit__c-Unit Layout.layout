@@ -3,6 +3,7 @@
     <excludeButtons>ChangeOwnerOne</excludeButtons>
     <excludeButtons>ChangeRecordType</excludeButtons>
     <excludeButtons>IsotopeSubscription</excludeButtons>
+    <excludeButtons>OpenSlackRecordChannel</excludeButtons>
     <excludeButtons>PrintableView</excludeButtons>
     <excludeButtons>RecordShareHierarchy</excludeButtons>
     <excludeButtons>Submit</excludeButtons>
@@ -417,8 +418,12 @@
                 <field>LeasingProfitCenter__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
-                <field>DLPExpiryDate__c</field>
+                <behavior>Edit</behavior>
+                <field>UnitTypeArabic__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>IsAvailableForCommunity__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
@@ -430,7 +435,23 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>IsAvailableForBloomApp__c</field>
+                <field>ADHAUnitNumber__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>AllowedExpansionGFA__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>BlockSubStatus__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>IsMortgageReleased__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Owneremail__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>
@@ -825,7 +846,6 @@
         <fields>ContractStartDate__c</fields>
         <fields>ContractEndDate__c</fields>
         <fields>Status__c</fields>
-        <fields>ContractStatus__c</fields>
         <fields>ContractSpecification__c</fields>
         <relatedList>BFMContract__c.UnitNumber__c</relatedList>
     </relatedLists>
@@ -836,6 +856,12 @@
         <fields>Actor</fields>
         <fields>Comments</fields>
         <relatedList>RelatedProcessHistoryList</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
+        <fields>NAME</fields>
+        <relatedList>VehicleParking__c.Unit__c</relatedList>
     </relatedLists>
     <relatedLists>
         <fields>TASK.SUBJECT</fields>
@@ -876,6 +902,7 @@
         <relatedList>RelatedEntityHistoryList</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>New</excludeButtons>
         <fields>Name</fields>
         <fields>Subject</fields>
         <fields>Account</fields>
@@ -893,6 +920,8 @@
         <relatedList>RelatedNoteList</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
         <fields>Classification__c</fields>
         <fields>IsActive__c</fields>
@@ -907,15 +936,20 @@
         <excludeButtons>MassChangeOwner</excludeButtons>
         <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
-        <fields>Opportunity__c</fields>
         <fields>Account__c</fields>
         <fields>SalesManager__c</fields>
+        <fields>SoldDate__c</fields>
+        <fields>IsDraftOrder__c</fields>
         <fields>Status__c</fields>
         <fields>SubStatus__c</fields>
         <fields>NetAmount__c</fields>
+        <fields>AmountPayable__c</fields>
+        <fields>Sales_Order_Due_Amount__c</fields>
         <relatedList>SalesOrder__c.Unit__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
         <fields>OfferName__c</fields>
         <fields>OfferDescription__c</fields>
@@ -941,6 +975,8 @@
         <relatedList>OfferLines__c.Unit__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>NewCase</excludeButtons>
         <fields>CASES.CASE_NUMBER</fields>
         <fields>CASES.SUBJECT</fields>
         <fields>CASES.CREATED_DATE</fields>
@@ -953,6 +989,8 @@
         <relatedList>Case.Unit__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
         <relatedList>BankAccount__c.Unit__c</relatedList>
     </relatedLists>
@@ -961,10 +999,13 @@
         <relatedList>Document__c.Unit__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>MassChangeOwner</excludeButtons>
+        <excludeButtons>New</excludeButtons>
         <fields>NAME</fields>
         <relatedList>ReceiptAcknowledgement__c.Unit__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <excludeButtons>New</excludeButtons>
         <fields>Name</fields>
         <fields>ParentRecord</fields>
         <fields>ParentRecordType</fields>
@@ -976,16 +1017,6 @@
     <relatedLists>
         <fields>NAME</fields>
         <relatedList>LeasingOrder__c.Unit__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>NAME</fields>
-        <relatedList>ResidentInfo__c.UnitNumber__c</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>FULL_NAME</fields>
-        <fields>LEAD.COMPANY</fields>
-        <fields>LEAD.PHONE</fields>
-        <relatedList>Lead.Unit__c</relatedList>
     </relatedLists>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>

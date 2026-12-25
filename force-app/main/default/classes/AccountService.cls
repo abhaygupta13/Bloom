@@ -9,6 +9,7 @@ TestClass   : AccountServiceTest
 Sr.No.  version              Date                Details
 1.          V1.0              25/08/23           Initial Version 
 1.1         V1.1              29/04/25          Added new method for evaluate SAP Integration Fields
+1.2         V1.2              23/10/26          Added additional params to handle Account SAP Integration
 ****************************************************************************************************************/
 
 public inherited sharing class AccountService {
@@ -21,6 +22,11 @@ public inherited sharing class AccountService {
     private static final string ACCOUNT_OBJECT_API_NAME { get { return 'Account'; } }
     private static final string INTEGRATION_TYPE_ACCOUNT_SAP_INTEGRATION { get { return 'ACCOUNT_SAP_INTEGRATION'; } }
     private static final string Broker_Agency { get { return 'Broker_Agency'; } }
+    
+    //added by Ranjan
+    private static final Set<String> SALES_ORDER_ACTIVE_STATUSES = new Set<String>{
+        'Booked', 'Reserved', 'Validation In Progress', 'Approve Pending', 'Sold'
+    };
     
     private static AccountService instance;
     
@@ -141,7 +147,7 @@ public inherited sharing class AccountService {
     }
     
     public List<Account> getAccountByIds(Set<Id> accountIds){
-        return [SELECT Id, RecordType.DeveloperName,RecordTypeId , Salutation, FirstName__pc, MiddleName__pc, LastName__pc,AgreementRenewalStatus__c, 
+        return [SELECT Id, RecordType.DeveloperName,RecordTypeId , Salutation, FirstName__pc, MiddleName__pc, LastName__pc,AgreementRenewalStatus__c,Phone__c, 
                 Nationality__pc, NameinArabic__c, PersonLeadSource, PersonMailingCity, PersonMailingCountry, PersonMailingCountryCode,AgreementExpiryDate__c,
                 PersonMailingLatitude, PersonMailingLongitude,PersonMailingPostalCode, PersonMailingState,PersonMailingStateCode,PersonMailingStreet, 
                 Gender__pc , PersonBirthdate, Registration_Authority__pc, CountryOfResidence__pc, Emirates_Id__pc, EID_Expiry_Date__pc, EID_Issue_Date__pc, 
@@ -151,7 +157,8 @@ public inherited sharing class AccountService {
                 PlaceofRegistration__c, PoaExist__c, BloomStaffEmail__c, CompanyEmail__c, CustomerClassification__c, CustomerSubType__c, CustomerType__c,
                 MobileCountryCode__c,Place_of_Issuance__c,Broker_Application__c, WarningCounter__c,  WarningReason1__c, WarningReason2__c, WarningReason3__c, 
                 SuspensionReason__c, Blacklist_Reason__c,  ApprovalStatus__c, Scenarios__c,  ExecutiveSalesDirector__c, LineManager__c,  isSuspended__c, 
-                Blacklisted__c, BBMId__c,  Broker_Application__r.ApplicationNumber__c,PersonHomePhone,PersonMobilePhone,PersonOtherPhone
+                Blacklisted__c, BBMId__c,  Broker_Application__r.ApplicationNumber__c,PersonHomePhone,PersonMobilePhone,PersonOtherPhone,
+                Segment__c, PersonHasOptedOutOfEmail, HasOptedOutOfSMS__pc, HasOptedOutOfWhatsApp__pc, PersonDoNotCall,Email__c,Mobile__c
                 FROM Account WHERE Id IN :accountIds ORDER BY CreatedDate DESC];
         
     }
@@ -171,30 +178,29 @@ public inherited sharing class AccountService {
     
     public Account getAccountById(Id accountId){
         return [SELECT Id, IsPersonAccount,PersonContactId, RecordType.DeveloperName,RecordTypeId , Salutation, FirstName__pc, MiddleName__pc, LastName__pc, 
-                Nationality__pc, NameinArabic__c, PersonLeadSource, PersonMailingCity, PersonMailingCountry, PersonMailingCountryCode,
+                Nationality__pc, NameinArabic__c, PersonLeadSource, PersonMailingCity, PersonMailingCountry, PersonMailingCountryCode,BPType__c,
                 PersonMailingLatitude, PersonMailingLongitude,PersonMailingPostalCode, PersonMailingState,PersonMailingStateCode,PersonMailingStreet, 
                 Gender__pc , PersonBirthdate, Registration_Authority__pc, CountryOfResidence__pc, Emirates_Id__pc, EID_Expiry_Date__pc, EID_Issue_Date__pc, 
                 EmploymentStatus__pc, LanguagePreference__pc, MobileCountryCode__pc, PassportExpiryDate__pc, PassportIssueDate__pc, PassportNumber__pc,
                 PlaceofIssue__pc, Position__pc, Religion__pc, ResidentStatus__pc, FirstName, MiddleName, LastName, Name, Phone, Nationality__c,
                 Registration_Authority__c, Trade_License_Expiry_Date__c, Trade_License_Issue_Date__c, Trade_License_No__c, Percentage_of_Share_Purchased__c,
                 PlaceofRegistration__c, PoaExist__c, BloomStaffEmail__c, CompanyEmail__c, CustomerClassification__c, CustomerSubType__c, CustomerType__c,
-                MobileCountryCode__c, PersonEmail,PersonMobilePhone,Rating,SourceofFunds__pc,Place_of_Issuance__c,PersonGenderIdentity,
+                MobileCountryCode__c, PersonEmail,PersonMobilePhone,Rating,SourceofFunds__pc,Place_of_Issuance__c,PersonGenderIdentity,Phone__c,
                 IsBFMVIPCustomer__c, NumberOfPets__c,Drawloop_Next_1__c,SAP_Company_Code__c,Joint_Buyer__c,Main_Buyer__c,SAP_BP_No__c,
                 //BH Mobile APP Fields
                 MobilePhone__pc,Operator_License_Number__c,Operator_license_Exp_Dtae__c,Operator_Office_Number__c,Operator_Name__c,EJARI_Tawteeq_start_date__c,EJARI_Tawteeq_end_date__c,EJARI_Tawteeq_number__c,
                 Move_In_Date__c,Emirates_ID_number__c,Emirates_ID_expiry_date__c,Emergency_contact_01__c,Emergency_contact_02__c,
                 Total_Number_of_Adults_Occupants__c,Special_Needs_Comments__c,Total_Number_of_Child_Occupants__c,Occupant_with_special_needs__c
                 ,Representative_Contact_Number__c,Representative_Email__c,Representative_Name__c, VATUndertakingIssueDate__c, AddressLine01__c, AddressLine02__c
-                ,Owner__c,Tenant__c,BillingStreet,BillingCity,BillingCountry,BillingPostalCode,BillingState,BillingStateCode,PersonHomePhone,PersonOtherPhone, TypeofEstablishment__c, PhoneCountryCode__c
+                ,Owner__c,Tenant__c,BillingStreet,BillingCity,BillingCountry,BillingPostalCode,BillingState,BillingStateCode,PersonHomePhone,PersonOtherPhone, TypeofEstablishment__c, PhoneCountryCode__c,
+                Segment__c, PersonHasOptedOutOfEmail, HasOptedOutOfSMS__pc, HasOptedOutOfWhatsApp__pc, PersonDoNotCall,Email__c,Mobile__c,
+                BankAccount__r.BeneficiaryNameCorporate__c,BankAccount__r.AccountNumberCorporate__c,BankAccount__r.BankAddress__c,
+                BankAccount__r.IBANNoCorporate__c,BankAccount__r.Name,BankAccount__r.BankCountry__c,BankAccount__r.SwiftCodeCorporate__c,Legal_Status__c
                 FROM Account WHERE Id = :accountId];
     }
     
     public List<Account> getAccountWithJointOwner(Id accountId){
         return [SELECT Id,Name,(SELECT Name,First_Name__c,Last_Name__c FROM Joint_Owners__r) FROM Account WHERE Id = :accountId LIMIT 1];
-    }
-    
-    public Map<Id, Account> getAccountWithJointOwners(Set<Id> accountIds){
-        return new Map<Id, Account>([SELECT Id,Name,(SELECT Name,First_Name__c,Last_Name__c FROM Joint_Owners__r) FROM Account WHERE Id IN :accountIds]);
     }
     
     public List<Account> getAccountByEmails(Set<String> emailSet){
@@ -211,20 +217,7 @@ public inherited sharing class AccountService {
     
     //Update Account
     public Account updateAccount(Account acc){
-        try{return updateAccounts(new List<Account>{acc})[0];
-           }catch (Exception e) {
-
-        System.debug(LoggingLevel.ERROR,
-            '===== AccountService.updateAccount FAILED =====');
-
-        System.debug(LoggingLevel.ERROR,
-            'Message : ' + e.getMessage());
-
-        System.debug(LoggingLevel.ERROR,
-            'Stack   : ' + e.getStackTraceString());
-
-        throw e;
-    }
+        return updateAccounts(new List<Account>{acc})[0];
     }
     
     
@@ -236,19 +229,6 @@ public inherited sharing class AccountService {
             AccountTriggerHandler.isTriggerDisabled = false;
         }
         return accountList;
-    }
-    
-    public List<Database.SaveResult> updateAccountsWithoutTriggerDB(List<Account> accountList) {
-        List<Database.SaveResult> processResult =new List<Database.SaveResult>();
-        if(accountList != NULL && !accountList.isEmpty()){
-            try {
-                AccountTriggerHandler.isTriggerDisabled = true;
-                processResult = Database.update(accountList, false);
-            } finally {
-                AccountTriggerHandler.isTriggerDisabled = false;
-            }
-        }
-        return processResult;
     }
     
     //Update Account without trigger
@@ -268,13 +248,15 @@ public inherited sharing class AccountService {
     
     public List<Account> getAccountsWithPrimrayContact(Set<Id> accountIds) {
         return [
-            SELECT Id, IsPersonAccount, PersonContactId, RecordType.DeveloperName, Salutation, FirstName, MiddleName, LastName,
+            SELECT Id, IsPersonAccount, PersonContactId, RecordType.DeveloperName, Salutation, FirstName, MiddleName, LastName,Phone__c,
             NameinArabic__c, Nationality__c, PersonGenderIdentity, PersonEmail, PersonMobilePhone, PersonBirthdate,BPType__c,
             PassportNumber__pc, Emirates_Id__pc, PassportIssueDate__pc, PassportExpiryDate__pc, EID_Issue_Date__pc,
             EID_Expiry_Date__pc, SAP_BP_No__c, SAP_Company_Code__c, PersonMailingStreet, PersonMailingCity, PersonMailingCountry,
             PersonMailingPostalCode, PersonMailingState, PersonMailingStateCode, Trade_License_No__c, Trade_License_Issue_Date__c,
             Trade_License_Expiry_Date__c, Main_Buyer__c, Joint_Buyer__c, Name,Phone,RecordTypeId,Owner__c,Tenant__c,
-            BillingStreet,BillingCity,BillingCountry,BillingPostalCode,BillingState,BillingStateCode,CompanyEmail__c, MobilePhone__pc,
+            BillingStreet,BillingCity,BillingCountry,BillingPostalCode,BillingState,BillingStateCode,CompanyEmail__c, MobilePhone__pc,UAEVATRegisterNumber__c ,
+            BankAccount__r.BeneficiaryNameCorporate__c,BankAccount__r.AccountNumberCorporate__c,BankAccount__r.BankAddress__c,TaxRegistrationNumber__c ,
+            BankAccount__r.IBANNoCorporate__c,BankAccount__r.Name,BankAccount__r.BankCountry__c,BankAccount__r.SwiftCodeCorporate__c,Legal_Status__c,
             (SELECT Id, Phone, Email, Gender__c, MobilePhone
              FROM Contacts
              WHERE PrimaryContact__c = true
@@ -285,6 +267,11 @@ public inherited sharing class AccountService {
     }
     
     public IntegrationRecord__c getIntegrationRecord(Account acc){
+        MetadataService objMetadataService = MetadataService.getInstance();
+        String countryCode = '';
+        if(acc.BankAccount__r.BankCountry__c != null){
+            countryCode = objMetadataService.getCountryCodeByCountry(acc.BankAccount__r.BankCountry__c);
+        }
         Map<String,String> paramsMap = new Map<String,String>();
         Id brokerAgencyAccountRecordTypeId = Utility.getRecordTypeIdByDevName(Account.SObjectType, ACCOUNT_RT_DEV_NAME_BROKER_AGENCY_ACCOUNT);
         IntegrationRecordService integService = IntegrationRecordService.getInstance();
@@ -338,7 +325,7 @@ public inherited sharing class AccountService {
             String phoneVal;
             String emailVal;
             if (acc.recordTypeId == brokerAgencyAccountRecordTypeId) {
-                phoneVal = (String) acc.get('MobilePhone__pc'); 
+                phoneVal = (String) acc.get('Phone__c');
                 emailVal = (String) acc.get('CompanyEmail__c');
             } else {
                 phoneVal = (con != null) ? con.MobilePhone : null;
@@ -363,6 +350,14 @@ public inherited sharing class AccountService {
         
         if (acc.recordTypeId == brokerAgencyAccountRecordTypeId) {
             param34 = 'Broker';
+            paramsMap.put('Param30',acc.BankAccount__r.BeneficiaryNameCorporate__c);
+            paramsMap.put('Param35',acc.BankAccount__r.AccountNumberCorporate__c);
+            paramsMap.put('Param36',acc.BankAccount__r.BankAddress__c);
+            paramsMap.put('Param37',acc.BankAccount__r.IBANNoCorporate__c);
+            paramsMap.put('Param38',acc.BankAccount__r.Name);
+            paramsMap.put('Param39',countryCode != null ? countryCode : '');
+            paramsMap.put('Param40',acc.BankAccount__r.SwiftCodeCorporate__c);
+            paramsMap.put('Param41',(acc.Legal_Status__c == 'With Legal' ? 'L':''));
         } else {
             param34 = acc.BPType__c;
             if (String.isBlank(param34)) {
@@ -371,6 +366,16 @@ public inherited sharing class AccountService {
         }
         
         paramsMap.put('Param34', param34);
+        
+        String vatRegistrationNumber;
+    
+    if (acc.recordTypeId == brokerAgencyAccountRecordTypeId) {
+      vatRegistrationNumber = acc.UAEVATRegisterNumber__c;
+    } else {
+      vatRegistrationNumber = acc.TaxRegistrationNumber__c;
+    }
+    
+    paramsMap.put('Param42', isNumericValue(vatRegistrationNumber) ? vatRegistrationNumber.trim() : '');
         
         String actionType = String.isBlank(acc.SAP_BP_No__c) ? INTEGRATION_ACTION_INSERT : INTEGRATION_ACTION_UPDATE;
         return integService.getIntegrationRecord(INTEGRATION_TYPE_ACCOUNT_SAP_INTEGRATION, actionType,'','', ACCOUNT_OBJECT_API_NAME, acc.Id,paramsMap);
@@ -450,6 +455,10 @@ public inherited sharing class AccountService {
         
     }
     
+    public Map<Id, Account> getAccountWithJointOwners(Set<Id> accountIds){
+        return new Map<Id, Account>([SELECT Id,Name,(SELECT Name,First_Name__c,Last_Name__c FROM Joint_Owners__r) FROM Account WHERE Id IN :accountIds]);
+    }
+    
     // BAPP Get Accounts Map By Ids
     public static Map<Id, Account> getAccountsMapByIds(Set<Id> accountIds) {
         
@@ -465,4 +474,44 @@ public inherited sharing class AccountService {
             update accountList;
         }
     }
+    
+    
+    
+    //Added by Ranjan
+	public Map<String, Decimal> getPrimaryBuyerSalesOrderSummary(Id accountId){
+    AggregateResult ar = [SELECT COUNT(Id) orderCnt, SUM(SellingPrice__c) orderTotal
+                          FROM SalesOrder__c
+                          WHERE Account__c = :accountId
+                          AND Status__c IN :SALES_ORDER_ACTIVE_STATUSES];
+    return buildSalesOrderSummary(ar);
+	}
+
+	//Added by Ranjan
+	public Map<String, Decimal> getJointBuyerSalesOrderSummary(Id accountId){
+    AggregateResult ar = [SELECT COUNT(Id) orderCnt, SUM(SellingPrice__c) orderTotal
+                          FROM SalesOrder__c
+                          WHERE Id IN (SELECT SalesOrder__c FROM Jointowner__c WHERE Account__c = :accountId)
+                          AND Account__c != :accountId
+                          AND Status__c IN :SALES_ORDER_ACTIVE_STATUSES];
+    return buildSalesOrderSummary(ar);
+	}
+    
+    private Map<String, Decimal> buildSalesOrderSummary(AggregateResult ar){
+    Decimal total = (Decimal) ar.get('orderTotal');
+    return new Map<String, Decimal>{
+        'orderCount' => (Integer) ar.get('orderCnt'),
+        'totalValue' => total != null ? total : 0
+    };
+	}
+    
+    private static Boolean isNumericValue(String value) {
+    if (String.isBlank(value)) {
+      return false;
+    }
+    
+    Pattern p = Pattern.compile('^[0-9]+$');
+    Matcher m = p.matcher(value.trim());
+    
+    return m.matches();
+  }
 }

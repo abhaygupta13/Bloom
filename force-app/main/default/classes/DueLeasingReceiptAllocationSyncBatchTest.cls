@@ -15,7 +15,13 @@ public class DueLeasingReceiptAllocationSyncBatchTest {
            
             SecondaryMobilePhone__pc = '9876543210',
             
-            TertiaryMobilePhone__pc = '1122334455'
+            TertiaryMobilePhone__pc = '1122334455',
+            // Required by validation rule Person_Account_Mailing_Address_Required
+            PersonMailingStreet = 'Street 1',
+            PersonMailingCity = 'Abu Dhabi',
+            PersonMailingState = 'Abu Dhabi',
+            PersonMailingPostalCode = '00000',
+            PersonMailingCountry = 'United Arab Emirates'
         );
         insert acc;
         
@@ -166,5 +172,73 @@ public class DueLeasingReceiptAllocationSyncBatchTest {
         Test.startTest();
         Database.executeBatch(new DueLeasingReceiptAllocationSyncBatch());
         Test.stopTest();
+    }
+
+    // Receipt verified yesterday (failed earlier, allocation flag reset by SAP callback) and order synced with SAP
+    private static LeasingReceiptAllocation__c prepareRetryData(){
+        LeasingOrder__c lo = [SELECT Id FROM LeasingOrder__c LIMIT 1];
+        LeasingOrderTriggerHandler.isTriggerDisabled = true;
+        lo.IntegrationMessage__c = 'Synced';
+        update lo;
+        LeasingOrderTriggerHandler.isTriggerDisabled = false;
+
+        LeasingReceiptAcknowledgment__c receipt = [SELECT Id FROM LeasingReceiptAcknowledgment__c WHERE LeasingOrder__c = :lo.Id LIMIT 1];
+        LeasingRATriggerHandler.isTriggerDisabled = true;
+        receipt.VerifyDate__c = Date.today().addDays(-1);
+        receipt.IntegrationStatus__c = 'Failed';
+        update receipt;
+        LeasingRATriggerHandler.isTriggerDisabled = false;
+
+        LeasingReceiptAllocation__c allocation = [SELECT Id, SendtoSAP__c FROM LeasingReceiptAllocation__c WHERE LeasingReceiptAcknowledgment__c = :receipt.Id LIMIT 1];
+        LeasingReceiptAllocationTriggerHandler.isTriggerDisabled = true;
+        allocation.SendtoSAP__c = false;
+        update allocation;
+        LeasingReceiptAllocationTriggerHandler.isTriggerDisabled = false;
+        return allocation;
+    }
+
+    @isTest
+    static void testRetryReceiptFromYesterday(){
+        LeasingReceiptAllocation__c allocation = prepareRetryData();
+
+        Test.startTest();
+        Database.executeBatch(new DueLeasingReceiptAllocationSyncBatch(), 20);
+        Test.stopTest();
+
+        System.assertEquals(true, [SELECT SendtoSAP__c FROM LeasingReceiptAllocation__c WHERE Id = :allocation.Id].SendtoSAP__c,
+                            'Receipt verified yesterday is retried when all its invoices are posted');
+    }
+
+    @isTest
+    static void testSkipReceiptWithMissingInvoice(){
+        LeasingReceiptAllocation__c allocation = prepareRetryData();
+        LeasingReceiptAllocation__c existing = [SELECT LeasingReceiptAcknowledgment__c, LeasingOrder__c FROM LeasingReceiptAllocation__c WHERE Id = :allocation.Id];
+        LeasingOrdersOtherCharges__c unpostedCharge = [SELECT Id FROM LeasingOrdersOtherCharges__c WHERE RefDocno__c = null LIMIT 1];
+
+        LeasingReceiptAllocationTriggerHandler.isTriggerDisabled = true;
+        insert new LeasingReceiptAllocation__c(LeasingReceiptAcknowledgment__c = existing.LeasingReceiptAcknowledgment__c,
+            LeasingOrder__c = existing.LeasingOrder__c, LeasingOrderOtherCharges__c = unpostedCharge.Id, AmountApplied__c = 1000);
+        LeasingReceiptAllocationTriggerHandler.isTriggerDisabled = false;
+
+        Test.startTest();
+        Database.executeBatch(new DueLeasingReceiptAllocationSyncBatch(), 20);
+        Test.stopTest();
+
+        System.assertEquals(false, [SELECT SendtoSAP__c FROM LeasingReceiptAllocation__c WHERE Id = :allocation.Id].SendtoSAP__c,
+                            'Receipt with an other charge invoice not yet posted must not be sent');
+    }
+
+    @isTest
+    static void testRetryDaysFromLabel(){
+        System.assertEquals(Integer.valueOf(System.Label.LeasingReceiptSAPRetryDays), DueLeasingReceiptAllocationSyncBatch.getRetryDays(),
+                            'Retry window comes from the custom label');
+    }
+
+    @isTest
+    static void testSchedule(){
+        Test.startTest();
+        String jobId = System.schedule('DueLeasingReceiptAllocationSyncBatchTest', '0 0 5 * * ?', new DueLeasingReceiptAllocationSyncBatch());
+        Test.stopTest();
+        System.assertNotEquals(null, jobId, 'Batch can be scheduled');
     }
 }

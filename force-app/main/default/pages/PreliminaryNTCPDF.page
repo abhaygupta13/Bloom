@@ -150,10 +150,6 @@
         
         <body>
             
-            <!-- ====================================================== -->
-            <!-- Header -->
-            <!-- ====================================================== -->
-            
             <table style="width:100%; border-collapse:collapse;">
                 <tr>
     <td style="width:78%;" class="header">
@@ -185,9 +181,6 @@
 
     </tr>
 </table>
-            <!-- ====================================================== -->
-            <!-- Section 1 -->
-            <!-- ====================================================== -->
             
             <table>
                 
@@ -338,9 +331,6 @@
                 </tr>
                 
             </table>
-            <!-- ====================================================== -->
-            <!-- Introduction -->
-            <!-- ====================================================== -->
             
             <table>
                 
@@ -360,10 +350,6 @@
                 
             </table>
             
-            <!-- ====================================================== -->
-            <!-- Section 2 -->
-            <!-- ====================================================== -->
-            
             <table>
                 
                 <tr>
@@ -380,13 +366,13 @@
     <td colspan="2" class="label">Registered Company Name:</td>
 
     <td colspan="2">
-        <apex:outputText value="{!leasingOrder.Project__r.LeasingCompany__r.Name}"/>
+        <apex:outputText value="{!leasingOrder.Account__r.Name}"/>
     </td>
 
     <td colspan="2" class="label">Unit Trading As:</td>
 
     <td colspan="2">
-        <apex:outputText value="{!leasingOrder.Account__r.Name}"/>
+        <apex:outputText value="{!leasingOrder.Project__r.Leasing_Company__r.Name}"/>
     </td>
 </tr>
                 
@@ -436,10 +422,6 @@
                 
             </table>
             
-            <!-- ====================================================== -->
-            <!-- Section 3 - Key Dates -->
-            <!-- ====================================================== -->
-            
             <table>
                 
                 <tr>
@@ -451,10 +433,6 @@
                     </td>
                     
                 </tr>
-                
-                <!-- Row 1 -->
-                
-                <!-- Row 1 -->
 <tr>
     <td colspan="2" class="label">
         Fit Out Period: (Days)
@@ -472,8 +450,6 @@
         {!leaseTerm}
     </td>
 </tr>
-
-<!-- Row 2 -->
 <tr>
 
     <td colspan="2" class="label">
@@ -507,8 +483,6 @@
     </td>
 
 </tr>
-
-<!-- Row 3 -->
 <tr>
 
     <td colspan="2" class="label">
@@ -516,15 +490,13 @@
     </td>
 
     <td colspan="6">
-        AED
+        AED &nbsp;
         <apex:outputText value="{0,number,#,##0.00}">
             <apex:param value="{!LateOpeningFee}" />
         </apex:outputText>
     </td>
 
 </tr>
-
-<!-- Row 4 -->
 <tr>
 
     <td colspan="2" class="label">
@@ -532,15 +504,13 @@
     </td>
 
     <td colspan="6">
-        AED
+        AED &nbsp;
         <apex:outputText value="{0,number,#,##0.00}">
             <apex:param value="{!fitoutDeposit}" />
         </apex:outputText>
     </td>
 
 </tr>
-
-<!-- Row 5 -->
 <tr>
 
     <td colspan="2" class="label">
@@ -553,10 +523,6 @@
 
 </tr>
             </table>
-            
-            <!-- ====================================================== -->
-            <!-- Section 4 - Special Requirements / Clauses -->
-            <!-- ====================================================== -->
             
             <table>
                 
@@ -571,10 +537,6 @@
                 </tr>
                 
             </table>
-            
-            <!-- ====================================================== -->
-            <!-- Section 5 - Distribution -->
-            <!-- ====================================================== -->
             
             
 <table>

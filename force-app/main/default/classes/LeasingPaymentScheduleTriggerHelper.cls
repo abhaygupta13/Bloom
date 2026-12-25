@@ -1,3 +1,16 @@
+/***
+Class       : LeasingPaymentScheduleTriggerHelper
+Author      : Bloom Holding
+Description : Trigger logic for PaymentPlanSchedule__c (VAT, SAP integration, receipt release after invoice posting)
+TestClass   : LeasingPaymentPlanTriggerHandlerTest
+----------------------------------------------------------------------------------------------------------------
+-- History --
+----------------------------------------------------------------------------------------------------------------
+Sr.No.  version              Date                Details
+1       1.1                  16-12-2026          afterFieldUpdates: child receipts are released through
+                                                 LeasingReceiptAcknowledgementService.releaseReceiptsAfterInvoicePosting
+                                                 (receipt waits until all its invoices are posted)
+****************************************************************************************************************/
 public class LeasingPaymentScheduleTriggerHelper {
     public static Boolean bypassIntegration = false;
     private static final string LEASING_PAYMENTPLAN { get { return 'PaymentPlanSchedule__c'; } }
@@ -29,14 +42,13 @@ public class LeasingPaymentScheduleTriggerHelper {
     }
     
     public static void beforeFieldUpdates(List<PaymentPlanSchedule__c> newList , Map<id,PaymentPlanSchedule__c> oldMap){
-        System.debug('##called beforeFieldUpdates'); 
         List<Schema.FieldSetMember> sapFieldSetFields = Schema.SObjectType.PaymentPlanSchedule__c.fieldSets.getMap().get('SAP_Integration_Fields').getFields();
         Set<Id> leasingOrderIds = new Set<Id>();
         Set<Id> leasingOrderIdsAPI = new Set<Id>();
         
         for(PaymentPlanSchedule__c paymentPlan: newList){
             leasingOrderIdsAPI.add(paymentPlan.LeasingOrder__c);
-            if (oldMap != null && paymentPlan.PostingDate__c != null)// && paymentPlan.PostingDate__c  != oldMap.get(paymentPlan.Id).PostingDate__c)
+            if (oldMap != null && paymentPlan.PostingDate__c != null && paymentPlan.PostingDate__c != oldMap.get(paymentPlan.Id).PostingDate__c)
                 leasingOrderIds.add(paymentPlan.LeasingOrder__c);
         }
         
@@ -57,9 +69,8 @@ public class LeasingPaymentScheduleTriggerHelper {
         }
         for(PaymentPlanSchedule__c paymentPlan  : newList ){
             
-            if (oldMap != null && paymentPlan.PostingDate__c != null){// && paymentPlan.PostingDate__c  != oldMap.get(paymentPlan.Id).PostingDate__c) {
+            if (oldMap != null && paymentPlan.PostingDate__c != null && paymentPlan.PostingDate__c != oldMap.get(paymentPlan.Id).PostingDate__c){
                 Date postingClosureDate = loToPCDateMap.get(paymentPlan.LeasingOrder__c);
-                System.debug('##called postingClosureDate '+postingClosureDate);
                 if (postingClosureDate != null) {
                     
                     Integer closurePeriod = (postingClosureDate.year() * 12) + postingClosureDate.month();
@@ -67,7 +78,6 @@ public class LeasingPaymentScheduleTriggerHelper {
                     
                     if (postingPeriod <= closurePeriod) {
                         paymentPlan.addError('Posting date is outside the posting range.');
-                        System.debug('##called postingPeriod'+postingPeriod);
                     }
                 }
             }
@@ -109,6 +119,7 @@ paymentPlan.ClearedAmount__c == paymentPlan.TotalInstallmentAmount__c ){
 paymentPlan.PaymentStatus__c = 'Paid';
 }*/
             }
+            
         }
     }
     
@@ -120,7 +131,7 @@ paymentPlan.PaymentStatus__c = 'Paid';
             
             if(oldMap != null){
                 
-                if (!oldMap.get(paymentPlan.Id).SendToSAP__c && paymentPlan.SendToSAP__c && paymentPlan.ShowSyncButton__c) {
+                if (!oldMap.get(paymentPlan.Id).SendToSAP__c && paymentPlan.SendToSAP__c) {
                     paymentPlanIds.add(paymentPlan.Id);
                 }
                 
@@ -143,14 +154,11 @@ paymentPlan.PaymentStatus__c = 'Paid';
         }  
         
         if(!integratedPaymentPlanIds.isEmpty()){
-            List<LeasingReceiptAcknowledgment__c> leasingReceipts = LeasingReceiptAcknowledgementService.getChildLeasingReceiptForIntegration(integratedPaymentPlanIds);
-            
-            for (LeasingReceiptAcknowledgment__c lra : leasingReceipts) {
-                lra.SendToSAP__c = true;
-            }
-            
-            List<LeasingReceiptAcknowledgment__c> updatedLRA = LeasingReceiptAcknowledgementService.getInstance().updateLeasingReceiptAcknowledgement(leasingReceipts);
+            // Send child receipts only when all their invoices (installment + other charges) are posted
+            LeasingReceiptAcknowledgementService.releaseReceiptsAfterInvoicePosting(integratedPaymentPlanIds);
         }
+        
+        LeasingTaxInvoiceNotificationService.processLateScheduleSync(newList, oldMap);
     }
     
     public static void createDocuments(List<PaymentPlanSchedule__c> newList , Map<Id,PaymentPlanSchedule__c> newMap){

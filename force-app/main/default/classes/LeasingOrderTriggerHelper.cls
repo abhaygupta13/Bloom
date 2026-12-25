@@ -16,7 +16,6 @@ public class LeasingOrderTriggerHelper {
     private static final string INDIVIDUAL_TYPE { get { return 'Individual'; } } 
     private static final string COMMON_DOCS { get { return 'Common'; } } 
     private static final string BLOOM_NO_REPLY_LEASING_OW_EMAIL_ID { get { return 'BloomNoReplyLeasingOWEmailId'; } }
-    private static final string LEASING_ORDER_SURVEY_TEMPLATE_ID { get { return 'GenerateSurveyLinkRequest'; } }
     private static final string LEASING_STATUS_LEASED { get { return 'Leased'; } } 
     private static final string LEASING_STATUS_OCCUPIED { get { return 'Occupied'; } } 
     private static final string LEASING_STATUS_CANCELLED { get { return 'Cancelled'; } } 
@@ -55,7 +54,7 @@ public class LeasingOrderTriggerHelper {
         List<Schema.FieldSetMember> sapFieldSetFields = Schema.SObjectType.LeasingOrder__c.fieldSets.getMap().get('SAP_Integration_Fields').getFields();
         ProjectService projService = ProjectService.getInstance();
         Map<Id, Project__c> projectByProjectIdMap = new Map<Id, Project__c>(ProjectService.getInstance().getLeasingProjects());
-        System.debug(sapFieldSetFields);
+        
         for(LeasingOrder__c contract  : newList ){
             if(oldMap == null){
                 contract.Status__c =  LEASING_STATUS_QUALIIED ;
@@ -74,10 +73,20 @@ public class LeasingOrderTriggerHelper {
                     contract.IntegrationStatus__c = 'In Progress';
                 }
                 
-                if(oldMap.get(contract.Id).LeasingSAPContractId__c  != contract.LeasingSAPContractId__c 
-                   && contract.IntegrationStatus__c == 'Success'){
-                       contract.Status__c = LEASING_STATUS_LEASED;
-                   }
+                if ((oldMap.get(contract.Id).LeasingSAPContractId__c != contract.LeasingSAPContractId__c &&
+                     String.isNotBlank(contract.LeasingSAPContractId__c)) || (oldMap.get(contract.Id).IntegrationStatus__c  != contract.IntegrationStatus__c  &&
+                                                                              contract.IntegrationStatus__c  == 'Success' && String.isNotBlank(contract.LeasingSAPContractId__c) && contract.IntegrationMessage__c != null &&
+                                                                              (contract.IntegrationMessage__c.toLowerCase().contains('renewed') ||
+                                                                               contract.IntegrationMessage__c.contains('Data Migration')) ) ) {
+                                                                                   contract.Status__c = LEASING_STATUS_LEASED;
+                                                                               }
+                
+                // Added for Termination Amendment Requirement
+                if (oldMap.get(contract.Id).IntegrationStatus__c != contract.IntegrationStatus__c &&
+                    contract.IntegrationStatus__c == 'Success' &&
+                    contract.LeaseType__c == 'Termination') {
+                        contract.Status__c = 'Terminated';
+                    }
             }
             contract.SAPCompanyCode__c = projectByProjectIdMap.containsKey(contract.Project__c) ?
                 projectByProjectIdMap.get(contract.Project__c).Leasing_Company__r.LeasingSAPCompanyCode__c : null ;
@@ -115,7 +124,6 @@ public class LeasingOrderTriggerHelper {
         }
     }
     
-    
     public static void afterFieldUpdates(List<LeasingOrder__c> newList , Map<id,LeasingOrder__c> oldMap){
         List<Unit__c> unitListToUpdate =  new List<Unit__c>();
         Set<Id> contractsRegenOffSet = new Set<Id>();
@@ -124,7 +132,7 @@ public class LeasingOrderTriggerHelper {
         Set<Id> leasedOrderIds = new Set<Id>();
         Set<Id> welcomeLetterIds = new Set<Id>();
         Set<Id> preliminaryNTCIds = new Set<Id>();
-        Set<Id> finalNTCIds = new Set<Id>();
+    Set<Id> finalNTCIds = new Set<Id>();
         
         Map<Id, Integer> unitCountMap = new Map<Id, Integer>();
         
@@ -168,9 +176,8 @@ public class LeasingOrderTriggerHelper {
                    unitListToUpdate.add(cancelledUnit);
                    unitCountMap.put(contract.Project__c, unitCountMap.containsKey(contract.project__c) ? unitCountMap.get(contract.project__c)-1 : -1);
                }
-            if( ((oldMap?.get(contract.id).CustomerApprovalStatus__c != contract.CustomerApprovalStatus__c) ||
-                 (oldMap?.get(contract.id).BloomTeamApprovalStatus__c != contract.BloomTeamApprovalStatus__c)) &&
-               contract.CustomerApprovalStatus__c == APPROVAL_STATUS_APPROVED && contract.BloomTeamApprovalStatus__c == APPROVAL_STATUS_APPROVED
+            if( (oldMap?.get(contract.id).BloomTeamApprovalStatus__c != contract.BloomTeamApprovalStatus__c) &&
+               contract.BloomTeamApprovalStatus__c == APPROVAL_STATUS_APPROVED
               ){
                   contractsRegenOffSet.add(contract.Id);   
               }
@@ -211,19 +218,20 @@ public class LeasingOrderTriggerHelper {
             }
             
             if(oldMap != null &&
-               !oldMap.get(contract.Id).isLeasingContractSigned__c   &&
-               contract.isLeasingContractSigned__c  ){
+               !oldMap.get(contract.Id).isLeasingContractSigned__c  &&
+               contract.isLeasingContractSigned__c ){
                    
                    welcomeLetterIds.add(contract.Id);
                    finalNTCIds.add(contract.Id);
                    
                }
+            
             if (oldMap != null &&
-                !oldMap.get(contract.Id).isLeasingOfferSigned__c &&
-                contract.isLeasingOfferSigned__c) {
-                    
-                    preliminaryNTCIds.add(contract.Id);
-                }
+        !oldMap.get(contract.Id).GeneratePRENTCForm__c &&
+        contract.GeneratePRENTCForm__c ) {
+          
+          preliminaryNTCIds.add(contract.Id);
+        }
         }
         
         if (!welcomeLetterIds.isEmpty()) {
@@ -233,12 +241,12 @@ public class LeasingOrderTriggerHelper {
         }
         
         if (!preliminaryNTCIds.isEmpty()) {
-            System.enqueueJob(new PreliminaryNTCQueueable(preliminaryNTCIds));
-        }
-        
-        if (!finalNTCIds.isEmpty()) {
-            System.enqueueJob(new FinalNTCQueueable(finalNTCIds));
-        }
+      System.enqueueJob(new PreliminaryNTCQueueable(preliminaryNTCIds));
+    }
+    
+    if (!finalNTCIds.isEmpty()) {
+      System.enqueueJob(new FinalNTCQueueable(finalNTCIds));
+    }
         
         if (!accountIdsToUpdate.isEmpty()) {
             List<Account> accountsToUpdate = new List<Account>();
@@ -272,21 +280,9 @@ public class LeasingOrderTriggerHelper {
             List<LeasingOrder__c> leasedOrdersToEmail = LeasingOrderService.getLeasingOrdersByIds(leasedOrderIds);
             MetadataService objMetadataService = MetadataService.getInstance();
             
-            Id templateId = objMetadataService.getAppSettingTextValue(LEASING_ORDER_SURVEY_TEMPLATE_ID);
             Id orgWideEmailId = objMetadataService.getAppSettingTextValue(BLOOM_NO_REPLY_LEASING_OW_EMAIL_ID);
             Id contractSAPEmailTemplateId = objMetadataService.getAppSettingTextValue(LEASING_CONTRACT_SAP_EMAIL_TEMPLATE_ID);
             List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
-            
-            for (LeasingOrder__c order : leasedOrdersToEmail) {
-                Messaging.SingleEmailMessage renderedMail = Messaging.renderStoredEmailTemplate(templateId, null, order.Id);
-                
-                Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-                mail = EmailService.getInstance().getSingleEmailMessage(new List<String>{ order.Owner.Email },order.Id,
-                                                                        null,renderedMail.getSubject(),renderedMail.getHtmlBody(),
-                                                                        orgWideEmailId,null,null);
-                mail.setSaveAsActivity(false);
-                emails.add(mail);
-            }
             
             Map<Id, List<String>> orderToFinanceEmails = new Map<Id, List<String>>();
             for(Task t : [SELECT Owner.Email, WhatId FROM Task WHERE WhatId IN :leasedOrderIds AND Subject LIKE '%Finance Task%']) {
@@ -321,7 +317,7 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
         if (!updatedLeasingOrderIds.isEmpty()) {
             sendLeasingOrderToSAPFromTrigger(updatedLeasingOrderIds);
         }
-        System.debug(leasingOrderIds);
+        
         if (!leasingOrderIds.isEmpty()) {
             LeasingOrderService LeasingOrderService = LeasingOrderService.getInstance();
             List<IntegrationRecord__c> integrationRecordsToInsert = new List<IntegrationRecord__c>();
@@ -356,6 +352,11 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
             List<LeasingOrdersOtherCharges__c> otherCharges = leasingOtherChargesService.getOtherChargesByLeasingOrderIds(leasingOrderIds);
             
             for (LeasingOrdersOtherCharges__c oc : otherCharges) {
+                        Boolean isSD = (oc.ConditionType__c == 'L006' || oc.ConditionType__c == 'R006' ||
+                (oc.Type__c != null && oc.Type__c.contains('Security Deposit')));
+        if (isSD && oc.LeasingOrder__r != null && oc.LeasingOrder__r.SecurityDepositPayableTo__c == 'Landlord') {
+          continue;
+        }
                 oc.SendToSAP__c = true;
             }
             if (!otherCharges.isEmpty()) {
@@ -439,7 +440,7 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
         Map<Id, Document__c> orderToDocMap = new Map<Id, Document__c>();
         Set<Id> contentVersionIds = new Set<Id>();
         
-        List<Document__c> leasingDocuments = DocumentService.getInstance().getLeasingSignedDocumentsByContractIds(changedOrderIds);
+        List<Document__c> leasingDocuments = DocumentService.getInstance().getDocumentsByNameAndParentIds(new List<String>{ 'Leasing Contract - Signed' }, changedOrderIds, LeasingOrder__c.SObjectType);
         
         
         for (Document__c doc : leasingDocuments) {
@@ -518,8 +519,16 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
     public static void sendApprovedLeasingOfferForSigning(List<LeasingOrder__c> newList , Map<Id,LeasingOrder__c> oldMap){
         LeasingOrder__c leasingOrderToSend ;
         for(LeasingOrder__c order : newList ){
-            if(order.InitiateOfferSignature__c == true && order.BloomTeamApprovalStatus__c == 'Approved' && 
-               order.BloomTeamApprovalStatus__c != oldMap.get(order.Id).BloomTeamApprovalStatus__c){
+            LeasingOrder__c oldOrder = oldMap.get(order.Id);
+            Boolean isApprovedNow = (order.BloomTeamApprovalStatus__c == 'Approved' && order.BloomTeamApprovalStatus__c != oldOrder.BloomTeamApprovalStatus__c);
+            Boolean isInitiateCheckedNow = (order.InitiateOfferSignature__c == true && order.InitiateOfferSignature__c != oldOrder.InitiateOfferSignature__c && order.BloomTeamApprovalStatus__c == 'Approved');
+            
+            // Only send Offer Letter for New Leases when approved and not already signed
+            if(order.InitiateOfferSignature__c == true && 
+               order.BloomTeamApprovalStatus__c == 'Approved' && 
+               order.LeaseType__c == 'New' && 
+               order.isLeasingOfferSigned__c != true && 
+               (isApprovedNow || isInitiateCheckedNow)){
                    leasingOrderToSend = order ;
                    break;// Break because it process only one record - as docusign bulk signing allows only Single signer
                    // Ref : https://developers.docusign.com/docs/salesforce/apex-toolkit-reference/bulksendservice.html
@@ -547,7 +556,7 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
         
         for (LeasingOrder__c order : leasingOrders) {
             
-            if (order.LeasingStartDate__c == null || order.LeasingEndDate__c == null || order.PropertyUsage__c != 'Retail') {
+            if (order.LeasingStartDate__c == null || order.LeasingEndDate__c == null || (order.PropertyUsage__c != 'Retail' && order.PropertyUsage__c != 'Commercial')) {
                 continue;
             }
             
@@ -676,7 +685,7 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
                     toInsert.add(new SalesEntrie__c(
                         LeasingOrder__c = order.Id,
                         Year__c = Integer.valueOf(parts[0]),
-                        Month__c = Decimal.valueOf(parts[1]) 
+                        Month__c = Decimal.valueOf(parts[1])
                     ));
                 }
             }
@@ -758,4 +767,61 @@ AccountService.getInstance().updateAccounts(accountsToUpdate);
         }
     }
     
+    /**
+     * Validates that an Offer Letter document with an attached physical file (ContentDocumentLink)
+     * exists before allowing a New Lease to be submitted for approval.
+     */
+    public static void validateOfferLetterOnApprovalSubmit(List<LeasingOrder__c> newList, Map<Id, LeasingOrder__c> oldMap) {
+        if (newList == null || oldMap == null) {
+            return;
+        }
+
+        Set<Id> submittedOrderIds = new Set<Id>();
+        for (LeasingOrder__c order : newList) {
+            LeasingOrder__c oldOrder = oldMap.get(order.Id);
+            if (order.BloomTeamApprovalStatus__c == 'Submitted' && 
+                oldOrder.BloomTeamApprovalStatus__c != 'Submitted' && 
+                order.LeaseType__c == 'New') {
+                submittedOrderIds.add(order.Id);
+            }
+        }
+
+        if (submittedOrderIds.isEmpty()) {
+            return;
+        }
+
+        // Use existing DocumentService method to fetch 'Leasing Offer' documents
+        List<Document__c> offerDocs = DocumentService.getInstance().getDocumentsByNameAndParentIds(
+            new List<String>{ 'Leasing Offer' },
+            submittedOrderIds,
+            LeasingOrder__c.SObjectType
+        );
+
+        Set<Id> ordersWithOfferLetter = new Set<Id>();
+        if (offerDocs != null && !offerDocs.isEmpty()) {
+            Map<Id, Id> docIdToOrderIdMap = new Map<Id, Id>();
+            for (Document__c doc : offerDocs) {
+                if (doc.ContentDocumentId__c != null) {
+                    docIdToOrderIdMap.put(doc.Id, doc.LeasingOrder__c);
+                }
+            }
+
+            if (!docIdToOrderIdMap.isEmpty()) {
+                for (ContentDocumentLink cdl : [
+                    SELECT LinkedEntityId 
+                    FROM ContentDocumentLink 
+                    WHERE LinkedEntityId IN :docIdToOrderIdMap.keySet() 
+                      AND ContentDocument.Title LIKE '%Offer Letter%'
+                ]) {
+                    ordersWithOfferLetter.add(docIdToOrderIdMap.get(cdl.LinkedEntityId));
+                }
+            }
+        }
+
+        for (LeasingOrder__c order : newList) {
+            if (submittedOrderIds.contains(order.Id) && !ordersWithOfferLetter.contains(order.Id)) {
+                order.addError('Please generate the Offer Letter before submitting for approval.');
+            }
+        }
+    }
 }

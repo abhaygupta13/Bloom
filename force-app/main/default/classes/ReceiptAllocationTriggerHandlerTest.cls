@@ -25,6 +25,7 @@ public class ReceiptAllocationTriggerHandlerTest {
         	Opportunity__c=tempOpp.id,
             PaymentType__c='Cheque',
             Amount__c=100,
+            ReferenceNumber__c = '345673',
             SalesOrder__c=testSalesOrder.id
         );
         insert testRecAck;

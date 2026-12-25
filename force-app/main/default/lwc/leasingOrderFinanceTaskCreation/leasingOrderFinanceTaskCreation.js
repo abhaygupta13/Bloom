@@ -1,5 +1,6 @@
 import { LightningElement, api, wire, track } from 'lwc';
 import loProcessing from '@salesforce/apex/LeasingOrderController.createFinanceTask';
+import validateRemittance from '@salesforce/apex/LeasingOrderController.validateRemittanceBeforeFinanceTask';
 import getUserIdByName from '@salesforce/apex/LeasingOrderController.getUserIdByName';
 import lofileupload from '@salesforce/apex/LeasingOrderController.handleFinanceFileUpload';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
@@ -8,7 +9,19 @@ import LOSYNCUSER from '@salesforce/label/c.loSyncUser';
 import { CurrentPageReference } from 'lightning/navigation'
 
 export default class LeasingOrderFinanceTaskCreation extends LightningElement {
-    @api recordId;
+    _recordId;
+    @api 
+    get recordId() {
+        return this._recordId;
+    }
+    set recordId(value) {
+        this._recordId = value;
+        if (value) {
+            this.checkRemittanceValidation();
+        }
+    }
+
+    @track remittanceError = '';
     @track showEjariFileUpload;
     @track ejariPresent = false;
     @track ejariNumber;
@@ -58,6 +71,26 @@ export default class LeasingOrderFinanceTaskCreation extends LightningElement {
                 },
             ],
         };
+        if (this._recordId) {
+            this.checkRemittanceValidation();
+        }
+    }
+
+    checkRemittanceValidation() {
+        if (!this._recordId) return;
+        validateRemittance({ leasingOrderId: this._recordId })
+            .then(result => {
+                if (result) {
+                    this.remittanceError = result;
+                    this.disableSubmitButton = true;
+                    this.showToast('Validation Error', result, 'error');
+                } else {
+                    this.remittanceError = '';
+                }
+            })
+            .catch(error => {
+                console.error('Error validating remittance:', error);
+            });
     }
 
     @wire(getUserIdByName, { userName: '$userName' })
@@ -209,6 +242,10 @@ export default class LeasingOrderFinanceTaskCreation extends LightningElement {
     }
 
     async handleSubmit() {
+        if (this.remittanceError) {
+            this.showToast('Validation Error', this.remittanceError, 'error');
+            return;
+        }
         if (this.validateFields()) {
             this.isLoading = true;
             this.disableSubmitButton = true;

@@ -98,9 +98,6 @@ global class BAWebService {
                 when 'getAuthorizedUAEPassLoginUser'{
                     objBAWebServiceHandler.getAuthorizedUAEPassLoginUser((Map<String, Object>)JSON.deserializeUntyped(requestBodyString));
                 }
-                when 'sendDocumentForSignature'{
-                    objBAWebServiceHandler.sendDocumentForSignature((Map<String, Object>)JSON.deserializeUntyped(requestBodyString));
-                }
             }
         }catch(Exception e){
             returnValue.put('status', 'error');

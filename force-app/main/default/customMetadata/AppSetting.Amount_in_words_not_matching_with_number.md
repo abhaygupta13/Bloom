@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">الرقم المكتوب لا يتطابق مع النص المحرر</value>
+        <value xsi:type="xsd:string">اختلاف المبلغ بالأرقام والكلمات</value>
     </values>
 </CustomMetadata>

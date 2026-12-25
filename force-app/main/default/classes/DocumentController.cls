@@ -153,11 +153,11 @@ public class DocumentController {
             DocumentService objDocumentService = DocumentService.getInstance();
             Document__c objDocument = objDocumentService.getDocumentById(documentId);
             if(String.isNotBlank(objDocument.ContentDocumentId__c)){
-                objDocumentService.deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
+                ContentService.getInstance().deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
             }
-            ContentVersion cv = objDocumentService.insertContentVersion(base64, fileName);
-            Id contentDocumentId = objDocumentService.getContentDocumentId(cv.Id);
-            ContentDocumentLink cdl = objDocumentService.insertContentDocumentLink(contentDocumentId, documentId);
+            ContentVersion cv = ContentService.getInstance().insertContentVersion(base64, fileName);
+            Id contentDocumentId = ContentService.getInstance().getContentDocumentId(cv.Id);
+            ContentDocumentLink cdl = ContentService.getInstance().insertContentDocumentLink(contentDocumentId, documentId);
             objDocument.ContentDocumentId__c = contentDocumentId;
             objDocumentService.updateDocument(objDocument);
         }catch(System.exception ex){
@@ -170,7 +170,7 @@ public class DocumentController {
         try{
             DocumentService objDocumentService = DocumentService.getInstance();
             Document__c objDocument = objDocumentService.getDocumentById(documentId);
-            objDocumentService.deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
+            ContentService.getInstance().deleteContentDocument(new ContentDocument(Id = objDocument.ContentDocumentId__c));
             objDocument.ContentDocumentId__c = NULL;
             objDocumentService.updateDocument(objDocument);
         }catch(System.exception ex){
@@ -190,17 +190,7 @@ public class DocumentController {
         Id emailTemplateId = objDocument.DocumentType__r.EmailTemplateId__c;
         
         List<ContentDocumentLink> cdlList = [SELECT Id, ContentDocumentId, LinkedEntityId FROM ContentDocumentLink WHERE LinkedEntityId = :recordId];
-        /*List<ContentVersion> cvList = [SELECT Id, Title, VersionData, FileType, ContentDocumentId FROM ContentVersion WHERE ContentDocumentId = :cdlList[0].ContentDocumentId AND IsLatest = True];
-        Messaging.SingleEmailMessage objMail;
-        if(objDocument.Opportunity__r.Contact__c != NULL){
-            objMail = objEmailService.getSingleEmailMessageWithTargetObjectId(emailTemplateId, null, objDocument.Opportunity__r.Contact__c, objDocument.Opportunity__c, null, null, null);
-        }else{
-            objMail = objEmailService.getSingleEmailMessageWithTargetObjectId(emailTemplateId, null, objDocument.Opportunity__r.Account.PersonContactId, objDocument.Opportunity__c, null, null, null);
-        }
-        Messaging.EmailFileAttachment objFileAttachment = objEmailService.getEmailAttachment(cvList[0].Title, cvList[0].VersionData, 'application/pdf');
-        objMail.setFileAttachments(new Messaging.EmailFileAttachment[] { objFileAttachment}); 
-        emailList.add(objMail); 
-        objEmailService.sendEmail(emailList);*/
+   
     }
     
     //Added By Ranjan
@@ -211,5 +201,4 @@ public class DocumentController {
         .getDocumentArchiveByDocumentId(documentId);
     return documentArchiveList;
     }
-    
 }

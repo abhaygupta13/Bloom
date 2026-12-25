@@ -129,16 +129,16 @@
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Offer_Promotion_Record_Page1</content>
-        <formFactor>Large</formFactor>
+        <content>Offer_Promotion_Record_Page</content>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
-        <content>Offer_Promotion_Record_Page1</content>
-        <formFactor>Small</formFactor>
+        <content>Offer_Promotion_Record_Page</content>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -164,7 +164,7 @@
         <fullName>ADM_Fee_Included__c</fullName>
         <defaultValue>false</defaultValue>
         <label>ADM Fee Included</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -178,7 +178,7 @@
         <relationshipLabel>Offers &amp; Promotions</relationshipLabel>
         <relationshipName>Offers_Promotions</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -188,7 +188,7 @@
         <description>To be checked if the offer is applicable on the broker portal.</description>
         <inlineHelpText>To be checked if the offer is applicable on the broker portal.</inlineHelpText>
         <label>Broker Portal Flag</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -219,7 +219,7 @@
         <fullName>Customer_Sub_Type__c</fullName>
         <label>Customer Sub Type</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -231,7 +231,7 @@
         <fullName>Direct_Indirect__c</fullName>
         <label>Direct/Indirect</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -257,7 +257,7 @@
         <inlineHelpText>Duration till when the offer has to be active.</inlineHelpText>
         <label>End Date</label>
         <required>true</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -276,7 +276,7 @@
         <inlineHelpText>Provide detailed description of the offer &amp; promotion</inlineHelpText>
         <label>Offer Description</label>
         <length>1000</length>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>LongTextArea</type>
         <visibleLines>3</visibleLines>
@@ -287,7 +287,7 @@
         <label>Offer Name</label>
         <length>255</length>
         <required>true</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -302,7 +302,7 @@
         <relationshipLabel>Offers &amp; Promotions</relationshipLabel>
         <relationshipName>OffersPromotionsProject</relationshipName>
         <required>true</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
@@ -312,7 +312,7 @@
         <inlineHelpText>Duration from when the offer has to be active.</inlineHelpText>
         <label>Start Date</label>
         <required>true</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Date</type>
     </fields>
@@ -326,11 +326,32 @@
         <relationshipLabel>Offers &amp; Promotions</relationshipLabel>
         <relationshipName>OffersPromotions</relationshipName>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Lookup</type>
     </fields>
     <label>Offer &amp; Promotion</label>
+    <listViews>
+        <fullName>Alhambra_Offers</fullName>
+        <columns>NAME</columns>
+        <columns>Project__c</columns>
+        <columns>BuildingSectionName__c</columns>
+        <columns>OfferName__c</columns>
+        <columns>ADM_Fee_Included__c</columns>
+        <columns>OfferDescription__c</columns>
+        <columns>StartDate__c</columns>
+        <columns>Customer_Sub_Type__c</columns>
+        <columns>Direct_Indirect__c</columns>
+        <columns>EndDate__c</columns>
+        <columns>IsActive__c</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Alhambra</value>
+        </filters>
+        <label>Alhambra Offers</label>
+    </listViews>
     <listViews>
         <fullName>All</fullName>
         <columns>NAME</columns>
@@ -393,6 +414,30 @@
         </sharedTo>
     </listViews>
     <listViews>
+        <fullName>Olvera_Offer</fullName>
+        <columns>NAME</columns>
+        <columns>OfferName__c</columns>
+        <columns>Unit__c</columns>
+        <columns>Project__c</columns>
+        <columns>OfferDescription__c</columns>
+        <columns>Customer_Sub_Type__c</columns>
+        <columns>ADM_Fee_Included__c</columns>
+        <columns>BuildingSectionName__c</columns>
+        <columns>CREATED_DATE</columns>
+        <columns>Direct_Indirect__c</columns>
+        <columns>EndDate__c</columns>
+        <columns>IsActive__c</columns>
+        <columns>UPDATEDBY_USER</columns>
+        <columns>LAST_UPDATE</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Olvera</value>
+        </filters>
+        <label>Olvera Offer</label>
+    </listViews>
+    <listViews>
         <fullName>Seville_Offers</fullName>
         <columns>NAME</columns>
         <columns>Project__c</columns>
@@ -417,7 +462,7 @@
     </listViews>
     <nameField>
         <label>Offer Code</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <type>Text</type>
     </nameField>
     <pluralLabel>Offers &amp; Promotions</pluralLabel>

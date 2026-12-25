@@ -130,7 +130,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Payment_Plan_Record_Page</content>
-        <formFactor>Small</formFactor>
+        <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -138,7 +138,7 @@
         <actionName>View</actionName>
         <comment>Action override created by Lightning App Builder during activation.</comment>
         <content>Payment_Plan_Record_Page</content>
-        <formFactor>Large</formFactor>
+        <formFactor>Small</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
     </actionOverrides>
@@ -156,10 +156,7 @@
         <fields>IsActive__c</fields>
         <fields>PHPPFlag__c</fields>
         <fields>BrokerPortalFlag__c</fields>
-        <fields>OnlineFlag__c</fields>
-        <fields>PaymentPlanDiscount__c</fields>
-        <fields>Premium__c</fields>
-        <fields>RebatePercentage__c</fields>
+        <fields>ApprovalStatus__c</fields>
         <label>Payment Plan Compact Layout</label>
     </compactLayouts>
     <deploymentStatus>Deployed</deploymentStatus>
@@ -237,7 +234,7 @@
         <defaultValue>false</defaultValue>
         <description>To be checked if the payment plan is on broker portal</description>
         <inlineHelpText>To be checked if the payment plan is on broker portal</inlineHelpText>
-        <label>Broker Portal</label>
+        <label>Available for Brokers</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -330,6 +327,16 @@
                     <default>false</default>
                     <label>50-30-20</label>
                 </value>
+                <value>
+                    <fullName>60-30-10</fullName>
+                    <default>false</default>
+                    <label>60-30-10</label>
+                </value>
+                <value>
+                    <fullName>40-40-20</fullName>
+                    <default>false</default>
+                    <label>40-40-20</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -359,7 +366,7 @@
         <fullName>IsActive__c</fullName>
         <description>Captures if the payment plan is Active or not</description>
         <inlineHelpText>Capture if the payment plan is Active or not</inlineHelpText>
-        <label>Is Active ?</label>
+        <label>Active</label>
         <required>false</required>
         <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
@@ -379,6 +386,36 @@
                 </value>
             </valueSetDefinition>
         </valueSet>
+    </fields>
+    <fields>
+        <fullName>LaunchType__c</fullName>
+        <label>Launch Type</label>
+        <required>false</required>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>MultiselectPicklist</type>
+        <valueSet>
+            <restricted>true</restricted>
+            <valueSetDefinition>
+                <sorted>false</sorted>
+                <value>
+                    <fullName>Pre Launch</fullName>
+                    <default>false</default>
+                    <label>Pre Launch</label>
+                </value>
+                <value>
+                    <fullName>Launch</fullName>
+                    <default>false</default>
+                    <label>Launch</label>
+                </value>
+                <value>
+                    <fullName>Post Launch</fullName>
+                    <default>false</default>
+                    <label>Post Launch</label>
+                </value>
+            </valueSetDefinition>
+        </valueSet>
+        <visibleLines>4</visibleLines>
     </fields>
     <fields>
         <fullName>Maximum_No_Of_Units__c</fullName>
@@ -419,7 +456,7 @@
         <defaultValue>false</defaultValue>
         <description>To be checked if the payment plan is applicable online for customers on portal</description>
         <inlineHelpText>To be checked if the payment plan is applicable online for customers on portal</inlineHelpText>
-        <label>Online</label>
+        <label>Online Flag</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -429,7 +466,7 @@
         <defaultValue>false</defaultValue>
         <description>To be checked if the payment plan is applicable for post handover</description>
         <inlineHelpText>To be checked if the payment plan is applicable for post handover</inlineHelpText>
-        <label>PHPP</label>
+        <label>Has PHPP Milestone</label>
         <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
@@ -506,6 +543,26 @@
                     <default>false</default>
                     <label>Handover - PHPP</label>
                 </value>
+                <value>
+                    <fullName>Financed by the Beneficiary</fullName>
+                    <default>false</default>
+                    <label>Financed by the Beneficiary</label>
+                </value>
+                <value>
+                    <fullName>Financed by the Bank</fullName>
+                    <default>false</default>
+                    <label>Financed by the Bank</label>
+                </value>
+                <value>
+                    <fullName>Within Loan</fullName>
+                    <default>false</default>
+                    <label>Within Loan</label>
+                </value>
+                <value>
+                    <fullName>Financed by the Bank &amp; Beneficiary</fullName>
+                    <default>false</default>
+                    <label>Financed by the Bank &amp; Beneficiary</label>
+                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>
@@ -579,6 +636,16 @@
         <type>Checkbox</type>
     </fields>
     <fields>
+        <fullName>ResalePercentage__c</fullName>
+        <label>Resale Percentage</label>
+        <precision>3</precision>
+        <required>false</required>
+        <scale>0</scale>
+        <trackHistory>false</trackHistory>
+        <trackTrending>false</trackTrending>
+        <type>Percent</type>
+    </fields>
+    <fields>
         <fullName>RevisionNo__c</fullName>
         <description>Captures the number of revisions that happened on the payment plan</description>
         <externalId>false</externalId>
@@ -596,7 +663,7 @@
         <fullName>StandardFlag__c</fullName>
         <description>Captures if the payment plan is default or not</description>
         <inlineHelpText>Check this checkbox if the payment plan has the applied by default</inlineHelpText>
-        <label>Standard</label>
+        <label>Standard Flag</label>
         <required>false</required>
         <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
@@ -642,6 +709,54 @@
         <type>Lookup</type>
     </fields>
     <label>Payment Plan</label>
+    <listViews>
+        <fullName>Al_Metlaa_Payment_Plans</fullName>
+        <columns>Project__c</columns>
+        <columns>LaunchType__c</columns>
+        <columns>Description__c</columns>
+        <columns>NAME</columns>
+        <columns>BrokerPayout__c</columns>
+        <columns>Classification__c</columns>
+        <columns>CustomerSubType__c</columns>
+        <columns>IsActive__c</columns>
+        <columns>PaymentPlanDiscount__c</columns>
+        <columns>PaymentPlanType__c</columns>
+        <columns>PHPPFlag__c</columns>
+        <columns>RebatePercentage__c</columns>
+        <columns>TotalInstallment__c</columns>
+        <columns>LAST_UPDATE</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Al Metlaa</value>
+        </filters>
+        <label>Al Metlaa Payment Plans</label>
+    </listViews>
+    <listViews>
+        <fullName>Alhambra_Payment_Plans</fullName>
+        <columns>Project__c</columns>
+        <columns>LaunchType__c</columns>
+        <columns>Description__c</columns>
+        <columns>NAME</columns>
+        <columns>BrokerPayout__c</columns>
+        <columns>Classification__c</columns>
+        <columns>CustomerSubType__c</columns>
+        <columns>IsActive__c</columns>
+        <columns>PaymentPlanDiscount__c</columns>
+        <columns>PaymentPlanType__c</columns>
+        <columns>PHPPFlag__c</columns>
+        <columns>RebatePercentage__c</columns>
+        <columns>TotalInstallment__c</columns>
+        <columns>LAST_UPDATE</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Alhambra</value>
+        </filters>
+        <label>Alhambra Payment Plans</label>
+    </listViews>
     <listViews>
         <fullName>All</fullName>
         <columns>Project__c</columns>
@@ -731,11 +846,6 @@
             <field>Project__c</field>
             <operation>equals</operation>
             <value>Granada</value>
-        </filters>
-        <filters>
-            <field>IsActive__c</field>
-            <operation>equals</operation>
-            <value>Yes</value>
         </filters>
         <label>Granada Payment Plans</label>
         <sharedTo>
@@ -859,6 +969,20 @@
         </filters>
         <label>Today payment Plans</label>
     </listViews>
+    <listViews>
+        <fullName>Toledo_Payment_Plan</fullName>
+        <columns>NAME</columns>
+        <columns>Description__c</columns>
+        <columns>CREATEDBY_USER</columns>
+        <columns>CREATED_DATE</columns>
+        <filterScope>Everything</filterScope>
+        <filters>
+            <field>Project__c</field>
+            <operation>equals</operation>
+            <value>Toledo</value>
+        </filters>
+        <label>Toledo Payment Plan</label>
+    </listViews>
     <nameField>
         <label>Payment Plan Name</label>
         <trackHistory>true</trackHistory>
@@ -891,7 +1015,8 @@ ISPICKVAL(IsActive__c,&apos;Yes&apos;),
 OR( BrokerPayout__c &lt; 1.0 ,
 BrokerPayout__c &gt; 1.0
 ) ,
-NOT(ISPICKVAL(Classification__c ,&apos;MEMO&apos;))
+NOT(ISPICKVAL(Classification__c ,&apos;MEMO&apos;)),
+NOT( Project__r.IsADHAProject__c)
 )</errorConditionFormula>
         <errorDisplayField>IsActive__c</errorDisplayField>
         <errorMessage>Sum of Broker Payout should be 100% to activate the payment plan.</errorMessage>
@@ -905,7 +1030,8 @@ ISPICKVAL(IsActive__c,&apos;Yes&apos;),
 OR( TotalInstallment__c  &lt; 1.0 ,
 TotalInstallment__c &gt; 1.0
 ) ,
-NOT(ISPICKVAL(Classification__c ,&apos;MEMO&apos;))
+NOT(ISPICKVAL(Classification__c ,&apos;MEMO&apos;)),
+NOT( Project__r.IsADHAProject__c)
 )</errorConditionFormula>
         <errorDisplayField>IsActive__c</errorDisplayField>
         <errorMessage>Sum of Payment Installments should be 100% to activate the payment plan.</errorMessage>

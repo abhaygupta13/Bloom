@@ -346,11 +346,6 @@
                     <default>false</default>
                     <label>UAE Pass</label>
                 </value>
-                <value>
-                    <fullName>Bloom App Registration</fullName>
-                    <default>false</default>
-                    <label>Bloom App Registration</label>
-                </value>
             </valueSetDefinition>
         </valueSet>
     </fields>

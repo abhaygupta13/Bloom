@@ -17,7 +17,7 @@ public class SearchControllerFmAppTest {
         // Create test User
         User__c userRecord = new User__c(Azure_UserId__c = 'testUserId', Gate_Name__c = 'BG Gate 1');
         userRecord.Email__c = '34242@saddas.com';
-        userRecord.Account__c = accountRecord.id;
+        userRecord.User_Account__c = accountRecord.id;
         insert userRecord;
 
         // Create test Project

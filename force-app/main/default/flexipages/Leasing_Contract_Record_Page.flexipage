@@ -15,20 +15,30 @@
                         <valueListItems>
                             <value>LeasingOrder__c.Create_Legal_Task</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.isLeasingContractSigned__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.SAPBPNumber__c}</leftValue>
+                                    <operator>NE</operator>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>LeasingOrder__c.Create_Finance_Task</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.isLeasingContractSigned__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.SAPBPNumber__c}</leftValue>
+                                    <operator>NE</operator>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -64,10 +74,16 @@
                         <valueListItems>
                             <value>LeasingOrder__c.Leasing_Contract_Sync_to_SAP</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.isLeasingContractSigned__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$User.Username}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>mkandy@bloomholding.com</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -84,21 +100,20 @@
                         <valueListItems>
                             <value>LeasingOrder__c.Terminate_Lease</value>
                             <visibilityRule>
-                                <booleanFilter>(1 AND 2 ) OR 3</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.Refundformattached__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>true</rightValue>
-                                </criteria>
+                                <booleanFilter>(1 OR 3) AND 2</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Status__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Leased</rightValue>
                                 </criteria>
                                 <criteria>
-                                    <leftValue>{!$User.Profile.Name}</leftValue>
-                                    <operator>CONTAINS</operator>
-                                    <rightValue>Administrator</rightValue>
+                                    <leftValue>{!Record.LeasingSAPContractId__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Due for Renewal</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
@@ -115,7 +130,7 @@
                         <valueListItems>
                             <value>LeasingOrder__c.Lease_Renewal</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2</booleanFilter>
+                                <booleanFilter>1 AND ( 2 OR 3) AND 4</booleanFilter>
                                 <criteria>
                                     <leftValue>{!Record.Status__c}</leftValue>
                                     <operator>NE</operator>
@@ -126,23 +141,34 @@
                                     <operator>EQUAL</operator>
                                     <rightValue>Leased</rightValue>
                                 </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Due for Renewal</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.LeasingSAPContractId__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>LeasingOrder__c.ReceiptCreation</value>
+                            <value>LeasingOrder__c.Add_Receipt</value>
                         </valueListItems>
                         <valueListItems>
                             <value>LeasingOrder__c.Create_Finance_Task_Team_only</value>
                             <visibilityRule>
+                                <booleanFilter>1 AND 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.SAPBPNumber__c}</leftValue>
+                                    <operator>NE</operator>
+                                </criteria>
                                 <criteria>
                                     <leftValue>{!Record.isLeasingContractSigned__c}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
                                 </criteria>
                             </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>LeasingOrder__c.SendRenewalReminder</value>
                         </valueListItems>
                         <valueListItems>
                             <value>LeasingOrder__c.GenerateRefundForm</value>
@@ -153,9 +179,6 @@
                                     <rightValue>Terminated</rightValue>
                                 </criteria>
                             </visibilityRule>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>LeasingOrder__c.Generate_Offer_1</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -221,8 +244,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LeasingOrderNumber__c</fieldItem>
-                <identifier>RecordLeasingOrderNumber__cField</identifier>
+                <fieldItem>Record.PropertyName__c</fieldItem>
+                <identifier>RecordPropertyName_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -231,8 +254,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Status__c</fieldItem>
-                <identifier>RecordStatus_cField</identifier>
+                <fieldItem>Record.Unit__c</fieldItem>
+                <identifier>RecordUnit_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -241,8 +264,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.SubStatus__c</fieldItem>
-                <identifier>RecordSubStatus_cField</identifier>
+                <fieldItem>Record.AnnualRenewalRent__c</fieldItem>
+                <identifier>RecordAnnualRenewalRent__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -251,8 +274,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.FamilyStatus__c</fieldItem>
-                <identifier>RecordFamilyStatus_cField</identifier>
+                <fieldItem>Record.TotalAnnualRentwithVAT__c</fieldItem>
+                <identifier>RecordTotalAnnualRentwithVAT__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -271,8 +294,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.PaymentTerm__c</fieldItem>
-                <identifier>RecordPaymentTerm__cField</identifier>
+                <fieldItem>Record.LeasingContractMonths__c</fieldItem>
+                <identifier>RecordDuration__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -281,28 +304,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.AdminFee__c</fieldItem>
-                <identifier>RecordAdminFee__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ServiceChargeFee__c</fieldItem>
-                <identifier>RecordServiceChargeFee__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.EjariTawtheeqFee__c</fieldItem>
-                <identifier>RecordEjariTawtheeqFee__cField</identifier>
+                <fieldItem>Record.Status__c</fieldItem>
+                <identifier>RecordStatus_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -313,46 +316,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.CurrentCondition__c</fieldItem>
                 <identifier>RecordCurrent_Condition__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.HandoverCondition__c</fieldItem>
-                <identifier>RecordHandoverCondition__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.AppliedAnnualRent__c</fieldItem>
-                <identifier>RecordAppliedAnnualRent_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.AnnualRentVATAmount__c</fieldItem>
-                <identifier>RecordAnnualRentwithVAT__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.TotalAnnualRentwithVAT__c</fieldItem>
-                <identifier>RecordTotalAnnualRentwithVAT__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -381,56 +344,6 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.CreditBalance__c</fieldItem>
-                <identifier>RecordCreditBalance__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LegacyContratNumber__c</fieldItem>
-                <identifier>RecordLegacyContratNumber__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Dubaireraindexattached__c</fieldItem>
-                <identifier>RecordDubaireraindexattached__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.SAPBPNumber__c</fieldItem>
-                <identifier>RecordSAPBPNumber__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.AnnualRenewalRent__c</fieldItem>
-                <identifier>RecordAnnualRenewalRent__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.CustomerName__c</fieldItem>
                 <identifier>RecordCustomerName__cField</identifier>
             </fieldInstance>
@@ -441,8 +354,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.RenewalFee__c</fieldItem>
-                <identifier>RecordRenewalFee__cField</identifier>
+                <fieldItem>Record.OccupantName__c</fieldItem>
+                <identifier>RecordOccupantName__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -451,282 +364,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.RentPerArea__c</fieldItem>
-                <identifier>RecordRentPerArea__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.RenewalResponse__c</fieldItem>
-                <identifier>RecordRenewal_Response__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Lease_Expiry_Date_c__c</fieldItem>
-                <identifier>RecordLease_Expiry_Date_c__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CompanyEntityName__c</fieldItem>
-                <identifier>RecordCompanyEntityName__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.TotalRentForPeriodWithVAT__c</fieldItem>
-                <identifier>RecordTotalRentForPeriodWithVAT__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ContractPeriodEN__c</fieldItem>
-                <identifier>RecordContractPeriodEN__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ContractPeriodAR__c</fieldItem>
-                <identifier>RecordContractPeriodAR__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.UnitHandOverDate__c</fieldItem>
-                <identifier>RecordUnitHandOverDate__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-25791a36-914f-4dde-b9ca-b4d2d2022a52</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.InitiateOfferSignature__c</fieldItem>
-                <identifier>RecordtestField_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Unit__c</fieldItem>
-                <identifier>RecordUnit_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.UnitSellingPrice__c</fieldItem>
-                <identifier>RecordUnitSellingPrice_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.PropertyName__c</fieldItem>
-                <identifier>RecordPropertyName_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LeasingOffer__c</fieldItem>
-                <identifier>RecordLeasingOffer_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LeasingEndDate__c</fieldItem>
-                <identifier>RecordEndDate__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LeasingContractMonths__c</fieldItem>
-                <identifier>RecordDuration__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.GracePeriod__c</fieldItem>
-                <identifier>RecordGracePeriod__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.ApprovalStatus__c</fieldItem>
-                <identifier>RecordApprovalStatus_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.BloomTeamApprovalStatus__c</fieldItem>
-                <identifier>RecordBloom_Team_Approval_Status__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.CustomerApprovalStatus__c</fieldItem>
-                <identifier>RecordCustomerApprovalStatus__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Remarks__c</fieldItem>
-                <identifier>RecordRemarks__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.BloomEmployee__c</fieldItem>
-                <identifier>RecordBloomEmployee_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.BloomSisterCompanyEmployee__c</fieldItem>
-                <identifier>RecordBloomSisterCompanyEmployee_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.isLeasingOfferSigned__c</fieldItem>
-                <identifier>RecordisLeasingOfferSigned_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LeasingOfferSignedDate__c</fieldItem>
-                <identifier>RecordLeasingOfferSignedDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.isLeasingContractSigned__c</fieldItem>
-                <identifier>RecordisLeasingContractSigned_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LeasingContractSignedDate__c</fieldItem>
-                <identifier>RecordLeasingContractSignedDate_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.MasterLeasingOrder__c</fieldItem>
-                <identifier>RecordMasterLeasingOrder_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.IsLOSyncUser__c</fieldItem>
-                <identifier>RecordIsLOSyncUser_cField</identifier>
+                <fieldItem>Record.AllowPDCAsAdvance__c</fieldItem>
+                <identifier>RecordAllowPDCAsAdvance_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -745,8 +384,82 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LeaseType__c</fieldItem>
-                <identifier>RecordLeaseType_cField</identifier>
+                <fieldItem>Record.BloomEmployee__c</fieldItem>
+                <identifier>RecordBloomEmployee_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CustomerApprovalStatus__c</fieldItem>
+                <identifier>RecordCustomerApprovalStatus__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.SAPCompanyCode__c</fieldItem>
+                <identifier>RecordSAPCompanyCode_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.RenewalFee__c</fieldItem>
+                <identifier>RecordRenewalFee__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.EjariTawtheeqExpiryDate__c</fieldItem>
+                <identifier>RecordEjariTawtheeqExpiryDate_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Trade_License__c</fieldItem>
+                <identifier>RecordTrade_License__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-25791a36-914f-4dde-b9ca-b4d2d2022a52</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.InitiateOfferSignature__c</fieldItem>
+                <identifier>RecordInitiateOfferSignature_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LeasingOrderNumber__c</fieldItem>
+                <identifier>RecordLeasingOrderNumber__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -765,8 +478,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.TotalInstallment__c</fieldItem>
-                <identifier>RecordTotalInstallment__cField</identifier>
+                <fieldItem>Record.UnitSellingPrice__c</fieldItem>
+                <identifier>RecordUnitSellingPrice_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -775,8 +488,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.RelatedPartyBloomHolding__c</fieldItem>
-                <identifier>RecordRelatedPartyBloomHolding__cField</identifier>
+                <fieldItem>Record.AnnualRentVATAmount__c</fieldItem>
+                <identifier>RecordAnnualRentwithVAT__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -785,8 +498,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.Account_Name__c</fieldItem>
-                <identifier>RecordAccount_Name__cField</identifier>
+                <fieldItem>Record.PaymentTerm__c</fieldItem>
+                <identifier>RecordPaymentTerm__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -795,8 +508,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.TotalRentForPeriod__c</fieldItem>
-                <identifier>RecordTotalRentForPeriod__cField</identifier>
+                <fieldItem>Record.LeasingEndDate__c</fieldItem>
+                <identifier>RecordEndDate__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -805,8 +518,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.IsCompanyEntity__c</fieldItem>
-                <identifier>RecordIsCompanyEntity__cField</identifier>
+                <fieldItem>Record.GracePeriod__c</fieldItem>
+                <identifier>RecordGracePeriod__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -815,8 +528,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.ContractPeriod__c</fieldItem>
-                <identifier>RecordContractPeriod__cField</identifier>
+                <fieldItem>Record.TerminationDate__c</fieldItem>
+                <identifier>RecordTerminationDate_cField2</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -825,8 +538,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.FitOutdays__c</fieldItem>
-                <identifier>RecordFitOutdays__cField</identifier>
+                <fieldItem>Record.HandoverCondition__c</fieldItem>
+                <identifier>RecordHandoverCondition__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -835,8 +548,104 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.RentForPeriod__c</fieldItem>
-                <identifier>RecordRentForPeriod__cField</identifier>
+                <fieldItem>Record.SubStatus__c</fieldItem>
+                <identifier>RecordSubStatus_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.FamilyStatus__c</fieldItem>
+                <identifier>RecordFamilyStatus_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LeasingOffer__c</fieldItem>
+                <identifier>RecordLeasingOffer_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ApprovalStatus__c</fieldItem>
+                <identifier>RecordApprovalStatus_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Dubaireraindexattached__c</fieldItem>
+                <identifier>RecordDubaireraindexattached__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.BloomSisterCompanyEmployee__c</fieldItem>
+                <identifier>RecordBloomSisterCompanyEmployee_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.BloomTeamApprovalStatus__c</fieldItem>
+                <identifier>RecordBloom_Team_Approval_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Remarks__c</fieldItem>
+                <identifier>RecordRemarks__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.RERANumber__c</fieldItem>
+                <identifier>RecordRERANumber_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Trade_License_Expiry_Date__c</fieldItem>
+                <identifier>RecordTrade_License_Expiry_Date_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Trade_License__c}</leftValue>
+                        <operator>NE</operator>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-c53293d0-8548-4eb5-8522-63beece8509c</name>
@@ -873,8 +682,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.ExtraChequeFee__c</fieldItem>
-                <identifier>RecordExtraChequeFee_cField</identifier>
+                <fieldItem>Record.AdminFee__c</fieldItem>
+                <identifier>RecordAdminFee__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.EjariTawtheeqFee__c</fieldItem>
+                <identifier>RecordEjariTawtheeqFee__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -899,6 +718,26 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.SecurityDeposit__c</fieldItem>
                 <identifier>RecordSecurityDeposit_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ExtraChequeFee__c</fieldItem>
+                <identifier>RecordExtraChequeFee_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.ServiceChargeFee__c</fieldItem>
+                <identifier>RecordServiceChargeFee__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -952,44 +791,14 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.SubCategory__c</fieldItem>
-                <identifier>RecordSubCategory__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Category__c</fieldItem>
-                <identifier>RecordCategory__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.PermittedUse__c</fieldItem>
-                <identifier>RecordPermittedUse__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-1eccf80f-c288-46e3-a301-b889f3408cd2</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.TORType__c</fieldItem>
                 <identifier>RecordTORType_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <name>Facet-9403bc6f-0522-422d-b9cc-eecf04f7eea9</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
         <itemInstances>
             <fieldInstance>
                 <fieldInstanceProperties>
@@ -997,10 +806,10 @@
                     <value>none</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.TOR__c</fieldItem>
-                <identifier>RecordTOR_cField</identifier>
+                <identifier>RecordTOR_cField2</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-f2ce65b7-1ae9-43e3-9c55-3686c66cb77c</name>
+        <name>Facet-d03947aa-a42d-484f-ba50-a9350c2e1ef3</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1008,23 +817,23 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-1eccf80f-c288-46e3-a301-b889f3408cd2</value>
+                    <value>Facet-9403bc6f-0522-422d-b9cc-eecf04f7eea9</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column9</identifier>
+                <identifier>flexipage_column11</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-f2ce65b7-1ae9-43e3-9c55-3686c66cb77c</value>
+                    <value>Facet-d03947aa-a42d-484f-ba50-a9350c2e1ef3</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column10</identifier>
+                <identifier>flexipage_column12</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-289cb641-3163-4a4a-9e24-f9fffcfd1209</name>
+        <name>Facet-0daefb96-47dc-4126-8d76-6d97fb8cfd64</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1174,8 +983,52 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.TerminationType__c</fieldItem>
-                <identifier>RecordTerminationType_cField</identifier>
+                <fieldItem>Record.LeaseTerminationRefundType__c</fieldItem>
+                <identifier>RecordLeaseTerminationRefundType__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.CreditBalance__c</fieldItem>
+                <identifier>RecordCreditBalance__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Refundformattached__c</fieldItem>
+                <identifier>RecordRefundformattached__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.TerminationDate__c</fieldItem>
+                <identifier>RecordTerminationDate_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-1ffb58d4-adb3-4797-a631-436c45c1c307</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Waiveof2monthspenaltyattached__c</fieldItem>
+                <identifier>RecordWaiveof2monthspenaltyattached__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1194,35 +1047,11 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LeaseTerminationRefundType__c</fieldItem>
-                <identifier>RecordLeaseTerminationRefundType__cField</identifier>
+                <fieldItem>Record.TerminationNoticeDate__c</fieldItem>
+                <identifier>RecordTerminationNoticeDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
-        <name>Facet-a07577eb-ab08-426d-83b5-e62417f4acad</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Refundformattached__c</fieldItem>
-                <identifier>RecordRefundformattached__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.Waiveof2monthspenaltyattached__c</fieldItem>
-                <identifier>RecordWaiveof2monthspenaltyattached__cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <name>Facet-42b507c3-6eb5-4a2c-9c7c-6795f337113c</name>
+        <name>Facet-8f97eeec-eef4-43d0-a68e-76aa5143ce0a</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1230,23 +1059,23 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-a07577eb-ab08-426d-83b5-e62417f4acad</value>
+                    <value>Facet-1ffb58d4-adb3-4797-a631-436c45c1c307</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column11</identifier>
+                <identifier>flexipage_column9</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-42b507c3-6eb5-4a2c-9c7c-6795f337113c</value>
+                    <value>Facet-8f97eeec-eef4-43d0-a68e-76aa5143ce0a</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:column</componentName>
-                <identifier>flexipage_column12</identifier>
+                <identifier>flexipage_column10</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-d0489069-bf54-4eda-b1fb-760a1ff0a63a</name>
+        <name>Facet-7d0336ea-e629-4abf-8e4f-04613ecd0005</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -1256,8 +1085,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LeasingSAPContractId__c</fieldItem>
-                <identifier>RecordLeasingSAPContractId_cField</identifier>
+                <fieldItem>Record.SAPBPNumber__c</fieldItem>
+                <identifier>RecordSAPBPNumber__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
+                <identifier>RecordIntegrationTriggeredDate_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1280,8 +1119,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.IntegrationTriggeredDate__c</fieldItem>
-                <identifier>RecordIntegrationTriggeredDate_cField</identifier>
+                <fieldItem>Record.LeasingSAPContractId__c</fieldItem>
+                <identifier>RecordLeasingSAPContractId_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -1300,8 +1139,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.SOAIntegrationMessage__c</fieldItem>
-                <identifier>RecordSOAIntegrationMessage_cField</identifier>
+                <fieldItem>Record.LegacyContratNumber__c</fieldItem>
+                <identifier>RecordLegacyContratNumber__cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-78e13e13-b540-4a38-9691-e03dd02415a2</name>
@@ -1372,7 +1211,7 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-289cb641-3163-4a4a-9e24-f9fffcfd1209</value>
+                    <value>Facet-0daefb96-47dc-4126-8d76-6d97fb8cfd64</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
@@ -1383,7 +1222,7 @@
                     <value>Retail Parameter</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection5</identifier>
+                <identifier>flexipage_fieldSection6</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1408,18 +1247,18 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>columns</name>
-                    <value>Facet-d0489069-bf54-4eda-b1fb-760a1ff0a63a</value>
+                    <value>Facet-7d0336ea-e629-4abf-8e4f-04613ecd0005</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>horizontalAlignment</name>
-                    <value>false</value>
+                    <value>true</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>label</name>
                     <value>Termination Details</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
-                <identifier>flexipage_fieldSection6</identifier>
+                <identifier>flexipage_fieldSection5</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1557,10 +1396,19 @@
                             <value>PaymentStatusFormula__c</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>TotalInstallmentAmount__c</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>DueAmount__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>ClearedAmount__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>RefDocno__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>IsReversed__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -1597,21 +1445,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>actionNames</name>
-                    <valueList>
-                        <valueListItems>
-                            <value>MassChangeOwner</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>New</value>
-                        </valueListItems>
-                    </valueList>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>maxRecordsToDisplay</name>
-                    <value>10</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
                     <name>parentFieldApiName</name>
                     <value>LeasingOrder__c.Id</value>
                 </componentInstanceProperties>
@@ -1620,47 +1453,19 @@
                     <value>Leasing_Escalation_Splits__r</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
-                    <name>relatedListDisplayType</name>
-                    <value>ADVGRID</value>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
-                    <name>relatedListFieldAliases</name>
-                    <valueList>
-                        <valueListItems>
-                            <value>Year__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>NAME</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>AnnualRent__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>Escalation__c</value>
-                        </valueListItems>
-                        <valueListItems>
-                            <value>TotalRent__c</value>
-                        </valueListItems>
-                    </valueList>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>relatedListLabel</name>
-                    <value>Leasing Escalation Schedules</value>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
                     <value>true</value>
                 </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>sortFieldAlias</name>
-                    <value>__DEFAULT__</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>sortFieldOrder</name>
-                    <value>Default</value>
-                </componentInstanceProperties>
-                <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList9</identifier>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-5d2a156b-74b2-4e3f-bd60-67286adc3672</name>
@@ -1706,6 +1511,9 @@
                             <value>Type__c</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>DueDate__c</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>ChargeAmount__c</value>
                         </valueListItems>
                         <valueListItems>
@@ -1715,13 +1523,16 @@
                             <value>TotalAmount__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>DueDate__c</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>PaymentStatusFormula__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>ClearedAmount__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>RefDocno__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>IsReversed__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -1819,6 +1630,92 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>adminFilters</name>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>maxRecordsToDisplay</name>
+                    <value>25</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>LeasingOrder__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>LeasingReceiptAcknowledgment_s__r</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListDisplayType</name>
+                    <value>ADVGRID</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListFieldAliases</name>
+                    <valueList>
+                        <valueListItems>
+                            <value>NAME</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>SAPDocumentNumber__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>SAPReversalDocumentNumber__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>ReceiptDate__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>Amount__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>AppliedAmount__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>ChequeNumber__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>PaymentType__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>ChequeDate__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>MarkDeleteReverse__c</value>
+                        </valueListItems>
+                    </valueList>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListLabel</name>
+                    <value>Leasing Receipt Acknowledgments</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldAlias</name>
+                    <value>__DEFAULT__</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>sortFieldOrder</name>
+                    <value>Default</value>
+                </componentInstanceProperties>
+                <componentName>lst:dynamicRelatedList</componentName>
+                <identifier>lst_dynamicRelatedList2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Leasing</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>actionNames</name>
                     <valueList>
                         <valueListItems>
                             <value>New</value>
@@ -1851,16 +1748,31 @@
                             <value>NAME</value>
                         </valueListItems>
                         <valueListItems>
+                            <value>SAPDocumentNumber__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>SAPReversalDocumentNumber__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>ReceiptDate__c</value>
+                        </valueListItems>
+                        <valueListItems>
                             <value>Amount__c</value>
                         </valueListItems>
                         <valueListItems>
                             <value>AppliedAmount__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>UnappliedAmount__c</value>
+                            <value>PaymentType__c</value>
                         </valueListItems>
                         <valueListItems>
-                            <value>PaymentType__c</value>
+                            <value>ChequeDate__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>MarkDeleteReverse__c</value>
+                        </valueListItems>
+                        <valueListItems>
+                            <value>OnHold__c</value>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -1881,18 +1793,20 @@
                     <value>Default</value>
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList2</identifier>
+                <identifier>lst_dynamicRelatedList7</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>CONTAINS</operator>
+                        <rightValue>Administrator</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
-                    <valueList>
-                        <valueListItems>
-                            <value>New</value>
-                        </valueListItems>
-                    </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>adminFilters</name>
@@ -1954,6 +1868,16 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-gfg49pqo5e</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>llPdcRemittanceManager</componentName>
+                <identifier>c_llPdcRemittanceManager</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-llPdcRemittanceTab</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2032,6 +1956,36 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>parentFieldApiName</name>
+                    <value>LeasingOrder__c.Id</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListApiName</name>
+                    <value>Histories</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>relatedListComponentOverride</name>
+                    <value>NONE</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>rowsToDisplay</name>
+                    <value>10</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showActionBar</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>force:relatedListSingleContainer</componentName>
+                <identifier>force_relatedListSingleContainer4</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-f5f07ca3-f906-4598-803a-3ef5be0f6332</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
                     <name>showLegacyActivityComposer</name>
                     <value>false</value>
                 </componentInstanceProperties>
@@ -2039,7 +1993,7 @@
                 <identifier>runtime_sales_activities_activityPanel</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-1a2d0cea-e3cc-4c09-95aa-6eb39a5b2f0c</name>
+        <name>Facet-1ef404c6-5f46-499c-b40b-fa19930dc30f</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2087,6 +2041,9 @@
                         <valueListItems>
                             <value>EndDate__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Type__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2106,10 +2063,10 @@
                     <value>Default</value>
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList7</identifier>
+                <identifier>lst_dynamicRelatedList8</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-f546f57e-e429-4147-80fd-8e7ba496b866</name>
+        <name>Facet-aa07c21c-3da3-481d-8de1-0ad3e59fae17</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2154,6 +2111,9 @@
                         <valueListItems>
                             <value>EndDate__c</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Type__c</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2173,10 +2133,10 @@
                     <value>Default</value>
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
-                <identifier>lst_dynamicRelatedList8</identifier>
+                <identifier>lst_dynamicRelatedList9</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-xv9up2egym9</name>
+        <name>Facet-be5lxt9u4t9</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2186,7 +2146,7 @@
                 <identifier>c_salesEntriesComp</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-fa447d23-7672-4bce-b025-8962e2895975</name>
+        <name>Facet-93188d45-f88f-484b-a16e-23eca07bac3a</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2317,6 +2277,33 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
+                    <value>Facet-llPdcRemittanceTab</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>LL PDC Remittance</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tabLLPDCRemittance</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.Unit__r.IsThirdParty__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.CollectionMethod__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Submitted to Landlord</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
                     <value>Facet-cf889a78-146d-4791-a3c1-d9a7ce43e860</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -2345,11 +2332,11 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-1a2d0cea-e3cc-4c09-95aa-6eb39a5b2f0c</value>
+                    <value>Facet-f5f07ca3-f906-4598-803a-3ef5be0f6332</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Activities</value>
+                    <value>Leasing Order History</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab10</identifier>
@@ -2359,32 +2346,25 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-f546f57e-e429-4147-80fd-8e7ba496b866</value>
+                    <value>Facet-1ef404c6-5f46-499c-b40b-fa19930dc30f</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Insurance</value>
+                    <value>Activities</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab11</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.PropertyUsage__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>Residential</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-xv9up2egym9</value>
+                    <value>Facet-aa07c21c-3da3-481d-8de1-0ad3e59fae17</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>AMC</value>
+                    <value>Insurances</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab12</identifier>
@@ -2401,30 +2381,46 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-fa447d23-7672-4bce-b025-8962e2895975</value>
+                    <value>Facet-be5lxt9u4t9</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>AMCs</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab13</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.PropertyUsage__c}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>Residential</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-93188d45-f88f-484b-a16e-23eca07bac3a</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
                     <value>Sales Entries</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab13</identifier>
+                <identifier>flexipage_tab14</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <booleanFilter>1 OR 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.PropertyUsage__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Commercial</rightValue>
+                    </criteria>
                     <criteria>
                         <leftValue>{!Record.PropertyUsage__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>Retail</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.TORType__c}</leftValue>
-                        <operator>NE</operator>
-                        <rightValue>None</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.TOR__c}</leftValue>
-                        <operator>GT</operator>
-                        <rightValue>0</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -2454,6 +2450,10 @@
     <sobjectType>LeasingOrder__c</sobjectType>
     <template>
         <name>flexipage:recordHomeSingleColTemplateDesktop</name>
+        <properties>
+            <name>enablePageActionConfig</name>
+            <value>true</value>
+        </properties>
     </template>
     <type>RecordPage</type>
 </FlexiPage>

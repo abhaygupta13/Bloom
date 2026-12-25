@@ -16,7 +16,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>SalesOffer__c</field>
+                <field>SalesOfferUnit__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>

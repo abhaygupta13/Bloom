@@ -16,7 +16,6 @@ public without sharing class HandoverAppointmentReminderBatch implements Databas
     private static final String Appointment_Booked_Reminder_After_Ten_Days = 'Appointment Booked Reminder After Ten Days';
     private static final String Appointment_Booked_Reminder_after_15_days = 'Appointment Booked Reminder after 15 days';
     private static final String Handover_Sub_Status_Book_Appointment_with_Customer = 'Book Appointment with Customer';
-    private static String Customer_Not_Available = 'Customer Not available';
     private static final String NoReplyEmailAddress = 'NoReplyEmailAddress';
     private static final String OrgWideEmailAddress = 'OrgWideEmailAddress';
     
@@ -67,10 +66,9 @@ public without sharing class HandoverAppointmentReminderBatch implements Databas
             EmailTemplate reminder2 = emailTemplateMap.get(Appointment_Booked_Reminder_After_Ten_Days);
             EmailTemplate reminder3 = emailTemplateMap.get(Appointment_Booked_Reminder_after_15_days);
             
-            List<Handover__c> handoverListToUpdate = new List<Handover__c>();
             List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
             Date today = Date.today();
-              System.debug('handoverList'+handoverList);            
+              
             for (Handover__c handover : handoverList) {
                 
                 if (handover.Home_Orientation_Invitation_Date__c == null) {
@@ -120,11 +118,7 @@ public without sharing class HandoverAppointmentReminderBatch implements Databas
                     email.setSaveAsActivity(true);
                     emails.add(email);
                     
-                    if (isFifteenDays) {
-                        handover.Customer_Availability_for_CHO__c =Customer_Not_Available;
-                        handover.OwnerId = handover.HO_Agent_Assigned_User__c;
-                        handoverListToUpdate.add(handover);
-                    }
+                    
                 }
             }
             
@@ -142,9 +136,7 @@ public without sharing class HandoverAppointmentReminderBatch implements Databas
                 }
             }
             
-            
-            handoverService.updateHandoverWithoutTrigger(handoverListToUpdate);
-            
+           
             
         } catch (Exception ex) {
             ErrorLogHandler.logError('HandoverAppointmentReminderBatch', 'execute', ex, '');

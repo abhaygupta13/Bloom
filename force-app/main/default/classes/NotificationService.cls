@@ -86,10 +86,27 @@ public inherited sharing class NotificationService {
         else if (objectApiName == 'QMSToken__c') {
             phoneNumber = ((QMSToken__c)sObj).MobileNumber__c;
         }
+        else if (objectApiName == 'Lead') {
+            phoneNumber = ((Lead)sObj).MobilePhone;
+        }
+        else if (objectApiName == 'OTP__c') {
+            phoneNumber = ((OTP__c)sObj).PhoneNumber__c;
+        }
+        else if (objectApiName == 'PaymentPlanSchedule__c') {
+            phoneNumber = ((PaymentPlanSchedule__c)sObj).LeasingOrder__r.Account__r.PersonMobilePhone;
+        }
+        else if (objectApiName == 'BrokerApplication__c') {
+            BrokerApplication__c app = ((BrokerApplication__c)sObj);
+            phoneNumber = app.CountryCode__c + app.CompanyPhone_Number__c;
+        }
+        else if (objectApiName == 'BrokerApplicant__c') {
+            BrokerApplicant__c ba = ((BrokerApplicant__c)sObj);
+            phoneNumber = ba.CountryCode__c + ba.PhoneNumber__c;
+        }
 
-        paramMap.put('Param1', template.SenderNumber__c);
+        paramMap.put('Param1', template?.SenderNumber__c);
         paramMap.put('Param2', Utility.formatPhoneNumberWithCountryCode(phoneNumber));
-        paramMap.put('LongTextParam1',replaceTemplateParams(template.Body__c, values));
+        paramMap.put('LongTextParam1',replaceTemplateParams(template?.Body__c, values));
        
         return integService.getIntegrationRecord(integrationType, action, objectApiName, sObj.Id, paramMap);
     }

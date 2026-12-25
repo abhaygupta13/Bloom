@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">الحساب مجمّد</value>
+        <value xsi:type="xsd:string">تجميد الحساب</value>
     </values>
 </CustomMetadata>

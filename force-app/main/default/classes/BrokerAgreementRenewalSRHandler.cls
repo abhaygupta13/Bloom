@@ -1,208 +1,259 @@
-public class BrokerAgreementRenewalSRHandler{
-    private static final String Broker_Agreement_Renewal_RT {get { return 'BrokerAgreementRenewal'; }}
-    private static final String Broker_Agreement_Renewal_Sub_Category {get { return 'Broker Agreement Renewal'; }}
-    private static final List<String> caseDocumentList = new List<String>{'Broker Agreement - Signed'};
-        private static final List<String> accountDocumentList = new List<String>{'Broker Agreement'};
+/*****************************************************************************************
+Class       : BrokerAgreementRenewalSRHandler
+Author      : Swapnil Patil
+Description : Handler class for managing Broker Agreement Renewal Service Request lifecycle,
+agreement generation, child case creation, and document transfer to Account.
+Created Date: 16/07/2026
+*****************************************************************************************/
+public inherited sharing class BrokerAgreementRenewalSRHandler {
+    
+    // ===== Static Constants =====
+    private static final String BROKER_AGREEMENT_RENEWAL_RT = 'BrokerAgreementRenewal';
+    private static final String BROKER_AGREEMENT_RENEWAL_SUB_CATEGORY = 'Broker Agreement Renewal';
+    private static final String CASE_DOCUMENT_NAME = 'Broker Agreement - Signed';
+    private static final String ACCOUNT_DOCUMENT_NAME = 'Broker Agreement';
+    private static final String OBJECT_TYPE_CASE = 'Case';
+    private static final String STATUS_NEW = 'New';
+    private static final String STATUS_CLOSED = 'Closed';
+    private static final String STATUS_PENDING = 'Pending';
+    private static final String STATUS_APPROVED = 'Approved';
+    private static final String STATUS_NOT_APPROVED = 'Not Approved';
+    private static final String RESPONSE_STATUS_SUCCESS = 'success';
+    private static final String RESPONSE_STATUS_ERROR = 'error';
+    private static final String SUBTYPE_BANK_DETAILS_UPDATE = 'Bank Details Update';
+    private static final String SUBTYPE_VAT_DETAILS_UPDATE = 'VAT Details Update';
+    private static final String SUBTYPE_LEGAL_DOCUMENTS_UPDATE = 'Legal Documents Update';
+    private static final String SUBTYPE_TRADE_LICENSE_EXPIRY_UPDATE = 'Trade License Expiry Update';
+    private static final String SUBTYPE_AGENCY_NAME_OR_TYPE_UPDATE = 'Agency Name or Type Update';
+    private static final String SUBTYPE_BROKER_AGREEMENT_RENEWAL_COMPLETE = 'Broker Agreement Renewal Complete Details Update';
+    private static final String POST_APPROVAL_ACTION_GENERATE_RENEWAL = 'Generate Renewal Agreement';
+    private static final String ORIGIN_SYSTEM_GENERATED = 'System Generated';
+    private static final String CASE_SUBJECT_RENEWAL = 'Broker Agreement Renewal';
+    private static final String SHARE_TYPE_VIEWER = 'V';
+    private static final String VISIBILITY_ALL_USERS = 'AllUsers';
+    
+    private static final List<String> CASE_DOCUMENT_LIST = new List<String>{ CASE_DOCUMENT_NAME };
+        private static final List<String> ACCOUNT_DOCUMENT_LIST = new List<String>{ ACCOUNT_DOCUMENT_NAME };
             
             private static BrokerAgreementRenewalSRHandler instance;
-    private BrokerAgreementRenewalSRHandler() {
-        
-    }
     
-    public static BrokerAgreementRenewalSRHandler getInstance() { 
-        if(instance == null) {
+    // Description - Private constructor to enforce Singleton pattern
+    private BrokerAgreementRenewalSRHandler() {}
+    
+    // Description - Returns single instance of BrokerAgreementRenewalSRHandler
+    public static BrokerAgreementRenewalSRHandler getInstance() {
+        if (instance == null) {
             instance = new BrokerAgreementRenewalSRHandler();
         }
         return instance;
     }
     
-    public  void handleNextSteps(Case caseRec){
-        ServiceRequestTaskHandler obj = ServiceRequestTaskHandler.getInstance();
-        obj.createNewAndCloseCurrentTask(new List<Case>{caseRec});
+    // Description - Completes current task and triggers creation of next step task
+    public void handleNextSteps(Case caseRec) {
+        if (caseRec == null) return;
+        ServiceRequestTaskHandler.getInstance().createNewAndCloseCurrentTask(new List<Case>{ caseRec });
     }
-    public  void createFirstTask(List<Case> listOfCases) {
-        ServiceRequestTaskHandler obj = ServiceRequestTaskHandler.getInstance();
-        obj.createNewAndCloseCurrentTask(listOfCases); 
+    
+    // Description - Creates the initial task for a list of Broker Agreement Renewal cases
+    public void createFirstTask(List<Case> listOfCases) {
+        if (listOfCases == null || listOfCases.isEmpty()) return;
+        ServiceRequestTaskHandler.getInstance().createNewAndCloseCurrentTask(listOfCases);
     }
-    public Map<String,Object> validateCaseForNextReview(Case caseRecord) {
+    
+    // Description - Validates and processes a Case for the next review step
+    public Map<String, Object> validateCaseForNextReview(Case caseRecord) {
+        Map<String, Object> response = new Map<String, Object>();
         
-        Map<String,Object> response = new Map<String,Object>();
-        
-        if(caseRecord == null){
-            response.put('status','error');
-            response.put('message','Invalid Case record.');
+        if (caseRecord == null) {
+            response.put('status', RESPONSE_STATUS_ERROR);
+            response.put('message', 'Invalid Case record.');
             return response;
         }
         
-        if(caseRecord.Status == 'Closed'){
-            response.put('status','error');
-            response.put('message','Cannot proceed. Case is already Closed.');
+        if (caseRecord.Status == STATUS_CLOSED) {
+            response.put('status', RESPONSE_STATUS_ERROR);
+            response.put('message', 'Cannot proceed. Case is already Closed.');
             return response;
         }
         
-        if(caseRecord.ServiceCatalog__c == null){
-            response.put('status','error');
-            response.put('message','Service Catalog is missing.');
+        if (caseRecord.ServiceCatalog__c == null) {
+            response.put('status', RESPONSE_STATUS_ERROR);
+            response.put('message', 'Service Catalog is missing.');
             return response;
         }
         
-        if(caseRecord.Step__c == null){
-            response.put('status','error');
-            response.put('message','Step value is missing.');
+        if (caseRecord.Step__c == null) {
+            response.put('status', RESPONSE_STATUS_ERROR);
+            response.put('message', 'Step value is missing.');
             return response;
         }
         
         Case latestCase = CaseService.getInstance().getCaseById(caseRecord.Id);
         
-        if(latestCase.ApprovalStatus__c == 'Pending' || latestCase.ApprovalStatus__c == 'Not Approved') {
-            latestCase.ApprovalStatus__c = 'Approved';
-            latestCase.Status = 'Closed';
+        if (latestCase != null && (latestCase.ApprovalStatus__c == STATUS_PENDING || latestCase.ApprovalStatus__c == STATUS_NOT_APPROVED)) {
+            latestCase.ApprovalStatus__c = STATUS_APPROVED;
+            latestCase.Status = STATUS_CLOSED;
+            CaseService.getInstance().updateCases(new List<Case>{ latestCase });
         }
         
-        CaseService.getInstance().updateCases(new List<Case>{ latestCase });
-        
-        response.put('status','success');
-        response.put('message','Validation successful. Processing next step.');
+        response.put('status', RESPONSE_STATUS_SUCCESS);
+        response.put('message', 'Validation successful. Processing next step.');
         
         handleNextSteps(caseRecord);
         
         return response;
     }
     
+    // Description - Generates Drawloop broker agreement configuration payload for cases
     public static void generateBrokerAgreement(List<Case> cases) {
-        
         if (cases == null || cases.isEmpty()) {
             return;
         }
         
-        List<DocumentType__c> docGenSetups = [SELECT Id,DeliveryOption__c,DocGenPackage__c,ObjectType__c,Active__c,Type__c, Project__r.Name,
-                                              Project__c, ProcessType__c,Customer_Type__c,Docusign_Envelope_Docusign_Id__c,Docusign_Envelope_Template__c,
-                                              Docusign_Envelope_Template__r.dfsle__DocuSignId__c,Document_Digital_Name__c,Document_Output_Name__c,Docusign_Envelope__c
-                                              FROM DocumentType__c WHERE Active__c = true AND DigitalSignature__c = true AND ObjectType__c = 'Case'LIMIT 1];
+        //List<DocumentType__c> docGenSetups = DocumentTypeService.getInstance().getActiveDocusignDocumentTypeRecords(OBJECT_TYPE_CASE);
+        List<DocumentType__c> docGenSetups = DocumentTypeService.getInstance().getBrokerActiveDocusignDocumentTypeRecords(
+            OBJECT_TYPE_CASE,
+            BROKER_AGREEMENT_RENEWAL_RT, // 'BrokerAgreementRenewal'
+            ACCOUNT_DOCUMENT_NAME        // 'Broker Agreement'
+        );
+        
+        if (docGenSetups == null || docGenSetups.isEmpty()) {
+            return;
+        }
         
         DocumentType__c docGenSetup = docGenSetups[0];
-        
         Set<Id> caseIds = new Set<Id>();
         
         for (Case cs : cases) {
-            caseIds.add(cs.Id);
+            if (cs.Id != null) {
+                caseIds.add(cs.Id);
+            }
         }
         
-        Map<Id, Document__c> caseDocumentMap = new Map<Id, Document__c>();
+        if (caseIds.isEmpty()) {
+            return;
+        }
         
-        for (Document__c doc : [SELECT Id,Case__c, Document_Name__c FROM Document__c WHERE Case__c IN :caseIds
-                                AND Document_Name__c = :docGenSetup.Type__c]) {
-                                    caseDocumentMap.put(doc.Case__c, doc);
-                                }
+        List<Document__c> docs = DocumentService.getInstance().getDocumentsByNameAndParentIds(new List<String>{ docGenSetup.Type__c }, caseIds, Case.SObjectType);
+        Map<Id, Document__c> docMap = new Map<Id, Document__c>();
+        
+        if (docs != null) {
+            for (Document__c doc : docs) {
+                docMap.put(doc.Case__c, doc);
+            }
+        }
         
         List<Case> casesToUpdate = new List<Case>();
         
         for (Case cs : cases) {
-            
-            if (!caseDocumentMap.containsKey(cs.Id)) {
+            if (!docMap.containsKey(cs.Id)) {
                 continue;
             }
             
-            Document__c doc = caseDocumentMap.get(cs.Id);
-            
-            String drawloopNextVal =
-                'SFCase:' + cs.Id +
-                ';SFDocument__c:' + doc.Id +
-                ';DDPId:' + docGenSetup.DocGenPackage__c +
-                ';Deploy:' + docGenSetup.DeliveryOption__c;
-            
-            casesToUpdate.add(new Case(Id = cs.Id,Drawloop_Next_1__c = drawloopNextVal));
+            Document__c doc = docMap.get(cs.Id);
+            String drawloopNextVal = 'SFCase:' + cs.Id + ';SFDocument__c:' + doc.Id + ';DDPId:' + docGenSetup.DocGenPackage__c + ';Deploy:' + docGenSetup.DeliveryOption__c;
+            casesToUpdate.add(new Case(Id = cs.Id, Drawloop_Next_1__c = drawloopNextVal));
         }
         
         if (!casesToUpdate.isEmpty()) {
             CaseService.getInstance().updateCaseWithoutTrigger(casesToUpdate);
-            system.debug('casesToUpdate-->'+casesToUpdate);
+            System.debug(LoggingLevel.INFO, '[BrokerAgreementRenewalSRHandler.generateBrokerAgreement] Updated Drawloop values for cases: ' + casesToUpdate);
         }
+        
     }
     
-    public static void createChildCases(List<Case> parentCases){
-        system.debug('parentCases-->'+parentCases);
-        Id brokerAgreementRenewalRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, Broker_Agreement_Renewal_RT);
-        ServiceCatalog__c sc = ServiceCatalogService.getInstance().getBySubCategory(Broker_Agreement_Renewal_RT, Broker_Agreement_Renewal_Sub_Category);
+    // Description - Creates child Broker Agreement Renewal cases for approved parent cases
+    public static void createChildCases(List<Case> parentCases) {
+        if (parentCases == null || parentCases.isEmpty()) return;
+        System.debug(LoggingLevel.INFO, '[BrokerAgreementRenewalSRHandler.createChildCases] Processing parentCases: ' + parentCases);
+        
+        Id brokerAgreementRenewalRecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, BROKER_AGREEMENT_RENEWAL_RT);
+        ServiceCatalog__c sc = ServiceCatalogService.getInstance().getBySubCategory(BROKER_AGREEMENT_RENEWAL_RT, BROKER_AGREEMENT_RENEWAL_SUB_CATEGORY);
+        
         List<Case> caseToInsert = new List<Case>();
+        
         for (Case cs : parentCases) {
-            if (cs.PostApprovalAction__c == 'Generate Renewal Agreement'&&
-                (cs.SubType__c == 'Bank Details Update' || cs.SubType__c == 'VAT Details Update' || cs.SubType__c == 'Legal Documents Update' ||
-                    cs.SubType__c == 'Trade License Expiry Update')){
-                    Case newCase = new Case();
-                    newCase.AccountId = cs.AccountId;
-                    newCase.RecordTypeId = brokerAgreementRenewalRecordTypeId;
-                    newCase.Status = 'New';
-                    newCase.Draft__c = true;
-                    newCase.ParentId = cs.Id;
-                    newCase.Type = cs.Type;
-                    newCase.ServiceCatalog__c   = sc.Id;
-                    newCase.ApprovalStatus__c = 'Not Approved';
-                    newCase.Subject = 'Broker Agreement Renewal';
-                    newCase.Origin = 'System Generated';
-                    caseToInsert.add(newCase);
-                }
-            //if (cs.SubType__c == 'Agency Name Update' || cs.SubType__c == 'Agency Type Update'){
-            if (cs.SubType__c == 'Agency Name or Type Update' || cs.SubType__c == 'Broker Agreement Renewal Complete Details Update'){   
+            Boolean isRenewalEligible = (cs.PostApprovalAction__c == POST_APPROVAL_ACTION_GENERATE_RENEWAL &&
+                                         (cs.SubType__c == SUBTYPE_BANK_DETAILS_UPDATE || 
+                                          cs.SubType__c == SUBTYPE_VAT_DETAILS_UPDATE || 
+                                          cs.SubType__c == SUBTYPE_LEGAL_DOCUMENTS_UPDATE ||
+                                          cs.SubType__c == SUBTYPE_TRADE_LICENSE_EXPIRY_UPDATE));
+            
+            Boolean isNameOrTypeUpdate = (cs.SubType__c == SUBTYPE_AGENCY_NAME_OR_TYPE_UPDATE || 
+                                          cs.SubType__c == SUBTYPE_BROKER_AGREEMENT_RENEWAL_COMPLETE);
+            
+            if (isRenewalEligible || isNameOrTypeUpdate) {
                 Case newCase = new Case();
                 newCase.AccountId = cs.AccountId;
                 newCase.RecordTypeId = brokerAgreementRenewalRecordTypeId;
-                newCase.Status = 'New';
+                newCase.Status = STATUS_NEW;
                 newCase.Draft__c = true;
                 newCase.ParentId = cs.Id;
                 newCase.Type = cs.Type;
-                newCase.ServiceCatalog__c   = sc.Id;
-                newCase.ApprovalStatus__c = 'Not Approved';
-                newCase.Subject = 'Broker Agreement Renewal';
-                newCase.Origin = 'System Generated';
+                if (sc != null) {
+                    newCase.ServiceCatalog__c = sc.Id;
+                }
+                newCase.ApprovalStatus__c = STATUS_NOT_APPROVED;
+                newCase.Subject = CASE_SUBJECT_RENEWAL;
+                newCase.Origin = ORIGIN_SYSTEM_GENERATED;
                 caseToInsert.add(newCase);
             }
         }
         
-        If(!caseToInsert.isEmpty()){
-            CaseService.getInstance().insertCaseWithTrigger(caseToInsert);
-        }
+        CaseService.getInstance().insertCaseWithTrigger(caseToInsert);
+        
     }
     
-    public static void moveSignedAgreementdToAccount(List<Case> cases){
+    // Description - Transfers signed agreement documents from Case to Account and extends agreement expiry
+    public static void moveSignedAgreementdToAccount(List<Case> cases) {
+        if (cases == null || cases.isEmpty()) return;
         DocumentService docService = DocumentService.getInstance();
-        AccountService accountService = AccountService.getInstance();
         List<Account> accountsToUpdate = new List<Account>();
         Set<Id> caseIds = new Set<Id>();
         Set<Id> accountIds = new Set<Id>();
         Set<Id> caseDocIds = new Set<Id>();
-        for(Case cs : cases){
-            caseIds.add(cs.Id);
-            accountIds.add(cs.AccountId);
-        }
-        //Update AgreementExpiryDate__c when case approved
-        for(Account acc : AccountService.getAccountByIds(accountIds)){
-            if (acc.AgreementExpiryDate__c != null) {
-                acc.AgreementExpiryDate__c = acc.AgreementExpiryDate__c.addYears(1);
-            } else {
-                acc.AgreementExpiryDate__c = Date.today().addYears(1);
-            }
-            accountsToUpdate.add(acc);
+        
+        for (Case cs : cases) {
+            if (cs.Id != null) caseIds.add(cs.Id);
+            if (cs.AccountId != null) accountIds.add(cs.AccountId);
         }
         
-        List<Document__c> caseDocs = docService.getCaseSignDocuments(caseIds, caseDocumentList);
-        List<Document__c> accountDocs = docService.getAccountsDocuments(accountIds, accountDocumentList);
+        if (accountIds.isEmpty()) return;
+        
+        // Update AgreementExpiryDate__c when case approved
+        List<Account> accounts = AccountService.getInstance().getAccountByIds(accountIds);
+        if (accounts != null && !accounts.isEmpty()) {
+            for (Account acc : accounts) {
+                Date newExpiryDate;
+                newExpiryDate = Date.today().addYears(1);
+                accountsToUpdate.add(new Account(
+                    Id = acc.Id,
+                    AgreementExpiryDate__c = newExpiryDate
+                ));
+            }
+        }
+        
+        List<Document__c> caseDocs = !caseIds.isEmpty() ? docService.getDocumentsByNameAndParentIds(CASE_DOCUMENT_LIST, caseIds, Case.SObjectType) : new List<Document__c>();
+        List<Document__c> accountDocs = !accountIds.isEmpty() ? docService.getDocumentsByNameAndParentIds(ACCOUNT_DOCUMENT_LIST, accountIds, Account.SObjectType) : new List<Document__c>();
         
         Map<Id, Document__c> caseDocByCaseId = new Map<Id, Document__c>();
         Map<Id, Document__c> accountDocByAccountId = new Map<Id, Document__c>();
         
-        for (Document__c doc : caseDocs) {
-            caseDocByCaseId.put(doc.Case__c, doc);
-            caseDocIds.add(doc.Id);
+        if (caseDocs != null) {
+            for (Document__c doc : caseDocs) {
+                caseDocByCaseId.put(doc.Case__c, doc);
+                caseDocIds.add(doc.Id);
+            }
         }
         
-        for (Document__c doc : accountDocs) {
-            accountDocByAccountId.put(doc.Account__c, doc);
+        if (accountDocs != null) {
+            for (Document__c doc : accountDocs) {
+                accountDocByAccountId.put(doc.Account__c, doc);
+            }
         }
         
-        List<ContentDocumentLink> caseLinks = ContentDocumentLinkService.getInstance().getExistingCasesLinks(caseDocIds);
+        List<ContentDocumentLink> caseLinks = !caseDocIds.isEmpty() ? ContentDocumentLinkService.getInstance().getExistingCasesLinks(caseDocIds) : new List<ContentDocumentLink>();
         
-        system.debug('accountDocByAccountId-->'+accountDocByAccountId);
         Map<Id, Id> contentDocByCaseDocId = new Map<Id, Id>();
         for (ContentDocumentLink cdl : caseLinks) {
             contentDocByCaseDocId.put(cdl.LinkedEntityId, cdl.ContentDocumentId);
@@ -211,69 +262,70 @@ public class BrokerAgreementRenewalSRHandler{
         List<ContentDocumentLink> linksToInsert = new List<ContentDocumentLink>();
         
         for (Case cs : cases) {
-            
             Document__c caseDoc = caseDocByCaseId.get(cs.Id);
             Document__c accountDoc = accountDocByAccountId.get(cs.AccountId);
-
-            Id contentDocumentId = contentDocByCaseDocId.get(caseDoc.Id);
-            if(contentDocumentId!=null && accountDoc!=null){
-                linksToInsert.add(new ContentDocumentLink(
-                    ContentDocumentId = contentDocumentId,
-                    LinkedEntityId    = accountDoc.Id,
-                    ShareType         = 'V',
-                    Visibility        = 'AllUsers'
-                ));
+            
+            if (caseDoc != null && caseDoc.Id != null) {
+                Id contentDocumentId = contentDocByCaseDocId.get(caseDoc.Id);
+                if (contentDocumentId != null && accountDoc != null) {
+                    linksToInsert.add(new ContentDocumentLink(
+                        ContentDocumentId = contentDocumentId,
+                        LinkedEntityId = accountDoc.Id,
+                        ShareType = SHARE_TYPE_VIEWER,
+                        Visibility = VISIBILITY_ALL_USERS
+                    ));
+                }
             }
         }
         
-        if (!linksToInsert.isEmpty()) {
-            ContentService.getInstance().insertContentDocumentLink(linksToInsert);
-        }
-        if (!accountsToUpdate.isEmpty()) {
-            AccountService.updateAccountsWithoutTrigger(accountsToUpdate);
-        }
+        ContentDocumentLinkService.getInstance().insertContentDocumentLinkWithTrigger(linksToInsert);
+        AccountService.getInstance().updateAccountsWithoutTrigger(accountsToUpdate);
         
     }
     
-    public static Case createCaseRecord(SalesOrder__c salesOrderObj, ServiceCatalog__c sc, String accountId, String unitId, String selectedType, String description, String origin, String typeOfEstablishment) {
-        
-        Case newCase;
-        try {
-            If (newCase == null){
-                newCase = new Case();
-                newCase.AccountId = salesOrderObj != null ? salesOrderObj.Account__c : accountId;
-                newCase.Project__c = salesOrderObj != null ? salesOrderObj.Project__c : null;
-                newCase.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, sc.RecordTypeDevName__c);
-                newCase.Unit__c = salesOrderObj != null ? salesOrderObj.Unit__c : unitId;
-                newCase.Status = 'New';
-                newCase.Draft__c = true;
-                newCase.ApprovalStatus__c = 'Not Approved';
-                newCase.Origin = origin;
-                newCase.ServiceCatalog__c = sc.Id;
-                newCase.CaseType__c = selectedType;
-                newCase.Description = description;
-                //newCase.SubType__c = sc.SubCategory__c;
-                newCase.Type = sc.Category__c;
-                newCase.Subject = 'Broker Agreement Renewal';
-                newCase.Sales_Order__c = salesOrderObj != null ? salesOrderObj.Id : null;
-                newCase.TypeofEstablishment__c = typeOfEstablishment;
-                
-                
-                List<Case> inserted = CaseService.getInstance().insertCaseWithTrigger(new List<Case>{ newCase });
-                
-                Case caseToUpdate = new Case(
-                    Id = inserted[0].Id,
-                    ApprovalStatus__c = 'Pending',
-                    Draft__c = false
-                );
-                
-                CaseService.getInstance().updateCase(caseToUpdate);
-                
-                newCase.Id = inserted[0].Id;
-            }
-        } catch (Exception e) {
-            throw e;
+    // Description - Creates a new Case record for Broker Agreement Renewal
+    public Case createCaseRecord(SalesOrder__c salesOrderObj, ServiceCatalog__c sc, String accountId, String unitId, String selectedType, String description, String origin, String typeOfEstablishment) {
+        Case newCase = new Case();
+        if (salesOrderObj != null) {
+            newCase.AccountId = salesOrderObj.Account__c;
+            newCase.Project__c = salesOrderObj.Project__c;
+            newCase.Unit__c = salesOrderObj.Unit__c;
+            newCase.Sales_Order__c = salesOrderObj.Id;
+        } else {
+            newCase.AccountId = accountId;
+            newCase.Unit__c = unitId;
         }
-        return newCase; 
+        
+        if (sc != null) {
+            newCase.ServiceCatalog__c = sc.Id;
+            newCase.Type = sc.Category__c;
+            if (String.isNotBlank(sc.RecordTypeDevName__c)) {
+                newCase.RecordTypeId = Utility.getRecordTypeIdByDevName(Case.SObjectType, sc.RecordTypeDevName__c);
+            }
+        }
+        
+        newCase.Status = STATUS_NEW;
+        newCase.Draft__c = true;
+        newCase.ApprovalStatus__c = STATUS_NOT_APPROVED;
+        newCase.Origin = origin;
+        newCase.CaseType__c = selectedType;
+        newCase.Description = description;
+        newCase.Subject = CASE_SUBJECT_RENEWAL;
+        newCase.TypeofEstablishment__c = typeOfEstablishment;
+        
+        List<Case> inserted = CaseService.getInstance().insertCaseWithTrigger(new List<Case>{ newCase });
+        
+        if (!inserted.isEmpty()) {
+            Case caseToUpdate = new Case(
+                Id = inserted[0].Id,
+                ApprovalStatus__c = STATUS_PENDING,
+                Draft__c = false
+            );
+            
+            CaseService.getInstance().updateCase(caseToUpdate);
+            newCase.Id = inserted[0].Id;
+        }
+        
+        return newCase;
     }
 }

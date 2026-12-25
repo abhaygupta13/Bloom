@@ -7,11 +7,6 @@
     <pathAssistantSteps>
         <fieldNames>PendingWith__c</fieldNames>
         <fieldNames>SubStatus__c</fieldNames>
-        <picklistValueName>Cancelled</picklistValueName>
-    </pathAssistantSteps>
-    <pathAssistantSteps>
-        <fieldNames>PendingWith__c</fieldNames>
-        <fieldNames>SubStatus__c</fieldNames>
         <picklistValueName>Closed</picklistValueName>
     </pathAssistantSteps>
     <pathAssistantSteps>

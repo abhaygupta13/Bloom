@@ -36,11 +36,11 @@ public class MetadataService {
     }
     
     public String getAppSettingTextValue(string developerName){
-        return AppSetting__mdt.getInstance(developerName).TextValue__c; 
+        return AppSetting__mdt.getInstance(developerName)?.TextValue__c; 
     }
     
     public Integer getAppSettingNumberValue(string developerName){
-        return Integer.valueOf(AppSetting__mdt.getInstance(developerName).NumberValue__c); 
+        return Integer.valueOf(AppSetting__mdt.getInstance(developerName)?.NumberValue__c); 
     }
     
     public Boolean getAppSettingBooleanValue(string developerName){
@@ -49,6 +49,11 @@ public class MetadataService {
     
     public String getCountryCodeByNationality(string nationality){
         List<Country__mdt> countryList = [SELECT Id, CountryCode__c, Nationality__c FROM Country__mdt WHERE Nationality__c = :nationality];
+        return (countryList != NULL && !countryList.isEmpty()) ? countryList[0].CountryCode__c : NULL;
+    }
+
+    public String getCountryCodeByCountry(string country){
+        List<Country__mdt> countryList = [SELECT Id, CountryCode__c, Nationality__c FROM Country__mdt WHERE label = :country];
         return (countryList != NULL && !countryList.isEmpty()) ? countryList[0].CountryCode__c : NULL;
     }
 
@@ -61,6 +66,11 @@ public class MetadataService {
     
     public List<Document_Set_Up_Config__mdt> getDocumentSetupConfigs(String sobjectApiName) {
         return [SELECT Id, MasterLabel FROM Document_Set_Up_Config__mdt WHERE Sobject_lkup_Api_Name__c = :sobjectApiName];
+    }
+    
+    public List<Document_Set_Up_Config__mdt> getDocumentSetupConfigsByProfileAccess(String sobjectApiName, String profileName) {
+        return [SELECT Id, MasterLabel FROM Document_Set_Up_Config__mdt WHERE Sobject_lkup_Api_Name__c = :sobjectApiName
+            AND ProfileAccess__c LIKE :('%' + profileName + '%')];
     }
     
     public List<BFMSubcategoryPriorityMapping__mdt> getBFMSubcategoryPriorityMapping() {
@@ -108,5 +118,9 @@ public class MetadataService {
 
     public List<Integration_Details__mdt> getIntegrationDetailsMetadataByDevName(String devName) { 
         return [SELECT End_Point_URL__c, Api_Key__c, MethodType__c FROM Integration_Details__mdt Where DeveloperName=:devName];
+    }
+    
+    public List<DLP_Resolution_Settings__mdt> getDLPResolutionSettings() {
+        return [SELECT Resolution_Priority__c, Repair_Resolution__c,Is_Business_Hours__c,Business_Hours_Id__c,Repair_Resolution_SLA_Type__c, Replace_Resolution__c, Replace_Resolution_SLA_Type__c FROM DLP_Resolution_Settings__mdt];
     }
 }

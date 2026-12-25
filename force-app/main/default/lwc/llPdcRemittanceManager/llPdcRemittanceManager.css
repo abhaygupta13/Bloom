@@ -1,0 +1,29 @@
+.status-badge-bloom {
+    background-color: #ab2e1c !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+    border-radius: 4px;
+    padding: 3px 10px;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-badge-yellow {
+    background-color: #fe9339 !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+    border-radius: 4px;
+    padding: 3px 10px;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-badge-green {
+    background-color: #2e844a !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+    border-radius: 4px;
+    padding: 3px 10px;
+    display: inline-block;
+    white-space: nowrap;
+}

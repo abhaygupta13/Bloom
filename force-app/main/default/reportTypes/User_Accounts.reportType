@@ -692,11 +692,6 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>Granada_Account__c</field>
-            <table>Account</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
             <field>Gender_Calculation__c</field>
             <table>Account</table>
         </columns>
@@ -1097,22 +1092,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>ADMORNExpiryDate__c</field>
+            <field>IsCommunity__c</field>
             <table>Account</table>
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>BPType__c</field>
-            <table>Account</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementRenewalStatus__c</field>
-            <table>Account</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>AgreementExpiryDate__c</field>
+            <field>IsSegmentationExcluded__c</field>
             <table>Account</table>
         </columns>
         <masterLabel>Accounts</masterLabel>
@@ -1121,11 +1106,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>LastPasswordChangedDate__c</field>
-            <table>Account.Users__r</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>UUID__c</field>
             <table>Account.Users__r</table>
         </columns>
         <masterLabel>Users</masterLabel>

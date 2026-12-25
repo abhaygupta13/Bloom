@@ -912,9 +912,9 @@
                     <label>Master bathroom</label>
                 </value>
                 <value>
-                    <fullName>Mater Bedroom</fullName>
+                    <fullName>Master Bedroom</fullName>
                     <default>false</default>
-                    <label>Mater Bedroom</label>
+                    <label>Master Bedroom</label>
                 </value>
                 <value>
                     <fullName>Parking</fullName>
@@ -1546,6 +1546,7 @@
     <label>Service Catalogue</label>
     <listViews>
         <fullName>All</fullName>
+        <columns>CREATED_DATE</columns>
         <columns>NAME</columns>
         <columns>Category__c</columns>
         <columns>Resolution_Priority__c</columns>

@@ -20,6 +20,6 @@
     </values>
     <values>
         <field>TextValue__c</field>
-        <value xsi:type="xsd:string">تأخر الموافقة من طرف بنك العميل (مطلوب موافة العميل أو لأسباب تقنية)</value>
+        <value xsi:type="xsd:string">تأخر الموافقة من طرف البنك</value>
     </values>
 </CustomMetadata>

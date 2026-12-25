@@ -175,7 +175,7 @@
         <label>Account</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>true</trackHistory>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>false</unique>
@@ -184,7 +184,7 @@
         <fullName>AppType__c</fullName>
         <label>App Type</label>
         <required>false</required>
-        <trackHistory>true</trackHistory>
+        <trackHistory>false</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Picklist</type>
         <valueSet>
@@ -216,7 +216,7 @@
         <label>Azure UserId</label>
         <length>255</length>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>true</unique>
@@ -392,7 +392,7 @@
         <fullName>Is_Azure_Active__c</fullName>
         <defaultValue>false</defaultValue>
         <label>AB2C Active</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>
@@ -411,7 +411,7 @@
         <fullName>LastPasswordChangedDate__c</fullName>
         <label>Last Password Changed Date</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -419,7 +419,7 @@
         <fullName>Last_Login__c</fullName>
         <label>Last Login</label>
         <required>false</required>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>DateTime</type>
     </fields>
@@ -508,8 +508,9 @@
     <fields>
         <fullName>User_Account__c</fullName>
         <deleteConstraint>SetNull</deleteConstraint>
-        <label>User Account</label>
+        <label>Account</label>
         <referenceTo>Account</referenceTo>
+        <relationshipLabel>Users</relationshipLabel>
         <relationshipName>Users</relationshipName>
         <required>false</required>
         <trackHistory>false</trackHistory>
@@ -572,8 +573,8 @@
         <externalId>true</externalId>
         <label>User Name</label>
         <length>255</length>
-        <required>true</required>
-        <trackHistory>false</trackHistory>
+        <required>false</required>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Text</type>
         <unique>true</unique>
@@ -593,7 +594,7 @@
         <fullName>isActive__c</fullName>
         <defaultValue>false</defaultValue>
         <label>Active</label>
-        <trackHistory>false</trackHistory>
+        <trackHistory>true</trackHistory>
         <trackTrending>false</trackTrending>
         <type>Checkbox</type>
     </fields>

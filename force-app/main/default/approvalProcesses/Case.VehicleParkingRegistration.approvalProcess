@@ -16,8 +16,8 @@
         <allowDelegate>false</allowDelegate>
         <assignedApprover>
             <approver>
-                <name>akumar.spa@bloomholding.com</name>
-                <type>user</type>
+                <name>Owner</name>
+                <type>relatedUserField</type>
             </approver>
             <whenMultipleApprovers>FirstResponse</whenMultipleApprovers>
         </assignedApprover>
@@ -27,9 +27,20 @@
     <description>Approval Process for Vehicle Parking Registration</description>
     <emailTemplate>InternalEmailTemplates/VehicleParkingRegistrationApprovalHTMLTemp</emailTemplate>
     <enableMobileDeviceAccess>false</enableMobileDeviceAccess>
+    <entryCriteria>
+        <criteriaItems>
+            <field>Case.RecordType</field>
+            <operation>equals</operation>
+            <value>Vehicle Parking Request</value>
+        </criteriaItems>
+    </entryCriteria>
     <finalApprovalActions>
         <action>
-            <name>UpdateVRAppStatusToApproved</name>
+            <name>UpdateApprovalStatusToApproved</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
+            <name>UpdatePathStatusToClosed</name>
             <type>FieldUpdate</type>
         </action>
     </finalApprovalActions>
@@ -40,19 +51,19 @@
             <type>FieldUpdate</type>
         </action>
         <action>
-            <name>UpdateVRAppStatusToRejected</name>
+            <name>UpdateApprovalStatusToRejected</name>
             <type>FieldUpdate</type>
         </action>
     </finalRejectionActions>
     <finalRejectionRecordLock>false</finalRejectionRecordLock>
     <initialSubmissionActions>
         <action>
-            <name>UpdateVRApprovalStatusToPending</name>
+            <name>UpdateStatusToInPending</name>
             <type>FieldUpdate</type>
         </action>
     </initialSubmissionActions>
     <label>Vehicle Parking Registration</label>
-    <processOrder>5</processOrder>
+    <processOrder>8</processOrder>
     <recordEditability>AdminOnly</recordEditability>
     <showApprovalHistory>false</showApprovalHistory>
 </ApprovalProcess>

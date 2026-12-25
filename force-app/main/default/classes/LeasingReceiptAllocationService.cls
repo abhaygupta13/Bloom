@@ -6,6 +6,7 @@ TestClass   :
 ----------------------------------------------------------------------------------------------------------------
 Sr.No.  version              Date                Details
 1        1.0                03-12-2025             Initial draft
+2        1.1                16-12-2026             getAllocationsWithInvoiceNotPosted
 ****************************************************************************************************************/
 public inherited sharing class LeasingReceiptAllocationService {
     private static LeasingReceiptAllocationService instance;
@@ -58,6 +59,17 @@ public inherited sharing class LeasingReceiptAllocationService {
                 FROM LeasingReceiptAllocation__c 
                 WHERE LeasingReceiptAcknowledgment__c IN : acknowledgemenIds order by CreatedDate ASC
                 //AND SAPReversalDocumentNumber__c != Null
+                ];
+    }
+
+    // Allocations of the given receipts whose installment / other charge invoice is not yet posted in SAP (reversed allocations excluded)
+    public List<LeasingReceiptAllocation__c> getAllocationsWithInvoiceNotPosted(Set<Id> acknowledgemenIds){
+        return [Select Id, LeasingReceiptAcknowledgment__c
+                FROM LeasingReceiptAllocation__c
+                WHERE LeasingReceiptAcknowledgment__c IN : acknowledgemenIds
+                AND (PaymentPlanSchedule__c != null OR LeasingOrderOtherCharges__c != null)
+                AND InvoiceDocNo__c = null
+                AND ReversalDate__c = null
                 ];
     }
 }

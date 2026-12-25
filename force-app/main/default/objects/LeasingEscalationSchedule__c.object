@@ -177,18 +177,18 @@
         <fullName>ContractTypeCode__c</fullName>
         <externalId>false</externalId>
         <formula>IF(
-    NOT(ISBLANK(TEXT(LeasingOrder__r.Unit__r.PropertyUsage__c))),
-    IF(
-        ISPICKVAL(LeasingOrder__r.Unit__r.PropertyUsage__c, &quot;Residential&quot;), &quot;R001&quot;,
-        IF(
-            ISPICKVAL(LeasingOrder__r.Unit__r.PropertyUsage__c, &quot;Commercial&quot;), &quot;R002&quot;,
-            IF(
-                ISPICKVAL(LeasingOrder__r.Unit__r.PropertyUsage__c, &quot;Retail&quot;), &quot;R003&quot;,
-                &quot;&quot;
-            )
-        )
-    ),
-    &quot;&quot;
+NOT(ISBLANK(TEXT(LeasingOrder__r.Unit__r.PropertyUsage__c))),
+IF(
+ISPICKVAL(LeasingOrder__r.Unit__r.PropertyUsage__c, &quot;Residential&quot;), &quot;R001&quot;,
+IF(
+ISPICKVAL(LeasingOrder__r.Unit__r.PropertyUsage__c, &quot;Commercial&quot;), &quot;R002&quot;,
+IF(
+ISPICKVAL(LeasingOrder__r.Unit__r.PropertyUsage__c, &quot;Retail&quot;), &quot;R003&quot;,
+&quot;&quot;
+)
+)
+),
+&quot;&quot;
 )</formula>
         <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
         <label>ContractTypeCode</label>

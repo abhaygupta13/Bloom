@@ -106,7 +106,7 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
         autoCreateDocument(listOfCases,listOfCases[0].Sales_Order__c); 
     }
 
-    public void sendNewServiceRequestAssignmnmentEmailNotification(List<Case> caseList){
+    /*public void sendNewServiceRequestAssignmnmentEmailNotification(List<Case> caseList){
         if(!caseList[0].StopEmailsToCustomer__c){
             MetadataService objMetadataService = MetadataService.getInstance();
             EmailService objEmailService = EmailService.getInstance();
@@ -119,7 +119,7 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
                 objEmailService.sendEmail(emailList);  
             } 
         }
-    }
+    }*/
 
     public void createFirstTask(List<Case> listOfCases) {
         ServiceRequestTaskHandler obj = ServiceRequestTaskHandler.getInstance();
@@ -190,8 +190,11 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
                     forceCloseCurrentTaks(caseRecord);
                     caseRecord.step__c = '2';
                     if(!test.isRunningTest()){
-                        AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance();
-                        AssignmentRule__c objAssignmentRule = objAssignmentRuleService.getAssignmentRuleAndUsers('Case', 'CRM Case Assignment','Sales');
+                        AssignmentRuleService objAssignmentRuleService = AssignmentRuleService.getInstance(); 
+                         Case caseWithProject = CaseService.getInstance().getCaseById(caseRecord.Id);
+                        Set<String> projectNames = new Set<String>{caseWithProject.Unit__r.Project__r.Name};
+                        Map<String, AssignmentRule__c> assignmentRuleMap = objAssignmentRuleService.getAssignmentRuleAndUsersByProject('Case','CRM Case Assignment','Sales',projectNames);
+                        AssignmentRule__c objAssignmentRule = assignmentRuleMap.get(caseWithProject.Unit__r.Project__r.Name);
                         if(objAssignmentRule != NULL){
                             List<AssignmentUser__c> assignmentUserList = objAssignmentRuleService.getAvailableAssignmentUsers(objAssignmentRule.AssignmentUsers__r);
                             List<Case> caseList = objAssignmentRuleService.assignRecordOwner(new list<Case>{caseRecord}, objAssignmentRule, assignmentUserList);
@@ -252,7 +255,7 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
     public static Map<String, Object> validateDocs(Case caseRecord, Set<String> documents){
         Map<String, Object> response = new Map<String, Object>();
         DocumentService docService = DocumentService.getInstance();
-        for(Document__c doc : docService.getCaseDocumentsByName(caseRecord.id,documents)){
+        for(Document__c doc : docService.getDocumentsByNameAndParentIds(new List<String>(documents), new Set<Id>{ caseRecord.id }, Case.SObjectType)){
             if(doc.ContentDocumentId__c == Null){
                 response.put('status', 'error');
                 response.put('message', 'Please upload '+ doc.Document_Name__c +' before proceeding to submit for next review.');
@@ -278,7 +281,7 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
     public void autoCreateDocument(List<Case> listOfCases, Id salesOrderId){
         DocumentService objDocumentService = DocumentService.getInstance();
         List<Document__c> documentUpdateList = new List<Document__c>();
-        for(Document__c doc : objDocumentService.getCaseDocumentsByName(listOfCases[0].id,new Set<String>{'SOA','Payment Receipt'})){
+        for(Document__c doc : objDocumentService.getDocumentsByNameAndParentIds(new List<String>{'SOA','Payment Receipt'}, new Set<Id>{ listOfCases[0].id }, Case.SObjectType)){
             String contentVersionId;
             String contentDocumentId;
             String docType = doc.Document_Name__c == 'SOA' ? 'generateStatement' : 'generateReceipt';
@@ -299,6 +302,7 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
     public Messaging.SingleEmailMessage sendCustomerEmail(Id whatId, String scenario, List<String> descriptions, String customerType){
         CaseService csService = CaseService.getInstance();
         Case cs = csService.getCaseById(whatId);
+         List<Case> caseList = csService.getCaseByIds(new Set<Id>{ whatId });
         
         AccountService accService = AccountService.getInstance();
         List<String> toAddress = new List<String>{accService.getRelatedContactEmail(cs.AccountId)};
@@ -335,10 +339,12 @@ public inherited sharing class ProofofPaymentSharedSRHandler {
         mail.setSaveAsActivity(true);
         mail.setTreatTargetObjectAsRecipient(false);
         if(scenario == 'Closure'){
+              if (cs.Sales_Order__c != null && cs.FinanceDocumentsUploadedManually__c != 'Yes') {
+           autoCreateDocument(caseList, cs.Sales_Order__c);
+         }
             List<Messaging.EmailFileAttachment> attachments = new List<Messaging.EmailFileAttachment>();
             for(Messaging.EmailFileAttachment attachment : emlService.getCaseAttachments(cs.Id)){
-                //if(attachment.getFileName().contains('SOA') || attachment.getFileName().contains('Payment Receipt')){
-                if(attachment.getFileName().contains('Payment Receipt')){
+               if(attachment.getFileName().contains('SOA') || attachment.getFileName().contains('Payment Receipt')){              
                     attachments.add(attachment);
                 }
             }

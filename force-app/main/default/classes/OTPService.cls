@@ -10,7 +10,7 @@
 public class OTPService {
     
     private static final String MTD_OWE_SUPER_APP_EMAIL_TEMPLATE_ID { get { return 'SuperAppOTPEmailTemplateId'; } }
-    private static final String MTD_OWE_SUPER_APP_ORG_WIDE_EMAIL_ADDRESS_ID { get { return 'SuperAppOrgWideEmailAddressId'; } }
+    private static final string MTD_OWE_NO_REPLY_BLOOM_EMAIL_ID { get { return 'BloomNoReplyOWEmailId'; } }
 
     private OTPService() {
 
@@ -138,22 +138,16 @@ public class OTPService {
             EmailService objEmailService = EmailService.getInstance();
             List<Messaging.SingleEmailMessage> emailList = new List<Messaging.SingleEmailMessage>();
             
-            Id superAppOWEId = objMetadataService.getAppSettingTextValue(MTD_OWE_SUPER_APP_ORG_WIDE_EMAIL_ADDRESS_ID);
+            Id noReplyBloomOWDId = objMetadataService.getAppSettingTextValue(MTD_OWE_NO_REPLY_BLOOM_EMAIL_ID);
             Id superAppOTPEmailTemplateId = objMetadataService.getAppSettingTextValue(MTD_OWE_SUPER_APP_EMAIL_TEMPLATE_ID);
             
             for(OTP__c objOTP :otpList){
                 if(String.isNotBlank(objOTP.Email__c)){
-                    Messaging.SingleEmailMessage objMail = objEmailService.getSingleEmailMessageWithoutTargetObjectId(superAppOTPEmailTemplateId, null, objOTP.Id, new List<String>{objOTP.Email__c}, null, null);
+                    Messaging.SingleEmailMessage objMail = objEmailService.getSingleEmailMessageWithoutTargetObjectId(superAppOTPEmailTemplateId, noReplyBloomOWDId, objOTP.Id, new List<String>{objOTP.Email__c}, null, null);
                     emailList.add(objMail); 
                 }
             }
             objEmailService.sendEmail(emailList);
-        }
-    }
-    
-    public void sendSuperAppOTPSMS(List<OTP__c> otpList){
-        if(otpList != NULL && !otpList.isEmpty()){
-            System.enqueueJob(new SMSHandler(SMSHandler.getSuperAppOTPSMS(otpList)));
         }
     }
 }

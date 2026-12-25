@@ -34,14 +34,6 @@
                 <behavior>Edit</behavior>
                 <field>CompanyVATRegistrationNumber__c</field>
             </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>SAPRentfreeConditionType__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
-                <field>SAPRetailContractTypeCode__c</field>
-            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

@@ -52,12 +52,37 @@ public class PaymentReminderNotificationBatchTest {
         insert paymentInstallmentsList;
         
         List<InstallmentLines__c> installmentLinesList = new List<InstallmentLines__c>();
-        InstallmentLines__c installmentLines1 = TestDataFactory.createInstallmentLines(salesOrder.Id, 50500, 20000 , 1, paymentPlan.Id, paymentInstallmentsList[0].Id);
+        InstallmentLines__c installmentLines1 = TestDataFactory.createInstallmentLines(salesOrder.Id, 50500, 20000 , 2, paymentPlan.Id, paymentInstallmentsList[0].Id);
         installmentLinesList.add(installmentLines1);
-        InstallmentLines__c installmentLines2 = TestDataFactory.createInstallmentLines(salesOrder.Id, 50500, 20000 , 2, paymentPlan.Id, paymentInstallmentsList[1].Id);
+        InstallmentLines__c installmentLines2 = TestDataFactory.createInstallmentLines(salesOrder.Id, 50500, 20000 , 3, paymentPlan.Id, paymentInstallmentsList[1].Id);
+        installmentLines2.Type__c = 'Post Handover Installment';
         installmentLinesList.add(installmentLines2);
         insert installmentLinesList;
         
+    }
+    
+    private static List<InstallmentLines__c> getScope() {
+        return [
+            SELECT Id, Name, Description__c, SalesOrder__r.Unit__r.Project__r.Name, SalesOrder__r.Unit__r.Name,
+                   SalesOrder__r.Account__c, SalesOrder__r.Account__r.Name, SalesOrder__r.Account__r.isPersonAccount,
+                   SalesOrder__r.Account__r.PersonContactId, SalesOrder__r.Account__r.PersonContact.Name,
+                   SalesOrder__r.Account__r.NameinArabic__c, SalesOrder__r.Contact__c, SalesOrder__r.Contact__r.Name,
+                   SalesOrder__r.Status__c, PendingAmount__c, InstallmentDate__c, Due_Date__c,
+                   SalesOrder__r.Unit__r.Project__c, SalesOrder__r.Unit__r.Project__r.FirstPaymentReminder__c,
+                   SalesOrder__r.Unit__r.Project__r.SecondPaymentReminder__c,
+                   SalesOrder__r.Unit__r.Project__r.ThirdPaymentReminder__c,
+                   SalesOrder__r.Unit__r.Project__r.ProjectNameArabic__c, InstallmentNumber__c,
+                   SalesOrder__r.Unit__r.Project__r.SendPaymentReminder__c,
+                   SalesOrder__r.Unit__r.Project__r.SendInstallmentPaymentReminder__c,
+                   SalesOrder__r.Unit__r.Project__r.SendPHPPPaymentReminder__c,
+                   SalesOrder__r.Unit__r.BuildingSectionName__r.Primary_Account_Installment__c,
+                   SalesOrder__r.Unit__r.BuildingSectionName__r.HandoverAccountInstallment__c,
+                   SalesOrder__r.Unit__r.BuildingSectionName__r.PHPPAccountInstallment__c,
+                   Type__c, SalesOrder__r.Account__r.PersonContact.Email, SalesOrder__r.Contact__r.Email,
+                   SalesOrder__r.Virtual_Bank_Account_Number__c, SalesOrder__r.Virtual_Account_IBAN__c,
+                   OutstandingAmount__c
+            FROM InstallmentLines__c
+        ];
     }
     
     @istest
@@ -72,6 +97,7 @@ public class PaymentReminderNotificationBatchTest {
         Project__c objProject = [SELECT Id, Name FROM Project__c LIMIT 1];
         objProject.FirstPaymentReminder__c = 30;
         objProject.SendPaymentReminder__c = true;
+        objProject.SendPHPPPaymentReminder__c = true;
         update objProject;
         
         List<InstallmentLines__c> installmentList = [SELECT Id, SalesOrder__r.Unit__r.DARIRegistration__c, ClearedAmount__c, BrokerCommissionCreated__c, InstallmentNumber__c, SalesOrder__r.Broker_Agency__c, SalesOrder__r.Status__c, SalesOrder__r.SoldDate__c,PendingAmount__c,InstallmentDate__c FROM InstallmentLines__c];
@@ -85,8 +111,7 @@ public class PaymentReminderNotificationBatchTest {
         update installmentList;
         
         Test.startTest();
-        PaymentReminderNotificationBatch scheduler = new PaymentReminderNotificationBatch();
-        scheduler.execute(null);
+        new PaymentReminderNotificationBatch().execute((Database.BatchableContext) null, getScope());
         Test.stopTest();
     }
     
@@ -102,6 +127,7 @@ public class PaymentReminderNotificationBatchTest {
         Project__c objProject = [SELECT Id, Name FROM Project__c LIMIT 1];
         objProject.SecondPaymentReminder__c = 14;
         objProject.SendPaymentReminder__c = true;
+        objProject.SendPHPPPaymentReminder__c = true;
         update objProject;
         
         List<InstallmentLines__c> installmentList = [SELECT Id, SalesOrder__r.Unit__r.DARIRegistration__c, ClearedAmount__c, BrokerCommissionCreated__c, InstallmentNumber__c, SalesOrder__r.Broker_Agency__c, SalesOrder__r.Status__c, SalesOrder__r.SoldDate__c,PendingAmount__c,InstallmentDate__c FROM InstallmentLines__c];
@@ -115,8 +141,7 @@ public class PaymentReminderNotificationBatchTest {
         update installmentList;
         
         Test.startTest();
-        PaymentReminderNotificationBatch scheduler = new PaymentReminderNotificationBatch();
-        scheduler.execute(null);
+        new PaymentReminderNotificationBatch().execute((Database.BatchableContext) null, getScope());
         Test.stopTest();
     }
     
@@ -134,6 +159,7 @@ public class PaymentReminderNotificationBatchTest {
         Project__c objProject = [SELECT Id, Name FROM Project__c LIMIT 1];
         objProject.ThirdPaymentReminder__c = 1;
         objProject.SendPaymentReminder__c = true;
+        objProject.SendPHPPPaymentReminder__c = true;
         update objProject;
         objBankAccountService.getBankAccountByProject('Test', objProject.Name);
         objBankAccountService.getBankAccountByProjectIds('Test', objProject.Id);
@@ -148,8 +174,7 @@ public class PaymentReminderNotificationBatchTest {
         update installmentList;
         
         Test.startTest();
-        PaymentReminderNotificationBatch scheduler = new PaymentReminderNotificationBatch();
-        scheduler.execute(null);
+        new PaymentReminderNotificationBatch().execute((Database.BatchableContext) null, getScope());
         Test.stopTest();
     }
     

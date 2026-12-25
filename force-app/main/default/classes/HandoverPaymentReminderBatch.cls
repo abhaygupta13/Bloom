@@ -20,7 +20,7 @@ public class HandoverPaymentReminderBatch implements Database.Batchable<SObject>
   
     public Database.QueryLocator start(Database.BatchableContext BC) {
         return Database.getQueryLocator([
-            SELECT Id,NOCDateFormatted__c, Handover_Phase__r.RequiredSOAAttachment__c, Handover_Phase__r.FirstHOPaymentReminderEmailTempId__c, 
+            SELECT Id,NOCDateFormatted__c,BloomPhone__c,BloomEmail__c,ProjectName__c,ProjectNameArabic__c, Handover_Phase__r.RequiredSOAAttachment__c, Handover_Phase__r.FirstHOPaymentReminderEmailTempId__c, 
                    Handover_Phase__r.SecondHOPaymentReminderEmailTempId__c, Handover_Phase__r.ThirdHOPaymentReminderEmailTempId__c, 
                    StopAllEmailCommunication__c, Name, Project__r.BloomPhoneArabic__c, Handover_Phase__r.PaymentReminderStop__c,
                    FirstPaymentReminderEmailDate__c, SecondPaymentReminderEmailDate__c, ThirdPaymentReminderEmail_Date__c, NOC_Date__c, 
@@ -34,7 +34,7 @@ public class HandoverPaymentReminderBatch implements Database.Batchable<SObject>
             WHERE Payment_Settled__c = false 
             AND Handover_Phase__r.PaymentReminderStop__c = false 
             AND StopAllEmailCommunication__c = false 
-            AND CustomerEmail__c != NULL
+            AND CustomerEmail__c != NULL 
             AND (Notice_of_Completion_Date__c != NULL OR Promise_to_Pay_Date__c != NULL)
         ]);
     }
@@ -199,25 +199,24 @@ public class HandoverPaymentReminderBatch implements Database.Batchable<SObject>
         String emailSubject = emailTemplate.Subject != null ? emailTemplate.Subject : '';
         String emailBody = emailTemplate.HtmlValue != null ? emailTemplate.HtmlValue : '';
         
-        emailSubject = emailSubject.replace('{{{Handover__c.Project_Name__c}}}', String.isNotBlank(handoverRec.Project_Name__c) ? handoverRec.Project_Name__c : '')
+        emailSubject = emailSubject.replace('{{{Handover__c.Project_Name__c}}}', String.isNotBlank(handoverRec.ProjectName__c) ? handoverRec.ProjectName__c : '')
             .replace('{{{Handover__c.Unit_Code__c}}}', String.isNotBlank(handoverRec.Unit_Code__c) ? handoverRec.Unit_Code__c : '')
-            .replace('{{{Handover__c.Project_Name_Arabic__c}}}', String.isNotBlank(handoverRec.Project_Name_Arabic__c) ? handoverRec.Project_Name_Arabic__c : '');
-            
+            .replace('{{{Handover__c.Project_Name_Arabic__c}}}',String.isNotBlank(handoverRec.ProjectNameArabic__c)? handoverRec.ProjectNameArabic__c : String.isNotBlank(handoverRec.ProjectName__c)? handoverRec.ProjectName__c : 'N/A');
+           
         emailBody = emailBody.replace('{{{Handover__c.Customer_Name__c}}}', String.isNotBlank(handoverRec.Customer_Name__c) ? handoverRec.Customer_Name__c : '')
             .replace('{{{Handover__c.Customer_Name_Arabic__c}}}', String.isNotBlank(handoverRec.Customer_Name_Arabic__c) ? handoverRec.Customer_Name_Arabic__c : '')
-            .replace('{{{Handover__c.Project_Name__c}}}', String.isNotBlank(handoverRec.Project_Name__c) ? handoverRec.Project_Name__c : '')
-            .replace('{{{Handover__c.Project_Name_Arabic__c}}}', String.isNotBlank(handoverRec.Project_Name_Arabic__c) ? handoverRec.Project_Name_Arabic__c : '')
+            .replace('{{{Handover__c.Project_Name__c}}}', String.isNotBlank(handoverRec.ProjectName__c) ? handoverRec.ProjectName__c : '')
+            .replace('{{{Handover__c.Project_Name_Arabic__c}}}',String.isNotBlank(handoverRec.ProjectNameArabic__c)? handoverRec.ProjectNameArabic__c : String.isNotBlank(handoverRec.ProjectName__c)? handoverRec.ProjectName__c : 'N/A')
             .replace('{{{Handover__c.Unit_Code__c}}}', String.isNotBlank(handoverRec.Unit_Code__c) ? handoverRec.Unit_Code__c : '')
             .replace('{{{Handover__c.Unit__r.DoorNumber__c}}}', handoverRec.Unit__r?.DoorNumber__c != null ? String.valueOf(handoverRec.Unit__r.DoorNumber__c) : '')
             .replace('{{{Handover__c.NOC_Date__c}}}', handoverRec.NOC_Date__c != null ? String.valueOf(handoverRec.NOC_Date__c) : '')
             .replace('{{{Handover__c.NOCDateFormatted__c}}}', handoverRec.NOCDateFormatted__c != null ? String.valueOf(handoverRec.NOCDateFormatted__c) : '')
-            
             .replace('{{{Handover__c.Account_Manager_Name__c}}}', String.isNotBlank(handoverRec.Account_Manager_Name__c) ? handoverRec.Account_Manager_Name__c : '')
             .replace('{{{Handover__c.Account_Manager_Name_Arabic__c}}}', String.isNotBlank(handoverRec.Account_Manager_Name_Arabic__c) ? handoverRec.Account_Manager_Name_Arabic__c : '')
             .replace('{{{Handover__c.Account_Manager_Phone__c}}}', String.isNotBlank(handoverRec.Account_Manager_Phone__c) ? handoverRec.Account_Manager_Phone__c : '')
-            .replace('{{{Handover__c.Bloom_Phone__c}}}', String.isNotBlank(handoverRec.Bloom_Phone__c) ? handoverRec.Bloom_Phone__c : '')
+            .replace('{{{Handover__c.Bloom_Phone__c}}}', String.isNotBlank(handoverRec.BloomPhone__c) ? handoverRec.BloomPhone__c : '')
             .replace('{{{Handover__c.Project__r.BloomPhoneArabic__c}}}', String.isNotBlank(handoverRec.Project__r?.BloomPhoneArabic__c) ? handoverRec.Project__r.BloomPhoneArabic__c : '')
-            .replace('{{{Handover__c.Bloom_Email__c}}}', String.isNotBlank(handoverRec.Bloom_Email__c) ? handoverRec.Bloom_Email__c : '');
+            .replace('{{{Handover__c.Bloom_Email__c}}}', String.isNotBlank(handoverRec.BloomEmail__c) ? handoverRec.BloomEmail__c : '');
             
         Messaging.SingleEmailMessage email = objEmailService.getSingleEmailMessage(toAddresses, handoverRec.Id, handoverRec.Contact__c, emailSubject, emailBody, bloomNoReplySalesOWEId);
         

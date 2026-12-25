@@ -226,32 +226,32 @@
 				<div class="slds-grid slds-container--fluid slds-gutters slds-grid_vertical-align-end">
 					<div class="filter-col slds-col slds-size_3-of-12">
 						<lightning-combobox dropdown-alignment="auto" name="Projects" label="Projects"
-							value={selectedProject} options={projectList} onchange={handleProjectChange}>
+							value={selectedProject} options={projectList} onchange={handleProjectChange} disabled={isUnitDisabled}>
 						</lightning-combobox>
 					</div>
 					<div class="filter-col slds-col slds-size_3-of-12">
 						<lightning-combobox dropdown-alignment="auto" name="Building/Section" label="Building/Phase"
-							value={selectedBuilding} options={buildingList} onchange={handleBuildingChange}>
+							value={selectedBuilding} options={buildingList} onchange={handleBuildingChange} disabled={isUnitDisabled}>
 						</lightning-combobox>
 					</div>
 
 					<div class="filter-col slds-col slds-size_3-of-12">
 						<lightning-combobox dropdown-alignment="auto" name="Unit Model" label="Unit Model"
-							options={unitModelSetList} onchange={handleFilterChange} class="unitFilter"
-							data-field-api="UnitModel__c">
+							value={selectedUnitModel} options={unitModelSetList} onchange={handleFilterChange} class="unitFilter"
+							data-field-api="UnitModel__c" disabled={isUnitDisabled}>
 						</lightning-combobox>
 					</div>
 					<div class="filter-col slds-col slds-size_3-of-12">
 						<lightning-combobox dropdown-alignment="auto" name="Bed Rooms" label="Bed Rooms"
-							options={unitBedRoomsSetList} onchange={handleFilterChange} class="unitFilter"
-							data-field-data-type="number" data-field-api="NumberOfBedrooms__c">
+							value={selectedBedrooms} options={unitBedRoomsSetList} onchange={handleFilterChange} class="unitFilter"
+							data-field-data-type="number" data-field-api="NumberOfBedrooms__c" disabled={isUnitDisabled}>
 						</lightning-combobox>
 					</div>
 				</div>
 				<div class="slds-grid slds-container--fluid slds-gutters slds-grid_vertical-align-end">
 					<div class="slds-col slds-size_3-of-12">
-						<lightning-input type="text" label="Unit Number" onchange={handleUnitSearch}
-							class="unitNumber"></lightning-input>
+						<lightning-input type="text" label="Unit Number" onchange={handleUnitSearch} value={selectedUnitNumber}
+							class="unitNumber" disabled={isUnitDisabled}></lightning-input>
 					</div>
 					<!-- <div class="slds-col slds-size_3-of-12"> 
 						<lightning-combobox dropdown-alignment="auto" value={opportunityDirectindirectvalue} name="Direct/Indirect" label="Direct/Indirect"
@@ -1569,7 +1569,7 @@
 														<label style="font-weight:bold">Payable Price</label>
 														<lightning-input type="number" variant="label-hidden"
 															aria-required="true"
-															value={selectedPaymentCalculatedJS.netSalesPrice}
+														value={payablePriceDisplay}
 															name="reservationPayablePrice" placeholder="Payable Price"
 															onkeyup={handleKeyUp} readonly>
 														</lightning-input>
@@ -1808,7 +1808,7 @@
 														<template if:true={selectedPaymentCalculatedJS}>
 															<label style="font-weight:bold">Payable Price</label>
 															<lightning-input type="number" variant="label-hidden"
-																value={selectedPaymentCalculatedJS.netSalesPrice}
+																value={payablePriceDisplay}
 																name="PayablePrice" readonly>
 															</lightning-input>
 														</template>

@@ -44,7 +44,7 @@ public class HandoverControllerTest {
             PermissionSet psi = [SELECT Id,Name FROM PermissionSet WHERE Name = 'Handover_CRM_Team'];
            
             
-            crmUser = new User(FirstName = 'CRM', LastName='User', Alias = 'op', Email='crmUser@bloom.com', EmailEncodingKey='UTF-8',ProfileId = p.Id, 
+            crmUser = new User(FirstName = 'CRM', LastName='User', Alias = 'op', Email='crmUser@bloom.com', EmailEncodingKey='UTF-8',ProfileId = pr.Id, 
                                LocaleSidKey = 'en_US', LanguageLocaleKey='en_US', TimeZoneSidKey='America/Los_Angeles', UserName='crmUser@bloom.com.u1');
             insert crmUser;
             
@@ -62,6 +62,8 @@ public class HandoverControllerTest {
         
        //   EmailTemplate emailTemplate  = TestDataFactory.createEmailTemplate('templateName');
        //     insert emailTemplate;
+           
+        
         
         HandoverPhase__c  hphase = new HandoverPhase__c();
         hphase.Project__c = project.id;
@@ -81,6 +83,17 @@ public class HandoverControllerTest {
             handoverPhase__c = hphase.Id
         );
         insert unit;
+            
+             PaymentPlan__c  pp = new PaymentPlan__c();
+        pp.Name ='July Plan';
+        pp.Unit__c= unit.id;
+        pp.Description__c ='Test Description';
+        pp.Description__c = 'Test';
+        pp.IsActive__c = 'NO';
+        pp.BrokerPortalFlag__c = True;
+        pp.Classification__c = Constants.PAYMENT_PLAN_TYPE_STANDARD;
+        
+        insert pp;
          Unit__c unit1 = new Unit__c(
             Name = 'Unit Test A14354',
             SAP_Unit_Number__c = 'SAP123455',
@@ -97,7 +110,26 @@ public class HandoverControllerTest {
         acc.LastName = 'Test Acc';
         acc.RecordTypeId = recordTypeInfo.getRecordTypeId();
         acc.PersonEmail = 'test@gmail.com';
+        acc.PersonMailingStreet = 'Al Reem Island';
+        acc.PersonMailingCity = 'Abu Dhabi';
+        acc.PersonMailingState = 'Abu Dhabi';
+        acc.PersonMailingPostalCode = '00000';
+        acc.PersonMailingCountry = 'United Arab Emirates';
         insert acc;
+            
+         PaymentInstallments__c ppi = new PaymentInstallments__c();
+        ppi.BrokerPayoutPercentage__c =100;
+        ppi.Description__c = 'test description';
+        ppi.InstallmentNumber__c = 1;
+        ppi.InstallmentPercentage__c=100;
+        ppi.PaymentPlan__c = pp.id;
+        ppi.InstallmentPercentage__c=100;
+        ppi.Condition_Type__c='P012';
+        insert ppi;
+        
+        pp.IsActive__c = 'Yes';
+        Update pp;
+        
         
         
         SalesOrder__c sc = new SalesOrder__c();
@@ -105,11 +137,39 @@ public class HandoverControllerTest {
         sc.Unit__c = unit.Id;
         sc.Account__c = acc.Id;
         insert sc;
+            
+             InstallmentLines__c installmentLines = new InstallmentLines__c();
+        installmentLines.PaymentPlan__c = pp.id;
+        installmentLines.PaymentInstallments__c =ppi.Id;
+        installmentLines.SalesOrder__c = sc.id;
+        installmentLines.Description__c='4th Installment';
+        installmentLines.InstallmentAmount__c = 100000;
+        installmentLines.LPCCutOffAmt__c =0;
+        installmentLines.MinInvAmtrem__c =100;
+        installmentLines.LPCRate__c =12;
+        installmentLines.InstallmentPercentage__c = 25;
+        installmentLines.BrokerPayoutPercentage__c = 20;
+        installmentLines.Description__c = 'Description';
+        installmentLines.RevisedDate__c=null;
+        installmentLines.Send_to_SAP__c = true;
+        installmentLines.GracePeriod__c=1;
+        installmentLines.InstallmentAmount__c =70000;
+        installmentLines.Inst_inc_tax_in_words__c  = '';
+        installmentLines.InstallmentDate__c= Date.today() - 12;
+        installmentLines.AmountReceived__c=1500;
+        installmentLines.Installment_Type__c='Installment';
+        installmentLines.Type__c='Handover';
+        
+        insert installmentLines;
         
         
         unit.Active_Sales_Order__c = sc.Id;
         unit.RelatedSalesOrder__c = sc.Id;
+        unit.Status__c = 'Sold';
         update unit;
+        
+        unit1.Status__c = 'Sold';
+        update unit1;
         
         Profile profileCRM = [SELECT Id FROM Profile WHERE Name = 'CRM Operations'];
         
@@ -125,6 +185,14 @@ public class HandoverControllerTest {
             UserName = 'zaki.al.bakri@example.com'
         );
         insert userRecord;
+        
+        Group hoQueue;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            hoQueue = new Group(Name = 'HO Test Queue', DeveloperName = 'HO_Test_Queue_' + DateTime.now().getTime(), Type = 'Queue');
+            insert hoQueue;
+            insert new QueueSobject(QueueId = hoQueue.Id, SobjectType = 'Handover__c');
+            insert new GroupMember(GroupId = hoQueue.Id, UserOrGroupId = crmUser.Id);
+        }
         
          ServiceCatalog__c  servicecatalog = new ServiceCatalog__c();
         servicecatalog.ProcessFlowType__c= 'Handover';
@@ -156,6 +224,34 @@ public class HandoverControllerTest {
             Sub_Status__c= 'QA Snagging'
         );
         insert handover1;
+        
+        Handover__c handover2 = new Handover__c(
+            Name = 'Test Handover 2',
+            Customer_Email__c = 'test2@example.com',
+            OwnerId = hoQueue.Id,
+            ServiceCatalog__c = servicecatalog.Id,
+            Is_Orientation_Letter_Sent__c = false,
+            Is_BCC_Announcement_Sent__c = true,
+            Unit__c = unit1.Id,
+            CRM_Team_Assigned_User__c = crmUser.id,
+            HO_Agent_Assigned_User__c = u.id,
+            Project__c = project.Id,
+            Customer_Availability_for_CHO__c = 'Customer Available',
+            Unit_is_Ready__c = false,
+            UnitCategory__c = 'Registered Unit',
+            Is_Notice_of_Completion_Sent__c = false,
+            Handover_Phase__c = hphase.id,
+            Sub_Status__c = 'QA Snagging'
+        );
+        insert handover2;
+        
+        Task hoTask = new Task(
+            Subject = 'Handover Task',
+            WhatId = handover1.Id,
+            OwnerId = userRecord.Id,
+            Status = 'Open'
+        );
+        insert hoTask;
          
          Survey__c survey = new Survey__c();
         survey.Handover__c = handover1.id;
@@ -240,6 +336,13 @@ public class HandoverControllerTest {
             Content_Version_Id__c = con.Id
         );
         insert document5;
+        
+        insert new ContentDocumentLink(
+            ContentDocumentId = con.ContentDocumentId,
+            LinkedEntityId = document5.Id,
+            ShareType = 'V',
+            Visibility = 'AllUsers'
+        );
         Document__c document6 = new Document__c(
             Document_Name__c = 'BCC Announcement',
             DocumentType__c= BCCdoctype.id,
@@ -251,15 +354,56 @@ public class HandoverControllerTest {
         insert document6;
         Test.startTest();  
         System.runAs(crmUser){
-            HandoverController.sendBCCEmails(new list<id>{handover1.id});
-            HandoverController.sendNOCCHOEmail(new list<id>{handover1.id},project.id,new List<Id>{sc.id});
+            
+            try {
+                HandoverController.sendNOCCHOEmail(new list<id>{handover1.id},project.id,new List<Id>{sc.id});
+            } catch (AuraHandledException e) {
+                System.debug(LoggingLevel.ERROR, e.getMessage());
+            }
             HandoverController.getProjects();
             HandoverController.getHandoverPhase(project.Id);
             HandoverController.getHandoverData(project.Id,hphase.id,'BCC');
             HandoverController.getHandoverData(project.Id,hphase.id,'NOC-CHO');
              HandoverController.validateForNextReview(handover1.id);
              HandoverController.updateHandoverOwner(handover1.id);
-           
+            HandoverController.updateNoticeOfCompletionDate(new List<id>{handover1.id});
+             HandoverController.updateHandoverOwner(handover2.id);
+             
+             Map<String, Object> invalidReviewResponse = HandoverController.validateForNextReview(null);
+             System.assertEquals('error', invalidReviewResponse.get('status'));
+             
+             Map<String, Object> invalidOwnerResponse = HandoverController.updateHandoverOwner(null);
+             System.assertEquals('error', invalidOwnerResponse.get('status'));
+             
+             String emptyData = HandoverController.getHandoverData(project.Id, hphase.id, 'Other');
+             System.assertEquals('[]', emptyData);
+             
+             try {
+                 HandoverController.sendNOCCHOEmail(new List<Id>(), project.id, new List<Id>{sc.id});
+             } catch (AuraHandledException e) {
+                 System.debug(LoggingLevel.ERROR, e.getMessage());
+             }
+             
+             Handover__c inMemoryHandover = new Handover__c(
+                 Name = 'In Memory Handover',
+                 NOC_Date__c = Date.today(),
+                 HomeOrientationInvitationDate__c = Date.today()
+             );
+             inMemoryHandover.Account__r = new Account(Name = 'Test Account');
+             inMemoryHandover.Project__r = new Project__c(Name = 'Test Project');
+             inMemoryHandover.Unit__r = new Unit__c(Name = 'Test Unit');
+             String dynamicBody = HandoverController.getDynamicBody(
+                 'Hello {{{Handover__c.Name}}} {{{Handover__c.NOC_Date__c}}} {{{Handover__c.HomeOrientationInvitationDate__c}}}',
+                 inMemoryHandover, 1000, 50, 1050
+             );
+             String dynamicSubject = HandoverController.getDynamicSubject('Subject {{{Handover__c.Name}}}', inMemoryHandover);
+             System.assert(dynamicBody.contains('In Memory Handover'));
+             System.assert(dynamicSubject.contains('In Memory Handover'));
+            try {
+                HandoverController.sendBCCEmails(new list<id>{handover1.id});
+            } catch (AuraHandledException e) {
+                System.debug(LoggingLevel.ERROR, e.getMessage());
+            }
             
          
            

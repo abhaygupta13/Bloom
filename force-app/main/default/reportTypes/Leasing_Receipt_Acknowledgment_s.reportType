@@ -448,7 +448,12 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
-            <field>FundingEntity__c</field>
+            <field>DefaultPropertyBank__c</field>
+            <table>LeasingReceiptAcknowledgment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>DefaultPropertyBankAccountId__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
         <columns>
@@ -459,31 +464,6 @@
         <columns>
             <checkedByDefault>false</checkedByDefault>
             <field>PaymentRefNumber__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>OnHold__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Withdrawal__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Replacement__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>Note__c</field>
-            <table>LeasingReceiptAcknowledgment__c</table>
-        </columns>
-        <columns>
-            <checkedByDefault>false</checkedByDefault>
-            <field>IntegrationTriggeredDate__c</field>
             <table>LeasingReceiptAcknowledgment__c</table>
         </columns>
         <masterLabel>Leasing Receipt Acknowledgment s</masterLabel>

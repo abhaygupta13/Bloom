@@ -10,7 +10,7 @@
         <criteriaItems>
             <field>Sub_Status__c</field>
             <operation>equals</operation>
-            <value>Book Appointment with Customer</value>
+            <value>Appointment Booked with Customer</value>
         </criteriaItems>
         <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
@@ -20,7 +20,7 @@
         <description>CRM operation team will edit their field on all Handover status.</description>
         <label>handover crm operation by pass all status</label>
         <sharedTo>
-            <role>CRM_Operation</role>
+            <role>Customer_Relations_Associate</role>
         </sharedTo>
         <criteriaItems>
             <field>Sub_Status__c</field>

@@ -19,7 +19,7 @@ public without sharing class LeasingSiteController {
             DocumentService docService = DocumentService.getInstance();
 
             for (FileWrapper fw : files) {
-                List<Document__c> docList = docService.getLeasingOfferDocumentsByOppIdAndCategory(recordId, fw.category);
+                List<Document__c> docList = docService.getDocumentsByNameAndParentIds(new List<String>{ fw.category }, new Set<Id>{ (Id) recordId }, Opportunity.SObjectType);
                 for (Document__c doc : docList) {
                     ContentVersion cv = new ContentVersion();
                     cv.Title = fw.category + '_' + fw.fileName;

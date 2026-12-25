@@ -32,6 +32,7 @@ public class DocusignStatusTriggerHandler implements ITriggerHandler{
         Map<Id, dfsle__EnvelopeStatus__c> oldRecords = (Map<Id, dfsle__EnvelopeStatus__c>) oldMap;
 
         DocusignStatusTriggerHelper.processAfterUpdate(newRecords, oldRecords);
+        LLPDCRemittanceController.handleDocuSignCompleted(newRecords, oldRecords);
     }
     public void beforeDelete(List<sObject> oldList , Map<Id, sObject> oldMap) {
         

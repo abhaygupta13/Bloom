@@ -20,6 +20,23 @@
 						</lightning-combobox>
 
 					</template>
+
+                    <!-- ADHA: Reservation Form dates -->
+					<template if:true={showResCustSignedDate}>
+						<lightning-input name="Reservation Form Customer Signed Date" type="date"
+							label="Reservation Form Customer Signed Date" value={resFormCustomerSignedDate}
+							onchange={handleSubStatusChange} required>
+						</lightning-input>
+					</template>
+					
+					<template if:true={showBloomSignedDate}>
+                    <lightning-input name="Bloom Signed Reservation Form Date" type="date"
+                        label="Bloom Signed Reservation Form Date" value={bloomSignedResFormDate}
+                        onchange={handleSubStatusChange} required>
+                    </lightning-input>
+                </template>
+
+
 					<template if:true={showSpasignDate}>
 						<lightning-input name="Customer Signed SPA Date" type='date' label="Customer Signed SPA Date" value={customerSignedSpaDate}
 							onchange={handleSubStatusChange} required ></lightning-input>
